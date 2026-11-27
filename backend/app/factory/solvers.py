@@ -44,7 +44,78 @@ def llm(task: dict) -> dict[str, str | None]:
     return {target: (m.group(1) if m else text)}
 
 
-SOLVERS = {"oracle": oracle, "null": null, "llm": llm}
+# ---------------------------------------------------------------- B40 Local Model Hub (OpenAI-compatible)
+import os  # noqa: E402
+
+LOCAL_BASE = os.getenv("LOCAL_LLM_BASE_URL", "http://localhost:11434/v1")
+LOCAL_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen2.5-coder:7b")
+
+
+def local_status() -> dict:
+    try:
+        r = httpx.get(LOCAL_BASE.replace("/v1", "") + "/api/tags", timeout=2)
+        models = [m["name"] for m in r.json().get("models", [])]
+        return {"available": True, "base_url": LOCAL_BASE, "models": models, "selected": LOCAL_MODEL}
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "base_url": LOCAL_BASE, "selected": LOCAL_MODEL,
+                "hint": "Install Ollama (MIT) and run `ollama pull qwen2.5-coder:7b` (Apache-2.0) to benchmark a local model offline.",
+                "error": str(exc)[:80]}
+
+
+def local_llm(task: dict) -> dict[str, str | None]:
+    """Any OpenAI-compatible endpoint (Ollama, LM Studio, vLLM). Zero API spend, no data leaves the machine."""
+    files = {**codebase_files(task["department"]), **task["starter_files"]}
+    target = task["target_files"][0]
+    prompt = (f"Fix this Python file so the task is solved.\n\nTASK:\n{task['requirements']['markdown']}\n\n"
+              f"FILE `{target}`:\n```python\n{files.get(target, '')}\n```\nReturn ONLY the full corrected file in one ```python block.")
+    st = local_status()
+    model = LOCAL_MODEL if LOCAL_MODEL in st.get("models", []) else (st.get("models") or [LOCAL_MODEL])[0]
+    r = httpx.post(f"{LOCAL_BASE}/chat/completions", timeout=300,
+                   json={"model": model, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]})
+    r.raise_for_status()
+    text = r.json()["choices"][0]["message"]["content"]
+    m = re.search(r"```python\n(.*?)```", text, re.S)
+    return {target: (m.group(1) if m else text)}
+
+
+# ---------------------------------------------------------------- heuristic repair agents (no LLM, deterministic)
+def _reverter(budget: int):
+    """Search-based repair agent: tries single-token operator/constant edits on the target file (nearest lines first)
+    and keeps the first patch that makes the repo's own test-suite pass. Like an agent that can run tests,
+    but with a fixed search budget — so different budgets give genuinely different abilities."""
+    def solve(task: dict) -> dict[str, str | None]:
+        from app.factory.lines.mutation import CMP_SWAP, apply_edit, find_edits
+        target = task["target_files"][0]
+        src = {**codebase_files(task["department"]), **task["starter_files"]}.get(target)
+        if not src or task["line"] == "blueprint":
+            return {}
+        edits = find_edits(src, 1, len(src.splitlines()))
+        inverse = {v[0]: v[1] for v in CMP_SWAP.values()}
+        ordered = sorted(edits, key=lambda e: (e.operator != "cmp_flip", e.operator == "const_shift", e.line))
+        tried = 0
+        for e in ordered:
+            if tried >= budget:
+                break
+            if e.operator == "const_shift":   # inverse of +1 is −1
+                try:
+                    v = float(e.original)
+                    e.replacement = repr(int(v) - 1) if e.original.lstrip("-").isdigit() else repr(round(v / 1.1, 4))
+                except ValueError:
+                    continue
+            elif e.operator == "cmp_flip":
+                e.replacement = inverse.get(e.original, e.replacement)
+            tried += 1
+            cand = apply_edit(src, e)
+            run = run_tests(task["department"], {**task["starter_files"], target: cand})
+            if run.ok:
+                return {target: cand}
+        return {}
+    solve.__name__ = f"reverter{budget}"
+    return solve
+
+
+SOLVERS = {"oracle": oracle, "null": null, "llm": llm, "local": local_llm,
+           "reverter3": _reverter(3), "reverter10": _reverter(10), "reverter30": _reverter(30)}
 
 
 def evaluate(task: dict, solver: str) -> dict:
@@ -60,7 +131,9 @@ def evaluate(task: dict, solver: str) -> dict:
     target = task["target_files"][0]
     sim = difflib.SequenceMatcher(None, (patch.get(target) or task["starter_files"].get(target) or ""),
                                   task["solution_files"].get(target) or "").ratio()
-    return {"task_id": task["id"], "solver": solver, "solved": f2p_ok == len(f2p) and p2p_ok == len(p2p),
+    solved = f2p_ok == len(f2p) and p2p_ok == len(p2p)
+    return {"task_id": task["id"], "solver": solver, "solved": solved,
+            "patch": {k: v for k, v in patch.items() if solved and solver != "oracle"} or None,
             "hybrid_score": round(0.8 * (f2p_ok / max(len(f2p), 1)) + 0.2 * sim, 3), "oracle_similarity": round(sim, 3),
             "f2p": f"{f2p_ok}/{len(f2p)}", "p2p": f"{p2p_ok}/{len(p2p)}", "duration_ms": run.duration_ms,
             "features": task["difficulty"]["features"], "department": task["department"], "line": task["line"]}

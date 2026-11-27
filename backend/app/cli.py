@@ -16,7 +16,8 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="taskforge")
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate"); g.add_argument("--seed", type=int, default=42); g.add_argument("--limit", type=int, default=60)
-    e = sub.add_parser("evaluate"); e.add_argument("--solver", default="oracle")
+    e = sub.add_parser("evaluate"); e.add_argument("--solver", default="oracle"); e.add_argument("--limit", type=int, default=0)
+    e.add_argument("--workers", type=int, default=8)
     r = sub.add_parser("repeatability"); r.add_argument("--seed", type=int, default=42); r.add_argument("--limit", type=int, default=60)
     a = p.parse_args()
     if a.cmd == "generate":
@@ -24,8 +25,10 @@ def main() -> None:
         store.save_batch(out["tasks"], {**out["manifest"], "diversity": {k: v for k, v in diversity.report(out["tasks"]).items() if k not in ("clusters", "projection")}})
         print(json.dumps(store.manifest(), indent=2))
     elif a.cmd == "evaluate":
-        tasks = store.load_all()
-        with ThreadPoolExecutor(8) as ex:
+        tasks = sorted(store.load_all(), key=lambda t: t["id"])
+        if a.limit:
+            tasks = tasks[:: max(1, len(tasks) // a.limit)][: a.limit]
+        with ThreadPoolExecutor(a.workers) as ex:
             results = list(ex.map(lambda t: evaluate(t, a.solver), tasks))
         solved = sum(r["solved"] for r in results)
         run = {"solver": a.solver, "at": time.time(), "solved": solved, "total": len(results), "results": results}
