@@ -60,7 +60,9 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
     const load = async () => {
       const s = await get("/sim/state"); setList(s.missions);
       const id = mid ?? s.missions[0]?.id; if (!id) return;
-      const d = await get(`/sim/missions/${id}`); setM(d);
+      let d: any;
+      try { d = await get(`/sim/missions/${id}`); } catch { setMid(null); return; }
+      setM(d);
       if (d.status === "done" || d.status === "cancelled") get(`/sim/missions/${id}/report`).then(setRep); else setRep(null);
     };
     load(); const t = setInterval(load, 2000); return () => clearInterval(t);
