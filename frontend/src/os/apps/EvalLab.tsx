@@ -1,6 +1,36 @@
 import { useEffect, useState } from "react";
 import { deptColor, get, pollJob, post } from "../../lib/api";
-import { Panel } from "../ui";
+import { Diff, Panel } from "../ui";
+import { DEPTS } from "../../lib/api";
+
+function CodeReview() {
+  const [dept, setDept] = useState("sales"); const [prs, setPrs] = useState<any[]>([]); const [i, setI] = useState(0);
+  const [line, setLine] = useState(""); const [res, setRes] = useState<any>(null); const [score, setScore] = useState({ got: 0, n: 0 });
+  useEffect(() => { get(`/review/${dept}?n=6`).then((r) => { setPrs(r); setI(0); setRes(null); setScore({ got: 0, n: 0 }); }); }, [dept]);
+  const pr = prs[i];
+  const answer = async (verdict: string) => {
+    const r = await post(`/review/grade/${pr.id}`, { verdict, line: line ? +line : null }); setRes(r);
+    setScore((s) => ({ got: s.got + r.score, n: s.n + 1 }));
+  };
+  return (
+    <Panel title={`👀 Code Review Challenge · score ${score.n ? Math.round((score.got / score.n) * 100) : 0}% over ${score.n} PRs`}
+      right={<select value={dept} onChange={(e) => setDept(e.target.value)}>{DEPTS.map((d) => <option key={d.key} value={d.key}>{d.name}</option>)}</select>}>
+      <div className="small dim" style={{ marginBottom: 6 }}>Half the PRs hide a real bug (a hidden test proves it); half are harmless. Approve or request changes — and point at the faulty line.</div>
+      {pr && <>
+        <div className="small"><b>{pr.title}</b> · PR {i + 1}/{prs.length}</div>
+        <Diff patch={pr.diff} />
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+          <button className="btn ok" disabled={!!res} onClick={() => answer("approve")}>✓ Approve</button>
+          <input placeholder="faulty line #" value={line} onChange={(e) => setLine(e.target.value)} style={{ width: 110 }} />
+          <button className="btn no" disabled={!!res} onClick={() => answer("request_changes")}>✕ Request changes</button>
+          {res && <button className="btn pri" onClick={() => { setI((x) => (x + 1) % prs.length); setRes(null); setLine(""); }}>Next PR →</button>}
+        </div>
+        {res && <div className="small" style={{ marginTop: 6, color: res.correct_verdict ? "#2ee59d" : "#ff4d5e" }}>
+          {res.correct_verdict ? (res.located || res.answer === "approve" ? "✓ Correct" : "✓ Right verdict, wrong line") : "✗ Wrong verdict"} — answer: {res.answer}{res.line ? ` (line ${res.line})` : ""}. {res.explanation}</div>}
+      </>}
+    </Panel>
+  );
+}
 
 function TestWriting() {
   const [risk, setRisk] = useState<any[]>([]); const [fn, setFn] = useState("sales:shipping_cost"); const [task, setTask] = useState<any>(null);
@@ -77,6 +107,7 @@ export default function EvalLab() {
           {busy && <pre className="term" style={{ minHeight: 70, marginTop: 6 }}>{log.join("\n")}</pre>}
         </Panel>
         <TestWriting />
+        <CodeReview />
         <Panel title="🏷 Skill ontology (bge-small prototypes)">
           <div className="list">{skills.slice(0, 10).map((s) => <div key={s.id} className="row" style={{ cursor: "default" }}><span className="dotc" style={{ background: deptColor(s.department) }} /><span className="mono small" style={{ width: 150 }}>{s.id}</span><span className="small">{s.skills.join(" · ")}</span></div>)}</div>
         </Panel>
