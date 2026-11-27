@@ -10,6 +10,10 @@ const P: Record<string, string> = {
   missions: "M4 4h16v4H4zM4 10h10v4H4zM4 16h13v4H4z",
   home: "M3 11 12 3l9 8v10h-6v-6H9v6H3V11Z",
   check: "M5 12l5 5L20 7", x: "M6 6l12 12M18 6 6 18", play: "M7 4v16l13-8L7 4Z",
+  city: "M3 21h18M5 21V9l4-2v14M9 21V5l6-2v18M15 21V11l4 2v8",
+  risk: "M12 3 2 21h20L12 3Zm0 6v5m0 3v.01",
+  library: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1z",
+  mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 9a7 7 0 0 0 14 0M12 19v3",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4m8-4v4", bolt: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
 };
 

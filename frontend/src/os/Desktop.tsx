@@ -10,6 +10,9 @@ import MissionViewer from "./apps/MissionViewer";
 import Monitor from "./apps/Monitor";
 import Signals from "./apps/Signals";
 import Twin from "./apps/Twin";
+import CodeCity from "./apps/CodeCity";
+import Library from "./apps/Library";
+import RiskGaps from "./apps/RiskGaps";
 import CommandCenter from "./CommandCenter";
 import Window, { WinState } from "./Window";
 
@@ -17,6 +20,9 @@ type Ctx = { open: (id: string) => void; openMission: (id: string) => void; miss
 type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (c: Ctx) => ReactNode };
 const APPS: AppDef[] = [
   { id: "missions", title: "Mission Viewer", icon: "missions", w: 1040, h: 640, render: (c) => <MissionViewer missionId={c.missionId} /> },
+  { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} /> },
+  { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity /> },
+  { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps /> },
   { id: "jarvis", title: "Ask JARVIS", icon: "jarvis", w: 720, h: 520, render: (c) => <Jarvis open={c.open} openMission={c.openMission} /> },
   { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer /> },
   { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory /> },
@@ -65,12 +71,13 @@ export default function Desktop() {
 
   return (
     <div className="desktop">
+      <div className="aurora"><i /><i /><i /></div>
       <div className="topbar">
         <b style={{ cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }} onClick={() => navigate("/")}><span className="hex" /> TaskForge OS</b>
         <span className="chip"><span className="dot" style={{ color: "#16a34a" }} /> kernel · cycle {cycles}</span>
         {events.map((e) => <span key={e} className="chip live"><span className="dot" /> {e} live</span>)}
         <span className="spacer" />
-        <span className="chip" style={{ cursor: "pointer" }} onClick={() => open("jarvis")}><Icon name="jarvis" size={14} /> Ask JARVIS <span className="dim mono">⌘K</span></span>
+        <span className="chip" style={{ cursor: "pointer" }} onClick={() => open("jarvis")}><Icon name="mic" size={14} /> Talk to JARVIS <span className="dim mono">⌘K</span></span>
         <span className={`chip ${pending ? "alert" : ""}`} onClick={() => open("jarvis")}>🛂 {pending} approvals</span>
         <span className="mono small">{clock.toLocaleTimeString()}</span>
       </div>
@@ -89,10 +96,10 @@ export default function Desktop() {
       })}
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
       <div className="dock">
-        <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="tip">Command Center</span></button>
+        <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="lbl">Home</span></button>
         {APPS.map((a) => (
           <button key={a.id} className={`dock-item ${wins.some((w) => w.id === a.id) ? "open" : ""}`} onClick={() => open(a.id)}>
-            <Icon name={a.icon} /><span className="tip">{a.title}</span>
+            <Icon name={a.icon} /><span className="lbl">{a.title.replace("Mission ", "").replace(" 3D", "").replace("Ask ", "").replace(" & Test Gaps", "").replace("Kernel ", "").replace(" & Data", "").replace("Task ", "")}</span>
           </button>
         ))}
       </div>
