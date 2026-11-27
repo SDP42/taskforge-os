@@ -151,6 +151,16 @@ def runs():
     return out
 
 
+@router.get("/runs/{file}")
+def run_detail(file: str):
+    p = RUNS_DIR / file
+    if not p.exists() or "/" in file:
+        raise HTTPException(404)
+    r = json.loads(p.read_text())
+    return {"solver": r["solver"], "solved": r["solved"], "total": r["total"],
+            "results": [{k: v for k, v in x.items() if k not in ("patch", "features")} for x in r["results"]]}
+
+
 @router.post("/models/difficulty/calibrate")
 def calibrate():
     return difficulty.calibrate()

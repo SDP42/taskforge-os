@@ -620,3 +620,4 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .bubble.mini { padding: 6px 9px; } .bubble.mini .ttl { font-size: 12px; }
 .stage-foot { font-size: 10.5px; color: var(--dim); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hintbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.traj { margin-top: 4px; padding: 6px 8px; border-left: 2px solid var(--violet); font-family: var(--mono); font-size: 11px; color: var(--ink2); display: grid; gap: 2px; }
