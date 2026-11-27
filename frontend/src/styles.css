@@ -312,3 +312,5 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .notif-item { border-radius: 12px; padding: 8px 10px; background: #f7f6ff; cursor: pointer; display: grid; gap: 3px; border-left: 4px solid #a78bfa; }
 .notif-item.warn { border-left-color: #f59e0b; } .notif-item.error { border-left-color: #ef4444; } .notif-item.ok { border-left-color: #22c55e; } .notif-item.info { border-left-color: #0ea5e9; }
 .topbar .tb-btn { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line2); font-size: 12px; cursor: pointer; }
+.grade { font-family: var(--sans); font-weight: 800; font-size: 20px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
+.grade.gA { background: #16a34a; } .grade.gB { background: #65a30d; } .grade.gC { background: #d97706; } .grade.gD, .grade.gF { background: #dc2626; }

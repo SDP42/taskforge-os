@@ -4,7 +4,9 @@ import { Panel } from "../ui";
 
 export default function Lab() {
   const [clar, setClar] = useState<any[]>([]); const [risk, setRisk] = useState<any[]>([]); const [blast, setBlast] = useState<any>(null);
+  const [health, setHealth] = useState<any>(null); const [proofR, setProofR] = useState<any>(null);
   const [txt, setTxt] = useState(""); const [scan, setScan] = useState<any>(null); const [tl, setTl] = useState<any[]>([]); const [demo, setDemo] = useState("");
+  useEffect(() => { get("/evidence/health").then(setHealth); }, []);
   useEffect(() => { get("/x/clarity").then(setClar); get("/intel/risk").then(setRisk); get("/x/timeline").then(setTl);
     get("/tasks").then(async (ts) => { const c = await get(`/x/canary/${ts[0].id}`); setDemo(c.canary); }); }, []);
   return (
@@ -29,6 +31,17 @@ export default function Lab() {
         </Panel>
       </div>
       <div style={{ overflow: "auto" }}>
+        <Panel title="📜 Benchmark Health Report Card" right={health && <span className={`grade g${health.grade}`}>{health.grade}</span>}>
+          {health && <div className="bars">{Object.entries(health.checks).map(([k, v]: any) => v == null ? null : (
+            <div className="bar-row" key={k}><span className="bar-k" title={k}>{k}</span><div className="bar-track"><div className="bar-fill" style={{ width: `${v * 100}%`, background: v >= .8 ? "#22c55e" : v >= .5 ? "#f59e0b" : "#ef4444" }} /></div><span className="bar-v">{Math.round(v * 100)}%</span></div>))}</div>}
+          {health && <div className="small" style={{ marginTop: 6 }}>Merkle root <span className="mono">{health.merkle_root.slice(0, 20)}…</span> over {health.tasks} tasks{health.advice.length ? ` · improve: ${health.advice.join(", ")}` : ""}</div>}
+          <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+            <button className="btn" onClick={() => get("/tasks").then((ts) => get(`/evidence/proof/${ts[0].id}`)).then(setProofR)}>Verify a Merkle receipt</button>
+            <a className="btn" href="/api/evidence/export.jsonl">⬇ SWE-bench JSONL export</a>
+            <button className="btn" onClick={() => post("/evidence/flake").then(() => setTimeout(() => get("/evidence/health").then(setHealth), 25000))}>Run Flake Sentinel</button>
+          </div>
+          {proofR && <div className="small" style={{ marginTop: 6, color: proofR.verified ? "#16a34a" : "#dc2626" }}>{proofR.verified ? "✓" : "✗"} {proofR.task_id}: {proofR.path.length}-step proof reproduces root {proofR.root.slice(0, 12)}…</div>}
+        </Panel>
         <Panel title="🐤 Contamination Canary Scanner">
           <div className="small dim">Every task carries a secret canary. Paste any model output or training text; if a canary appears, that task leaked.</div>
           <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} style={{ width: "100%", marginTop: 6 }} placeholder="paste text…" />
