@@ -1,6 +1,7 @@
 """Solvers under evaluation: oracle (upper bound), null (lower bound) and an optional LLM agent."""
 from __future__ import annotations
 
+import difflib
 import re
 
 import httpx
@@ -56,6 +57,10 @@ def evaluate(task: dict, solver: str) -> dict:
     passed = set(run.passed)
     f2p = task["tests"]["fail_to_pass"]; p2p = task["tests"]["pass_to_pass"]
     f2p_ok = sum(t in passed for t in f2p); p2p_ok = sum(t in passed for t in p2p)
+    target = task["target_files"][0]
+    sim = difflib.SequenceMatcher(None, (patch.get(target) or task["starter_files"].get(target) or ""),
+                                  task["solution_files"].get(target) or "").ratio()
     return {"task_id": task["id"], "solver": solver, "solved": f2p_ok == len(f2p) and p2p_ok == len(p2p),
+            "hybrid_score": round(0.8 * (f2p_ok / max(len(f2p), 1)) + 0.2 * sim, 3), "oracle_similarity": round(sim, 3),
             "f2p": f"{f2p_ok}/{len(f2p)}", "p2p": f"{p2p_ok}/{len(p2p)}", "duration_ms": run.duration_ms,
             "features": task["difficulty"]["features"], "department": task["department"], "line": task["line"]}
