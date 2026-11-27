@@ -51,7 +51,8 @@ class Mission:
     def summary(self) -> dict:
         return {"id": self.id, "template": self.template, "title": self.title, "trigger": self.trigger,
                 "status": self.status, "step": self.step, "total": len(PLAYBOOKS[self.template]),
-                "artifacts": self.artifacts, "waiting_on": self.waiting_on, "started": self.started,
+                "artifacts": {k: v for k, v in self.artifacts.items() if k not in ("before", "impact")},
+                "has_impact": "impact" in self.artifacts, "waiting_on": self.waiting_on, "started": self.started,
                 "participants": sorted({m["from"] for m in self.messages} | {m["to"] for m in self.messages})}
 
 
@@ -114,6 +115,36 @@ def s_mkt_propose(j, m):
                 confidence=0.78, artifact={"scheme": scheme})
 
 
+PERSONAS = [
+    {"name": "Ananya, 21, student, Pune", "segment": "price-sensitive", "share": 0.28, "elasticity": 2.6, "min_basket": 600},
+    {"name": "Rajesh, 41, family shopper, Indore (Tier-2)", "segment": "value-family", "share": 0.34, "elasticity": 1.8, "min_basket": 1400},
+    {"name": "Meera, 33, product manager, Bengaluru", "segment": "convenience", "share": 0.24, "elasticity": 0.9, "min_basket": 2200},
+    {"name": "Vikram, 52, premium buyer, Delhi", "segment": "premium", "share": 0.14, "elasticity": 0.4, "min_basket": 4500},
+]
+
+
+def s_persona_panel(j, m):
+    """Synthetic customer panel (TinyTroupe-style persona simulation) reacts to the proposed scheme."""
+    sc = m.artifacts["scheme"]
+    rows, total = [], 0.0
+    for p in PERSONAS:
+        eligible = p["min_basket"] >= sc["min_order"]
+        uptake = min(0.95, 0.08 + sc["value"] / 100 * p["elasticity"]) if eligible else 0.03
+        total += uptake * p["share"]
+        rows.append({"option": p["name"], "segment": p["segment"], "eligible": eligible,
+                     "uptake_%": round(uptake * 100), "score": round(uptake, 3)})
+    m.artifacts["predicted_redemption"] = round(total, 3)
+    blockers = [r["option"].split(",")[0] for r in rows if not r["eligible"]]
+    return dict(frm="marketing", to="sales", kind="research", title=f"Persona panel: predicted redemption {total:.0%}",
+                thought=("Ran the offer past four synthetic customer personas weighted by our segment mix. Each persona has a price "
+                         "elasticity and typical basket size; uptake = base + discount × elasticity when the basket clears the minimum. "
+                         + (f"{', '.join(blockers)} cannot reach ₹{sc['min_order']} — consider a lower threshold for that segment. " if blockers
+                            else "Every segment clears the minimum basket. ")
+                         + "This redemption estimate feeds Finance's margin check instead of a fixed assumption."),
+                inputs={"code": sc["code"], "discount_%": sc["value"], "min_order": sc["min_order"]},
+                options=rows, decision=f"expected redemption {total:.0%}", confidence=0.66, artifact={"predicted_redemption": round(total, 3)})
+
+
 def s_sales_align(j, m):
     sc = m.artifacts["scheme"]
     conv, conv_d = _now_kpi(j, "conversion_rate_pct")
@@ -131,18 +162,19 @@ def s_fin_check(j, m):
     sc = m.artifacts["scheme"]
     margin, _ = _now_kpi(j, "gross_margin_pct")
     cash, cash_d = _now_kpi(j, "cash_in_per_hour")
-    blended = margin - sc["value"] * 0.55 * 0.6  # ~60% of orders use the code
+    red = m.artifacts.get("predicted_redemption", 0.6)
+    blended = margin - sc["value"] * 0.55 * red
     ok = blended >= 25
     m.artifacts["finance_ok"] = ok
     return dict(frm="finance", to="jarvis", kind="decision", title=f"Margin check: blended {blended:.1f}% → {'approved' if ok else 'rejected'}",
-                thought=(f"Assume ~60% of orders redeem {sc['code']}. Blended gross margin = {margin:.1f}% − {sc['value']}%×0.55×0.6 "
+                thought=(f"Persona panel predicts {red:.0%} of orders redeem {sc['code']}. Blended gross margin = {margin:.1f}% − {sc['value']}%×0.55×{red:.2f} "
                          f"= {blended:.1f}%. Cash-in is running at ₹{cash:,.0f}/h ({cash_d:+.0f}%). "
                          f"{'Above' if ok else 'Below'} the 25% floor."),
-                inputs={"gross_margin_%": round(margin, 1), "redemption_assumption": 0.6, "cash_in_per_hour": round(cash)},
+                inputs={"gross_margin_%": round(margin, 1), "predicted_redemption": red, "cash_in_per_hour": round(cash)},
                 options=[], decision="within policy" if ok else "needs CFO override", confidence=0.88, artifact={"blended_margin_%": round(blended, 1)})
 
 
-def s_approval(title_fn, risk="high"):
+def s_approval(title_fn, risk="high", effects=None):
     def build(j, m):
         title = title_fn(m)
         item = {"id": f"mission-{m.id}-{m.step}", "metric": "mission", "department": "jarvis", "title": title,
@@ -150,10 +182,15 @@ def s_approval(title_fn, risk="high"):
                 "evidence": [f"Mission: {m.title}", *[f"{k}: {v}" for k, v in list(m.artifacts.items())[:2]]], "mission": m.id}
         hitl.enqueue(item)
         m.waiting_on = item["id"]
+        last = PLAYBOOKS[m.template][-1]
+        metrics = getattr(last, "metrics", None)
+        if metrics:
+            m.artifacts["before"] = snapshot(j, metrics)
         return dict(frm="jarvis", to="human", kind="approval", title=f"Awaiting approval: {title}",
                     thought=("This action commits budget or changes customer-facing behaviour, so policy requires a human decision. "
                              "Everything upstream (research, proposal, margin check) is attached as evidence."),
                     inputs={}, options=[], decision="paused for human-in-the-loop", confidence=None, artifact={"approval_id": item["id"]})
+    build.on_approve = effects
     return build
 
 
@@ -176,46 +213,74 @@ def s_eng_ship(j, m):
                 artifact={"task_id": task["id"] if task else None, "fail_to_pass": f2p})
 
 
-def s_simple(frm, to, kind, title, thought_fn, decision, metric=None):
+def s_simple(frm, to, kind, title, thought_fn, decision, metric=None, effects=None):
     def build(j, m):
         inputs = {}
         if metric:
             v, d = _now_kpi(j, metric)
             inputs = {metric: round(v, 2), f"{metric}_Δ%": round(d, 1)}
         return dict(frm=frm, to=to, kind=kind, title=title if isinstance(title, str) else title(m),
-                    thought=thought_fn(j, m, inputs), inputs=inputs, options=[], decision=decision, confidence=0.8, artifact=None)
+                    thought=thought_fn(j, m, inputs), inputs=inputs, options=[], decision=decision, confidence=0.8,
+                    artifact={"effects": effects} if effects else None)
+    build.effects = effects
     return build
+
+
+def snapshot(j, metrics: list[str]) -> dict:
+    """KPI state + a 24h Holt-Winters counterfactual path (what would happen *without* the intervention)."""
+    from app.intel import forecast as fc
+    snap = {"_cycle": j.cycles}
+    for k in metrics:
+        vals = list(j.metrics[k])
+        snap[k] = {"value": round(float(np.mean(vals[-3:])), 3),
+                   "path": [round(v, 3) for v in fc.forecast(vals, horizon=24, model="holt_winters")["values"]],
+                   "series": [round(v, 3) for v in vals[-24:]]}
+    return snap
 
 
 def s_measure(metrics: list[str]):
     def build(j, m):
-        res = {}
+        before = m.artifacts.get("before") or snapshot(j, metrics)
+        after = snapshot(j, metrics)
+        n = max(1, min(24, j.cycles - before["_cycle"]))
+        rows = {}
         for k in metrics:
-            v, d = _now_kpi(j, k)
-            res[k] = f"{v:,.1f} ({d:+.0f}%)"
-        return dict(frm="jarvis", to="human", kind="kpi", title="Impact readout", thought=(
-            "Compared the last 3 hours with the same hours last week. Effects are attributed to the mission when they exceed "
-            "the detector's normal band; residual effects are monitored for 24h."), inputs=res, options=[],
-            decision="mission complete — keep monitoring", confidence=0.7, artifact=res)
+            b, a = before[k]["value"], after[k]["value"]
+            path = before[k]["path"]
+            cf = round(float(np.mean(path[max(0, n - 3):n])), 3)
+            rows[k] = {"before": b, "after": a, "counterfactual": cf,
+                       "change_%": round((a - b) / (b or 1) * 100, 1), "uplift_vs_forecast_%": round((a - cf) / (cf or 1) * 100, 1),
+                       "before_series": before[k]["series"], "after_series": after[k]["series"],
+                       "counterfactual_path": path[:n]}
+        m.artifacts["impact"] = rows
+        best = max(rows.items(), key=lambda kv: abs(kv[1]["uplift_vs_forecast_%"]))
+        return dict(frm="jarvis", to="human", kind="kpi", title=f"Before/after: {best[0].replace('_', ' ')} {best[1]['uplift_vs_forecast_%']:+.0f}% vs forecast",
+                    thought=("Before = KPI level when the decision was taken. Counterfactual = what the Holt-Winters model predicted "
+                             "for the same hours had nothing changed. Uplift vs forecast isolates the mission's effect from normal "
+                             "daily/weekly seasonality and calendar effects; raw before→after change is shown for comparison."),
+                    inputs={k: f"{v['before']:,.1f} → {v['after']:,.1f} (cf {v['counterfactual']:,.1f})" for k, v in rows.items()},
+                    options=[], decision="mission complete — monitoring residual effect for 24h", confidence=0.72,
+                    artifact={"impact": {k: {kk: vv for kk, vv in v.items() if not kk.endswith("series")} for k, v in rows.items()}})
+    build.metrics = metrics
     return build
 
 
 OPS = s_simple("operations", "jarvis", "action", "Pre-stocked A-class SKUs, +30% carrier capacity",
                lambda j, m, i: f"Stock-outs at {i.get('stockouts', '?')} SKUs. ABC analysis says A-class SKUs drive ~70% of value, so "
-                               "safety stock was raised for those first and a backup carrier booked for the peak window.", "pre-stock", "stockouts")
+                               "safety stock was raised for those first and a backup carrier booked for the peak window.", "pre-stock", "stockouts", {"stockouts": 0.55, "late_deliveries_pct": 0.85, "warehouse_util_pct": 1.08})
 HR = s_simple("hr", "operations", "action", "Approved temp staff and an overtime rota",
               lambda j, m, i: f"Overtime is {i.get('overtime_hours', '?')}h/h. Peak demand needs ~25% more pickers; temp staff are cheaper "
-                              "than sustained 1.5× overtime beyond a week, so both were combined.", "12 temps + capped overtime", "overtime_hours")
+                              "than sustained 1.5× overtime beyond a week, so both were combined.", "12 temps + capped overtime", "overtime_hours", {"overtime_hours": 0.8})
 SUPPORT = s_simple("support", "marketing", "action", "Published promo FAQ macros + overflow queue",
                    lambda j, m, i: f"Ticket volume is {i.get('tickets_per_hour', '?')}/h. Promo launches historically add 'code not working' "
-                                   "and delivery-date tickets, so macros were pre-written and an overflow queue opened.", "macros live", "tickets_per_hour")
+                                   "and delivery-date tickets, so macros were pre-written and an overflow queue opened.", "macros live", "tickets_per_hour", {"tickets_per_hour": 0.78, "csat_pct": 1.04, "sla_breach_pct": 0.7})
 SECURITY = s_simple("security", "engineering", "action", "Raised bot & fraud defences on checkout",
                     lambda j, m, i: "Promo codes attract scripted redemption. Rate limits per account/IP were tightened and code reuse capped.",
-                    "rate-limit + reuse cap", "failed_logins")
+                    "rate-limit + reuse cap", "failed_logins", {"failed_logins": 0.6})
 
 PLAYBOOKS: dict[str, list] = {
-    "festive_sale": [s_detect_event, s_mkt_research, s_mkt_propose, s_sales_align, s_fin_check,
-                     s_approval(lambda m: f"Launch {m.artifacts['scheme']['code']} campaign"), s_eng_ship, SECURITY, OPS, HR, SUPPORT,
+    "festive_sale": [s_detect_event, s_mkt_research, s_mkt_propose, s_persona_panel, s_sales_align, s_fin_check,
+                     s_approval(lambda m: f"Launch {m.artifacts['scheme']['code']} campaign", effects={"orders_per_hour": 1.28, "revenue_per_hour": 1.22, "conversion_rate_pct": 1.18, "cart_abandon_pct": 0.9, "social_mentions": 1.3}), s_eng_ship, SECURITY, OPS, HR, SUPPORT,
                      s_measure(["orders_per_hour", "revenue_per_hour", "conversion_rate_pct", "tickets_per_hour"])],
     "monsoon_response": [
         s_simple("jarvis", "operations", "signal", "Rain + late deliveries spike detected",
@@ -223,9 +288,9 @@ PLAYBOOKS: dict[str, list] = {
                  "open mission", "late_deliveries_pct"),
         s_simple("operations", "support", "collab", "Re-routing to backup carrier for flooded pincodes",
                  lambda j, m, i: "Carrier A misses SLA in waterlogged zones; carrier B costs 8% more but holds 92% on-time.", "switch carrier"),
-        s_approval(lambda m: "Notify affected customers + pay carrier premium", "medium"),
+        s_approval(lambda m: "Notify affected customers + pay carrier premium", "medium", {"late_deliveries_pct": 0.65}),
         s_simple("support", "marketing", "action", "Proactive delay SMS sent; macros updated",
-                 lambda j, m, i: "Pre-emptive notices cut 'where is my order' tickets by ~30% in past incidents.", "notify", "tickets_per_hour"),
+                 lambda j, m, i: "Pre-emptive notices cut 'where is my order' tickets by ~30% in past incidents.", "notify", "tickets_per_hour", {"tickets_per_hour": 0.75, "csat_pct": 1.03}),
         s_simple("marketing", "sales", "collab", "Paused delivery-promise ads in affected cities",
                  lambda j, m, i: "Ads promising next-day delivery would create complaints; budget shifted to unaffected regions.", "pause geo"),
         s_measure(["late_deliveries_pct", "tickets_per_hour", "csat_pct"])],
@@ -233,19 +298,19 @@ PLAYBOOKS: dict[str, list] = {
         s_simple("jarvis", "engineering", "signal", "API error rate breach", lambda j, m, i: f"Error rate {i.get('api_error_rate_pct', '?')}%, "
                  "far beyond SLO; error budget burning ~6× faster than allowed.", "page on-call", "api_error_rate_pct"),
         s_simple("engineering", "jarvis", "decision", "Root cause: last deploy — rolling back",
-                 lambda j, m, i: "Errors began 4 minutes after deploy v2.14.0; the diff touches payment retries. Rollback is lower risk than hotfix.", "rollback"),
+                 lambda j, m, i: "Errors began 4 minutes after deploy v2.14.0; the diff touches payment retries. Rollback is lower risk than hotfix.", "rollback", effects={"api_error_rate_pct": 0.25, "orders_per_hour": 1.3, "cash_in_per_hour": 1.4}),
         s_approval(lambda m: "Freeze deploys for 24h + publish status page", "high"),
         s_simple("support", "success", "collab", "Status page + enterprise account outreach", lambda j, m, i: "Enterprise customers get "
-                 "direct CSM calls; others see the status banner.", "communicate", "tickets_per_hour"),
+                 "direct CSM calls; others see the status banner.", "communicate", "tickets_per_hour", {"tickets_per_hour": 0.7}),
         s_simple("engineering", "jarvis", "code", "Generated regression tasks for deploy gates", lambda j, m, i: "Hardening tasks queued "
                  "for can_deploy / error_budget_remaining so the factory benchmarks agents on this failure mode.", "factory hardening"),
         s_measure(["api_error_rate_pct", "orders_per_hour", "tickets_per_hour"])],
     "security_incident": [
         s_simple("security", "jarvis", "signal", "Credential-stuffing pattern", lambda j, m, i: f"Failed logins {i.get('failed_logins', '?')}/h "
                  "from rotating IPs with breached-password hits.", "contain", "failed_logins"),
-        s_approval(lambda m: "Force step-up MFA for suspicious logins", "high"),
+        s_approval(lambda m: "Force step-up MFA for suspicious logins", "high", {"failed_logins": 0.3}),
         s_simple("security", "support", "collab", "Lockout policy applied; macros for locked users", lambda j, m, i: "5 failed attempts → lock; "
-                 "support gets a verified-unlock macro.", "lockout"),
+                 "support gets a verified-unlock macro.", "lockout", effects={"tickets_per_hour": 0.9}),
         s_simple("legal", "security", "decision", "Breach-notification assessment", lambda j, m, i: "No confirmed account takeover → "
                  "no statutory notification under DPDP Act 2023, but log retained.", "no notification"),
         s_measure(["failed_logins", "tickets_per_hour"])],
@@ -253,9 +318,9 @@ PLAYBOOKS: dict[str, list] = {
         s_simple("marketing", "jarvis", "signal", "Negative press detected", lambda j, m, i: "News sentiment turned negative; social mentions "
                  "spiking with negative tone.", "respond", "social_mentions"),
         s_simple("legal", "marketing", "collab", "Approved holding statement", lambda j, m, i: "Statement avoids admitting liability.", "statement"),
-        s_approval(lambda m: "Publish CEO statement + pause brand ads 48h", "high"),
+        s_approval(lambda m: "Publish CEO statement + pause brand ads 48h", "high", {"churn_risk_accounts": 0.75, "attrition_signals": 0.8}),
         s_simple("success", "sales", "collab", "Save-plays for at-risk accounts", lambda j, m, i: f"Churn-risk accounts at {i.get('churn_risk_accounts', '?')}.",
-                 "CSM outreach", "churn_risk_accounts"),
+                 "CSM outreach", "churn_risk_accounts", {"churn_risk_accounts": 0.8}),
         s_simple("hr", "jarvis", "action", "Internal comms + stay-interviews", lambda j, m, i: "Attrition signals rise after bad press; managers briefed.",
                  "brief managers", "attrition_signals"),
         s_measure(["social_mentions", "churn_risk_accounts", "orders_per_hour"])],
@@ -263,9 +328,9 @@ PLAYBOOKS: dict[str, list] = {
         s_simple("calendar", "finance", "signal", "Quarter/statutory close approaching", lambda j, m, i: "Books close in 7 days; GST filing due.",
                  "open mission", "overdue_invoices"),
         s_simple("finance", "sales", "collab", "Chasing 60+ day receivables", lambda j, m, i: f"{i.get('overdue_invoices', '?')} overdue invoices; "
-                 "late-fee policy applies after grace period.", "reminders"),
+                 "late-fee policy applies after grace period.", "reminders", effects={"overdue_invoices": 0.75, "cash_in_per_hour": 1.2}),
         s_simple("legal", "procurement", "collab", "Renewing contracts expiring this quarter", lambda j, m, i: "Notice windows close before quarter end.", "renew"),
-        s_simple("hr", "finance", "action", "Overtime cap for finance team", lambda j, m, i: "Close crunch raises overtime; capped at 10h/week.", "cap", "overtime_hours"),
+        s_simple("hr", "finance", "action", "Overtime cap for finance team", lambda j, m, i: "Close crunch raises overtime; capped at 10h/week.", "cap", "overtime_hours", {"overtime_hours": 0.8}),
         s_measure(["overdue_invoices", "cash_in_per_hour", "overtime_hours"])],
 }
 
@@ -307,7 +372,7 @@ class Orchestra:
         for ev in bizcal.upcoming(horizon_days=21):
             k = f"{ev['key']}:{ev['start']}"
             busy = any(x.template == "festive_sale" for x in self.running())
-            if not busy and ev["phase"] in ("live", "prep") and ev["category"] in ("retail", "festival") and k not in self.started_events:
+            if not busy and ev["phase"] in ("live", "prep") and ev["category"] in ("retail", "festival", "sport") and k not in self.started_events:
                 self.started_events.add(k)
                 self.start("festive_sale", f"calendar:{ev['name']}", {"event": ev})
                 break
@@ -332,6 +397,9 @@ class Orchestra:
                 m.status = "waiting"
                 return
             approved = bool(item and item["status"] == "approved")
+            gate_step = PLAYBOOKS[m.template][m.step - 1]
+            if approved and getattr(gate_step, "on_approve", None):
+                j.intervene(gate_step.on_approve, label=f"{m.title}: approved action")
             self._emit(m, dict(frm="human", to="jarvis", kind="decision", title="Approved" if approved else "Rejected",
                                thought=f"Decision by {item.get('actor', 'operator') if item else 'operator'}. {item.get('note', '') if item else ''}",
                                inputs={}, options=[], decision="proceed" if approved else "stop mission", confidence=None, artifact=None))
@@ -349,6 +417,8 @@ class Orchestra:
         except Exception as exc:  # noqa: BLE001
             msg = dict(frm="jarvis", to="human", kind="error", title="Step failed", thought=str(exc)[:200], inputs={}, options=[],
                        decision="skip", confidence=None, artifact=None)
+        if getattr(steps[m.step], "effects", None):
+            j.intervene(steps[m.step].effects, label=f"{m.title}: {msg['title']}")
         m.step += 1
         self._emit(m, msg)
         if m.step >= len(steps) and not m.waiting_on:
@@ -371,7 +441,13 @@ class Orchestra:
 
     def mission(self, mid: str) -> dict | None:
         m = next((x for x in self.missions if x.id == mid), None)
-        return {**m.summary(), "messages": m.messages} if m else None
+        return {**m.summary(), "messages": m.messages, "impact": m.artifacts.get("impact"),
+                "before": m.artifacts.get("before")} if m else None
+
+    def by_approval(self, approval_id: str) -> dict | None:
+        item = hitl.QUEUE.get(approval_id) or {}
+        mid = item.get("mission")
+        return self.mission(mid) if mid else None
 
 
 _ORCH: Orchestra | None = None
