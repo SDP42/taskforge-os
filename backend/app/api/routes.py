@@ -306,6 +306,14 @@ def sim_autopilot(req: AutopilotReq):
     return {"approve_after": req.approve_after}
 
 
+@router.get("/sim/by-approval/{approval_id}")
+def sim_by_approval(approval_id: str):
+    m = orchestra.get().by_approval(approval_id)
+    if not m:
+        raise HTTPException(404)
+    return m
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
