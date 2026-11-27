@@ -24,3 +24,6 @@ backend/data/audit.log
 backend/data/difficulty_weights.json
 frontend/*.tsbuildinfo
 .work/
+backend/imported/
+backend/seed_codebases/tinybill/
+backend/data/imported_repos.json

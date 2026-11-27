@@ -36,6 +36,9 @@ async def _simulation():
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
+    with contextlib.suppress(Exception):
+        from app.factory.repos import restore
+        restore()
     tasks = [asyncio.create_task(_autopilot()), asyncio.create_task(_simulation())]
     yield
     for t in tasks:
