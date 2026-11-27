@@ -20,3 +20,5 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+backend/data/audit.log
+backend/data/difficulty_weights.json
