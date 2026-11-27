@@ -52,7 +52,9 @@ class Mission:
         return {"id": self.id, "template": self.template, "title": self.title, "trigger": self.trigger,
                 "status": self.status, "step": self.step, "total": len(PLAYBOOKS[self.template]),
                 "artifacts": {k: v for k, v in self.artifacts.items() if k not in ("before", "impact")},
-                "has_impact": "impact" in self.artifacts, "waiting_on": self.waiting_on, "started": self.started,
+                "has_impact": "impact" in self.artifacts, "risk": self.ctx.get("risk"),
+                "plain": {k: v.format(event=self.ctx.get("event", {}).get("name", "")) for k, v in PLAIN.get(self.template, {}).items()},
+                "waiting_on": self.waiting_on, "started": self.started,
                 "participants": sorted({m["from"] for m in self.messages} | {m["to"] for m in self.messages})}
 
 
@@ -176,22 +178,53 @@ def s_fin_check(j, m):
                 options=[], decision="within policy" if ok else "needs CFO override", confidence=0.88, artifact={"blended_margin_%": round(blended, 1)})
 
 
-def s_approval(title_fn, risk="high", effects=None):
+RISK_BASE = {"low": 0.2, "medium": 0.5, "high": 0.8}
+
+
+def risk_score(risk: str, confidence: float, effects: dict | None, customer_facing: bool) -> dict:
+    """Transparent autonomy policy: 0 (safe) … 1 (dangerous)."""
+    magnitude = max((abs(v - 1) for v in (effects or {}).values()), default=0.0)
+    parts = {"risk_class": round(RISK_BASE[risk] * 0.5, 3), "uncertainty": round((1 - confidence) * 0.25, 3),
+             "blast_radius": round(min(magnitude, 1.0) * 0.15, 3), "customer_facing": 0.1 if customer_facing else 0.0}
+    score = round(sum(parts.values()), 3)
+    mode = "auto" if score < 0.35 else "escalate-on-timeout" if score < 0.55 else "human-required"
+    return {"score": score, "mode": mode, "parts": parts}
+
+
+def s_approval(title_fn, risk="high", effects=None, customer_facing=True):
     def build(j, m):
         title = title_fn(m)
+        confidence = float(np.mean([x["confidence"] for x in m.messages if x.get("confidence")] or [0.75]))
+        rs = risk_score(risk, confidence, effects, customer_facing)
+        m.ctx["risk"] = rs
         item = {"id": f"mission-{m.id}-{m.step}", "metric": "mission", "department": "jarvis", "title": title,
-                "confidence": 0.8, "impact": 0.8, "priority": 0.9, "risk": risk, "automation": "approval",
-                "evidence": [f"Mission: {m.title}", *[f"{k}: {v}" for k, v in list(m.artifacts.items())[:2]]], "mission": m.id}
-        hitl.enqueue(item)
+                "confidence": round(confidence, 2), "impact": 0.8, "priority": 0.9, "risk": risk, "automation": "approval",
+                "risk_score": rs, "evidence": [f"Mission: {m.title}", f"risk score {rs['score']} → {rs['mode']}",
+                                               *[f"{k}: {v}" for k, v in list(m.artifacts.items())[:2] if k != "before"]], "mission": m.id}
+        if rs["mode"] == "auto":
+            item["status"] = "approved"
+            hitl.QUEUE[item["id"]] = {**item, "actor": "policy(auto)", "note": f"risk {rs['score']} < 0.35"}
+            hitl.audit("auto-approved", id=item["id"], score=rs["score"])
+        else:
+            hitl.enqueue(item)
         m.waiting_on = item["id"]
         last = PLAYBOOKS[m.template][-1]
         metrics = getattr(last, "metrics", None)
         if metrics:
             m.artifacts["before"] = snapshot(j, metrics)
-        return dict(frm="jarvis", to="human", kind="approval", title=f"Awaiting approval: {title}",
-                    thought=("This action commits budget or changes customer-facing behaviour, so policy requires a human decision. "
-                             "Everything upstream (research, proposal, margin check) is attached as evidence."),
-                    inputs={}, options=[], decision="paused for human-in-the-loop", confidence=None, artifact={"approval_id": item["id"]})
+        explain = {"auto": "Low risk and high confidence — policy lets JARVIS execute this on its own (fully logged).",
+                   "escalate-on-timeout": "Medium risk — a human is asked first; if nobody responds within the window, JARVIS proceeds and records who/why.",
+                   "human-required": "High risk (money, customers or people at stake) — this will NOT proceed without an explicit human decision."}[rs["mode"]]
+        return dict(frm="jarvis", to="human", kind="approval",
+                    title=("Auto-approved by policy: " if rs["mode"] == "auto" else "Awaiting approval: ") + title,
+                    thought=(f"Risk score {rs['score']} = risk class {rs['parts']['risk_class']} + uncertainty {rs['parts']['uncertainty']} "
+                             f"+ blast radius {rs['parts']['blast_radius']} + customer-facing {rs['parts']['customer_facing']}. {explain} "
+                             "Everything upstream (research, proposal, checks) is attached as evidence."),
+                    inputs={k: v for k, v in rs["parts"].items()}, options=[
+                        {"option": "auto (score < 0.35)", "selected": rs["mode"] == "auto"},
+                        {"option": "escalate-on-timeout (0.35–0.55)", "selected": rs["mode"] == "escalate-on-timeout"},
+                        {"option": "human-required (≥ 0.55)", "selected": rs["mode"] == "human-required"}],
+                    decision=rs["mode"], confidence=round(confidence, 2), artifact={"approval_id": item["id"], "risk": rs})
     build.on_approve = effects
     return build
 
@@ -355,6 +388,25 @@ PLAYBOOKS: dict[str, list] = {
         s_measure(["energy_kwh", "overtime_hours", "attrition_signals"])],
 }
 
+PLAIN = {
+    "festive_sale": {"what": "A big shopping day ({event}) is here or coming soon.",
+                     "why": "Many more people will shop. If we're not ready, the website slows down, products sell out and customers wait longer for help.",
+                     "how": "Marketing studies the mood and suggests a discount, a customer panel tests it, Finance makes sure we still make money, "
+                            "you approve it, Engineering writes and tests the promo-code feature, and Operations, HR and Support get ready for the rush."},
+    "monsoon_response": {"what": "Heavy rain is delaying deliveries.", "why": "Late parcels mean angry customers and more support calls.",
+                         "how": "Operations switches to a more reliable courier, Support warns customers early, Marketing pauses ads that promise fast delivery."},
+    "outage_response": {"what": "Our cloud servers are failing.", "why": "Customers can't pay or place orders while errors are high.",
+                        "how": "Engineering finds the faulty release and rolls it back, Support tells customers, deployments are paused until things are stable."},
+    "security_incident": {"what": "Attackers are trying stolen passwords on customer accounts.", "why": "If one works, a customer's account and data are at risk.",
+                          "how": "Security adds extra login checks, locks suspicious accounts, Legal checks if we must notify anyone."},
+    "pr_crisis": {"what": "Negative news about the company is spreading.", "why": "It can make customers leave and staff worried.",
+                  "how": "Legal approves a statement, the CEO responds, Customer Success calls key clients, HR briefs managers."},
+    "quarter_close": {"what": "The financial quarter is ending and tax filings are due.", "why": "Late filings mean penalties; unpaid invoices hurt cash.",
+                      "how": "Finance chases unpaid invoices, Legal renews contracts, HR keeps overtime under control."},
+    "air_quality": {"what": "The air outside is unhealthy today.", "why": "Poor air harms health and productivity, especially for sensitive people.",
+                    "how": "HR offers work-from-home, Facilities switches the air-conditioning to recirculate and checks filters."},
+}
+
 TEMPLATE_TITLES = {"air_quality": "Air-quality health advisory", "festive_sale": "{event} campaign", "monsoon_response": "Monsoon disruption response",
                    "outage_response": "Cloud outage response", "security_incident": "Credential-stuffing containment",
                    "pr_crisis": "Reputation crisis response", "quarter_close": "Statutory close"}
@@ -368,7 +420,7 @@ class Orchestra:
         self.feed: deque = deque(maxlen=200)
         self.agent_status: dict[str, dict] = {a: {"state": "idle", "doing": "", "at": 0} for a in AGENTS}
         self.started_events: set[str] = set()
-        self.autopilot_approve_after = 8   # demo mode: auto-approve after N ticks if no human acts (None = never)
+        self.autopilot_approve_after = 20   # demo mode: auto-approve after N ticks if no human acts (None = never)
         self._lock = threading.Lock()
         self.ticks = 0
 
@@ -416,8 +468,13 @@ class Orchestra:
         if m.waiting_on:
             item = hitl.QUEUE.get(m.waiting_on)
             m.wait_ticks += 1
-            if item and item["status"] == "pending" and self.autopilot_approve_after and m.wait_ticks >= self.autopilot_approve_after:
-                hitl.decide(m.waiting_on, True, actor="autopilot(demo)", note="auto-approved after timeout in demo mode")
+            mode = m.ctx.get("risk", {}).get("mode", "human-required")
+            limit = self.autopilot_approve_after
+            if mode == "human-required" and limit:
+                limit = limit * 3   # demo only: high risk waits 3× longer before the demo autopilot steps in
+            if item and item["status"] == "pending" and limit and m.wait_ticks >= limit:
+                hitl.decide(m.waiting_on, True, actor="escalation-timeout" if mode != "human-required" else "autopilot(demo)",
+                            note=f"no human response in {m.wait_ticks} ticks · risk mode {mode}")
                 item = hitl.QUEUE.get(m.waiting_on)
             if item and item["status"] == "pending":
                 m.status = "waiting"
