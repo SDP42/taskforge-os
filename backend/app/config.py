@@ -1,0 +1,51 @@
+"""Central configuration and department registry."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+SEED_DIR = BACKEND_DIR / "seed_codebases"
+DATA_DIR = BACKEND_DIR / "data"
+TASKS_DIR = DATA_DIR / "tasks"
+RUNS_DIR = DATA_DIR / "runs"
+for _d in (DATA_DIR, TASKS_DIR, RUNS_DIR):
+    _d.mkdir(parents=True, exist_ok=True)
+
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+NEWSAPI_KEY = os.getenv("NEWSAPI_KEY", "")
+OFFLINE = os.getenv("TASKFORGE_OFFLINE", "0") == "1"
+COMPANY_LAT = float(os.getenv("COMPANY_LAT", "19.076"))
+COMPANY_LON = float(os.getenv("COMPANY_LON", "72.8777"))
+COMPANY_CITY = os.getenv("COMPANY_CITY", "Mumbai")
+
+
+@dataclass(frozen=True)
+class Department:
+    key: str
+    name: str
+    pid: int
+    package: str
+    codebase: str
+    color: str
+    icon: str
+    tagline: str
+
+    @property
+    def root(self) -> Path:
+        return SEED_DIR / self.key
+
+
+DEPARTMENTS: dict[str, Department] = {
+    d.key: d
+    for d in [
+        Department("sales", "Sales", 101, "storefront", "storefront", "#22d3ee", "cart", "Cart, pricing, loyalty"),
+        Department("marketing", "Marketing", 102, "campaigns", "campaigns", "#f472b6", "megaphone", "Funnels, A/B tests, UTM"),
+        Department("hr", "Human Resources", 103, "people", "people", "#a78bfa", "users", "Payroll, leave, hiring"),
+        Department("finance", "Finance", 104, "ledger", "ledger", "#34d399", "coins", "Invoices, FX, budgets"),
+        Department("operations", "Operations", 105, "warehouse", "warehouse", "#fbbf24", "package", "Inventory, logistics"),
+        Department("support", "Customer Support", 106, "helpdesk", "helpdesk", "#fb7185", "headset", "SLA, routing, NPS"),
+    ]
+}
