@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
 import { Panel } from "../ui";
+import { Listener, listen, micLevel, speak, stopSpeaking, voices } from "../../voice/voice";
 import DecisionCard from "../DecisionCard";
 
 type Msg = { who: "u" | "j"; text: string };
@@ -15,28 +16,33 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
   useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
-  const [listening, setListening] = useState(false);
+  const [mode, setMode] = useState<"off" | "talk" | "wake">("off");
+  const [interim, setInterim] = useState("");
+  const [levels, setLevels] = useState<number[]>(Array(24).fill(0));
+  const [speaking, setSpeaking] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(true);
-  const recRef = useRef<any>(null);
-  const listen = () => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { setMsgs((m) => [...m, { who: "j", text: "Voice input needs Chrome or Edge (Web Speech API)." }]); return; }
-    if (listening) { recRef.current?.stop(); return; }
-    const rec = new SR(); rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
-    rec.onresult = (e: any) => { const t = Array.from(e.results).map((r: any) => r[0].transcript).join(""); setQ(t); if (e.results[e.results.length - 1].isFinal) ask(t); };
-    rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
-    recRef.current = rec; setListening(true); rec.start();
+  const [voiceName, setVoiceName] = useState<string | null>(() => { try { return localStorage.getItem("tf-voice"); } catch { return null; } });
+  const [voiceList, setVoiceList] = useState<SpeechSynthesisVoice[]>([]);
+  const recRef = useRef<Listener | null>(null); const micStop = useRef<null | (() => void)>(null);
+  useEffect(() => { const l = () => setVoiceList(voices()); l(); const t = setTimeout(l, 800); return () => clearTimeout(t); }, []);
+  const speakOut = (text: string) => speak(text, { voice: voiceName, onStart: () => setSpeaking(true), onEnd: () => setSpeaking(false) });
+  const startVoice = async (m: "talk" | "wake") => {
+    stopVoice();
+    const r = listen({ wake: m === "wake", onInterim: setInterim, onFinal: (t) => { setInterim(""); if (t) ask(t); },
+      onSpeechStart: () => { stopSpeaking(); setSpeaking(false); }, onEnd: () => setMode("off") });
+    if (!r) { setMsgs((x) => [...x, { who: "j", text: "Voice input needs Chrome or Edge and microphone permission." }]); return; }
+    recRef.current = r; setMode(m);
+    try { micStop.current = await micLevel(setLevels); } catch { /* level meter optional */ }
   };
-  const speak = (text: string) => {
-    try { const u = new SpeechSynthesisUtterance(text.replace(/[•⚡🛂⚠✓✗]/g, "")); u.rate = 1.05; u.pitch = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* optional */ }
-  };
+  const stopVoice = () => { recRef.current?.stop(); recRef.current = null; micStop.current?.(); micStop.current = null; setMode("off"); setInterim(""); setLevels(Array(24).fill(0)); };
+  useEffect(() => () => stopVoice(), []);
   const ask = async (text: string) => {
     if (!text.trim()) return;
     setMsgs((m) => [...m, { who: "u", text }]); setQ(""); setThinking(true);
     const r = await post("/jarvis/command", { text });
     setThinking(false);
     setMsgs((m) => [...m, { who: "j", text: r.text }]);
-    if (autoSpeak) speak(r.text);
+    if (autoSpeak) speakOut(r.text);
     if (r.open_app) open(r.open_app);
   };
   const decide = async (id: string, approve: boolean) => {
@@ -49,7 +55,17 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
   return (
     <div className="grid2" style={{ height: "100%", gridTemplateColumns: "1fr 1fr" }}>
       <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <div className={`orb ${thinking ? "think" : ""}`} />
+        <div className={`orb ${thinking ? "think" : ""} ${speaking ? "talking" : ""} ${mode !== "off" ? "hearing" : ""}`} />
+        <div className="voicebar">
+          <button className={`vbtn ${mode === "talk" ? "on" : ""}`} onClick={() => (mode === "talk" ? stopVoice() : startVoice("talk"))} title="Continuous conversation">🎙 {mode === "talk" ? "Listening… (click to stop)" : "Talk"}</button>
+          <button className={`vbtn ${mode === "wake" ? "on" : ""}`} onClick={() => (mode === "wake" ? stopVoice() : startVoice("wake"))} title="Only responds when you say 'Jarvis'">✦ {mode === "wake" ? "Say “Jarvis, …”" : "Wake word"}</button>
+          <button className={`vbtn ${autoSpeak ? "on" : ""}`} onClick={() => { setAutoSpeak(!autoSpeak); stopSpeaking(); }}>{autoSpeak ? "🔊 Voice on" : "🔇 Voice off"}</button>
+          <select className="vsel" value={voiceName ?? ""} onChange={(e) => { setVoiceName(e.target.value || null); try { localStorage.setItem("tf-voice", e.target.value); } catch { /* */ } speak("Voice updated. Ready when you are.", { voice: e.target.value }); }}>
+            <option value="">Auto (best natural voice)</option>
+            {voiceList.map((v) => <option key={v.name} value={v.name}>{v.name.replace("Microsoft ", "").replace(" Online (Natural)", " · neural")} ({v.lang})</option>)}
+          </select>
+        </div>
+        {mode !== "off" && <div className="vwave">{levels.map((l, i) => <i key={i} style={{ height: `${4 + l * 34}px` }} />)}<span className="vinterim">{interim || (mode === "wake" ? "waiting for “Jarvis”…" : "listening…")}</span></div>}
         <div className="mono small dim" style={{ textAlign: "center", marginBottom: 8 }}>
           cycle {st?.cycles ?? "…"} · detector z&gt;{st?.params?.threshold} · weather {st?.external?.weather_source ?? "…"} · news {st?.external?.news_source ?? "…"}
         </div>
@@ -60,9 +76,7 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
         </div>
         <form onSubmit={(e) => { e.preventDefault(); ask(q); }} style={{ display: "flex", gap: 6, marginTop: 8 }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask JARVIS — status, anomalies, forecast sales, what should we do…" style={{ flex: 1 }} />
-          <button type="button" className={`mic ${listening ? "on" : ""}`} onClick={listen} title="Speak to JARVIS">{listening ? <span className="wave"><i /><i /><i /><i /></span> : "🎙"}</button>
           <button className="btn pri">Send</button>
-          <button type="button" className="btn" onClick={() => setAutoSpeak(!autoSpeak)} title="JARVIS speaks replies">{autoSpeak ? "🔊" : "🔇"}</button>
         </form>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
           {["status", "any anomalies?", "what should we do?", "forecast support", "news", "weather"].map((s) => <button key={s} className="btn" onClick={() => ask(s)}>{s}</button>)}

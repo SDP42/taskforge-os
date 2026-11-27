@@ -542,3 +542,13 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 @media (prefers-reduced-motion: reduce) { .win, .win.overview { transition: none; animation: none; } .wallpaper3d { display: none; } }
 .ov-name { position: absolute; z-index: 9000; display: flex; gap: 8px; justify-content: center; align-items: center; font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); text-shadow: 0 2px 10px rgba(0,0,0,.7); pointer-events: none; }
 .ov-hint { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 9000; padding: 6px 14px; border-radius: 999px; background: rgba(5,10,20,.8); border: 1px solid rgba(34,225,255,.35); color: #a9b8d0; font-size: 12px; }
+/* ================= JARVIS voice ================= */
+.voicebar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 8px; }
+.vbtn { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(34,225,255,.06); color: var(--ink); font-size: 12px; cursor: pointer; }
+.vbtn.on { background: rgba(34,225,255,.2); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(34,225,255,.3); }
+.vsel { max-width: 210px; font-size: 11px; }
+.vwave { display: flex; align-items: flex-end; gap: 3px; height: 42px; padding: 4px 10px; margin-bottom: 8px; border-radius: 12px; background: rgba(34,225,255,.05); border: 1px solid var(--line); }
+.vwave i { width: 4px; border-radius: 2px; background: linear-gradient(180deg, #22e1ff, #8b7cff); transition: height .08s; }
+.vinterim { margin-left: 10px; align-self: center; font-size: 12px; color: var(--ink2); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.orb.talking { animation-duration: .5s; box-shadow: 0 0 50px #22e1ff, 0 0 120px rgba(139,124,255,.6); }
+.orb.hearing::before, .orb.hearing::after { border-color: #ff5fa2; }
