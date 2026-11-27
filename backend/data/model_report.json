@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-11-27 12:23",
+  "detector": {
+    "grid": [
+      {
+        "threshold": 3.0,
+        "period": 24,
+        "train_f1": 0.68
+      },
+      {
+        "threshold": 3.0,
+        "period": 168,
+        "train_f1": 0.506
+      },
+      {
+        "threshold": 3.5,
+        "period": 24,
+        "train_f1": 0.721
+      },
+      {
+        "threshold": 3.5,
+        "period": 168,
+        "train_f1": 0.604
+      },
+      {
+        "threshold": 4.0,
+        "period": 24,
+        "train_f1": 0.725
+      },
+      {
+        "threshold": 4.0,
+        "period": 168,
+        "train_f1": 0.689
+      },
+      {
+        "threshold": 5.0,
+        "period": 24,
+        "train_f1": 0.694
+      },
+      {
+        "threshold": 5.0,
+        "period": 168,
+        "train_f1": 0.762
+      },
+      {
+        "threshold": 6.0,
+        "period": 24,
+        "train_f1": 0.607
+      },
+      {
+        "threshold": 6.0,
+        "period": 168,
+        "train_f1": 0.761
+      }
+    ],
+    "best": {
+      "threshold": 5.0,
+      "period": 168,
+      "train_f1": 0.762
+    },
+    "holdout": {
+      "precision": 0.779,
+      "recall": 0.829,
+      "f1": 0.757
+    },
+    "isolation_forest_holdout": {
+      "precision": 0.867,
+      "recall": 0.182,
+      "f1": 0.301
+    }
+  },
+  "forecast": {
+    "mean_mape": {
+      "seasonal_naive": 11.32,
+      "holt_winters": 10.71,
+      "gbm_lags": 12.57
+    },
+    "wins": {
+      "seasonal_naive": 8,
+      "holt_winters": 15,
+      "gbm_lags": 19
+    },
+    "series_evaluated": 42
+  },
+  "elapsed_s": 42.6
+}
