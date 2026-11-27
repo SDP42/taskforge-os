@@ -1,0 +1,41 @@
+"""Command-line entry: python -m app.cli generate|evaluate|repeatability."""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+from app.config import RUNS_DIR
+from app.factory import diversity, store
+from app.factory.pipeline import generate
+from app.factory.solvers import evaluate
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="taskforge")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    g = sub.add_parser("generate"); g.add_argument("--seed", type=int, default=42); g.add_argument("--limit", type=int, default=60)
+    e = sub.add_parser("evaluate"); e.add_argument("--solver", default="oracle")
+    r = sub.add_parser("repeatability"); r.add_argument("--seed", type=int, default=42); r.add_argument("--limit", type=int, default=60)
+    a = p.parse_args()
+    if a.cmd == "generate":
+        out = generate(a.seed, a.limit)
+        store.save_batch(out["tasks"], {**out["manifest"], "diversity": {k: v for k, v in diversity.report(out["tasks"]).items() if k not in ("clusters", "projection")}})
+        print(json.dumps(store.manifest(), indent=2))
+    elif a.cmd == "evaluate":
+        tasks = store.load_all()
+        with ThreadPoolExecutor(8) as ex:
+            results = list(ex.map(lambda t: evaluate(t, a.solver), tasks))
+        solved = sum(r["solved"] for r in results)
+        run = {"solver": a.solver, "at": time.time(), "solved": solved, "total": len(results), "results": results}
+        (RUNS_DIR / f"{a.solver}-{int(time.time())}.json").write_text(json.dumps(run, indent=2))
+        print(f"{a.solver}: {solved}/{len(results)} solved ({solved / max(len(results), 1):.0%})")
+    else:
+        h1 = generate(a.seed, a.limit, log=lambda _: None)["manifest"]["batch_hash"]
+        h2 = generate(a.seed, a.limit, log=lambda _: None)["manifest"]["batch_hash"]
+        print(json.dumps({"run1": h1, "run2": h2, "identical": h1 == h2}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
