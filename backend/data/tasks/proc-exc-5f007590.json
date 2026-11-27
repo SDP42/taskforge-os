@@ -1,0 +1,79 @@
+{
+  "codebase": "sourcing",
+  "content_hash": "5f007590a75589aa769b0b372671f1b4820c83d0cb0b24620fab80136d967fa8",
+  "department": "procurement",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.334
+  },
+  "id": "proc-exc-5f007590",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`three_way_match` behaves as documented: PO, receipt and invoice quantities agree within `tolerance` units.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**[PROCUREMENT-195]** \u00b7 reported by Procurement team \u00b7 component `sourcing`\n\nThe `three_way_match` function in `sourcing/vendors.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n```\n\n**Documented behaviour**\n> PO, receipt and invoice quantities agree within `tolerance` units.\n\n**Acceptance criteria**\n- [ ] `three_way_match` behaves as documented: PO, receipt and invoice quantities agree within `tolerance` units.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `sourcing/vendors.py::vendor_score`\n- `sourcing/vendors.py::approver_for`",
+    "related": [
+      {
+        "module": "sourcing/vendors.py",
+        "name": "vendor_score",
+        "score": 0.0186
+      },
+      {
+        "module": "sourcing/vendors.py",
+        "name": "approver_for",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Procurement team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic"
+  ],
+  "solution_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n"
+  },
+  "solution_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -30,4 +30,4 @@\n \n def three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n     \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n-    raise NotImplementedError(\"three_way_match is not implemented yet\")\n+    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n",
+  "starter_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    raise NotImplementedError(\"three_way_match is not implemented yet\")\n"
+  },
+  "starter_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -30,4 +30,4 @@\n \n def three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n     \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n-    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n+    raise NotImplementedError(\"three_way_match is not implemented yet\")\n",
+  "target_files": [
+    "sourcing/vendors.py"
+  ],
+  "target_symbol": "three_way_match",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_vendors.py::test_three_way_match"
+    ],
+    "pass_to_pass": [
+      "tests/test_vendors.py::test_approver_for",
+      "tests/test_vendors.py::test_best_vendor",
+      "tests/test_vendors.py::test_vendor_score"
+    ]
+  },
+  "title": "Implement `three_way_match` in `sourcing/vendors.py`",
+  "validation": {
+    "duration_ms": 1389,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_vendors.py::test_three_way_match": "NotImplementedError: three_way_match is not implemented yet"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "c7315c71cf84d6d642b0664ac0d38c57cec9b2c8ec7c310a0522b61f371dc6e1",
+  "department": "support",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 6,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 7,
+      "subtlety": 0.1
+    },
+    "score": 0.577
+  },
+  "id": "supp-exc-c7315c71",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`nps` behaves as documented: Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Customer Support roadmap \u00b7 owner Omar (CX)\n\nThe `nps` function in `helpdesk/feedback.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef nps(scores: list[int]) -> int:\n```\n\n**Documented behaviour**\n> Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\n\n**Acceptance criteria**\n- [ ] `nps` behaves as documented: Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `helpdesk/feedback.py::csat`\n- `helpdesk/tickets.py::route`",
+    "related": [
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "csat",
+        "score": 0.0029
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "route",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Omar (CX)",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration"
+  ],
+  "solution_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "solution_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -4,7 +4,11 @@\n \n def nps(scores: list[int]) -> int:\n     \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n-    raise NotImplementedError(\"nps is not implemented yet\")\n+    if not scores:\n+        return 0\n+    promoters = sum(1 for s in scores if s >= 9)\n+    detractors = sum(1 for s in scores if s <= 6)\n+    return round((promoters - detractors) / len(scores) * 100)\n \n \n def csat(ratings: list[int]) -> float:\n",
+  "starter_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    raise NotImplementedError(\"nps is not implemented yet\")\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "starter_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -4,11 +4,7 @@\n \n def nps(scores: list[int]) -> int:\n     \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n-    if not scores:\n-        return 0\n-    promoters = sum(1 for s in scores if s >= 9)\n-    detractors = sum(1 for s in scores if s <= 6)\n-    return round((promoters - detractors) / len(scores) * 100)\n+    raise NotImplementedError(\"nps is not implemented yet\")\n \n \n def csat(ratings: list[int]) -> float:\n",
+  "target_files": [
+    "helpdesk/feedback.py"
+  ],
+  "target_symbol": "nps",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_feedback.py::test_nps"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Implement `nps` in `helpdesk/feedback.py`",
+  "validation": {
+    "duration_ms": 1400,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_feedback.py::test_nps": "NotImplementedError: nps is not implemented yet"
+    }
+  }
+}

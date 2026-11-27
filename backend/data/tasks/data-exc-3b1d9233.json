@@ -1,0 +1,84 @@
+{
+  "codebase": "analytics",
+  "content_hash": "3b1d923363e8f3dd083cb4d3e95aeedb9d9fbab58ebc9de512d8b42c3d8346d2",
+  "department": "data",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 4,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 5,
+      "subtlety": 0.1
+    },
+    "score": 0.453
+  },
+  "id": "data-exc-3b1d9233",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`moving_average` behaves as documented: Simple moving average (2 decimals) for each full window.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Data & Analytics roadmap \u00b7 owner Data & Analytics team\n\nThe `moving_average` function in `analytics/stats.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef moving_average(values: list[float], window: int) -> list[float]:\n```\n\n**Documented behaviour**\n> Simple moving average (2 decimals) for each full window.\n\n**Acceptance criteria**\n- [ ] `moving_average` behaves as documented: Simple moving average (2 decimals) for each full window.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `analytics/stats.py::zscore_outliers`\n- `analytics/stats.py::pct_change`",
+    "related": [
+      {
+        "module": "analytics/stats.py",
+        "name": "zscore_outliers",
+        "score": 0.0074
+      },
+      {
+        "module": "analytics/stats.py",
+        "name": "pct_change",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Data & Analytics team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "validation"
+  ],
+  "solution_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+  },
+  "solution_patch": "--- a/analytics/stats.py\n+++ b/analytics/stats.py\n@@ -6,7 +6,9 @@\n \n def moving_average(values: list[float], window: int) -> list[float]:\n     \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n-    raise NotImplementedError(\"moving_average is not implemented yet\")\n+    if window <= 0:\n+        raise ValueError(\"window must be positive\")\n+    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n \n \n def percentile(values: list[float], p: float) -> float:\n",
+  "starter_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    raise NotImplementedError(\"moving_average is not implemented yet\")\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+  },
+  "starter_patch": "--- a/analytics/stats.py\n+++ b/analytics/stats.py\n@@ -6,9 +6,7 @@\n \n def moving_average(values: list[float], window: int) -> list[float]:\n     \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n-    if window <= 0:\n-        raise ValueError(\"window must be positive\")\n-    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n+    raise NotImplementedError(\"moving_average is not implemented yet\")\n \n \n def percentile(values: list[float], p: float) -> float:\n",
+  "target_files": [
+    "analytics/stats.py"
+  ],
+  "target_symbol": "moving_average",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_stats.py::test_moving_average"
+    ],
+    "pass_to_pass": [
+      "tests/test_stats.py::test_pct_change",
+      "tests/test_stats.py::test_percentile",
+      "tests/test_stats.py::test_zscore_outliers"
+    ]
+  },
+  "title": "Implement `moving_average` in `analytics/stats.py`",
+  "validation": {
+    "duration_ms": 1360,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_stats.py::test_moving_average": "NotImplementedError: moving_average is not implemented yet"
+    }
+  }
+}

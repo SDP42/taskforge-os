@@ -1,0 +1,86 @@
+{
+  "codebase": "campaigns",
+  "content_hash": "3cf176ed8d75841e773aeed16ad00f36beff568681663a578ae50a2abffd9b8e",
+  "department": "marketing",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 8,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 9,
+      "subtlety": 0.1
+    },
+    "score": 0.493
+  },
+  "id": "mark-exc-3cf176ed",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`build_utm_url` behaves as documented: Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 Marketing \u00b7 requested by Leo (Performance Mktg)\n\nThe `build_utm_url` function in `campaigns/audience.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef build_utm_url(base: str, source: str, medium: str, campaign: str) -> str:\n```\n\n**Documented behaviour**\n> Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.\n\n**Acceptance criteria**\n- [ ] `build_utm_url` behaves as documented: Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `campaigns/audience.py::top_channels`\n- `campaigns/metrics.py::conversion_rate`",
+    "related": [
+      {
+        "module": "campaigns/audience.py",
+        "name": "top_channels",
+        "score": 0.0044
+      },
+      {
+        "module": "campaigns/metrics.py",
+        "name": "conversion_rate",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Leo (Performance Mktg)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "string-processing"
+  ],
+  "solution_files": {
+    "campaigns/audience.py": "\"\"\"Audience segmentation and link tooling.\"\"\"\nfrom __future__ import annotations\n\nfrom urllib.parse import urlencode\n\n\ndef segment(age: int, sessions_last_30d: int) -> str:\n    \"\"\"Bucket a user: 'champion' (>= 20 sessions), 'active' (>= 5), 'dormant' (0), else 'casual'.\n    Users under 18 are always 'restricted'.\"\"\"\n    if age < 18:\n        return \"restricted\"\n    if sessions_last_30d >= 20:\n        return \"champion\"\n    if sessions_last_30d >= 5:\n        return \"active\"\n    if sessions_last_30d == 0:\n        return \"dormant\"\n    return \"casual\"\n\n\ndef build_utm_url(base: str, source: str, medium: str, campaign: str) -> str:\n    \"\"\"Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.\"\"\"\n    params = {\n        \"utm_source\": source.lower(),\n        \"utm_medium\": medium.lower(),\n        \"utm_campaign\": campaign.lower().replace(\" \", \"-\"),\n    }\n    separator = \"&\" if \"?\" in base else \"?\"\n    return base + separator + urlencode(params)\n\n\ndef top_channels(revenue_by_channel: dict[str, float], n: int = 3) -> list[str]:\n    \"\"\"Names of the n highest-revenue channels, highest first; ties broken alphabetically.\"\"\"\n    ranked = sorted(revenue_by_channel.items(), key=lambda kv: (-kv[1], kv[0]))\n    return [name for name, _ in ranked[:n]]\n"
+  },
+  "solution_patch": "--- a/campaigns/audience.py\n+++ b/campaigns/audience.py\n@@ -20,7 +20,13 @@\n \n def build_utm_url(base: str, source: str, medium: str, campaign: str) -> str:\n     \"\"\"Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.\"\"\"\n-    raise NotImplementedError(\"build_utm_url is not implemented yet\")\n+    params = {\n+        \"utm_source\": source.lower(),\n+        \"utm_medium\": medium.lower(),\n+        \"utm_campaign\": campaign.lower().replace(\" \", \"-\"),\n+    }\n+    separator = \"&\" if \"?\" in base else \"?\"\n+    return base + separator + urlencode(params)\n \n \n def top_channels(revenue_by_channel: dict[str, float], n: int = 3) -> list[str]:\n",
+  "starter_files": {
+    "campaigns/audience.py": "\"\"\"Audience segmentation and link tooling.\"\"\"\nfrom __future__ import annotations\n\nfrom urllib.parse import urlencode\n\n\ndef segment(age: int, sessions_last_30d: int) -> str:\n    \"\"\"Bucket a user: 'champion' (>= 20 sessions), 'active' (>= 5), 'dormant' (0), else 'casual'.\n    Users under 18 are always 'restricted'.\"\"\"\n    if age < 18:\n        return \"restricted\"\n    if sessions_last_30d >= 20:\n        return \"champion\"\n    if sessions_last_30d >= 5:\n        return \"active\"\n    if sessions_last_30d == 0:\n        return \"dormant\"\n    return \"casual\"\n\n\ndef build_utm_url(base: str, source: str, medium: str, campaign: str) -> str:\n    \"\"\"Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.\"\"\"\n    raise NotImplementedError(\"build_utm_url is not implemented yet\")\n\n\ndef top_channels(revenue_by_channel: dict[str, float], n: int = 3) -> list[str]:\n    \"\"\"Names of the n highest-revenue channels, highest first; ties broken alphabetically.\"\"\"\n    ranked = sorted(revenue_by_channel.items(), key=lambda kv: (-kv[1], kv[0]))\n    return [name for name, _ in ranked[:n]]\n"
+  },
+  "starter_patch": "--- a/campaigns/audience.py\n+++ b/campaigns/audience.py\n@@ -20,13 +20,7 @@\n \n def build_utm_url(base: str, source: str, medium: str, campaign: str) -> str:\n     \"\"\"Append lowercase utm_source/utm_medium/utm_campaign; spaces in campaign become '-'.\"\"\"\n-    params = {\n-        \"utm_source\": source.lower(),\n-        \"utm_medium\": medium.lower(),\n-        \"utm_campaign\": campaign.lower().replace(\" \", \"-\"),\n-    }\n-    separator = \"&\" if \"?\" in base else \"?\"\n-    return base + separator + urlencode(params)\n+    raise NotImplementedError(\"build_utm_url is not implemented yet\")\n \n \n def top_channels(revenue_by_channel: dict[str, float], n: int = 3) -> list[str]:\n",
+  "target_files": [
+    "campaigns/audience.py"
+  ],
+  "target_symbol": "build_utm_url",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_audience.py::test_build_utm_url"
+    ],
+    "pass_to_pass": [
+      "tests/test_audience.py::test_segment",
+      "tests/test_audience.py::test_top_channels",
+      "tests/test_metrics.py::test_ab_z_score",
+      "tests/test_metrics.py::test_budget_pacing",
+      "tests/test_metrics.py::test_conversion_rate",
+      "tests/test_metrics.py::test_cpa",
+      "tests/test_metrics.py::test_ctr",
+      "tests/test_metrics.py::test_is_significant",
+      "tests/test_metrics.py::test_roas"
+    ]
+  },
+  "title": "Implement `build_utm_url` in `campaigns/audience.py`",
+  "validation": {
+    "duration_ms": 1250,
+    "oracle_passed": 10,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_audience.py::test_build_utm_url": "NotImplementedError: build_utm_url is not implemented yet"
+    }
+  }
+}

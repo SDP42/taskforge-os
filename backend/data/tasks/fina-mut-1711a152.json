@@ -1,0 +1,89 @@
+{
+  "codebase": "ledger",
+  "content_hash": "1711a1523756e1bd063e0b679d2477b11095bccfad8603694ade8d2eadad3725",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 10,
+      "subtlety": 0.05
+    },
+    "score": 0.434
+  },
+  "id": "fina-mut-1711a152",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "params": {
+    "col": 7,
+    "line": 27
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Finance \u00b7 requested by Sofia (AR Team)\n\nCondition is evaluated the wrong way round in `budget_variance` (`ledger/accounting.py`).\n\n**Observed**\n- `AssertionError: assert (-10.0, 'on-budget') == (-10.0, 'under')`\n\n**Expected** \u2014 behaviour matching the docstring:\n> (variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `ledger/invoices.py::days_overdue`\n- `ledger/accounting.py::convert`",
+    "related": [
+      {
+        "module": "ledger/invoices.py",
+        "name": "days_overdue",
+        "score": 0.0206
+      },
+      {
+        "module": "ledger/accounting.py",
+        "name": "convert",
+        "score": 0.0203
+      }
+    ],
+    "reporter": "Sofia (AR Team)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n"
+  },
+  "solution_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -24,7 +24,7 @@\n     pct = round((actual - budget) / budget * 100, 1)\n     if actual > budget:\n         return pct, \"over\"\n-    if not (actual < budget):\n+    if actual < budget:\n         return pct, \"under\"\n     return pct, \"on-budget\"\n \n",
+  "starter_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if not (actual < budget):\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n"
+  },
+  "starter_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -24,7 +24,7 @@\n     pct = round((actual - budget) / budget * 100, 1)\n     if actual > budget:\n         return pct, \"over\"\n-    if actual < budget:\n+    if not (actual < budget):\n         return pct, \"under\"\n     return pct, \"on-budget\"\n \n",
+  "target_files": [
+    "ledger/accounting.py"
+  ],
+  "target_symbol": "budget_variance",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_accounting.py::test_budget_variance"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `budget_variance`",
+  "validation": {
+    "duration_ms": 1287,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_accounting.py::test_budget_variance": "AssertionError: assert (-10.0, 'on-budget') == (-10.0, 'under')\n  \n  At index 1 diff: 'on-budget' != 'under'\n  Use -v to get more diff"
+    }
+  }
+}

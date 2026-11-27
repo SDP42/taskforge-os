@@ -1,0 +1,81 @@
+{
+  "codebase": "roadmap",
+  "content_hash": "03ab01c81d0652f5ad98c156baf3d28b79d7e5d12a81dda5effc83263dbfc3f9",
+  "department": "product",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 4,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 5,
+      "subtlety": 0.1
+    },
+    "score": 0.385
+  },
+  "id": "prod-exc-03ab01c8",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`rice` behaves as documented: RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 Product \u00b7 requested by Product team\n\nThe `rice` function in `roadmap/prioritize.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n```\n\n**Documented behaviour**\n> RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\n\n**Acceptance criteria**\n- [ ] `rice` behaves as documented: RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `roadmap/prioritize.py::in_rollout`\n- `roadmap/prioritize.py::adoption_rate`",
+    "related": [
+      {
+        "module": "roadmap/prioritize.py",
+        "name": "in_rollout",
+        "score": 0.0222
+      },
+      {
+        "module": "roadmap/prioritize.py",
+        "name": "adoption_rate",
+        "score": 0.0192
+      }
+    ],
+    "reporter": "Product team",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "validation"
+  ],
+  "solution_files": {
+    "roadmap/prioritize.py": "\"\"\"Prioritisation and rollouts.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\n\n\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n    \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n    if effort <= 0:\n        raise ValueError(\"effort must be positive\")\n    return round(reach * impact * confidence_pct / 100 / effort, 1)\n\n\ndef rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n    \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n\n\ndef in_rollout(user_id: str, flag: str, percent: int) -> bool:\n    \"\"\"Deterministic bucketing: sha256(flag:user) mod 100 < percent.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    bucket = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16) % 100\n    return bucket < percent\n\n\ndef adoption_rate(active_users: int, eligible_users: int) -> float:\n    \"\"\"Active / eligible as a percentage (1 decimal); 0.0 when nobody is eligible.\"\"\"\n    if eligible_users == 0:\n        return 0.0\n    return round(active_users / eligible_users * 100, 1)\n"
+  },
+  "solution_patch": "--- a/roadmap/prioritize.py\n+++ b/roadmap/prioritize.py\n@@ -6,7 +6,9 @@\n \n def rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n     \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n-    raise NotImplementedError(\"rice is not implemented yet\")\n+    if effort <= 0:\n+        raise ValueError(\"effort must be positive\")\n+    return round(reach * impact * confidence_pct / 100 / effort, 1)\n \n \n def rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n",
+  "starter_files": {
+    "roadmap/prioritize.py": "\"\"\"Prioritisation and rollouts.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\n\n\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n    \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n    raise NotImplementedError(\"rice is not implemented yet\")\n\n\ndef rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n    \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n\n\ndef in_rollout(user_id: str, flag: str, percent: int) -> bool:\n    \"\"\"Deterministic bucketing: sha256(flag:user) mod 100 < percent.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    bucket = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16) % 100\n    return bucket < percent\n\n\ndef adoption_rate(active_users: int, eligible_users: int) -> float:\n    \"\"\"Active / eligible as a percentage (1 decimal); 0.0 when nobody is eligible.\"\"\"\n    if eligible_users == 0:\n        return 0.0\n    return round(active_users / eligible_users * 100, 1)\n"
+  },
+  "starter_patch": "--- a/roadmap/prioritize.py\n+++ b/roadmap/prioritize.py\n@@ -6,9 +6,7 @@\n \n def rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n     \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n-    if effort <= 0:\n-        raise ValueError(\"effort must be positive\")\n-    return round(reach * impact * confidence_pct / 100 / effort, 1)\n+    raise NotImplementedError(\"rice is not implemented yet\")\n \n \n def rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n",
+  "target_files": [
+    "roadmap/prioritize.py"
+  ],
+  "target_symbol": "rice",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_prioritize.py::test_rice"
+    ],
+    "pass_to_pass": [
+      "tests/test_prioritize.py::test_adoption_rate",
+      "tests/test_prioritize.py::test_in_rollout",
+      "tests/test_prioritize.py::test_rank_features"
+    ]
+  },
+  "title": "Implement `rice` in `roadmap/prioritize.py`",
+  "validation": {
+    "duration_ms": 1464,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_prioritize.py::test_rice": "NotImplementedError: rice is not implemented yet"
+    }
+  }
+}

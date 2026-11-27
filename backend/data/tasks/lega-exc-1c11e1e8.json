@@ -1,0 +1,80 @@
+{
+  "codebase": "contracts",
+  "content_hash": "1c11e1e8504ddc16d78ac996fd2f5168c026188cf53cb1e96bdbb4e1a5b560db",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 6,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 7,
+      "subtlety": 0.1
+    },
+    "score": 0.507
+  },
+  "id": "lega-exc-1c11e1e8",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`risk_label` behaves as documented: 'low' below 30, 'medium' below 60, else 'high'.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Legal roadmap \u00b7 owner Legal team\n\nThe `risk_label` function in `contracts/terms.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef risk_label(score: int) -> str:\n```\n\n**Documented behaviour**\n> 'low' below 30, 'medium' below 60, else 'high'.\n\n**Acceptance criteria**\n- [ ] `risk_label` behaves as documented: 'low' below 30, 'medium' below 60, else 'high'.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `contracts/terms.py::renewal_date`\n- `contracts/terms.py::risk_score`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "renewal_date",
+        "score": 0.0
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "risk_score",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "string-processing"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -32,4 +32,8 @@\n \n def risk_label(score: int) -> str:\n     \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n-    raise NotImplementedError(\"risk_label is not implemented yet\")\n+    if score < 30:\n+        return \"low\"\n+    if score < 60:\n+        return \"medium\"\n+    return \"high\"\n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    raise NotImplementedError(\"risk_label is not implemented yet\")\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -32,8 +32,4 @@\n \n def risk_label(score: int) -> str:\n     \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n-    if score < 30:\n-        return \"low\"\n-    if score < 60:\n-        return \"medium\"\n-    return \"high\"\n+    raise NotImplementedError(\"risk_label is not implemented yet\")\n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "risk_label",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_risk_label"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_notice_deadline",
+      "tests/test_terms.py::test_renewal_date",
+      "tests/test_terms.py::test_risk_score"
+    ]
+  },
+  "title": "Implement `risk_label` in `contracts/terms.py`",
+  "validation": {
+    "duration_ms": 1279,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_risk_label": "NotImplementedError: risk_label is not implemented yet"
+    }
+  }
+}

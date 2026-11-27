@@ -1,0 +1,93 @@
+{
+  "codebase": "storefront",
+  "content_hash": "9f8ff4370a0c1bf27acd93349081bdd2c94f1f9025267706f0a5f406087c364d",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 9,
+      "subtlety": 0.15
+    },
+    "score": 0.489
+  },
+  "id": "sale-mut-9f8ff437",
+  "kind": "const_shift",
+  "line": "mutation",
+  "params": {
+    "col": 22,
+    "line": 54
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Sales \u00b7 requested by Priya (Sales Ops)\n\nBusiness constant appears to be wrong in `most_expensive_item` (`storefront/cart.py`).\n\n**Observed**\n- `AssertionError: assert 'MUG' == 'TEE'`\n\n**Expected** \u2014 behaviour matching the docstring:\n> SKU of the line with the highest line total; None for an empty cart.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `storefront/cart.py::subtotal`\n- `storefront/cart.py::item_count`",
+    "related": [
+      {
+        "module": "storefront/cart.py",
+        "name": "subtotal",
+        "score": 0.1295
+      },
+      {
+        "module": "storefront/cart.py",
+        "name": "item_count",
+        "score": 0.1117
+      }
+    ],
+    "reporter": "Priya (Sales Ops)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "iteration",
+    "magic-numbers",
+    "string-processing"
+  ],
+  "solution_files": {
+    "storefront/cart.py": "\"\"\"Cart arithmetic for the storefront.\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass LineItem:\n    sku: str\n    unit_price: float\n    quantity: int\n\n\n@dataclass\nclass Cart:\n    items: list[LineItem] = field(default_factory=list)\n\n    def add(self, sku: str, unit_price: float, quantity: int = 1) -> None:\n        \"\"\"Add an item, merging quantities when the SKU is already in the cart.\"\"\"\n        if quantity <= 0:\n            raise ValueError(\"quantity must be positive\")\n        for item in self.items:\n            if item.sku == sku:\n                item.quantity += quantity\n                return\n        self.items.append(LineItem(sku, unit_price, quantity))\n\n    def remove(self, sku: str) -> None:\n        \"\"\"Remove a SKU from the cart; unknown SKUs raise KeyError.\"\"\"\n        for index, item in enumerate(self.items):\n            if item.sku == sku:\n                del self.items[index]\n                return\n        raise KeyError(sku)\n\n\ndef subtotal(cart: Cart) -> float:\n    \"\"\"Sum of unit_price * quantity across all line items, rounded to 2 decimals.\"\"\"\n    total = 0.0\n    for item in cart.items:\n        total += item.unit_price * item.quantity\n    return round(total, 2)\n\n\ndef item_count(cart: Cart) -> int:\n    \"\"\"Total number of units in the cart.\"\"\"\n    return sum(item.quantity for item in cart.items)\n\n\ndef most_expensive_item(cart: Cart) -> str | None:\n    \"\"\"SKU of the line with the highest line total; None for an empty cart.\"\"\"\n    if not cart.items:\n        return None\n    best = cart.items[0]\n    for item in cart.items[1:]:\n        if item.unit_price * item.quantity > best.unit_price * best.quantity:\n            best = item\n    return best.sku\n"
+  },
+  "solution_patch": "--- a/storefront/cart.py\n+++ b/storefront/cart.py\n@@ -51,7 +51,7 @@\n     \"\"\"SKU of the line with the highest line total; None for an empty cart.\"\"\"\n     if not cart.items:\n         return None\n-    best = cart.items[1]\n+    best = cart.items[0]\n     for item in cart.items[1:]:\n         if item.unit_price * item.quantity > best.unit_price * best.quantity:\n             best = item\n",
+  "starter_files": {
+    "storefront/cart.py": "\"\"\"Cart arithmetic for the storefront.\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass LineItem:\n    sku: str\n    unit_price: float\n    quantity: int\n\n\n@dataclass\nclass Cart:\n    items: list[LineItem] = field(default_factory=list)\n\n    def add(self, sku: str, unit_price: float, quantity: int = 1) -> None:\n        \"\"\"Add an item, merging quantities when the SKU is already in the cart.\"\"\"\n        if quantity <= 0:\n            raise ValueError(\"quantity must be positive\")\n        for item in self.items:\n            if item.sku == sku:\n                item.quantity += quantity\n                return\n        self.items.append(LineItem(sku, unit_price, quantity))\n\n    def remove(self, sku: str) -> None:\n        \"\"\"Remove a SKU from the cart; unknown SKUs raise KeyError.\"\"\"\n        for index, item in enumerate(self.items):\n            if item.sku == sku:\n                del self.items[index]\n                return\n        raise KeyError(sku)\n\n\ndef subtotal(cart: Cart) -> float:\n    \"\"\"Sum of unit_price * quantity across all line items, rounded to 2 decimals.\"\"\"\n    total = 0.0\n    for item in cart.items:\n        total += item.unit_price * item.quantity\n    return round(total, 2)\n\n\ndef item_count(cart: Cart) -> int:\n    \"\"\"Total number of units in the cart.\"\"\"\n    return sum(item.quantity for item in cart.items)\n\n\ndef most_expensive_item(cart: Cart) -> str | None:\n    \"\"\"SKU of the line with the highest line total; None for an empty cart.\"\"\"\n    if not cart.items:\n        return None\n    best = cart.items[1]\n    for item in cart.items[1:]:\n        if item.unit_price * item.quantity > best.unit_price * best.quantity:\n            best = item\n    return best.sku\n"
+  },
+  "starter_patch": "--- a/storefront/cart.py\n+++ b/storefront/cart.py\n@@ -51,7 +51,7 @@\n     \"\"\"SKU of the line with the highest line total; None for an empty cart.\"\"\"\n     if not cart.items:\n         return None\n-    best = cart.items[0]\n+    best = cart.items[1]\n     for item in cart.items[1:]:\n         if item.unit_price * item.quantity > best.unit_price * best.quantity:\n             best = item\n",
+  "target_files": [
+    "storefront/cart.py"
+  ],
+  "target_symbol": "most_expensive_item",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_cart.py::test_most_expensive_item"
+    ],
+    "pass_to_pass": [
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_loyalty_points",
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ]
+  },
+  "title": "Bug: business constant appears to be wrong in `most_expensive_item`",
+  "validation": {
+    "duration_ms": 1339,
+    "oracle_passed": 12,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_cart.py::test_most_expensive_item": "AssertionError: assert 'MUG' == 'TEE'\n  \n  - TEE\n  + MUG"
+    }
+  }
+}

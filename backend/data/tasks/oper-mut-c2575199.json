@@ -1,0 +1,88 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "c25751999d6302ecfe3dd3ab90fa83fcdcfa5feeaf9d3598acedc6b2e154bf22",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 9,
+      "subtlety": 0.15
+    },
+    "score": 0.419
+  },
+  "id": "oper-mut-c2575199",
+  "kind": "const_shift",
+  "line": "mutation",
+  "params": {
+    "col": 25,
+    "line": 14
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[OPERATIONS-820]** \u00b7 reported by Ana (Supply Planning) \u00b7 component `warehouse`\n\nBusiness constant appears to be wrong in `delivery_eta` (`warehouse/logistics.py`).\n\n**Observed**\n- `assert datetime.date(2026, 11, 25) == datetime.date(2026, 11, 26)  (where datetime.date(2026, 11, 25) = delivery_eta(datetime.date(2026, 11, 23), 3))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Add business days (Mon-Fri) to the ship date.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::economic_order_quantity`\n- `warehouse/logistics.py::pallets_needed`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "economic_order_quantity",
+        "score": 0.0573
+      },
+      {
+        "module": "warehouse/logistics.py",
+        "name": "pallets_needed",
+        "score": 0.0157
+      }
+    ],
+    "reporter": "Ana (Supply Planning)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "date-time",
+    "magic-numbers"
+  ],
+  "solution_files": {
+    "warehouse/logistics.py": "\"\"\"Delivery planning.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n    \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n    current = ship_date\n    remaining = transit_business_days\n    while remaining > 0:\n        current += timedelta(days=1)\n        if current.weekday() < 5:\n            remaining -= 1\n    return current\n\n\ndef pallets_needed(units: int, units_per_pallet: int) -> int:\n    \"\"\"Whole pallets required to hold `units`.\"\"\"\n    return -(-units // units_per_pallet)\n\n\ndef fill_rate(shipped: int, ordered: int) -> float:\n    \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n    if ordered == 0:\n        return 100.0\n    return round(shipped / ordered * 100, 1)\n"
+  },
+  "solution_patch": "--- a/warehouse/logistics.py\n+++ b/warehouse/logistics.py\n@@ -11,7 +11,7 @@\n     while remaining > 0:\n         current += timedelta(days=1)\n         if current.weekday() < 5:\n-            remaining -= 2\n+            remaining -= 1\n     return current\n \n \n",
+  "starter_files": {
+    "warehouse/logistics.py": "\"\"\"Delivery planning.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n    \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n    current = ship_date\n    remaining = transit_business_days\n    while remaining > 0:\n        current += timedelta(days=1)\n        if current.weekday() < 5:\n            remaining -= 2\n    return current\n\n\ndef pallets_needed(units: int, units_per_pallet: int) -> int:\n    \"\"\"Whole pallets required to hold `units`.\"\"\"\n    return -(-units // units_per_pallet)\n\n\ndef fill_rate(shipped: int, ordered: int) -> float:\n    \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n    if ordered == 0:\n        return 100.0\n    return round(shipped / ordered * 100, 1)\n"
+  },
+  "starter_patch": "--- a/warehouse/logistics.py\n+++ b/warehouse/logistics.py\n@@ -11,7 +11,7 @@\n     while remaining > 0:\n         current += timedelta(days=1)\n         if current.weekday() < 5:\n-            remaining -= 1\n+            remaining -= 2\n     return current\n \n \n",
+  "target_files": [
+    "warehouse/logistics.py"
+  ],
+  "target_symbol": "delivery_eta",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_eoq",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Bug: business constant appears to be wrong in `delivery_eta`",
+  "validation": {
+    "duration_ms": 1248,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend": "assert datetime.date(2026, 11, 25) == datetime.date(2026, 11, 26)\n +  where datetime.date(2026, 11, 25) = delivery_eta(datetime.date(2026, 11, 23), 3)\n +    where datetime.date(2026, 11, 23) = date(2026, 11, 23)\n +  and   datetime.date(2026, 11, 26) = date(2026, 11, 26)"
+    }
+  }
+}

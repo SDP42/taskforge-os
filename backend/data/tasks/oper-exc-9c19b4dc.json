@@ -1,0 +1,84 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "9c19b4dca08ab6f8a65d9ea7e1e68709fd27e19109b698d925308e284c97fde8",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 8,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 9,
+      "subtlety": 0.1
+    },
+    "score": 0.562
+  },
+  "id": "oper-exc-9c19b4dc",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`delivery_eta` behaves as documented: Add business days (Mon-Fri) to the ship date.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Operations roadmap \u00b7 owner Ken (Warehouse Lead)\n\nThe `delivery_eta` function in `warehouse/logistics.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n```\n\n**Documented behaviour**\n> Add business days (Mon-Fri) to the ship date.\n\n**Acceptance criteria**\n- [ ] `delivery_eta` behaves as documented: Add business days (Mon-Fri) to the ship date.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::economic_order_quantity`\n- `warehouse/logistics.py::pallets_needed`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "economic_order_quantity",
+        "score": 0.0573
+      },
+      {
+        "module": "warehouse/logistics.py",
+        "name": "pallets_needed",
+        "score": 0.0157
+      }
+    ],
+    "reporter": "Ken (Warehouse Lead)",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "date-time"
+  ],
+  "solution_files": {
+    "warehouse/logistics.py": "\"\"\"Delivery planning.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n    \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n    current = ship_date\n    remaining = transit_business_days\n    while remaining > 0:\n        current += timedelta(days=1)\n        if current.weekday() < 5:\n            remaining -= 1\n    return current\n\n\ndef pallets_needed(units: int, units_per_pallet: int) -> int:\n    \"\"\"Whole pallets required to hold `units`.\"\"\"\n    return -(-units // units_per_pallet)\n\n\ndef fill_rate(shipped: int, ordered: int) -> float:\n    \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n    if ordered == 0:\n        return 100.0\n    return round(shipped / ordered * 100, 1)\n"
+  },
+  "solution_patch": "--- a/warehouse/logistics.py\n+++ b/warehouse/logistics.py\n@@ -6,7 +6,13 @@\n \n def delivery_eta(ship_date: date, transit_business_days: int) -> date:\n     \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n-    raise NotImplementedError(\"delivery_eta is not implemented yet\")\n+    current = ship_date\n+    remaining = transit_business_days\n+    while remaining > 0:\n+        current += timedelta(days=1)\n+        if current.weekday() < 5:\n+            remaining -= 1\n+    return current\n \n \n def pallets_needed(units: int, units_per_pallet: int) -> int:\n",
+  "starter_files": {
+    "warehouse/logistics.py": "\"\"\"Delivery planning.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n    \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n    raise NotImplementedError(\"delivery_eta is not implemented yet\")\n\n\ndef pallets_needed(units: int, units_per_pallet: int) -> int:\n    \"\"\"Whole pallets required to hold `units`.\"\"\"\n    return -(-units // units_per_pallet)\n\n\ndef fill_rate(shipped: int, ordered: int) -> float:\n    \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n    if ordered == 0:\n        return 100.0\n    return round(shipped / ordered * 100, 1)\n"
+  },
+  "starter_patch": "--- a/warehouse/logistics.py\n+++ b/warehouse/logistics.py\n@@ -6,13 +6,7 @@\n \n def delivery_eta(ship_date: date, transit_business_days: int) -> date:\n     \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n-    current = ship_date\n-    remaining = transit_business_days\n-    while remaining > 0:\n-        current += timedelta(days=1)\n-        if current.weekday() < 5:\n-            remaining -= 1\n-    return current\n+    raise NotImplementedError(\"delivery_eta is not implemented yet\")\n \n \n def pallets_needed(units: int, units_per_pallet: int) -> int:\n",
+  "target_files": [
+    "warehouse/logistics.py"
+  ],
+  "target_symbol": "delivery_eta",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_eoq",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Implement `delivery_eta` in `warehouse/logistics.py`",
+  "validation": {
+    "duration_ms": 1314,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend": "NotImplementedError: delivery_eta is not implemented yet"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "codebase": "roadmap",
+  "content_hash": "d8e9f811302705fb8b4507ade33f77b445e8065476cc10eae1e38f075e368d9a",
+  "department": "product",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.0
+    },
+    "score": 0.25
+  },
+  "id": "prod-mut-d8e9f811",
+  "kind": "return_none",
+  "line": "mutation",
+  "params": {
+    "col": 11,
+    "line": 11
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[PRODUCT-344]** \u00b7 reported by Product team \u00b7 component `roadmap`\n\nFunction silently returns nothing in `rice` (`roadmap/prioritize.py`).\n\n**Observed**\n- `assert None == 400.0  (where None = rice(1000, 2, 80, 4))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `roadmap/prioritize.py::in_rollout`\n- `roadmap/prioritize.py::adoption_rate`",
+    "related": [
+      {
+        "module": "roadmap/prioritize.py",
+        "name": "in_rollout",
+        "score": 0.0222
+      },
+      {
+        "module": "roadmap/prioritize.py",
+        "name": "adoption_rate",
+        "score": 0.0192
+      }
+    ],
+    "reporter": "Product team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "validation"
+  ],
+  "solution_files": {
+    "roadmap/prioritize.py": "\"\"\"Prioritisation and rollouts.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\n\n\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n    \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n    if effort <= 0:\n        raise ValueError(\"effort must be positive\")\n    return round(reach * impact * confidence_pct / 100 / effort, 1)\n\n\ndef rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n    \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n\n\ndef in_rollout(user_id: str, flag: str, percent: int) -> bool:\n    \"\"\"Deterministic bucketing: sha256(flag:user) mod 100 < percent.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    bucket = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16) % 100\n    return bucket < percent\n\n\ndef adoption_rate(active_users: int, eligible_users: int) -> float:\n    \"\"\"Active / eligible as a percentage (1 decimal); 0.0 when nobody is eligible.\"\"\"\n    if eligible_users == 0:\n        return 0.0\n    return round(active_users / eligible_users * 100, 1)\n"
+  },
+  "solution_patch": "--- a/roadmap/prioritize.py\n+++ b/roadmap/prioritize.py\n@@ -8,7 +8,7 @@\n     \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n     if effort <= 0:\n         raise ValueError(\"effort must be positive\")\n-    return None\n+    return round(reach * impact * confidence_pct / 100 / effort, 1)\n \n \n def rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n",
+  "starter_files": {
+    "roadmap/prioritize.py": "\"\"\"Prioritisation and rollouts.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\n\n\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n    \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n    if effort <= 0:\n        raise ValueError(\"effort must be positive\")\n    return None\n\n\ndef rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n    \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n\n\ndef in_rollout(user_id: str, flag: str, percent: int) -> bool:\n    \"\"\"Deterministic bucketing: sha256(flag:user) mod 100 < percent.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    bucket = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16) % 100\n    return bucket < percent\n\n\ndef adoption_rate(active_users: int, eligible_users: int) -> float:\n    \"\"\"Active / eligible as a percentage (1 decimal); 0.0 when nobody is eligible.\"\"\"\n    if eligible_users == 0:\n        return 0.0\n    return round(active_users / eligible_users * 100, 1)\n"
+  },
+  "starter_patch": "--- a/roadmap/prioritize.py\n+++ b/roadmap/prioritize.py\n@@ -8,7 +8,7 @@\n     \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n     if effort <= 0:\n         raise ValueError(\"effort must be positive\")\n-    return round(reach * impact * confidence_pct / 100 / effort, 1)\n+    return None\n \n \n def rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n",
+  "target_files": [
+    "roadmap/prioritize.py"
+  ],
+  "target_symbol": "rice",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_prioritize.py::test_rice"
+    ],
+    "pass_to_pass": [
+      "tests/test_prioritize.py::test_adoption_rate",
+      "tests/test_prioritize.py::test_in_rollout",
+      "tests/test_prioritize.py::test_rank_features"
+    ]
+  },
+  "title": "Bug: function silently returns nothing in `rice`",
+  "validation": {
+    "duration_ms": 1413,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_prioritize.py::test_rice": "assert None == 400.0\n +  where None = rice(1000, 2, 80, 4)"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "codebase": "storefront",
+  "content_hash": "1fd99affd55c267e183779e277ab18bc094d4ceb659cf2b7447831e340578f0d",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 20,
+      "f2p": 22,
+      "line_base": 0.45,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.257
+  },
+  "id": "sale-blu-1fd99aff",
+  "kind": "discount_codes",
+  "line": "blueprint",
+  "params": {
+    "variant": 1
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "Code `WELCOME25` gives 25% off",
+      "Codes are matched case-insensitively and ignore surrounding whitespace",
+      "Orders below 50 are not eligible",
+      "The code is valid up to and including 2026-12-31",
+      "Unknown codes leave the amount unchanged",
+      "A fixed discount can never make the total negative",
+      "Negative subtotals raise `ValueError`",
+      "Results are rounded to 2 decimals"
+    ],
+    "markdown": "**User story** \u00b7 Sales \u00b7 requested by Daniel (E-commerce PM)\n\nAs a shopper I want to enter a promo code at checkout so that I pay less during campaigns.\n\nCreate `storefront/discounts.py` exposing `apply_discount`.\n\n**Acceptance criteria**\n- [ ] Code `WELCOME25` gives 25% off\n- [ ] Codes are matched case-insensitively and ignore surrounding whitespace\n- [ ] Orders below 50 are not eligible\n- [ ] The code is valid up to and including 2026-12-31\n- [ ] Unknown codes leave the amount unchanged\n- [ ] A fixed discount can never make the total negative\n- [ ] Negative subtotals raise `ValueError`\n- [ ] Results are rounded to 2 decimals\n\n**Related code (retrieved)**\n- `storefront/pricing.py::shipping_cost`\n- `storefront/pricing.py::order_total`",
+    "related": [
+      {
+        "module": "storefront/pricing.py",
+        "name": "shipping_cost",
+        "score": 0.0592
+      },
+      {
+        "module": "storefront/pricing.py",
+        "name": "order_total",
+        "score": 0.0379
+      }
+    ],
+    "reporter": "Daniel (E-commerce PM)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "validation",
+    "date-time",
+    "string-processing",
+    "boundary-conditions"
+  ],
+  "solution_files": {
+    "storefront/discounts.py": "\"\"\"Discount code support.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\nCODE = \"WELCOME25\"\nEXPIRES = date.fromisoformat(\"2026-12-31\")\nMIN_ORDER = 50.0\n\n\ndef apply_discount(subtotal: float, code: str, today: str) -> float:\n    \"\"\"Return the payable amount after applying `code` (case-insensitive) on ISO date `today`.\"\"\"\n    if subtotal < 0:\n        raise ValueError(\"subtotal must be non-negative\")\n    if code.strip().upper() != CODE:\n        return round(subtotal, 2)\n    if date.fromisoformat(today) > EXPIRES or subtotal < MIN_ORDER:\n        return round(subtotal, 2)\n    discount = subtotal * 25 / 100\n    return round(subtotal - discount, 2)\n"
+  },
+  "solution_patch": "--- a/storefront/discounts.py\n+++ b/storefront/discounts.py\n@@ -0,0 +1,20 @@\n+\"\"\"Discount code support.\"\"\"\n+from __future__ import annotations\n+\n+from datetime import date\n+\n+CODE = \"WELCOME25\"\n+EXPIRES = date.fromisoformat(\"2026-12-31\")\n+MIN_ORDER = 50.0\n+\n+\n+def apply_discount(subtotal: float, code: str, today: str) -> float:\n+    \"\"\"Return the payable amount after applying `code` (case-insensitive) on ISO date `today`.\"\"\"\n+    if subtotal < 0:\n+        raise ValueError(\"subtotal must be non-negative\")\n+    if code.strip().upper() != CODE:\n+        return round(subtotal, 2)\n+    if date.fromisoformat(today) > EXPIRES or subtotal < MIN_ORDER:\n+        return round(subtotal, 2)\n+    discount = subtotal * 25 / 100\n+    return round(subtotal - discount, 2)\n",
+  "starter_files": {
+    "tests/test_bp_discount_codes.py": "import pytest\n\nfrom storefront.discounts import apply_discount\n\n\ndef test_apply_discount_case_0():\n    assert apply_discount(*(120.0, 'WELCOME25', '2026-11-01')) == 90.0\n\ndef test_apply_discount_case_1():\n    assert apply_discount(*(120.0, 'welcome25', '2026-11-01')) == 90.0\n\ndef test_apply_discount_case_2():\n    assert apply_discount(*(50.0, 'WELCOME25', '2026-11-01')) == 37.5\n\ndef test_apply_discount_case_3():\n    assert apply_discount(*(49.99, 'WELCOME25', '2026-11-01')) == 49.99\n\ndef test_apply_discount_case_4():\n    assert apply_discount(*(120.0, 'WELCOME25', '2026-12-31')) == 90.0\n\ndef test_apply_discount_case_5():\n    assert apply_discount(*(120.0, 'WELCOME25', '2027-02-01')) == 120.0\n\ndef test_apply_discount_case_6():\n    assert apply_discount(*(120.0, 'BOGUS', '2026-11-01')) == 120.0\n\ndef test_apply_discount_case_7():\n    assert apply_discount(*(3.0, 'WELCOME25', '2026-11-01')) == 3.0\n\ndef test_apply_discount_case_8():\n    assert apply_discount(*(80.0, ' WELCOME25 ', '2026-11-01')) == 60.0\n\ndef test_apply_discount_rejects_0():\n    with pytest.raises(ValueError):\n        apply_discount(*(-1.0, 'WELCOME25', '2026-11-01'))\n"
+  },
+  "starter_patch": "--- a/tests/test_bp_discount_codes.py\n+++ b/tests/test_bp_discount_codes.py\n@@ -0,0 +1,35 @@\n+import pytest\n+\n+from storefront.discounts import apply_discount\n+\n+\n+def test_apply_discount_case_0():\n+    assert apply_discount(*(120.0, 'WELCOME25', '2026-11-01')) == 90.0\n+\n+def test_apply_discount_case_1():\n+    assert apply_discount(*(120.0, 'welcome25', '2026-11-01')) == 90.0\n+\n+def test_apply_discount_case_2():\n+    assert apply_discount(*(50.0, 'WELCOME25', '2026-11-01')) == 37.5\n+\n+def test_apply_discount_case_3():\n+    assert apply_discount(*(49.99, 'WELCOME25', '2026-11-01')) == 49.99\n+\n+def test_apply_discount_case_4():\n+    assert apply_discount(*(120.0, 'WELCOME25', '2026-12-31')) == 90.0\n+\n+def test_apply_discount_case_5():\n+    assert apply_discount(*(120.0, 'WELCOME25', '2027-02-01')) == 120.0\n+\n+def test_apply_discount_case_6():\n+    assert apply_discount(*(120.0, 'BOGUS', '2026-11-01')) == 120.0\n+\n+def test_apply_discount_case_7():\n+    assert apply_discount(*(3.0, 'WELCOME25', '2026-11-01')) == 3.0\n+\n+def test_apply_discount_case_8():\n+    assert apply_discount(*(80.0, ' WELCOME25 ', '2026-11-01')) == 60.0\n+\n+def test_apply_discount_rejects_0():\n+    with pytest.raises(ValueError):\n+        apply_discount(*(-1.0, 'WELCOME25', '2026-11-01'))\n",
+  "target_files": [
+    "storefront/discounts.py"
+  ],
+  "target_symbol": "apply_discount",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_0",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_1",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_2",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_3",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_4",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_5",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_6",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_7",
+      "tests/test_bp_discount_codes.py::test_apply_discount_case_8",
+      "tests/test_bp_discount_codes.py::test_apply_discount_rejects_0",
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_most_expensive_item",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_loyalty_points",
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ],
+    "pass_to_pass": []
+  },
+  "title": "Feature: to enter a promo code at checkout",
+  "validation": {
+    "duration_ms": 1423,
+    "oracle_passed": 22,
+    "starter_failed": 22,
+    "status": "validated",
+    "symptoms": {}
+  }
+}

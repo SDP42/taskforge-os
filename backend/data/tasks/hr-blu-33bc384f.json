@@ -1,0 +1,95 @@
+{
+  "codebase": "people",
+  "content_hash": "33bc384f2de11279dacaa375979b06ec5d8a085ae0cab2c87d2283b60345c2e6",
+  "department": "hr",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 12,
+      "f2p": 18,
+      "line_base": 0.45,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.228
+  },
+  "id": "hr-blu-33bc384f",
+  "kind": "overtime_policy",
+  "line": "blueprint",
+  "params": {
+    "variant": 1
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "First 8 hours paid at the base rate",
+      "Hours 8\u201310 paid at 1.75x",
+      "Hours beyond 10 paid at 2.5x",
+      "Hours outside 0\u201324 raise `ValueError`",
+      "Round to 2 decimals"
+    ],
+    "markdown": "**Product brief** \u00b7 Human Resources roadmap \u00b7 owner Tom (Payroll)\n\nAs a payroll officer I want shift pay computed per the new union agreement.\n\nCreate `people/shift_pay.py` exposing `shift_pay`.\n\n**Acceptance criteria**\n- [ ] First 8 hours paid at the base rate\n- [ ] Hours 8\u201310 paid at 1.75x\n- [ ] Hours beyond 10 paid at 2.5x\n- [ ] Hours outside 0\u201324 raise `ValueError`\n- [ ] Round to 2 decimals\n\n**Related code (retrieved)**\n- `people/payroll.py::weekly_pay`\n- `people/leave.py::annual_leave_days`",
+    "related": [
+      {
+        "module": "people/payroll.py",
+        "name": "weekly_pay",
+        "score": 0.1164
+      },
+      {
+        "module": "people/leave.py",
+        "name": "annual_leave_days",
+        "score": 0.0645
+      }
+    ],
+    "reporter": "Tom (Payroll)",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "boundary-conditions"
+  ],
+  "solution_files": {
+    "people/shift_pay.py": "\"\"\"Daily shift overtime policy.\"\"\"\nfrom __future__ import annotations\n\n\ndef shift_pay(hourly_rate: float, hours: float) -> float:\n    \"\"\"Pay for one shift: regular up to 8h, 1.75x up to 10h, 2.5x beyond. 2 decimals.\"\"\"\n    if hours < 0 or hours > 24:\n        raise ValueError(\"hours must be within 0..24\")\n    regular = min(hours, 8)\n    overtime = max(min(hours, 10) - 8, 0)\n    premium = max(hours - 10, 0)\n    return round(hourly_rate * (regular + overtime * 1.75 + premium * 2.5), 2)\n"
+  },
+  "solution_patch": "--- a/people/shift_pay.py\n+++ b/people/shift_pay.py\n@@ -0,0 +1,12 @@\n+\"\"\"Daily shift overtime policy.\"\"\"\n+from __future__ import annotations\n+\n+\n+def shift_pay(hourly_rate: float, hours: float) -> float:\n+    \"\"\"Pay for one shift: regular up to 8h, 1.75x up to 10h, 2.5x beyond. 2 decimals.\"\"\"\n+    if hours < 0 or hours > 24:\n+        raise ValueError(\"hours must be within 0..24\")\n+    regular = min(hours, 8)\n+    overtime = max(min(hours, 10) - 8, 0)\n+    premium = max(hours - 10, 0)\n+    return round(hourly_rate * (regular + overtime * 1.75 + premium * 2.5), 2)\n",
+  "starter_files": {
+    "tests/test_bp_overtime_policy.py": "import pytest\n\nfrom people.shift_pay import shift_pay\n\n\ndef test_shift_pay_case_0():\n    assert shift_pay(*(20.0, 7)) == 140.0\n\ndef test_shift_pay_case_1():\n    assert shift_pay(*(20.0, 8)) == 160.0\n\ndef test_shift_pay_case_2():\n    assert shift_pay(*(20.0, 9)) == 195.0\n\ndef test_shift_pay_case_3():\n    assert shift_pay(*(20.0, 10)) == 230.0\n\ndef test_shift_pay_case_4():\n    assert shift_pay(*(20.0, 11.5)) == 305.0\n\ndef test_shift_pay_case_5():\n    assert shift_pay(*(15.5, 0)) == 0.0\n\ndef test_shift_pay_rejects_0():\n    with pytest.raises(ValueError):\n        shift_pay(*(20.0, -1))\n\ndef test_shift_pay_rejects_1():\n    with pytest.raises(ValueError):\n        shift_pay(*(20.0, 25))\n"
+  },
+  "starter_patch": "--- a/tests/test_bp_overtime_policy.py\n+++ b/tests/test_bp_overtime_policy.py\n@@ -0,0 +1,30 @@\n+import pytest\n+\n+from people.shift_pay import shift_pay\n+\n+\n+def test_shift_pay_case_0():\n+    assert shift_pay(*(20.0, 7)) == 140.0\n+\n+def test_shift_pay_case_1():\n+    assert shift_pay(*(20.0, 8)) == 160.0\n+\n+def test_shift_pay_case_2():\n+    assert shift_pay(*(20.0, 9)) == 195.0\n+\n+def test_shift_pay_case_3():\n+    assert shift_pay(*(20.0, 10)) == 230.0\n+\n+def test_shift_pay_case_4():\n+    assert shift_pay(*(20.0, 11.5)) == 305.0\n+\n+def test_shift_pay_case_5():\n+    assert shift_pay(*(15.5, 0)) == 0.0\n+\n+def test_shift_pay_rejects_0():\n+    with pytest.raises(ValueError):\n+        shift_pay(*(20.0, -1))\n+\n+def test_shift_pay_rejects_1():\n+    with pytest.raises(ValueError):\n+        shift_pay(*(20.0, 25))\n",
+  "target_files": [
+    "people/shift_pay.py"
+  ],
+  "target_symbol": "shift_pay",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_bp_overtime_policy.py::test_shift_pay_case_0",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_case_1",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_case_2",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_case_3",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_case_4",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_case_5",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_rejects_0",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_rejects_1",
+      "tests/test_leave.py::test_annual_leave_days",
+      "tests/test_leave.py::test_attendance_rate",
+      "tests/test_leave.py::test_in_probation",
+      "tests/test_leave.py::test_leave_balance",
+      "tests/test_leave.py::test_pipeline_conversion",
+      "tests/test_leave.py::test_tenure_years",
+      "tests/test_payroll.py::test_bonus",
+      "tests/test_payroll.py::test_income_tax_brackets",
+      "tests/test_payroll.py::test_net_monthly_salary",
+      "tests/test_payroll.py::test_weekly_pay"
+    ],
+    "pass_to_pass": []
+  },
+  "title": "Feature: shift pay computed per the new union agreement",
+  "validation": {
+    "duration_ms": 1409,
+    "oracle_passed": 18,
+    "starter_failed": 18,
+    "status": "validated",
+    "symptoms": {}
+  }
+}

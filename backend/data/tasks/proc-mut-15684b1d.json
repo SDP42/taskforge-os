@@ -1,0 +1,86 @@
+{
+  "codebase": "sourcing",
+  "content_hash": "15684b1de3e3b7bc86c26ce463cdd088f958a010c37e025a7038d4083e6fe581",
+  "department": "procurement",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 6,
+      "subtlety": 0.15
+    },
+    "score": 0.398
+  },
+  "id": "proc-mut-15684b1d",
+  "kind": "const_shift",
+  "line": "mutation",
+  "params": {
+    "col": 25,
+    "line": 10
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-1090** \u00b7 sev-3 \u00b7 Procurement \u00b7 on-call Procurement team\n\nBusiness constant appears to be wrong in `vendor_score` (`sourcing/vendors.py`).\n\n**Observed**\n- `assert 10.4 == 10.0  (where 10.4 = vendor_score(10, 10, 10))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `sourcing/vendors.py::best_vendor`\n- `sourcing/vendors.py::approver_for`",
+    "related": [
+      {
+        "module": "sourcing/vendors.py",
+        "name": "best_vendor",
+        "score": 0.024
+      },
+      {
+        "module": "sourcing/vendors.py",
+        "name": "approver_for",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Procurement team",
+    "style": "incident"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "iteration",
+    "magic-numbers",
+    "validation"
+  ],
+  "solution_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n"
+  },
+  "solution_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -7,7 +7,7 @@\n     for v in (price, quality, delivery):\n         if not 0 <= v <= 10:\n             raise ValueError(\"scores must be within 0..10\")\n-    return round(price * 0.44 + quality * 0.35 + delivery * 0.25, 2)\n+    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n \n \n def best_vendor(scores: dict[str, float]) -> str | None:\n",
+  "starter_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.44 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n"
+  },
+  "starter_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -7,7 +7,7 @@\n     for v in (price, quality, delivery):\n         if not 0 <= v <= 10:\n             raise ValueError(\"scores must be within 0..10\")\n-    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n+    return round(price * 0.44 + quality * 0.35 + delivery * 0.25, 2)\n \n \n def best_vendor(scores: dict[str, float]) -> str | None:\n",
+  "target_files": [
+    "sourcing/vendors.py"
+  ],
+  "target_symbol": "vendor_score",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_vendors.py::test_vendor_score"
+    ],
+    "pass_to_pass": [
+      "tests/test_vendors.py::test_approver_for",
+      "tests/test_vendors.py::test_best_vendor",
+      "tests/test_vendors.py::test_three_way_match"
+    ]
+  },
+  "title": "Bug: business constant appears to be wrong in `vendor_score`",
+  "validation": {
+    "duration_ms": 1319,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_vendors.py::test_vendor_score": "assert 10.4 == 10.0\n +  where 10.4 = vendor_score(10, 10, 10)"
+    }
+  }
+}

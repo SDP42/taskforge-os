@@ -1,0 +1,86 @@
+{
+  "codebase": "people",
+  "content_hash": "13bcd7ca55f4269142042e729d49baa4a4c601fa973e374c217046508f005d12",
+  "department": "hr",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 1,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.275
+  },
+  "id": "hr-exc-13bcd7ca",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`annual_leave_days` behaves as documented: 20 base days + 1 per full year of tenure, capped at 30.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**[HUMAN RESOURCES-361]** \u00b7 reported by Meera (People Ops) \u00b7 component `people`\n\nThe `annual_leave_days` function in `people/leave.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef annual_leave_days(joined: date, today: date) -> int:\n```\n\n**Documented behaviour**\n> 20 base days + 1 per full year of tenure, capped at 30.\n\n**Acceptance criteria**\n- [ ] `annual_leave_days` behaves as documented: 20 base days + 1 per full year of tenure, capped at 30.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `people/leave.py::tenure_years`\n- `people/leave.py::attendance_rate`",
+    "related": [
+      {
+        "module": "people/leave.py",
+        "name": "tenure_years",
+        "score": 0.1092
+      },
+      {
+        "module": "people/leave.py",
+        "name": "attendance_rate",
+        "score": 0.0368
+      }
+    ],
+    "reporter": "Meera (People Ops)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "boundary-conditions",
+    "date-time"
+  ],
+  "solution_files": {
+    "people/leave.py": "\"\"\"Leave, tenure and attendance.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef tenure_years(joined: date, today: date) -> int:\n    \"\"\"Full years of service completed on `today`.\"\"\"\n    years = today.year - joined.year\n    if (today.month, today.day) < (joined.month, joined.day):\n        years -= 1\n    return years\n\n\ndef annual_leave_days(joined: date, today: date) -> int:\n    \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n    return min(20 + tenure_years(joined, today), 30)\n\n\ndef leave_balance(entitled: int, taken: list[int]) -> int:\n    \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n    remaining = entitled - sum(taken)\n    if remaining < 0:\n        raise ValueError(\"leave overdrawn\")\n    return remaining\n\n\ndef attendance_rate(present_days: int, working_days: int) -> float:\n    \"\"\"Present / working days as a percentage (1 decimal); 100.0 when there were no working days.\"\"\"\n    if working_days == 0:\n        return 100.0\n    return round(present_days / working_days * 100, 1)\n\n\ndef in_probation(joined: date, today: date, months: int = 6) -> bool:\n    \"\"\"True while fewer than `months` calendar months have elapsed since joining.\"\"\"\n    elapsed = (today.year - joined.year) * 12 + (today.month - joined.month)\n    if today.day < joined.day:\n        elapsed -= 1\n    return elapsed < months\n\n\ndef pipeline_conversion(stages: list[int]) -> list[float]:\n    \"\"\"Stage-to-stage conversion percentages (1 decimal) for a hiring funnel of candidate counts.\"\"\"\n    rates = []\n    for prev, cur in zip(stages, stages[1:]):\n        rates.append(round(cur / prev * 100, 1) if prev else 0.0)\n    return rates\n"
+  },
+  "solution_patch": "--- a/people/leave.py\n+++ b/people/leave.py\n@@ -14,7 +14,7 @@\n \n def annual_leave_days(joined: date, today: date) -> int:\n     \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n-    raise NotImplementedError(\"annual_leave_days is not implemented yet\")\n+    return min(20 + tenure_years(joined, today), 30)\n \n \n def leave_balance(entitled: int, taken: list[int]) -> int:\n",
+  "starter_files": {
+    "people/leave.py": "\"\"\"Leave, tenure and attendance.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef tenure_years(joined: date, today: date) -> int:\n    \"\"\"Full years of service completed on `today`.\"\"\"\n    years = today.year - joined.year\n    if (today.month, today.day) < (joined.month, joined.day):\n        years -= 1\n    return years\n\n\ndef annual_leave_days(joined: date, today: date) -> int:\n    \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n    raise NotImplementedError(\"annual_leave_days is not implemented yet\")\n\n\ndef leave_balance(entitled: int, taken: list[int]) -> int:\n    \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n    remaining = entitled - sum(taken)\n    if remaining < 0:\n        raise ValueError(\"leave overdrawn\")\n    return remaining\n\n\ndef attendance_rate(present_days: int, working_days: int) -> float:\n    \"\"\"Present / working days as a percentage (1 decimal); 100.0 when there were no working days.\"\"\"\n    if working_days == 0:\n        return 100.0\n    return round(present_days / working_days * 100, 1)\n\n\ndef in_probation(joined: date, today: date, months: int = 6) -> bool:\n    \"\"\"True while fewer than `months` calendar months have elapsed since joining.\"\"\"\n    elapsed = (today.year - joined.year) * 12 + (today.month - joined.month)\n    if today.day < joined.day:\n        elapsed -= 1\n    return elapsed < months\n\n\ndef pipeline_conversion(stages: list[int]) -> list[float]:\n    \"\"\"Stage-to-stage conversion percentages (1 decimal) for a hiring funnel of candidate counts.\"\"\"\n    rates = []\n    for prev, cur in zip(stages, stages[1:]):\n        rates.append(round(cur / prev * 100, 1) if prev else 0.0)\n    return rates\n"
+  },
+  "starter_patch": "--- a/people/leave.py\n+++ b/people/leave.py\n@@ -14,7 +14,7 @@\n \n def annual_leave_days(joined: date, today: date) -> int:\n     \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n-    return min(20 + tenure_years(joined, today), 30)\n+    raise NotImplementedError(\"annual_leave_days is not implemented yet\")\n \n \n def leave_balance(entitled: int, taken: list[int]) -> int:\n",
+  "target_files": [
+    "people/leave.py"
+  ],
+  "target_symbol": "annual_leave_days",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_leave.py::test_annual_leave_days"
+    ],
+    "pass_to_pass": [
+      "tests/test_leave.py::test_attendance_rate",
+      "tests/test_leave.py::test_in_probation",
+      "tests/test_leave.py::test_leave_balance",
+      "tests/test_leave.py::test_pipeline_conversion",
+      "tests/test_leave.py::test_tenure_years",
+      "tests/test_payroll.py::test_bonus",
+      "tests/test_payroll.py::test_income_tax_brackets",
+      "tests/test_payroll.py::test_net_monthly_salary",
+      "tests/test_payroll.py::test_weekly_pay"
+    ]
+  },
+  "title": "Implement `annual_leave_days` in `people/leave.py`",
+  "validation": {
+    "duration_ms": 1332,
+    "oracle_passed": 10,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_leave.py::test_annual_leave_days": "NotImplementedError: annual_leave_days is not implemented yet"
+    }
+  }
+}

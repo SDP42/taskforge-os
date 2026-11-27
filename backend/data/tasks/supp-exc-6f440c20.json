@@ -1,0 +1,85 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "6f440c20ab0489a039a030b06fc69b875fa79525fb00d03358fc896977f1a14d",
+  "department": "support",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 1,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.252
+  },
+  "id": "supp-exc-6f440c20",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`sla_deadline` behaves as documented: Opened time + SLA hours for the priority level.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Customer Support roadmap \u00b7 owner Omar (CX)\n\nThe `sla_deadline` function in `helpdesk/tickets.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n```\n\n**Documented behaviour**\n> Opened time + SLA hours for the priority level.\n\n**Acceptance criteria**\n- [ ] `sla_deadline` behaves as documented: Opened time + SLA hours for the priority level.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `helpdesk/tickets.py::is_breached`\n- `helpdesk/tickets.py::priority`",
+    "related": [
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "is_breached",
+        "score": 0.1246
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "priority",
+        "score": 0.0352
+      }
+    ],
+    "reporter": "Omar (CX)",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "date-time",
+    "iteration",
+    "string-processing"
+  ],
+  "solution_files": {
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "solution_patch": "--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -21,7 +21,7 @@\n \n def sla_deadline(opened: datetime, level: str) -> datetime:\n     \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n-    raise NotImplementedError(\"sla_deadline is not implemented yet\")\n+    return opened + timedelta(hours=SLA_HOURS[level])\n \n \n def is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n",
+  "starter_files": {
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    raise NotImplementedError(\"sla_deadline is not implemented yet\")\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "starter_patch": "--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -21,7 +21,7 @@\n \n def sla_deadline(opened: datetime, level: str) -> datetime:\n     \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n-    return opened + timedelta(hours=SLA_HOURS[level])\n+    raise NotImplementedError(\"sla_deadline is not implemented yet\")\n \n \n def is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n",
+  "target_files": [
+    "helpdesk/tickets.py"
+  ],
+  "target_symbol": "sla_deadline",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_sla_deadline"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route"
+    ]
+  },
+  "title": "Implement `sla_deadline` in `helpdesk/tickets.py`",
+  "validation": {
+    "duration_ms": 1162,
+    "oracle_passed": 7,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_tickets.py::test_is_breached": "NotImplementedError: sla_deadline is not implemented yet",
+      "tests/test_tickets.py::test_sla_deadline": "NotImplementedError: sla_deadline is not implemented yet"
+    }
+  }
+}

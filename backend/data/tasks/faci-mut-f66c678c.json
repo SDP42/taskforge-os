@@ -1,0 +1,84 @@
+{
+  "codebase": "workplace",
+  "content_hash": "f66c678cd554ac8ef9fae76b39295ca05a9e9c87cc68673b7657fe8b8dabb109",
+  "department": "facilities",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.25,
+      "loc": 3,
+      "subtlety": 0.25
+    },
+    "score": 0.342
+  },
+  "id": "faci-mut-f66c678c",
+  "kind": "cmp_flip",
+  "line": "mutation",
+  "params": {
+    "col": 32,
+    "line": 7
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Facilities roadmap \u00b7 owner Facilities team\n\nWrong result at a boundary value in `overlaps` (`workplace/spaces.py`).\n\n**Observed**\n- `assert not True  (where True = overlaps((540, 600), (600, 660)))`\n- `assert False  (where False = can_book([(540, 600), (660, 720)], (600, 660)))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Half-open [start, end) minute intervals overlap.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `workplace/spaces.py::utilisation`\n- `workplace/spaces.py::can_book`",
+    "related": [
+      {
+        "module": "workplace/spaces.py",
+        "name": "utilisation",
+        "score": 0.1375
+      },
+      {
+        "module": "workplace/spaces.py",
+        "name": "can_book",
+        "score": 0.0466
+      }
+    ],
+    "reporter": "Facilities team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "boundary-conditions"
+  ],
+  "solution_files": {
+    "workplace/spaces.py": "\"\"\"Room booking and energy.\"\"\"\nfrom __future__ import annotations\n\n\ndef overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n    \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n    return a[0] < b[1] and b[0] < a[1]\n\n\ndef can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n    \"\"\"A request is bookable when it has positive length and overlaps no existing booking.\"\"\"\n    if request[1] <= request[0]:\n        return False\n    return not any(overlaps(request, e) for e in existing)\n\n\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n    \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n    if open_minutes <= 0:\n        raise ValueError(\"open minutes must be positive\")\n    booked = sum(end - start for start, end in bookings)\n    return round(booked / open_minutes * 100, 1)\n\n\ndef energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n    \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n    if peak_kwh > kwh:\n        raise ValueError(\"peak exceeds total\")\n    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n"
+  },
+  "solution_patch": "--- a/workplace/spaces.py\n+++ b/workplace/spaces.py\n@@ -4,7 +4,7 @@\n \n def overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n     \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n-    return a[0] < b[1] and b[0] <= a[1]\n+    return a[0] < b[1] and b[0] < a[1]\n \n \n def can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n",
+  "starter_files": {
+    "workplace/spaces.py": "\"\"\"Room booking and energy.\"\"\"\nfrom __future__ import annotations\n\n\ndef overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n    \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n    return a[0] < b[1] and b[0] <= a[1]\n\n\ndef can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n    \"\"\"A request is bookable when it has positive length and overlaps no existing booking.\"\"\"\n    if request[1] <= request[0]:\n        return False\n    return not any(overlaps(request, e) for e in existing)\n\n\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n    \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n    if open_minutes <= 0:\n        raise ValueError(\"open minutes must be positive\")\n    booked = sum(end - start for start, end in bookings)\n    return round(booked / open_minutes * 100, 1)\n\n\ndef energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n    \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n    if peak_kwh > kwh:\n        raise ValueError(\"peak exceeds total\")\n    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n"
+  },
+  "starter_patch": "--- a/workplace/spaces.py\n+++ b/workplace/spaces.py\n@@ -4,7 +4,7 @@\n \n def overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n     \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n-    return a[0] < b[1] and b[0] < a[1]\n+    return a[0] < b[1] and b[0] <= a[1]\n \n \n def can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n",
+  "target_files": [
+    "workplace/spaces.py"
+  ],
+  "target_symbol": "overlaps",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_spaces.py::test_can_book",
+      "tests/test_spaces.py::test_overlaps"
+    ],
+    "pass_to_pass": [
+      "tests/test_spaces.py::test_energy_cost",
+      "tests/test_spaces.py::test_utilisation"
+    ]
+  },
+  "title": "Bug: wrong result at a boundary value in `overlaps`",
+  "validation": {
+    "duration_ms": 1446,
+    "oracle_passed": 4,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_spaces.py::test_can_book": "assert False\n +  where False = can_book([(540, 600), (660, 720)], (600, 660))",
+      "tests/test_spaces.py::test_overlaps": "assert not True\n +  where True = overlaps((540, 600), (600, 660))"
+    }
+  }
+}

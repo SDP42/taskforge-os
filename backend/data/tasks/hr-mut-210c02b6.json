@@ -1,0 +1,91 @@
+{
+  "codebase": "people",
+  "content_hash": "210c02b6bcabbd726cbb8d87a361c1768a72459ffbb278c97ebb2a7726dfa7b4",
+  "department": "hr",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.25,
+      "loc": 6,
+      "subtlety": 0.25
+    },
+    "score": 0.362
+  },
+  "id": "hr-mut-210c02b6",
+  "kind": "cmp_flip",
+  "line": "mutation",
+  "params": {
+    "col": 32,
+    "line": 10
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[HUMAN RESOURCES-617]** \u00b7 reported by Tom (Payroll) \u00b7 component `people`\n\nWrong result at a boundary value in `tenure_years` (`people/leave.py`).\n\n**Observed**\n- `assert 5 == 6  (where 5 = tenure_years(datetime.date(2020, 6, 15), datetime.date(2026, 6, 15)))`\n- `assert 21 == 22  (where 21 = annual_leave_days(datetime.date(2024, 1, 1), datetime.date(2026, 1, 1)))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Full years of service completed on `today`.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `people/leave.py::annual_leave_days`\n- `people/leave.py::in_probation`",
+    "related": [
+      {
+        "module": "people/leave.py",
+        "name": "annual_leave_days",
+        "score": 0.1315
+      },
+      {
+        "module": "people/leave.py",
+        "name": "in_probation",
+        "score": 0.0399
+      }
+    ],
+    "reporter": "Tom (Payroll)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "boundary-conditions",
+    "control-flow",
+    "date-time"
+  ],
+  "solution_files": {
+    "people/leave.py": "\"\"\"Leave, tenure and attendance.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef tenure_years(joined: date, today: date) -> int:\n    \"\"\"Full years of service completed on `today`.\"\"\"\n    years = today.year - joined.year\n    if (today.month, today.day) < (joined.month, joined.day):\n        years -= 1\n    return years\n\n\ndef annual_leave_days(joined: date, today: date) -> int:\n    \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n    return min(20 + tenure_years(joined, today), 30)\n\n\ndef leave_balance(entitled: int, taken: list[int]) -> int:\n    \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n    remaining = entitled - sum(taken)\n    if remaining < 0:\n        raise ValueError(\"leave overdrawn\")\n    return remaining\n\n\ndef attendance_rate(present_days: int, working_days: int) -> float:\n    \"\"\"Present / working days as a percentage (1 decimal); 100.0 when there were no working days.\"\"\"\n    if working_days == 0:\n        return 100.0\n    return round(present_days / working_days * 100, 1)\n\n\ndef in_probation(joined: date, today: date, months: int = 6) -> bool:\n    \"\"\"True while fewer than `months` calendar months have elapsed since joining.\"\"\"\n    elapsed = (today.year - joined.year) * 12 + (today.month - joined.month)\n    if today.day < joined.day:\n        elapsed -= 1\n    return elapsed < months\n\n\ndef pipeline_conversion(stages: list[int]) -> list[float]:\n    \"\"\"Stage-to-stage conversion percentages (1 decimal) for a hiring funnel of candidate counts.\"\"\"\n    rates = []\n    for prev, cur in zip(stages, stages[1:]):\n        rates.append(round(cur / prev * 100, 1) if prev else 0.0)\n    return rates\n"
+  },
+  "solution_patch": "--- a/people/leave.py\n+++ b/people/leave.py\n@@ -7,7 +7,7 @@\n def tenure_years(joined: date, today: date) -> int:\n     \"\"\"Full years of service completed on `today`.\"\"\"\n     years = today.year - joined.year\n-    if (today.month, today.day) <= (joined.month, joined.day):\n+    if (today.month, today.day) < (joined.month, joined.day):\n         years -= 1\n     return years\n \n",
+  "starter_files": {
+    "people/leave.py": "\"\"\"Leave, tenure and attendance.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef tenure_years(joined: date, today: date) -> int:\n    \"\"\"Full years of service completed on `today`.\"\"\"\n    years = today.year - joined.year\n    if (today.month, today.day) <= (joined.month, joined.day):\n        years -= 1\n    return years\n\n\ndef annual_leave_days(joined: date, today: date) -> int:\n    \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n    return min(20 + tenure_years(joined, today), 30)\n\n\ndef leave_balance(entitled: int, taken: list[int]) -> int:\n    \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n    remaining = entitled - sum(taken)\n    if remaining < 0:\n        raise ValueError(\"leave overdrawn\")\n    return remaining\n\n\ndef attendance_rate(present_days: int, working_days: int) -> float:\n    \"\"\"Present / working days as a percentage (1 decimal); 100.0 when there were no working days.\"\"\"\n    if working_days == 0:\n        return 100.0\n    return round(present_days / working_days * 100, 1)\n\n\ndef in_probation(joined: date, today: date, months: int = 6) -> bool:\n    \"\"\"True while fewer than `months` calendar months have elapsed since joining.\"\"\"\n    elapsed = (today.year - joined.year) * 12 + (today.month - joined.month)\n    if today.day < joined.day:\n        elapsed -= 1\n    return elapsed < months\n\n\ndef pipeline_conversion(stages: list[int]) -> list[float]:\n    \"\"\"Stage-to-stage conversion percentages (1 decimal) for a hiring funnel of candidate counts.\"\"\"\n    rates = []\n    for prev, cur in zip(stages, stages[1:]):\n        rates.append(round(cur / prev * 100, 1) if prev else 0.0)\n    return rates\n"
+  },
+  "starter_patch": "--- a/people/leave.py\n+++ b/people/leave.py\n@@ -7,7 +7,7 @@\n def tenure_years(joined: date, today: date) -> int:\n     \"\"\"Full years of service completed on `today`.\"\"\"\n     years = today.year - joined.year\n-    if (today.month, today.day) < (joined.month, joined.day):\n+    if (today.month, today.day) <= (joined.month, joined.day):\n         years -= 1\n     return years\n \n",
+  "target_files": [
+    "people/leave.py"
+  ],
+  "target_symbol": "tenure_years",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_leave.py::test_annual_leave_days",
+      "tests/test_leave.py::test_tenure_years"
+    ],
+    "pass_to_pass": [
+      "tests/test_leave.py::test_attendance_rate",
+      "tests/test_leave.py::test_in_probation",
+      "tests/test_leave.py::test_leave_balance",
+      "tests/test_leave.py::test_pipeline_conversion",
+      "tests/test_payroll.py::test_bonus",
+      "tests/test_payroll.py::test_income_tax_brackets",
+      "tests/test_payroll.py::test_net_monthly_salary",
+      "tests/test_payroll.py::test_weekly_pay"
+    ]
+  },
+  "title": "Bug: wrong result at a boundary value in `tenure_years`",
+  "validation": {
+    "duration_ms": 1291,
+    "oracle_passed": 10,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_leave.py::test_annual_leave_days": "assert 21 == 22\n +  where 21 = annual_leave_days(datetime.date(2024, 1, 1), datetime.date(2026, 1, 1))\n +    where datetime.date(2024, 1, 1) = date(2024, 1, 1)\n +    and   datetime.date(2026, 1, 1) = date(2026, 1, 1)",
+      "tests/test_leave.py::test_tenure_years": "assert 5 == 6\n +  where 5 = tenure_years(datetime.date(2020, 6, 15), datetime.date(2026, 6, 15))\n +    where datetime.date(2020, 6, 15) = date(2020, 6, 15)\n +    and   datetime.date(2026, 6, 15) = date(2026, 6, 15)"
+    }
+  }
+}

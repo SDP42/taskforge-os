@@ -1,0 +1,101 @@
+{
+  "batch_hash": "2c07589fbbba1a1e5fd8c5ec39544d13f6ee28dda5a65a98201eefe98dfa4a5f",
+  "candidates": 154,
+  "departments": [
+    "sales",
+    "marketing",
+    "hr",
+    "finance",
+    "operations",
+    "support",
+    "legal",
+    "engineering",
+    "data",
+    "procurement",
+    "security",
+    "success",
+    "product",
+    "facilities"
+  ],
+  "diversity": {
+    "count": 84,
+    "histogram": {
+      "counts": [
+        2905,
+        330,
+        166,
+        43,
+        10,
+        14,
+        11,
+        2,
+        5,
+        0
+      ],
+      "edges": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    "max_similarity": 0.8905,
+    "mean_similarity": 0.0681,
+    "most_similar_pairs": [
+      {
+        "a": "fina-blu-a0bcfc6f",
+        "b": "fina-blu-bcdeea43",
+        "similarity": 0.89
+      },
+      {
+        "a": "mark-blu-c47daba6",
+        "b": "mark-blu-bd4d69f9",
+        "similarity": 0.866
+      },
+      {
+        "a": "sale-blu-1fd99aff",
+        "b": "sale-blu-0649a3fb",
+        "similarity": 0.845
+      },
+      {
+        "a": "hr-blu-33bc384f",
+        "b": "hr-blu-3bf03cea",
+        "similarity": 0.843
+      },
+      {
+        "a": "supp-blu-0032207d",
+        "b": "supp-blu-a53ed9f5",
+        "similarity": 0.842
+      }
+    ],
+    "p95_similarity": 0.2304,
+    "unique_skills": [
+      "aggregation",
+      "arithmetic",
+      "boundary-conditions",
+      "control-flow",
+      "data-structures",
+      "date-time",
+      "iteration",
+      "magic-numbers",
+      "math",
+      "sorting",
+      "string-processing",
+      "validation"
+    ]
+  },
+  "elapsed_s": 26.81,
+  "limit": 84,
+  "near_duplicates_removed": 1,
+  "rejected": 10,
+  "seed": 42,
+  "selected": 84,
+  "validated": 144
+}

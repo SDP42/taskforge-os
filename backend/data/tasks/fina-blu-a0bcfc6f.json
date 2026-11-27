@@ -1,0 +1,93 @@
+{
+  "codebase": "ledger",
+  "content_hash": "a0bcfc6f3646424b582615c369dc7bdc05d9a3648fcc1ae2e6a4c94141e7a8b8",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 13,
+      "f2p": 16,
+      "line_base": 0.45,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.289
+  },
+  "id": "fina-blu-a0bcfc6f",
+  "kind": "late_fee_policy",
+  "line": "blueprint",
+  "params": {
+    "variant": 1
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "No fee during the 10-day grace period",
+      "Then 0.5% of the amount per overdue day",
+      "Fee never exceeds 50",
+      "Negative input raises `ValueError`",
+      "Round to 2 decimals"
+    ],
+    "markdown": "**[FINANCE-837]** \u00b7 reported by Sofia (AR Team) \u00b7 component `ledger`\n\nAs a controller I want a configurable late-fee policy for overdue invoices.\n\nCreate `ledger/late_policy.py` exposing `policy_late_fee`.\n\n**Acceptance criteria**\n- [ ] No fee during the 10-day grace period\n- [ ] Then 0.5% of the amount per overdue day\n- [ ] Fee never exceeds 50\n- [ ] Negative input raises `ValueError`\n- [ ] Round to 2 decimals\n\n**Related code (retrieved)**\n- `ledger/invoices.py::late_fee`\n- `ledger/invoices.py::days_overdue`",
+    "related": [
+      {
+        "module": "ledger/invoices.py",
+        "name": "late_fee",
+        "score": 0.1533
+      },
+      {
+        "module": "ledger/invoices.py",
+        "name": "days_overdue",
+        "score": 0.0553
+      }
+    ],
+    "reporter": "Sofia (AR Team)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "boundary-conditions"
+  ],
+  "solution_files": {
+    "ledger/late_policy.py": "\"\"\"Configurable late-fee policy.\"\"\"\nfrom __future__ import annotations\n\n\ndef policy_late_fee(amount: float, overdue_days: int) -> float:\n    \"\"\"Fee after a 10-day grace period, 0.5% of amount per day,\n    capped at 50. Rounded to 2 decimals.\"\"\"\n    if amount < 0 or overdue_days < 0:\n        raise ValueError(\"negative input\")\n    days = overdue_days - 10\n    if days <= 0:\n        return 0.0\n    return round(min(amount * 0.5 / 100 * days, 50), 2)\n"
+  },
+  "solution_patch": "--- a/ledger/late_policy.py\n+++ b/ledger/late_policy.py\n@@ -0,0 +1,13 @@\n+\"\"\"Configurable late-fee policy.\"\"\"\n+from __future__ import annotations\n+\n+\n+def policy_late_fee(amount: float, overdue_days: int) -> float:\n+    \"\"\"Fee after a 10-day grace period, 0.5% of amount per day,\n+    capped at 50. Rounded to 2 decimals.\"\"\"\n+    if amount < 0 or overdue_days < 0:\n+        raise ValueError(\"negative input\")\n+    days = overdue_days - 10\n+    if days <= 0:\n+        return 0.0\n+    return round(min(amount * 0.5 / 100 * days, 50), 2)\n",
+  "starter_files": {
+    "tests/test_bp_late_fee_policy.py": "import pytest\n\nfrom ledger.late_policy import policy_late_fee\n\n\ndef test_policy_late_fee_case_0():\n    assert policy_late_fee(*(1000.0, 10)) == 0.0\n\ndef test_policy_late_fee_case_1():\n    assert policy_late_fee(*(1000.0, 11)) == 5.0\n\ndef test_policy_late_fee_case_2():\n    assert policy_late_fee(*(1000.0, 40)) == 50\n\ndef test_policy_late_fee_case_3():\n    assert policy_late_fee(*(1000.0, 999)) == 50\n\ndef test_policy_late_fee_case_4():\n    assert policy_late_fee(*(0.0, 50)) == 0.0\n\ndef test_policy_late_fee_case_5():\n    assert policy_late_fee(*(250.0, 13)) == 3.75\n\ndef test_policy_late_fee_rejects_0():\n    with pytest.raises(ValueError):\n        policy_late_fee(*(-5.0, 3))\n\ndef test_policy_late_fee_rejects_1():\n    with pytest.raises(ValueError):\n        policy_late_fee(*(5.0, -3))\n"
+  },
+  "starter_patch": "--- a/tests/test_bp_late_fee_policy.py\n+++ b/tests/test_bp_late_fee_policy.py\n@@ -0,0 +1,30 @@\n+import pytest\n+\n+from ledger.late_policy import policy_late_fee\n+\n+\n+def test_policy_late_fee_case_0():\n+    assert policy_late_fee(*(1000.0, 10)) == 0.0\n+\n+def test_policy_late_fee_case_1():\n+    assert policy_late_fee(*(1000.0, 11)) == 5.0\n+\n+def test_policy_late_fee_case_2():\n+    assert policy_late_fee(*(1000.0, 40)) == 50\n+\n+def test_policy_late_fee_case_3():\n+    assert policy_late_fee(*(1000.0, 999)) == 50\n+\n+def test_policy_late_fee_case_4():\n+    assert policy_late_fee(*(0.0, 50)) == 0.0\n+\n+def test_policy_late_fee_case_5():\n+    assert policy_late_fee(*(250.0, 13)) == 3.75\n+\n+def test_policy_late_fee_rejects_0():\n+    with pytest.raises(ValueError):\n+        policy_late_fee(*(-5.0, 3))\n+\n+def test_policy_late_fee_rejects_1():\n+    with pytest.raises(ValueError):\n+        policy_late_fee(*(5.0, -3))\n",
+  "target_files": [
+    "ledger/late_policy.py"
+  ],
+  "target_symbol": "policy_late_fee",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_0",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_1",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_2",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_3",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_4",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_5",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_rejects_0",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_rejects_1",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ],
+    "pass_to_pass": []
+  },
+  "title": "Feature: a configurable late-fee policy for overdue invoices",
+  "validation": {
+    "duration_ms": 1361,
+    "oracle_passed": 16,
+    "starter_failed": 16,
+    "status": "validated",
+    "symptoms": {}
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "ff1dbeb15534597de70c2fb0e8b2c0234dae80439f74881363990ff883bb7241",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 1,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.275
+  },
+  "id": "oper-exc-ff1dbeb1",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`needs_reorder` behaves as documented: True when stock position (on hand + on order) is at or below the reorder point.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 Operations \u00b7 requested by Ana (Supply Planning)\n\nThe `needs_reorder` function in `warehouse/inventory.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n```\n\n**Documented behaviour**\n> True when stock position (on hand + on order) is at or below the reorder point.\n\n**Acceptance criteria**\n- [ ] `needs_reorder` behaves as documented: True when stock position (on hand + on order) is at or below the reorder point.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::reorder_point`\n- `warehouse/inventory.py::apply_moves`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "reorder_point",
+        "score": 0.0627
+      },
+      {
+        "module": "warehouse/inventory.py",
+        "name": "apply_moves",
+        "score": 0.0436
+      }
+    ],
+    "reporter": "Ana (Supply Planning)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic"
+  ],
+  "solution_files": {
+    "warehouse/inventory.py": "\"\"\"Inventory planning.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef reorder_point(daily_demand: float, lead_time_days: int, safety_stock: int) -> int:\n    \"\"\"daily_demand * lead_time_days + safety_stock, rounded up to a whole unit.\"\"\"\n    return math.ceil(daily_demand * lead_time_days + safety_stock)\n\n\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n    \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n    return on_hand + on_order <= reorder_at\n\n\ndef economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n    \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n    if holding_cost <= 0:\n        raise ValueError(\"holding cost must be positive\")\n    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n\n\ndef abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n    \"\"\"Pareto classification by cumulative share of value (highest first):\n    'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'.\"\"\"\n    total = sum(annual_value_by_sku.values())\n    result: dict[str, str] = {}\n    cumulative = 0.0\n    for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n        share = cumulative / total * 100 if total else 0.0\n        if share < 70:\n            result[sku] = \"A\"\n        elif share < 90:\n            result[sku] = \"B\"\n        else:\n            result[sku] = \"C\"\n        cumulative += value\n    return result\n\n\ndef apply_moves(stock: dict[str, int], moves: list[tuple[str, int]]) -> dict[str, int]:\n    \"\"\"Apply (sku, delta) moves to a copy of stock; negative resulting stock raises ValueError.\"\"\"\n    updated = dict(stock)\n    for sku, delta in moves:\n        updated[sku] = updated.get(sku, 0) + delta\n        if updated[sku] < 0:\n            raise ValueError(f\"negative stock for {sku}\")\n    return updated\n"
+  },
+  "solution_patch": "--- a/warehouse/inventory.py\n+++ b/warehouse/inventory.py\n@@ -11,7 +11,7 @@\n \n def needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n     \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n-    raise NotImplementedError(\"needs_reorder is not implemented yet\")\n+    return on_hand + on_order <= reorder_at\n \n \n def economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n",
+  "starter_files": {
+    "warehouse/inventory.py": "\"\"\"Inventory planning.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef reorder_point(daily_demand: float, lead_time_days: int, safety_stock: int) -> int:\n    \"\"\"daily_demand * lead_time_days + safety_stock, rounded up to a whole unit.\"\"\"\n    return math.ceil(daily_demand * lead_time_days + safety_stock)\n\n\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n    \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n    raise NotImplementedError(\"needs_reorder is not implemented yet\")\n\n\ndef economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n    \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n    if holding_cost <= 0:\n        raise ValueError(\"holding cost must be positive\")\n    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n\n\ndef abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n    \"\"\"Pareto classification by cumulative share of value (highest first):\n    'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'.\"\"\"\n    total = sum(annual_value_by_sku.values())\n    result: dict[str, str] = {}\n    cumulative = 0.0\n    for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n        share = cumulative / total * 100 if total else 0.0\n        if share < 70:\n            result[sku] = \"A\"\n        elif share < 90:\n            result[sku] = \"B\"\n        else:\n            result[sku] = \"C\"\n        cumulative += value\n    return result\n\n\ndef apply_moves(stock: dict[str, int], moves: list[tuple[str, int]]) -> dict[str, int]:\n    \"\"\"Apply (sku, delta) moves to a copy of stock; negative resulting stock raises ValueError.\"\"\"\n    updated = dict(stock)\n    for sku, delta in moves:\n        updated[sku] = updated.get(sku, 0) + delta\n        if updated[sku] < 0:\n            raise ValueError(f\"negative stock for {sku}\")\n    return updated\n"
+  },
+  "starter_patch": "--- a/warehouse/inventory.py\n+++ b/warehouse/inventory.py\n@@ -11,7 +11,7 @@\n \n def needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n     \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n-    return on_hand + on_order <= reorder_at\n+    raise NotImplementedError(\"needs_reorder is not implemented yet\")\n \n \n def economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n",
+  "target_files": [
+    "warehouse/inventory.py"
+  ],
+  "target_symbol": "needs_reorder",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_inventory.py::test_needs_reorder"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_eoq",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Implement `needs_reorder` in `warehouse/inventory.py`",
+  "validation": {
+    "duration_ms": 1339,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_inventory.py::test_needs_reorder": "NotImplementedError: needs_reorder is not implemented yet"
+    }
+  }
+}

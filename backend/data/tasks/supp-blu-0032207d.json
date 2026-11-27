@@ -1,0 +1,91 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "0032207d155ef0407f93b8ce1099314a699c6b4fedbf0a158173b5db19b65993",
+  "department": "support",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 20,
+      "f2p": 15,
+      "line_base": 0.45,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.445
+  },
+  "id": "supp-blu-0032207d",
+  "kind": "sla_escalation",
+  "line": "blueprint",
+  "params": {
+    "variant": 1
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "SLA hours: urgent=2h, high=8h, normal=24h, low=72h",
+      "Level 0 while within SLA (inclusive)",
+      "Level 1 once exceeded, level 2 at \u2265 2\u00d7 SLA, level 3 at \u2265 4\u00d7 SLA",
+      "Unknown priority or negative hours raise `ValueError`"
+    ],
+    "markdown": "**[CUSTOMER SUPPORT-152]** \u00b7 reported by Omar (CX) \u00b7 component `helpdesk`\n\nAs a support lead I want aging tickets escalated automatically.\n\nCreate `helpdesk/escalation.py` exposing `escalation_level`.\n\n**Acceptance criteria**\n- [ ] SLA hours: urgent=2h, high=8h, normal=24h, low=72h\n- [ ] Level 0 while within SLA (inclusive)\n- [ ] Level 1 once exceeded, level 2 at \u2265 2\u00d7 SLA, level 3 at \u2265 4\u00d7 SLA\n- [ ] Unknown priority or negative hours raise `ValueError`\n\n**Related code (retrieved)**\n- `helpdesk/feedback.py::csat`\n- `helpdesk/tickets.py::route`",
+    "related": [
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "csat",
+        "score": 0.0961
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "route",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Omar (CX)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "boundary-conditions"
+  ],
+  "solution_files": {
+    "helpdesk/escalation.py": "\"\"\"SLA escalation ladder.\"\"\"\nfrom __future__ import annotations\n\nSLA = {'urgent': 2, 'high': 8, 'normal': 24, 'low': 72}\n\n\ndef escalation_level(priority: str, hours_open: float) -> int:\n    \"\"\"0 within SLA, 1 once the SLA is exceeded, 2 at 2x SLA, 3 at 4x SLA or more.\"\"\"\n    if priority not in SLA:\n        raise ValueError(f\"unknown priority {priority}\")\n    if hours_open < 0:\n        raise ValueError(\"hours_open must be non-negative\")\n    ratio = hours_open / SLA[priority]\n    if ratio >= 4:\n        return 3\n    if ratio >= 2:\n        return 2\n    if ratio > 1:\n        return 1\n    return 0\n"
+  },
+  "solution_patch": "--- a/helpdesk/escalation.py\n+++ b/helpdesk/escalation.py\n@@ -0,0 +1,20 @@\n+\"\"\"SLA escalation ladder.\"\"\"\n+from __future__ import annotations\n+\n+SLA = {'urgent': 2, 'high': 8, 'normal': 24, 'low': 72}\n+\n+\n+def escalation_level(priority: str, hours_open: float) -> int:\n+    \"\"\"0 within SLA, 1 once the SLA is exceeded, 2 at 2x SLA, 3 at 4x SLA or more.\"\"\"\n+    if priority not in SLA:\n+        raise ValueError(f\"unknown priority {priority}\")\n+    if hours_open < 0:\n+        raise ValueError(\"hours_open must be non-negative\")\n+    ratio = hours_open / SLA[priority]\n+    if ratio >= 4:\n+        return 3\n+    if ratio >= 2:\n+        return 2\n+    if ratio > 1:\n+        return 1\n+    return 0\n",
+  "starter_files": {
+    "tests/test_bp_sla_escalation.py": "import pytest\n\nfrom helpdesk.escalation import escalation_level\n\n\ndef test_escalation_level_case_0():\n    assert escalation_level(*('urgent', 2)) == 0\n\ndef test_escalation_level_case_1():\n    assert escalation_level(*('urgent', 2.1)) == 1\n\ndef test_escalation_level_case_2():\n    assert escalation_level(*('urgent', 4)) == 2\n\ndef test_escalation_level_case_3():\n    assert escalation_level(*('high', 32)) == 3\n\ndef test_escalation_level_case_4():\n    assert escalation_level(*('high', 31.5)) == 2\n\ndef test_escalation_level_case_5():\n    assert escalation_level(*('low', 0)) == 0\n\ndef test_escalation_level_rejects_0():\n    with pytest.raises(ValueError):\n        escalation_level(*('vip', 1))\n\ndef test_escalation_level_rejects_1():\n    with pytest.raises(ValueError):\n        escalation_level(*('low', -1))\n"
+  },
+  "starter_patch": "--- a/tests/test_bp_sla_escalation.py\n+++ b/tests/test_bp_sla_escalation.py\n@@ -0,0 +1,30 @@\n+import pytest\n+\n+from helpdesk.escalation import escalation_level\n+\n+\n+def test_escalation_level_case_0():\n+    assert escalation_level(*('urgent', 2)) == 0\n+\n+def test_escalation_level_case_1():\n+    assert escalation_level(*('urgent', 2.1)) == 1\n+\n+def test_escalation_level_case_2():\n+    assert escalation_level(*('urgent', 4)) == 2\n+\n+def test_escalation_level_case_3():\n+    assert escalation_level(*('high', 32)) == 3\n+\n+def test_escalation_level_case_4():\n+    assert escalation_level(*('high', 31.5)) == 2\n+\n+def test_escalation_level_case_5():\n+    assert escalation_level(*('low', 0)) == 0\n+\n+def test_escalation_level_rejects_0():\n+    with pytest.raises(ValueError):\n+        escalation_level(*('vip', 1))\n+\n+def test_escalation_level_rejects_1():\n+    with pytest.raises(ValueError):\n+        escalation_level(*('low', -1))\n",
+  "target_files": [
+    "helpdesk/escalation.py"
+  ],
+  "target_symbol": "escalation_level",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_bp_sla_escalation.py::test_escalation_level_case_0",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_case_1",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_case_2",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_case_3",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_case_4",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_case_5",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_rejects_0",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_rejects_1",
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route",
+      "tests/test_tickets.py::test_sla_deadline"
+    ],
+    "pass_to_pass": []
+  },
+  "title": "Feature: aging tickets escalated automatically",
+  "validation": {
+    "duration_ms": 1379,
+    "oracle_passed": 15,
+    "starter_failed": 15,
+    "status": "validated",
+    "symptoms": {}
+  }
+}

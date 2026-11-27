@@ -1,0 +1,84 @@
+{
+  "codebase": "workplace",
+  "content_hash": "6c169c9f739f371650aae740e95b5d3f94718037d23f7c185175e165ab6ac7df",
+  "department": "facilities",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 5,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 6,
+      "subtlety": 0.1
+    },
+    "score": 0.48
+  },
+  "id": "faci-exc-6c169c9f",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`utilisation` behaves as documented: Booked minutes / open minutes as a percentage (1 decimal).",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 Facilities \u00b7 requested by Facilities team\n\nThe `utilisation` function in `workplace/spaces.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n```\n\n**Documented behaviour**\n> Booked minutes / open minutes as a percentage (1 decimal).\n\n**Acceptance criteria**\n- [ ] `utilisation` behaves as documented: Booked minutes / open minutes as a percentage (1 decimal).\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `workplace/spaces.py::overlaps`\n- `workplace/spaces.py::can_book`",
+    "related": [
+      {
+        "module": "workplace/spaces.py",
+        "name": "overlaps",
+        "score": 0.048
+      },
+      {
+        "module": "workplace/spaces.py",
+        "name": "can_book",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Facilities team",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "validation"
+  ],
+  "solution_files": {
+    "workplace/spaces.py": "\"\"\"Room booking and energy.\"\"\"\nfrom __future__ import annotations\n\n\ndef overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n    \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n    return a[0] < b[1] and b[0] < a[1]\n\n\ndef can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n    \"\"\"A request is bookable when it has positive length and overlaps no existing booking.\"\"\"\n    if request[1] <= request[0]:\n        return False\n    return not any(overlaps(request, e) for e in existing)\n\n\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n    \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n    if open_minutes <= 0:\n        raise ValueError(\"open minutes must be positive\")\n    booked = sum(end - start for start, end in bookings)\n    return round(booked / open_minutes * 100, 1)\n\n\ndef energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n    \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n    if peak_kwh > kwh:\n        raise ValueError(\"peak exceeds total\")\n    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n"
+  },
+  "solution_patch": "--- a/workplace/spaces.py\n+++ b/workplace/spaces.py\n@@ -16,7 +16,10 @@\n \n def utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n     \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n-    raise NotImplementedError(\"utilisation is not implemented yet\")\n+    if open_minutes <= 0:\n+        raise ValueError(\"open minutes must be positive\")\n+    booked = sum(end - start for start, end in bookings)\n+    return round(booked / open_minutes * 100, 1)\n \n \n def energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n",
+  "starter_files": {
+    "workplace/spaces.py": "\"\"\"Room booking and energy.\"\"\"\nfrom __future__ import annotations\n\n\ndef overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n    \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n    return a[0] < b[1] and b[0] < a[1]\n\n\ndef can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n    \"\"\"A request is bookable when it has positive length and overlaps no existing booking.\"\"\"\n    if request[1] <= request[0]:\n        return False\n    return not any(overlaps(request, e) for e in existing)\n\n\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n    \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n    raise NotImplementedError(\"utilisation is not implemented yet\")\n\n\ndef energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n    \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n    if peak_kwh > kwh:\n        raise ValueError(\"peak exceeds total\")\n    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n"
+  },
+  "starter_patch": "--- a/workplace/spaces.py\n+++ b/workplace/spaces.py\n@@ -16,10 +16,7 @@\n \n def utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n     \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n-    if open_minutes <= 0:\n-        raise ValueError(\"open minutes must be positive\")\n-    booked = sum(end - start for start, end in bookings)\n-    return round(booked / open_minutes * 100, 1)\n+    raise NotImplementedError(\"utilisation is not implemented yet\")\n \n \n def energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n",
+  "target_files": [
+    "workplace/spaces.py"
+  ],
+  "target_symbol": "utilisation",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_spaces.py::test_utilisation"
+    ],
+    "pass_to_pass": [
+      "tests/test_spaces.py::test_can_book",
+      "tests/test_spaces.py::test_energy_cost",
+      "tests/test_spaces.py::test_overlaps"
+    ]
+  },
+  "title": "Implement `utilisation` in `workplace/spaces.py`",
+  "validation": {
+    "duration_ms": 1372,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_spaces.py::test_utilisation": "NotImplementedError: utilisation is not implemented yet"
+    }
+  }
+}

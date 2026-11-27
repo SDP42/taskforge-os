@@ -1,0 +1,80 @@
+{
+  "codebase": "devops",
+  "content_hash": "d5c8bb4082636c0a9f879c2fa043c452da2d3e7f922d32a2857b074352d3e580",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 5,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 6,
+      "subtlety": 0.1
+    },
+    "score": 0.411
+  },
+  "id": "engi-exc-d5c8bb40",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`error_budget_remaining` behaves as documented: Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Engineering roadmap \u00b7 owner Engineering team\n\nThe `error_budget_remaining` function in `devops/release.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n```\n\n**Documented behaviour**\n> Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\n\n**Acceptance criteria**\n- [ ] `error_budget_remaining` behaves as documented: Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `devops/release.py::can_deploy`\n- `devops/release.py::bump`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "can_deploy",
+        "score": 0.0353
+      },
+      {
+        "module": "devops/release.py",
+        "name": "bump",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow"
+  ],
+  "solution_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "solution_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -24,7 +24,10 @@\n \n def error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n     \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n-    raise NotImplementedError(\"error_budget_remaining is not implemented yet\")\n+    allowed = total * (100 - slo_percent) / 100\n+    if allowed == 0:\n+        return 0.0\n+    return round((allowed - failed) / allowed * 100, 1)\n \n \n def can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n",
+  "starter_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    raise NotImplementedError(\"error_budget_remaining is not implemented yet\")\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "starter_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -24,10 +24,7 @@\n \n def error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n     \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n-    allowed = total * (100 - slo_percent) / 100\n-    if allowed == 0:\n-        return 0.0\n-    return round((allowed - failed) / allowed * 100, 1)\n+    raise NotImplementedError(\"error_budget_remaining is not implemented yet\")\n \n \n def can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n",
+  "target_files": [
+    "devops/release.py"
+  ],
+  "target_symbol": "error_budget_remaining",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_release.py::test_error_budget"
+    ],
+    "pass_to_pass": [
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Implement `error_budget_remaining` in `devops/release.py`",
+  "validation": {
+    "duration_ms": 1323,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_release.py::test_error_budget": "NotImplementedError: error_budget_remaining is not implemented yet"
+    }
+  }
+}

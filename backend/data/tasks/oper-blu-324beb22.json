@@ -1,0 +1,91 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "324beb22745f6fad19fc50bd980887b709232109522951378073397488b0cdf8",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 21,
+      "f2p": 13,
+      "line_base": 0.45,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.525
+  },
+  "id": "oper-blu-324beb22",
+  "kind": "reorder_report",
+  "line": "blueprint",
+  "params": {
+    "variant": 1
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "Reorder point = ceil(daily demand \u00d7 5) + 0",
+      "Include SKUs at or below their reorder point",
+      "Suggested quantity = 2 \u00d7 reorder point \u2212 on hand",
+      "Missing stock counts as 0; output sorted by SKU",
+      "Negative demand raises `ValueError`"
+    ],
+    "markdown": "**User story** \u00b7 Operations \u00b7 requested by Ken (Warehouse Lead)\n\nAs a planner I want a daily list of SKUs to reorder.\n\nCreate `warehouse/reorder.py` exposing `reorder_report`.\n\n**Acceptance criteria**\n- [ ] Reorder point = ceil(daily demand \u00d7 5) + 0\n- [ ] Include SKUs at or below their reorder point\n- [ ] Suggested quantity = 2 \u00d7 reorder point \u2212 on hand\n- [ ] Missing stock counts as 0; output sorted by SKU\n- [ ] Negative demand raises `ValueError`\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::needs_reorder`\n- `warehouse/inventory.py::reorder_point`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "needs_reorder",
+        "score": 0.103
+      },
+      {
+        "module": "warehouse/inventory.py",
+        "name": "reorder_point",
+        "score": 0.0869
+      }
+    ],
+    "reporter": "Ken (Warehouse Lead)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "data-structures",
+    "sorting",
+    "math"
+  ],
+  "solution_files": {
+    "warehouse/reorder.py": "\"\"\"Reorder report.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\nLEAD_TIME_DAYS = 5\nSAFETY_STOCK = 0\n\n\ndef reorder_report(on_hand: dict[str, int], daily_demand: dict[str, float]) -> list[tuple[str, int]]:\n    \"\"\"(sku, suggested_qty) for SKUs at/below their reorder point, sorted by SKU.\n    reorder point = ceil(demand * lead time) + safety stock; suggested qty = 2 * reorder point - on hand.\"\"\"\n    report = []\n    for sku in sorted(daily_demand):\n        if daily_demand[sku] < 0:\n            raise ValueError(f\"negative demand for {sku}\")\n        point = math.ceil(daily_demand[sku] * LEAD_TIME_DAYS) + SAFETY_STOCK\n        stock = on_hand.get(sku, 0)\n        if stock <= point:\n            report.append((sku, 2 * point - stock))\n    return report\n"
+  },
+  "solution_patch": "--- a/warehouse/reorder.py\n+++ b/warehouse/reorder.py\n@@ -0,0 +1,21 @@\n+\"\"\"Reorder report.\"\"\"\n+from __future__ import annotations\n+\n+import math\n+\n+LEAD_TIME_DAYS = 5\n+SAFETY_STOCK = 0\n+\n+\n+def reorder_report(on_hand: dict[str, int], daily_demand: dict[str, float]) -> list[tuple[str, int]]:\n+    \"\"\"(sku, suggested_qty) for SKUs at/below their reorder point, sorted by SKU.\n+    reorder point = ceil(demand * lead time) + safety stock; suggested qty = 2 * reorder point - on hand.\"\"\"\n+    report = []\n+    for sku in sorted(daily_demand):\n+        if daily_demand[sku] < 0:\n+            raise ValueError(f\"negative demand for {sku}\")\n+        point = math.ceil(daily_demand[sku] * LEAD_TIME_DAYS) + SAFETY_STOCK\n+        stock = on_hand.get(sku, 0)\n+        if stock <= point:\n+            report.append((sku, 2 * point - stock))\n+    return report\n",
+  "starter_files": {
+    "tests/test_bp_reorder_report.py": "import pytest\n\nfrom warehouse.reorder import reorder_report\n\n\ndef test_reorder_report_case_0():\n    assert reorder_report(*({'a': 100, 'b': 0}, {'a': 1.0, 'b': 2.5})) == [('b', 26)]\n\ndef test_reorder_report_case_1():\n    assert reorder_report(*({'a': 21}, {'a': 4.2})) == [('a', 21)]\n\ndef test_reorder_report_case_2():\n    assert reorder_report(*({'a': 22}, {'a': 4.2})) == []\n\ndef test_reorder_report_case_3():\n    assert reorder_report(*({}, {'z': 0.5, 'y': 1.0})) == [('y', 10), ('z', 6)]\n\ndef test_reorder_report_rejects_0():\n    with pytest.raises(ValueError):\n        reorder_report(*({}, {'a': -1.0}))\n"
+  },
+  "starter_patch": "--- a/tests/test_bp_reorder_report.py\n+++ b/tests/test_bp_reorder_report.py\n@@ -0,0 +1,20 @@\n+import pytest\n+\n+from warehouse.reorder import reorder_report\n+\n+\n+def test_reorder_report_case_0():\n+    assert reorder_report(*({'a': 100, 'b': 0}, {'a': 1.0, 'b': 2.5})) == [('b', 26)]\n+\n+def test_reorder_report_case_1():\n+    assert reorder_report(*({'a': 21}, {'a': 4.2})) == [('a', 21)]\n+\n+def test_reorder_report_case_2():\n+    assert reorder_report(*({'a': 22}, {'a': 4.2})) == []\n+\n+def test_reorder_report_case_3():\n+    assert reorder_report(*({}, {'z': 0.5, 'y': 1.0})) == [('y', 10), ('z', 6)]\n+\n+def test_reorder_report_rejects_0():\n+    with pytest.raises(ValueError):\n+        reorder_report(*({}, {'a': -1.0}))\n",
+  "target_files": [
+    "warehouse/reorder.py"
+  ],
+  "target_symbol": "reorder_report",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_bp_reorder_report.py::test_reorder_report_case_0",
+      "tests/test_bp_reorder_report.py::test_reorder_report_case_1",
+      "tests/test_bp_reorder_report.py::test_reorder_report_case_2",
+      "tests/test_bp_reorder_report.py::test_reorder_report_case_3",
+      "tests/test_bp_reorder_report.py::test_reorder_report_rejects_0",
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_eoq",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ],
+    "pass_to_pass": []
+  },
+  "title": "Feature: a daily list of SKUs to reorder",
+  "validation": {
+    "duration_ms": 1331,
+    "oracle_passed": 13,
+    "starter_failed": 13,
+    "status": "validated",
+    "symptoms": {}
+  }
+}

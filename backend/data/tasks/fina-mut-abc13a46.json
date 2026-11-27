@@ -1,0 +1,86 @@
+{
+  "codebase": "ledger",
+  "content_hash": "abc13a46f164bcb702dfd065cd50da9defa71e253c5643984290c6ebfb37b390",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 1,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 4,
+      "subtlety": 0.1
+    },
+    "score": 0.239
+  },
+  "id": "fina-mut-abc13a46",
+  "kind": "arith_swap",
+  "line": "mutation",
+  "params": {
+    "col": 27,
+    "line": 35
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-9869** \u00b7 sev-3 \u00b7 Finance \u00b7 on-call Rahul (Controller)\n\nCalculation produces incorrect totals in `compound_interest` (`ledger/accounting.py`).\n\n**Observed**\n- `assert 887.45 == 1126.83  (where 887.45 = compound_interest(1000, 12, 1))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Future value with periodic compounding, rounded to 2 decimals.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `ledger/accounting.py::convert`\n- `ledger/invoices.py::invoice_total`",
+    "related": [
+      {
+        "module": "ledger/accounting.py",
+        "name": "convert",
+        "score": 0.1389
+      },
+      {
+        "module": "ledger/invoices.py",
+        "name": "invoice_total",
+        "score": 0.0948
+      }
+    ],
+    "reporter": "Rahul (Controller)",
+    "style": "incident"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic"
+  ],
+  "solution_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n"
+  },
+  "solution_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -32,4 +32,4 @@\n def compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n     \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n     rate = annual_rate_percent / 100 / periods_per_year\n-    return round(principal / (1 + rate) ** (periods_per_year * years), 2)\n+    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n",
+  "starter_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal / (1 + rate) ** (periods_per_year * years), 2)\n"
+  },
+  "starter_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -32,4 +32,4 @@\n def compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n     \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n     rate = annual_rate_percent / 100 / periods_per_year\n-    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n+    return round(principal / (1 + rate) ** (periods_per_year * years), 2)\n",
+  "target_files": [
+    "ledger/accounting.py"
+  ],
+  "target_symbol": "compound_interest",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_accounting.py::test_compound_interest"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Bug: calculation produces incorrect totals in `compound_interest`",
+  "validation": {
+    "duration_ms": 1274,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_accounting.py::test_compound_interest": "assert 887.45 == 1126.83\n +  where 887.45 = compound_interest(1000, 12, 1)"
+    }
+  }
+}

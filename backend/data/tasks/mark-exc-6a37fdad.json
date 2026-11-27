@@ -1,0 +1,85 @@
+{
+  "codebase": "campaigns",
+  "content_hash": "6a37fdadec805b0c9f22240e046aa2040eb7fdee9a8221ed6297f60dab85fabf",
+  "department": "marketing",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 1,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.275
+  },
+  "id": "mark-exc-6a37fdad",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`is_significant` behaves as documented: True when |z| meets or exceeds the threshold.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**[MARKETING-627]** \u00b7 reported by Aisha (Growth) \u00b7 component `campaigns`\n\nThe `is_significant` function in `campaigns/metrics.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef is_significant(z: float, threshold: float = 1.96) -> bool:\n```\n\n**Documented behaviour**\n> True when |z| meets or exceeds the threshold.\n\n**Acceptance criteria**\n- [ ] `is_significant` behaves as documented: True when |z| meets or exceeds the threshold.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `campaigns/metrics.py::conversion_rate`\n- `campaigns/metrics.py::ctr`",
+    "related": [
+      {
+        "module": "campaigns/metrics.py",
+        "name": "conversion_rate",
+        "score": 0.019
+      },
+      {
+        "module": "campaigns/metrics.py",
+        "name": "ctr",
+        "score": 0.0188
+      }
+    ],
+    "reporter": "Aisha (Growth)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic"
+  ],
+  "solution_files": {
+    "campaigns/metrics.py": "\"\"\"Funnel and spend metrics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef ctr(clicks: int, impressions: int) -> float:\n    \"\"\"Click-through rate as a percentage (2 decimals); 0.0 when there are no impressions.\"\"\"\n    if impressions == 0:\n        return 0.0\n    return round(clicks / impressions * 100, 2)\n\n\ndef conversion_rate(conversions: int, clicks: int) -> float:\n    \"\"\"Conversions per click as a percentage (2 decimals); 0.0 when there are no clicks.\"\"\"\n    if clicks == 0:\n        return 0.0\n    return round(conversions / clicks * 100, 2)\n\n\ndef roas(revenue: float, spend: float) -> float:\n    \"\"\"Return on ad spend (revenue / spend), 2 decimals; raises ValueError for zero spend.\"\"\"\n    if spend <= 0:\n        raise ValueError(\"spend must be positive\")\n    return round(revenue / spend, 2)\n\n\ndef cost_per_acquisition(spend: float, conversions: int) -> float | None:\n    \"\"\"Spend per conversion (2 decimals); None when there are no conversions.\"\"\"\n    if conversions == 0:\n        return None\n    return round(spend / conversions, 2)\n\n\ndef budget_pacing(spent: float, budget: float, day: int, days_in_period: int) -> str:\n    \"\"\"Compare actual spend with linear pacing.\n\n    expected = budget * day / days_in_period.\n    Returns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'.\n    \"\"\"\n    expected = budget * day / days_in_period\n    if spent > expected * 1.1:\n        return \"over\"\n    if spent < expected * 0.9:\n        return \"under\"\n    return \"on-track\"\n\n\ndef ab_test_z_score(conv_a: int, n_a: int, conv_b: int, n_b: int) -> float:\n    \"\"\"Two-proportion z-score of B vs A using the pooled proportion, rounded to 3 decimals.\"\"\"\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    pooled = (conv_a + conv_b) / (n_a + n_b)\n    se = math.sqrt(pooled * (1 - pooled) * (1 / n_a + 1 / n_b))\n    if se == 0:\n        return 0.0\n    return round((p_b - p_a) / se, 3)\n\n\ndef is_significant(z: float, threshold: float = 1.96) -> bool:\n    \"\"\"True when |z| meets or exceeds the threshold.\"\"\"\n    return abs(z) >= threshold\n"
+  },
+  "solution_patch": "--- a/campaigns/metrics.py\n+++ b/campaigns/metrics.py\n@@ -59,4 +59,4 @@\n \n def is_significant(z: float, threshold: float = 1.96) -> bool:\n     \"\"\"True when |z| meets or exceeds the threshold.\"\"\"\n-    raise NotImplementedError(\"is_significant is not implemented yet\")\n+    return abs(z) >= threshold\n",
+  "starter_files": {
+    "campaigns/metrics.py": "\"\"\"Funnel and spend metrics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef ctr(clicks: int, impressions: int) -> float:\n    \"\"\"Click-through rate as a percentage (2 decimals); 0.0 when there are no impressions.\"\"\"\n    if impressions == 0:\n        return 0.0\n    return round(clicks / impressions * 100, 2)\n\n\ndef conversion_rate(conversions: int, clicks: int) -> float:\n    \"\"\"Conversions per click as a percentage (2 decimals); 0.0 when there are no clicks.\"\"\"\n    if clicks == 0:\n        return 0.0\n    return round(conversions / clicks * 100, 2)\n\n\ndef roas(revenue: float, spend: float) -> float:\n    \"\"\"Return on ad spend (revenue / spend), 2 decimals; raises ValueError for zero spend.\"\"\"\n    if spend <= 0:\n        raise ValueError(\"spend must be positive\")\n    return round(revenue / spend, 2)\n\n\ndef cost_per_acquisition(spend: float, conversions: int) -> float | None:\n    \"\"\"Spend per conversion (2 decimals); None when there are no conversions.\"\"\"\n    if conversions == 0:\n        return None\n    return round(spend / conversions, 2)\n\n\ndef budget_pacing(spent: float, budget: float, day: int, days_in_period: int) -> str:\n    \"\"\"Compare actual spend with linear pacing.\n\n    expected = budget * day / days_in_period.\n    Returns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'.\n    \"\"\"\n    expected = budget * day / days_in_period\n    if spent > expected * 1.1:\n        return \"over\"\n    if spent < expected * 0.9:\n        return \"under\"\n    return \"on-track\"\n\n\ndef ab_test_z_score(conv_a: int, n_a: int, conv_b: int, n_b: int) -> float:\n    \"\"\"Two-proportion z-score of B vs A using the pooled proportion, rounded to 3 decimals.\"\"\"\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    pooled = (conv_a + conv_b) / (n_a + n_b)\n    se = math.sqrt(pooled * (1 - pooled) * (1 / n_a + 1 / n_b))\n    if se == 0:\n        return 0.0\n    return round((p_b - p_a) / se, 3)\n\n\ndef is_significant(z: float, threshold: float = 1.96) -> bool:\n    \"\"\"True when |z| meets or exceeds the threshold.\"\"\"\n    raise NotImplementedError(\"is_significant is not implemented yet\")\n"
+  },
+  "starter_patch": "--- a/campaigns/metrics.py\n+++ b/campaigns/metrics.py\n@@ -59,4 +59,4 @@\n \n def is_significant(z: float, threshold: float = 1.96) -> bool:\n     \"\"\"True when |z| meets or exceeds the threshold.\"\"\"\n-    return abs(z) >= threshold\n+    raise NotImplementedError(\"is_significant is not implemented yet\")\n",
+  "target_files": [
+    "campaigns/metrics.py"
+  ],
+  "target_symbol": "is_significant",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_metrics.py::test_is_significant"
+    ],
+    "pass_to_pass": [
+      "tests/test_audience.py::test_build_utm_url",
+      "tests/test_audience.py::test_segment",
+      "tests/test_audience.py::test_top_channels",
+      "tests/test_metrics.py::test_ab_z_score",
+      "tests/test_metrics.py::test_budget_pacing",
+      "tests/test_metrics.py::test_conversion_rate",
+      "tests/test_metrics.py::test_cpa",
+      "tests/test_metrics.py::test_ctr",
+      "tests/test_metrics.py::test_roas"
+    ]
+  },
+  "title": "Implement `is_significant` in `campaigns/metrics.py`",
+  "validation": {
+    "duration_ms": 1304,
+    "oracle_passed": 10,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_metrics.py::test_is_significant": "NotImplementedError: is_significant is not implemented yet"
+    }
+  }
+}

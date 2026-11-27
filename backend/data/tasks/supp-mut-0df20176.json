@@ -1,0 +1,86 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "0df20176088ba7004832a83057fb5c13021d381f1a51f696b1f390a7628b4091",
+  "department": "support",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 7,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 11,
+      "subtlety": 0.2
+    },
+    "score": 0.727
+  },
+  "id": "supp-mut-0df20176",
+  "kind": "logic_swap",
+  "line": "mutation",
+  "params": {
+    "col": 25,
+    "line": 39
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[CUSTOMER SUPPORT-911]** \u00b7 reported by Omar (CX) \u00b7 component `helpdesk`\n\nCompound condition matches the wrong cases in `route` (`helpdesk/tickets.py`).\n\n**Observed**\n- `AssertionError: assert 'general' == 'it'`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\nelse 'general'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `helpdesk/feedback.py::dedupe_subjects`\n- `helpdesk/tickets.py::is_breached`",
+    "related": [
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "dedupe_subjects",
+        "score": 0.0165
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "is_breached",
+        "score": 0.0059
+      }
+    ],
+    "reporter": "Omar (CX)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "string-processing"
+  ],
+  "solution_files": {
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "solution_patch": "--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -36,7 +36,7 @@\n     text = subject.lower()\n     if \"billing\" in text or \"invoice\" in text:\n         return \"finance\"\n-    if \"password\" in text and \"login\" in text:\n+    if \"password\" in text or \"login\" in text:\n         return \"it\"\n     if \"ship\" in text or \"delivery\" in text:\n         return \"operations\"\n",
+  "starter_files": {
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text and \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "starter_patch": "--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -36,7 +36,7 @@\n     text = subject.lower()\n     if \"billing\" in text or \"invoice\" in text:\n         return \"finance\"\n-    if \"password\" in text or \"login\" in text:\n+    if \"password\" in text and \"login\" in text:\n         return \"it\"\n     if \"ship\" in text or \"delivery\" in text:\n         return \"operations\"\n",
+  "target_files": [
+    "helpdesk/tickets.py"
+  ],
+  "target_symbol": "route",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_tickets.py::test_route"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Bug: compound condition matches the wrong cases in `route`",
+  "validation": {
+    "duration_ms": 1377,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_tickets.py::test_route": "AssertionError: assert 'general' == 'it'\n  \n  - it\n  + general"
+    }
+  }
+}

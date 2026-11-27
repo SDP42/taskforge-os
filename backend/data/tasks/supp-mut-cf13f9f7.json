@@ -1,0 +1,90 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "cf13f9f7b7dcfe955b6f865514aa592eb6d5cbec161b250fa43c17422aa4f9b3",
+  "department": "support",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 7,
+      "subtlety": 0.15
+    },
+    "score": 0.474
+  },
+  "id": "supp-mut-cf13f9f7",
+  "kind": "const_shift",
+  "line": "mutation",
+  "params": {
+    "col": 20,
+    "line": 9
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[CUSTOMER SUPPORT-570]** \u00b7 reported by Zoe (Support Lead) \u00b7 component `helpdesk`\n\nBusiness constant appears to be wrong in `nps` (`helpdesk/feedback.py`).\n\n**Observed**\n- `assert 33 == 0  (where 33 = nps([10, 9, 8, 7, 6, 0]))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `helpdesk/feedback.py::csat`\n- `helpdesk/tickets.py::route`",
+    "related": [
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "csat",
+        "score": 0.0029
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "route",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Zoe (Support Lead)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "magic-numbers"
+  ],
+  "solution_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "solution_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -6,7 +6,7 @@\n     \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n     if not scores:\n         return 0\n-    promoters = sum(2 for s in scores if s >= 9)\n+    promoters = sum(1 for s in scores if s >= 9)\n     detractors = sum(1 for s in scores if s <= 6)\n     return round((promoters - detractors) / len(scores) * 100)\n \n",
+  "starter_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(2 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "starter_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -6,7 +6,7 @@\n     \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n     if not scores:\n         return 0\n-    promoters = sum(1 for s in scores if s >= 9)\n+    promoters = sum(2 for s in scores if s >= 9)\n     detractors = sum(1 for s in scores if s <= 6)\n     return round((promoters - detractors) / len(scores) * 100)\n \n",
+  "target_files": [
+    "helpdesk/feedback.py"
+  ],
+  "target_symbol": "nps",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_feedback.py::test_nps"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Bug: business constant appears to be wrong in `nps`",
+  "validation": {
+    "duration_ms": 1288,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_feedback.py::test_nps": "assert 33 == 0\n +  where 33 = nps([10, 9, 8, 7, 6, 0])"
+    }
+  }
+}

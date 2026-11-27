@@ -1,0 +1,85 @@
+{
+  "codebase": "guard",
+  "content_hash": "99e3b37f8542709976d5ef49fa47bb64d73c97554dc320dfcfadcb317d596608",
+  "department": "security",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 10,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 14,
+      "subtlety": 0.05
+    },
+    "score": 0.823
+  },
+  "id": "secu-mut-99e3b37f",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "params": {
+    "col": 7,
+    "line": 14
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 IT & Security roadmap \u00b7 owner IT & Security team\n\nCondition is evaluated the wrong way round in `password_issues` (`guard/policy.py`).\n\n**Observed**\n- `AssertionError: assert ['lower'] == []`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `guard/policy.py::stale_accounts`\n- `guard/policy.py::failed_login_lockout`",
+    "related": [
+      {
+        "module": "guard/policy.py",
+        "name": "stale_accounts",
+        "score": 0.0064
+      },
+      {
+        "module": "guard/policy.py",
+        "name": "failed_login_lockout",
+        "score": 0.0019
+      }
+    ],
+    "reporter": "IT & Security team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "string-processing"
+  ],
+  "solution_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+  },
+  "solution_patch": "--- a/guard/policy.py\n+++ b/guard/policy.py\n@@ -11,7 +11,7 @@\n         issues.append(\"length\")\n     if not any(c.isupper() for c in password):\n         issues.append(\"upper\")\n-    if not (not any(c.islower() for c in password)):\n+    if not any(c.islower() for c in password):\n         issues.append(\"lower\")\n     if not any(c.isdigit() for c in password):\n         issues.append(\"digit\")\n",
+  "starter_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not (not any(c.islower() for c in password)):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+  },
+  "starter_patch": "--- a/guard/policy.py\n+++ b/guard/policy.py\n@@ -11,7 +11,7 @@\n         issues.append(\"length\")\n     if not any(c.isupper() for c in password):\n         issues.append(\"upper\")\n-    if not any(c.islower() for c in password):\n+    if not (not any(c.islower() for c in password)):\n         issues.append(\"lower\")\n     if not any(c.isdigit() for c in password):\n         issues.append(\"digit\")\n",
+  "target_files": [
+    "guard/policy.py"
+  ],
+  "target_symbol": "password_issues",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_policy.py::test_password_issues"
+    ],
+    "pass_to_pass": [
+      "tests/test_policy.py::test_lockout",
+      "tests/test_policy.py::test_mask_secret",
+      "tests/test_policy.py::test_stale_accounts"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `password_issues`",
+  "validation": {
+    "duration_ms": 1327,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_policy.py::test_password_issues": "AssertionError: assert ['lower'] == []\n  \n  Left contains one more item: 'lower'\n  Use -v to get more diff"
+    }
+  }
+}

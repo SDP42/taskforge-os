@@ -1,0 +1,86 @@
+{
+  "codebase": "ledger",
+  "content_hash": "7a41e609154ad8ce51362f44825eb58dba69490e43550948966b85b5feaeba45",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 3,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 4,
+      "subtlety": 0.1
+    },
+    "score": 0.359
+  },
+  "id": "fina-exc-7a41e609",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`invoice_total` behaves as documented: Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 Finance \u00b7 requested by Sofia (AR Team)\n\nThe `invoice_total` function in `ledger/invoices.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n```\n\n**Documented behaviour**\n> Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\n\n**Acceptance criteria**\n- [ ] `invoice_total` behaves as documented: Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `ledger/accounting.py::convert`\n- `ledger/accounting.py::compound_interest`",
+    "related": [
+      {
+        "module": "ledger/accounting.py",
+        "name": "convert",
+        "score": 0.1065
+      },
+      {
+        "module": "ledger/accounting.py",
+        "name": "compound_interest",
+        "score": 0.0956
+      }
+    ],
+    "reporter": "Sofia (AR Team)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "data-structures",
+    "iteration"
+  ],
+  "solution_files": {
+    "ledger/invoices.py": "\"\"\"Invoices, late fees and ageing.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n    \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n    net = sum(price * qty for price, qty in lines)\n    return round(net * (1 + vat_percent / 100), 2)\n\n\ndef days_overdue(due: date, today: date) -> int:\n    \"\"\"Days past due date; 0 when not yet due.\"\"\"\n    return max((today - due).days, 0)\n\n\ndef late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n             cap_percent: float = 10.0) -> float:\n    \"\"\"No fee within the grace period; afterwards daily_rate% of amount per day beyond grace, capped at cap%.\"\"\"\n    if overdue_days <= grace_days:\n        return 0.0\n    fee = amount * daily_rate_percent / 100 * (overdue_days - grace_days)\n    return round(min(fee, amount * cap_percent / 100), 2)\n\n\ndef ageing_bucket(overdue_days: int) -> str:\n    \"\"\"'current' (0), '1-30', '31-60', '61-90' or '90+'.\"\"\"\n    if overdue_days == 0:\n        return \"current\"\n    if overdue_days <= 30:\n        return \"1-30\"\n    if overdue_days <= 60:\n        return \"31-60\"\n    if overdue_days <= 90:\n        return \"61-90\"\n    return \"90+\"\n"
+  },
+  "solution_patch": "--- a/ledger/invoices.py\n+++ b/ledger/invoices.py\n@@ -6,7 +6,8 @@\n \n def invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n     \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n-    raise NotImplementedError(\"invoice_total is not implemented yet\")\n+    net = sum(price * qty for price, qty in lines)\n+    return round(net * (1 + vat_percent / 100), 2)\n \n \n def days_overdue(due: date, today: date) -> int:\n",
+  "starter_files": {
+    "ledger/invoices.py": "\"\"\"Invoices, late fees and ageing.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n    \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n    raise NotImplementedError(\"invoice_total is not implemented yet\")\n\n\ndef days_overdue(due: date, today: date) -> int:\n    \"\"\"Days past due date; 0 when not yet due.\"\"\"\n    return max((today - due).days, 0)\n\n\ndef late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n             cap_percent: float = 10.0) -> float:\n    \"\"\"No fee within the grace period; afterwards daily_rate% of amount per day beyond grace, capped at cap%.\"\"\"\n    if overdue_days <= grace_days:\n        return 0.0\n    fee = amount * daily_rate_percent / 100 * (overdue_days - grace_days)\n    return round(min(fee, amount * cap_percent / 100), 2)\n\n\ndef ageing_bucket(overdue_days: int) -> str:\n    \"\"\"'current' (0), '1-30', '31-60', '61-90' or '90+'.\"\"\"\n    if overdue_days == 0:\n        return \"current\"\n    if overdue_days <= 30:\n        return \"1-30\"\n    if overdue_days <= 60:\n        return \"31-60\"\n    if overdue_days <= 90:\n        return \"61-90\"\n    return \"90+\"\n"
+  },
+  "starter_patch": "--- a/ledger/invoices.py\n+++ b/ledger/invoices.py\n@@ -6,8 +6,7 @@\n \n def invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n     \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n-    net = sum(price * qty for price, qty in lines)\n-    return round(net * (1 + vat_percent / 100), 2)\n+    raise NotImplementedError(\"invoice_total is not implemented yet\")\n \n \n def days_overdue(due: date, today: date) -> int:\n",
+  "target_files": [
+    "ledger/invoices.py"
+  ],
+  "target_symbol": "invoice_total",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_invoices.py::test_invoice_total"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Implement `invoice_total` in `ledger/invoices.py`",
+  "validation": {
+    "duration_ms": 1326,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_invoices.py::test_invoice_total": "NotImplementedError: invoice_total is not implemented yet"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "codebase": "guard",
+  "content_hash": "5531195e37ada1b525afc16b92c84b15509354457602985a2133b01ebbd5ac7f",
+  "department": "security",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.334
+  },
+  "id": "secu-exc-5531195e",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`stale_accounts` behaves as documented: Users idle for more than max_idle_days, sorted.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 IT & Security \u00b7 requested by IT & Security team\n\nThe `stale_accounts` function in `guard/policy.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n```\n\n**Documented behaviour**\n> Users idle for more than max_idle_days, sorted.\n\n**Acceptance criteria**\n- [ ] `stale_accounts` behaves as documented: Users idle for more than max_idle_days, sorted.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `guard/policy.py::password_issues`\n- `guard/policy.py::mask_secret`",
+    "related": [
+      {
+        "module": "guard/policy.py",
+        "name": "password_issues",
+        "score": 0.0088
+      },
+      {
+        "module": "guard/policy.py",
+        "name": "mask_secret",
+        "score": 0.0
+      }
+    ],
+    "reporter": "IT & Security team",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "data-structures",
+    "date-time",
+    "iteration",
+    "sorting",
+    "string-processing"
+  ],
+  "solution_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+  },
+  "solution_patch": "--- a/guard/policy.py\n+++ b/guard/policy.py\n@@ -22,7 +22,7 @@\n \n def stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n     \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n-    raise NotImplementedError(\"stale_accounts is not implemented yet\")\n+    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n \n \n def failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n",
+  "starter_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    raise NotImplementedError(\"stale_accounts is not implemented yet\")\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+  },
+  "starter_patch": "--- a/guard/policy.py\n+++ b/guard/policy.py\n@@ -22,7 +22,7 @@\n \n def stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n     \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n-    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n+    raise NotImplementedError(\"stale_accounts is not implemented yet\")\n \n \n def failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n",
+  "target_files": [
+    "guard/policy.py"
+  ],
+  "target_symbol": "stale_accounts",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_policy.py::test_stale_accounts"
+    ],
+    "pass_to_pass": [
+      "tests/test_policy.py::test_lockout",
+      "tests/test_policy.py::test_mask_secret",
+      "tests/test_policy.py::test_password_issues"
+    ]
+  },
+  "title": "Implement `stale_accounts` in `guard/policy.py`",
+  "validation": {
+    "duration_ms": 1325,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_policy.py::test_stale_accounts": "NotImplementedError: stale_accounts is not implemented yet"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "codebase": "ledger",
+  "content_hash": "e7550002f7da63a1f40417c23f90ad401c4a6bce37887cb47f5c413b039bf58d",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 1,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 3,
+      "subtlety": 0.1
+    },
+    "score": 0.275
+  },
+  "id": "fina-exc-e7550002",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`days_overdue` behaves as documented: Days past due date; 0 when not yet due.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**User story** \u00b7 Finance \u00b7 requested by Sofia (AR Team)\n\nThe `days_overdue` function in `ledger/invoices.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef days_overdue(due: date, today: date) -> int:\n```\n\n**Documented behaviour**\n> Days past due date; 0 when not yet due.\n\n**Acceptance criteria**\n- [ ] `days_overdue` behaves as documented: Days past due date; 0 when not yet due.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `ledger/accounting.py::budget_variance`\n- `ledger/accounting.py::straight_line_depreciation`",
+    "related": [
+      {
+        "module": "ledger/accounting.py",
+        "name": "budget_variance",
+        "score": 0.0154
+      },
+      {
+        "module": "ledger/accounting.py",
+        "name": "straight_line_depreciation",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Sofia (AR Team)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "boundary-conditions",
+    "date-time"
+  ],
+  "solution_files": {
+    "ledger/invoices.py": "\"\"\"Invoices, late fees and ageing.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n    \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n    net = sum(price * qty for price, qty in lines)\n    return round(net * (1 + vat_percent / 100), 2)\n\n\ndef days_overdue(due: date, today: date) -> int:\n    \"\"\"Days past due date; 0 when not yet due.\"\"\"\n    return max((today - due).days, 0)\n\n\ndef late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n             cap_percent: float = 10.0) -> float:\n    \"\"\"No fee within the grace period; afterwards daily_rate% of amount per day beyond grace, capped at cap%.\"\"\"\n    if overdue_days <= grace_days:\n        return 0.0\n    fee = amount * daily_rate_percent / 100 * (overdue_days - grace_days)\n    return round(min(fee, amount * cap_percent / 100), 2)\n\n\ndef ageing_bucket(overdue_days: int) -> str:\n    \"\"\"'current' (0), '1-30', '31-60', '61-90' or '90+'.\"\"\"\n    if overdue_days == 0:\n        return \"current\"\n    if overdue_days <= 30:\n        return \"1-30\"\n    if overdue_days <= 60:\n        return \"31-60\"\n    if overdue_days <= 90:\n        return \"61-90\"\n    return \"90+\"\n"
+  },
+  "solution_patch": "--- a/ledger/invoices.py\n+++ b/ledger/invoices.py\n@@ -12,7 +12,7 @@\n \n def days_overdue(due: date, today: date) -> int:\n     \"\"\"Days past due date; 0 when not yet due.\"\"\"\n-    raise NotImplementedError(\"days_overdue is not implemented yet\")\n+    return max((today - due).days, 0)\n \n \n def late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n",
+  "starter_files": {
+    "ledger/invoices.py": "\"\"\"Invoices, late fees and ageing.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n    \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n    net = sum(price * qty for price, qty in lines)\n    return round(net * (1 + vat_percent / 100), 2)\n\n\ndef days_overdue(due: date, today: date) -> int:\n    \"\"\"Days past due date; 0 when not yet due.\"\"\"\n    raise NotImplementedError(\"days_overdue is not implemented yet\")\n\n\ndef late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n             cap_percent: float = 10.0) -> float:\n    \"\"\"No fee within the grace period; afterwards daily_rate% of amount per day beyond grace, capped at cap%.\"\"\"\n    if overdue_days <= grace_days:\n        return 0.0\n    fee = amount * daily_rate_percent / 100 * (overdue_days - grace_days)\n    return round(min(fee, amount * cap_percent / 100), 2)\n\n\ndef ageing_bucket(overdue_days: int) -> str:\n    \"\"\"'current' (0), '1-30', '31-60', '61-90' or '90+'.\"\"\"\n    if overdue_days == 0:\n        return \"current\"\n    if overdue_days <= 30:\n        return \"1-30\"\n    if overdue_days <= 60:\n        return \"31-60\"\n    if overdue_days <= 90:\n        return \"61-90\"\n    return \"90+\"\n"
+  },
+  "starter_patch": "--- a/ledger/invoices.py\n+++ b/ledger/invoices.py\n@@ -12,7 +12,7 @@\n \n def days_overdue(due: date, today: date) -> int:\n     \"\"\"Days past due date; 0 when not yet due.\"\"\"\n-    return max((today - due).days, 0)\n+    raise NotImplementedError(\"days_overdue is not implemented yet\")\n \n \n def late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n",
+  "target_files": [
+    "ledger/invoices.py"
+  ],
+  "target_symbol": "days_overdue",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_invoices.py::test_days_overdue"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Implement `days_overdue` in `ledger/invoices.py`",
+  "validation": {
+    "duration_ms": 1218,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_invoices.py::test_days_overdue": "NotImplementedError: days_overdue is not implemented yet"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "codebase": "guard",
+  "content_hash": "3b25323d5e231ebb0d53adc1c241b4147aea32f79d2316308a7278f74abdec10",
+  "department": "security",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 4,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 5,
+      "subtlety": 0.1
+    },
+    "score": 0.385
+  },
+  "id": "secu-exc-3b25323d",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`mask_secret` behaves as documented: Mask all but the last `visible` characters with '*'; short secrets are fully masked.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**[IT & SECURITY-425]** \u00b7 reported by IT & Security team \u00b7 component `guard`\n\nThe `mask_secret` function in `guard/policy.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef mask_secret(secret: str, visible: int = 4) -> str:\n```\n\n**Documented behaviour**\n> Mask all but the last `visible` characters with '*'; short secrets are fully masked.\n\n**Acceptance criteria**\n- [ ] `mask_secret` behaves as documented: Mask all but the last `visible` characters with '*'; short secrets are fully masked.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `guard/policy.py::failed_login_lockout`\n- `guard/policy.py::password_issues`",
+    "related": [
+      {
+        "module": "guard/policy.py",
+        "name": "failed_login_lockout",
+        "score": 0.0297
+      },
+      {
+        "module": "guard/policy.py",
+        "name": "password_issues",
+        "score": 0.01
+      }
+    ],
+    "reporter": "IT & Security team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "string-processing"
+  ],
+  "solution_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+  },
+  "solution_patch": "--- a/guard/policy.py\n+++ b/guard/policy.py\n@@ -34,4 +34,6 @@\n \n def mask_secret(secret: str, visible: int = 4) -> str:\n     \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n-    raise NotImplementedError(\"mask_secret is not implemented yet\")\n+    if len(secret) <= visible:\n+        return \"*\" * len(secret)\n+    return \"*\" * (len(secret) - visible) + secret[-visible:]\n",
+  "starter_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    raise NotImplementedError(\"mask_secret is not implemented yet\")\n"
+  },
+  "starter_patch": "--- a/guard/policy.py\n+++ b/guard/policy.py\n@@ -34,6 +34,4 @@\n \n def mask_secret(secret: str, visible: int = 4) -> str:\n     \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n-    if len(secret) <= visible:\n-        return \"*\" * len(secret)\n-    return \"*\" * (len(secret) - visible) + secret[-visible:]\n+    raise NotImplementedError(\"mask_secret is not implemented yet\")\n",
+  "target_files": [
+    "guard/policy.py"
+  ],
+  "target_symbol": "mask_secret",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_policy.py::test_mask_secret"
+    ],
+    "pass_to_pass": [
+      "tests/test_policy.py::test_lockout",
+      "tests/test_policy.py::test_password_issues",
+      "tests/test_policy.py::test_stale_accounts"
+    ]
+  },
+  "title": "Implement `mask_secret` in `guard/policy.py`",
+  "validation": {
+    "duration_ms": 1413,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_policy.py::test_mask_secret": "NotImplementedError: mask_secret is not implemented yet"
+    }
+  }
+}

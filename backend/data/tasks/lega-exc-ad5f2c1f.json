@@ -1,0 +1,81 @@
+{
+  "codebase": "contracts",
+  "content_hash": "ad5f2c1fa2e389a905df2f3af554dd3f173c359528469e16b588543a164c56e5",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 10,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 11,
+      "subtlety": 0.1
+    },
+    "score": 0.615
+  },
+  "id": "lega-exc-ad5f2c1f",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`renewal_date` behaves as documented: Start date plus term months; day clamps to the last day of the target month.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**[LEGAL-179]** \u00b7 reported by Legal team \u00b7 component `contracts`\n\nThe `renewal_date` function in `contracts/terms.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef renewal_date(start: date, term_months: int) -> date:\n```\n\n**Documented behaviour**\n> Start date plus term months; day clamps to the last day of the target month.\n\n**Acceptance criteria**\n- [ ] `renewal_date` behaves as documented: Start date plus term months; day clamps to the last day of the target month.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `contracts/terms.py::notice_deadline`\n- `contracts/terms.py::risk_score`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "notice_deadline",
+        "score": 0.1206
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "risk_score",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "date-time",
+    "iteration",
+    "validation"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -6,7 +6,15 @@\n \n def renewal_date(start: date, term_months: int) -> date:\n     \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n-    raise NotImplementedError(\"renewal_date is not implemented yet\")\n+    month = start.month - 1 + term_months\n+    year = start.year + month // 12\n+    month = month % 12 + 1\n+    for day in (start.day, 30, 29, 28):\n+        try:\n+            return date(year, month, day)\n+        except ValueError:\n+            continue\n+    raise ValueError(\"invalid date\")\n \n \n def notice_deadline(renewal: date, notice_days: int) -> date:\n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    raise NotImplementedError(\"renewal_date is not implemented yet\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -6,15 +6,7 @@\n \n def renewal_date(start: date, term_months: int) -> date:\n     \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n-    month = start.month - 1 + term_months\n-    year = start.year + month // 12\n-    month = month % 12 + 1\n-    for day in (start.day, 30, 29, 28):\n-        try:\n-            return date(year, month, day)\n-        except ValueError:\n-            continue\n-    raise ValueError(\"invalid date\")\n+    raise NotImplementedError(\"renewal_date is not implemented yet\")\n \n \n def notice_deadline(renewal: date, notice_days: int) -> date:\n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "renewal_date",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_renewal_date"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_notice_deadline",
+      "tests/test_terms.py::test_risk_label",
+      "tests/test_terms.py::test_risk_score"
+    ]
+  },
+  "title": "Implement `renewal_date` in `contracts/terms.py`",
+  "validation": {
+    "duration_ms": 1339,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_renewal_date": "NotImplementedError: renewal_date is not implemented yet"
+    }
+  }
+}

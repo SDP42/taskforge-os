@@ -1,0 +1,83 @@
+{
+  "codebase": "contracts",
+  "content_hash": "2d0fcbaa0387e83e173b74ffddb090ccd84c0106a7ec43448b175f33b519d22f",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 3,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 4,
+      "subtlety": 0.1
+    },
+    "score": 0.359
+  },
+  "id": "lega-exc-2d0fcbaa",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`risk_score` behaves as documented: Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**[LEGAL-663]** \u00b7 reported by Legal team \u00b7 component `contracts`\n\nThe `risk_score` function in `contracts/terms.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef risk_score(clauses: list[str]) -> int:\n```\n\n**Documented behaviour**\n> Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\n\n**Acceptance criteria**\n- [ ] `risk_score` behaves as documented: Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `contracts/terms.py::renewal_date`\n- `contracts/terms.py::notice_deadline`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "renewal_date",
+        "score": 0.0
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "notice_deadline",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "boundary-conditions",
+    "data-structures",
+    "iteration",
+    "string-processing"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -26,7 +26,8 @@\n \n def risk_score(clauses: list[str]) -> int:\n     \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n-    raise NotImplementedError(\"risk_score is not implemented yet\")\n+    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n+    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n \n \n def risk_label(score: int) -> str:\n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    raise NotImplementedError(\"risk_score is not implemented yet\")\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -26,8 +26,7 @@\n \n def risk_score(clauses: list[str]) -> int:\n     \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n-    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n-    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n+    raise NotImplementedError(\"risk_score is not implemented yet\")\n \n \n def risk_label(score: int) -> str:\n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "risk_score",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_risk_score"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_notice_deadline",
+      "tests/test_terms.py::test_renewal_date",
+      "tests/test_terms.py::test_risk_label"
+    ]
+  },
+  "title": "Implement `risk_score` in `contracts/terms.py`",
+  "validation": {
+    "duration_ms": 1336,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_risk_score": "NotImplementedError: risk_score is not implemented yet"
+    }
+  }
+}
