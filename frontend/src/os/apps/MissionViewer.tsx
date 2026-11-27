@@ -80,7 +80,7 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
         </select>
         <div className="progress"><div style={{ width: `${(m.step / m.total) * 100}%` }} /></div>
         <div className="small dim">{m.status} · step {m.step}/{m.total} · {m.participants.length} agents · trigger {m.trigger}</div>
-        {approval && <div className="small" style={{ padding: "6px 10px", borderRadius: 10, background: "#fef3c7", color: "#92400e", fontWeight: 600 }}>🛂 Your decision is needed → see the card on the right</div>}
+        {approval && <div className="small needbox">🛂 Your decision is needed → see the card on the right</div>}
         <div className="tl">
           {msgs.map((x: any, i: number) => (
             <div key={x.id} className={`tl-item ${cur?.id === x.id ? "on" : ""}`} style={{ ["--c" as any]: colorOf(x.from) }} onClick={() => setSel(i)}>

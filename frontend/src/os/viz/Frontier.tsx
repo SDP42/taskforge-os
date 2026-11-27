@@ -2,6 +2,7 @@ import { Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "../../lib/theme";
 import { deptColor, get } from "../../lib/api";
 
 const SPAN = 22, HS = 4.5;
@@ -29,6 +30,7 @@ function Water({ level }: { level: number }) {
 
 /** F1 Capability Frontier Terrain — height = task difficulty (IRT b); water level = model ability θ; islands = tasks the model is predicted to fail. */
 export default function Frontier() {
+  const [theme] = useTheme(); const holo = theme === "holo";
   const [f, setF] = useState<any>(null); const [theta, setTheta] = useState(0); const [hover, setHover] = useState<any>(null);
   useEffect(() => { get("/viz/frontier").then((d) => { setF(d); setTheta(0); }); }, []);
   const p = (b: number) => 1 / (1 + Math.exp(-(theta - b)));
@@ -36,7 +38,7 @@ export default function Frontier() {
   return (
     <div style={{ position: "relative", height: "100%", margin: -14 }}>
       <Canvas shadows camera={{ position: [0, 34, 46], fov: 45 }}>
-        <color attach="background" args={["#e0f2fe"]} />
+        <color attach="background" args={[holo ? "#050a14" : "#e0f2fe"]} />
         <hemisphereLight args={["#ffffff", "#7c3aed", 0.8]} />
         <directionalLight position={[20, 40, 10]} intensity={1.6} castShadow />
         {f && <Terrain tasks={f.tasks} />}

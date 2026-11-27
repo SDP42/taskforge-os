@@ -2,6 +2,7 @@ import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "../../lib/theme";
 import { deptColor, get } from "../../lib/api";
 
 type Bldg = { key: string; dept: string; fn: string; x: number; z: number; h: number; score: number; loss: number; tasks: number; burning: boolean; r: any };
@@ -43,6 +44,7 @@ function Building({ b, onHover }: { b: Bldg; onHover: (b: Bldg | null) => void }
 }
 
 export default function CodeCity() {
+  const [theme] = useTheme(); const holo = theme === "holo";
   const [risk, setRisk] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
   const [incident, setIncident] = useState<string | null>(null);
@@ -76,11 +78,11 @@ export default function CodeCity() {
   return (
     <div style={{ position: "relative", height: "100%", margin: -14 }}>
       <Canvas shadows camera={{ position: [16, 17, 20], fov: 45 }}>
-        <color attach="background" args={["#efeaff"]} />
-        <fog attach="fog" args={["#efeaff", 60, 140]} />
+        <color attach="background" args={[holo ? "#050a14" : "#efeaff"]} />
+        <fog attach="fog" args={[holo ? "#050a14" : "#efeaff", 60, 140]} />
         <ambientLight intensity={0.7} />
         <directionalLight position={[10, 20, 8]} intensity={1.4} castShadow />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color="#e4dcff" /></mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color={holo ? "#0b1526" : "#e4dcff"} /></mesh>
         {districts.map((d, di) => {
           const fx = (di % 4) - 1.5, fz = Math.floor(di / 4) - 1.5;
           return (

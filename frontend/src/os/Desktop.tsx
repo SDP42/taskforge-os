@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { get } from "../lib/api";
 import Icon from "../lib/Icon";
+import { useTheme } from "../lib/theme";
 import Arena from "./apps/Arena";
 import Explorer from "./apps/Explorer";
 import Factory from "./apps/Factory";
@@ -66,6 +67,7 @@ export default function Desktop() {
   const [palette, setPalette] = useState(false);
   const [bell, setBell] = useState(false);
   const [launch, setLaunch] = useState(false);
+  const [theme, toggleTheme] = useTheme();
   const [missionsLib, setMissionsLib] = useState<any[]>([]);
   const navigate = useNavigate();
 
@@ -109,6 +111,7 @@ export default function Desktop() {
         <span className="tb-btn" onClick={() => navigate("/twin")}>🏙 Twin</span>
         <span className="tb-btn" onClick={() => open("jarvis")}><Icon name="mic" size={14} /> JARVIS</span>
         <span className="tb-btn" onClick={() => setBell((b) => !b)}>🔔 Alerts</span>
+        <span className="tb-btn theme-toggle" onClick={toggleTheme} title="Switch theme">{theme === "holo" ? "☀ Aurora theme" : "◐ Holo theme"}</span>
         <span className={`chip ${pending ? "alert" : ""}`} onClick={() => open("jarvis")}>🛂 {pending} approvals</span>
         <span className="mono small">{clock.toLocaleTimeString()}</span>
       </div>

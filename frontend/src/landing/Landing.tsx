@@ -7,6 +7,7 @@ import { DEPTS, get } from "../lib/api";
 import KernelScene from "../three/KernelScene";
 import BootSequence from "./BootSequence";
 import Cursor from "./Cursor";
+import { useTheme } from "../lib/theme";
 import { JarvisHUD, LiveTicket, PytestTerminal, CodeCard } from "./Realistic";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -55,6 +56,7 @@ export default function Landing() {
   const [hash, setHash] = useState("2c07589fbbba1a1e");
   const [deptCounts, setDeptCounts] = useState<Record<string, number>>({});
   const navigate = useNavigate();
+  const [theme, toggleTheme] = useTheme();
 
   useEffect(() => {
     get("/metrics").then((m) => {
@@ -119,13 +121,14 @@ export default function Landing() {
   return (
     <div className="landing">
       <Cursor />
-      <div className="scene-fixed"><KernelScene progress={progress} pulse={pulse} labels={false} light /></div>
+      <div className="scene-fixed"><KernelScene key={theme} progress={progress} pulse={pulse} labels={false} light={theme !== "holo"} /></div>
       <div className="scrim" />
       <div className="grain" />
       <header className="nav">
         <div className="logo"><span className="hex" /> TaskForge <span className="slash">OS</span></div>
         <nav>
           <a href="#lines">Factory</a><a href="#gate">Validation</a><a href="#depts">Departments</a><a href="#jarvis">JARVIS</a>
+          <button className="btn-ghost sm" onClick={toggleTheme}>{theme === "holo" ? "☀ Aurora" : "◐ Holo"}</button>
           <button className="btn-ghost sm magnetic" onClick={() => navigate("/os")}>Open the OS</button>
         </nav>
       </header>

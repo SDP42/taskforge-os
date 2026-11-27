@@ -17,7 +17,7 @@ export default function Twin() {
   }, []);
   return (
     <div ref={wrap} style={{ position: "relative", height: "100%", margin: -14 }}>
-      {data && <ForceGraph3D graphData={data} width={dims.w} height={dims.h} backgroundColor="#f4f6fb"
+      {data && <ForceGraph3D graphData={data} width={dims.w} height={dims.h} backgroundColor={document.documentElement.dataset.theme === "holo" ? "#050a14" : "#f4f6fb"}
         nodeVal={(n: any) => SIZE[n.type]} nodeColor={(n: any) => n.type === "kernel" ? "#a78bfa" : n.color}
         nodeOpacity={0.95} linkOpacity={0.25} linkColor={() => "#94a3b8"} linkDirectionalParticles={(l: any) => (l.target?.type === "task" ? 2 : 0)}
         linkDirectionalParticleSpeed={0.006} linkDirectionalParticleWidth={1.4} onNodeHover={setHover} nodeLabel={(n: any) => `${n.type}: ${n.label}`} />}
