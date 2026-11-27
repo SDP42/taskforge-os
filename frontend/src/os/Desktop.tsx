@@ -19,6 +19,7 @@ import EvalLab from "./apps/EvalLab";
 import Lab from "./apps/Lab";
 import Talent from "./apps/Talent";
 import CommandCenter from "./CommandCenter";
+import KernelScene from "../three/KernelScene";
 import Frontier from "./viz/Frontier";
 import Galaxy from "./viz/Galaxy";
 import LedWallApp from "./viz/LedWall";
@@ -59,6 +60,7 @@ export default function Desktop() {
   const [wins, setWins] = useState<WinState[]>([]);
   const [missionId, setMissionId] = useState<string | null>(null);
   const z = useRef(10);
+  const wallProgress = useRef(0.02); const wallPulse = useRef(0);
   const [clock, setClock] = useState(new Date());
   const [pending, setPending] = useState(0);
   const [cycles, setCycles] = useState(0);
@@ -68,6 +70,10 @@ export default function Desktop() {
   const [bell, setBell] = useState(false);
   const [launch, setLaunch] = useState(false);
   const [theme, toggleTheme] = useTheme();
+  const [spatial, setSpatial] = useState(() => { try { return localStorage.getItem("tf-spatial") !== "0"; } catch { return true; } });
+  const [overview, setOverview] = useState(false);
+  const [par, setPar] = useState({ x: 0, y: 0 });
+  const kp = useRef({ x: 0, y: 0 });
   const [missionsLib, setMissionsLib] = useState<any[]>([]);
   const navigate = useNavigate();
 
@@ -76,8 +82,10 @@ export default function Desktop() {
     z.current += 1;
     if (ws.find((w) => w.id === id)) return ws.map((w) => (w.id === id ? { ...w, min: false, z: z.current } : w));
     const n = ws.length;
-    const w = Math.min(app.w, innerWidth - 16), h = Math.min(app.h, innerHeight - 150);
-    return [...ws, { id, x: Math.max(8, Math.min(80 + n * 30, innerWidth - w - 8)), y: 60 + n * 24, w, h, z: z.current }];
+    const w = Math.min(app.w, Math.round(innerWidth * 0.62)), h = Math.min(app.h, innerHeight - 170);
+    const slots = [0.5, 0.22, 0.78, 0.36, 0.64];               // centre, left, right … across the spatial arc
+    const cx = innerWidth * slots[n % slots.length];
+    return [...ws, { id, x: Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8)), y: 64 + (n % 3) * 18, w, h, z: z.current }];
   });
   const openMission = (id: string) => { setMissionId(id); open("missions"); };
   const update = (id: string, patch: Partial<WinState>) => setWins((ws) => ws.map((w) => (w.id === id ? { ...w, ...patch } : w)));
@@ -93,13 +101,28 @@ export default function Desktop() {
       if (hot) { setToast(hot); setTimeout(() => setToast(null), 6000); }
     };
     get("/sim/library").then(setMissionsLib).catch(() => {});
-    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } if (e.key === "Escape") { setLaunch(false); setBell(false); } };
+    const mm = (e: PointerEvent) => { kp.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; };
+    addEventListener("pointermove", mm);
+    let raf = 0; const loop = () => { setPar((p) => ({ x: p.x + (kp.current.x - p.x) * 0.08, y: p.y + (kp.current.y - p.y) * 0.08 })); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    const key = (e: KeyboardEvent) => { if (e.key === "F3" || ((e.metaKey || e.ctrlKey) && e.key === "ArrowUp")) { e.preventDefault(); setOverview((o) => !o); } if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } if (e.key === "Escape") { setLaunch(false); setBell(false); setOverview(false); } };
     addEventListener("keydown", key);
-    return () => { clearInterval(t); clearInterval(t2); es.close(); removeEventListener("keydown", key); };
+    return () => { clearInterval(t); clearInterval(t2); es.close(); removeEventListener("keydown", key); removeEventListener("pointermove", mm); cancelAnimationFrame(raf); };
   }, []);
 
+  const topZ = Math.max(0, ...wins.filter((w) => !w.min).map((w) => w.z));
+  const visible = wins.filter((w) => !w.min);
+  const cols = Math.ceil(Math.sqrt(visible.length || 1)), rows = Math.ceil((visible.length || 1) / cols);
+  const cellW = (innerWidth - 80) / cols, cellH = (innerHeight - 220) / rows;
+  const ovFor = (w: WinState) => {
+    const i = visible.findIndex((v) => v.id === w.id); const c = i % cols, r = Math.floor(i / cols);
+    const ww = w.max ? innerWidth - 16 : w.w, hh = w.max ? innerHeight - 150 : w.h;
+    const scale = Math.min((cellW - 30) / ww, (cellH - 50) / hh, 0.9);
+    return { x: 40 + c * cellW + (cellW - ww * scale) / 2, y: 90 + r * cellH + (cellH - hh * scale) / 2, scale };
+  };
   return (
-    <div className="desktop">
+    <div className={`desktop ${spatial ? "is-spatial" : ""} ${overview ? "is-overview" : ""}`}>
+      {theme === "holo" && <div className="wallpaper3d" style={{ transform: `translate(${par.x * -18}px, ${par.y * -12}px) scale(1.05)` }}><KernelScene progress={wallProgress} pulse={wallPulse} labels={false} light={false} /></div>}
       <div className="aurora"><i /><i /><i /></div>
       <div className="topbar">
         <b style={{ cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }} onClick={() => navigate("/")}><span className="hex" /> TaskForge OS</b>
@@ -108,6 +131,8 @@ export default function Desktop() {
         <span className="spacer" />
         <span className="tb-btn" onClick={() => setPalette(true)}>🔎 Search <span className="dim mono">⌘K</span></span>
         <span className="tb-btn" onClick={() => setLaunch(true)}>▦ All apps</span>
+        <span className={`tb-btn ${overview ? "on" : ""}`} onClick={() => setOverview((o) => !o)} title="Overview of all open windows (F3)">⧉ Overview</span>
+        <span className={`tb-btn ${spatial ? "on" : ""}`} onClick={() => { const v = !spatial; setSpatial(v); try { localStorage.setItem("tf-spatial", v ? "1" : "0"); } catch { /* */ } }} title="Spatial 3D window arc">◫ Spatial {spatial ? "on" : "off"}</span>
         <span className="tb-btn" onClick={() => navigate("/twin")}>🏙 Twin</span>
         <span className="tb-btn" onClick={() => open("jarvis")}><Icon name="mic" size={14} /> JARVIS</span>
         <span className="tb-btn" onClick={() => setBell((b) => !b)}>🔔 Alerts</span>
@@ -120,6 +145,8 @@ export default function Desktop() {
         const app = APPS.find((a) => a.id === w.id)!;
         return (
           <Window key={w.id} st={w} title={app.title} icon={<Icon name={app.icon} size={15} />}
+            spatial={spatial} focused={w.z === topZ} parallax={par} overview={overview && !w.min ? ovFor(w) : null}
+            onPick={() => { z.current += 1; update(w.id, { z: z.current }); setOverview(false); }}
             onFocus={() => { z.current += 1; update(w.id, { z: z.current }); }}
             onClose={() => setWins((ws) => ws.filter((x) => x.id !== w.id))}
             onMove={(x, y) => update(w.id, { x, y })}
@@ -149,6 +176,9 @@ export default function Desktop() {
         { id: "nav:home", label: "Landing page", hint: "page", run: () => navigate("/") },
         ...missionsLib.map((m): Cmd => ({ id: "m:" + m.key, label: `Run mission: ${m.title}`, hint: `${m.lead} · ${m.risk} risk`, run: () => { fetch("/api/sim/missions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ template: m.key }) }).then((r) => r.json()).then((x) => openMission(x.id)); } })),
       ]} />}
+      {overview && visible.map((w) => { const o = ovFor(w); const app = APPS.find((a) => a.id === w.id)!; const hh = w.max ? innerHeight - 150 : w.h; const ww = w.max ? innerWidth - 16 : w.w;
+        return <div key={"ov" + w.id} className="ov-name" style={{ left: o.x, top: o.y + hh * o.scale + 8, width: ww * o.scale }}><Icon name={app.icon} size={16} /> {app.title}</div>; })}
+      {overview && <div className="ov-hint">Overview · click a window to focus it · F3 or Esc to exit</div>}
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
       <div className="dock">
         <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="lbl">Home</span></button>
