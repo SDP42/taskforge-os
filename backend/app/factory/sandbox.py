@@ -55,7 +55,7 @@ def run_tests(department: str, overlay: dict[str, str | None] | None = None, tim
         report = Path(tmp) / "report.xml"
         start = time.perf_counter()
         proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={report}"],
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--continue-on-collection-errors", f"--junitxml={report}"],
             cwd=work, capture_output=True, text=True, timeout=timeout,
             env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"},
         )

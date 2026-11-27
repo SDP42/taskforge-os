@@ -43,3 +43,18 @@ def test_jarvis_scenario_creates_prescriptions():
     j.cycle(use_external=False)
     assert any(p["metric"] == "late_deliveries_pct" for p in j.prescriptions)
     assert j.command("is it raining?")["intent"] == "weather"
+
+
+def test_blueprint_gate_keeps_existing_tests_as_pass_to_pass():
+    """Regression: a new test module that fails to import must not hide the rest of the suite."""
+    from app.factory.lines.e2e import discount_checkout
+    task = build_task(discount_checkout("TESTCODE10", 10, 100, "2026-12-31"), 0, lambda _: None)
+    assert task is not None
+    assert all("test_bp_discount_checkout" in t for t in task["tests"]["fail_to_pass"])
+    assert len(task["tests"]["pass_to_pass"]) >= 10
+
+
+def test_discount_checkout_end_to_end_is_solvable_and_not_trivial():
+    from app.factory.lines.e2e import discount_checkout
+    task = build_task(discount_checkout("TESTCODE15", 15, 200, "2026-12-31"), 0, lambda _: None)
+    assert evaluate(task, "oracle")["solved"] and not evaluate(task, "null")["solved"]
