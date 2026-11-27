@@ -75,6 +75,8 @@ def find_edits(source: str, start: int, end: int) -> list[Edit]:
             text = lines[node.lineno - 1][node.col_offset:node.end_col_offset]
             value = node.value
             shifted = value + 1 if isinstance(value, int) else round(value * 1.1, 4)
+            if shifted == value:
+                shifted = value + 1
             edits.append(Edit("const_shift", node.lineno, node.col_offset, node.end_col_offset, repr(shifted), text))
         elif isinstance(node, ast.If) and node.test.lineno == node.test.end_lineno:
             t = node.test
