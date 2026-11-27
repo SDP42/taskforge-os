@@ -143,7 +143,7 @@ def overfit_hunt(log=print) -> dict:
 
 
 # ---------------------------------------------------------------- B17 IRT two-parameter logistic
-def irt_fit(iters: int = 3000, lr: float = 0.05) -> dict:
+def irt_fit(iters: int = 3000, lr: float = 0.02) -> dict:
     """Fit P(solve) = σ(a_j (θ_i − b_j)) over the solver × task matrix by gradient ascent with weak priors."""
     from app.extras import _runs
     latest: dict[str, dict[str, int]] = {}
@@ -168,6 +168,7 @@ def irt_fit(iters: int = 3000, lr: float = 0.05) -> dict:
         th += lr * ((g * a[None, :]).sum(1) - 0.1 * th)
         b += lr * (-(g * a[None, :]).sum(0) - 0.1 * b)
         la += lr * ((g * (th[:, None] - b[None, :])).sum(0) * a - 0.5 * la)
+        th = np.clip(th, -8, 8); b = np.clip(b, -8, 8); la = np.clip(la, -3, 1.5)
     a = np.exp(la)
     solved_by = (Yz * M).sum(0); seen = M.sum(0)
     items = [{"task_id": t, "b": round(float(b[j]), 3), "a": round(float(a[j]), 3), "p_value": round(float(solved_by[j] / max(seen[j], 1)), 3),
