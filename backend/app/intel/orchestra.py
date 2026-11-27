@@ -264,6 +264,7 @@ def s_simple(frm, to, kind, title, thought_fn, decision, metric=None, effects=No
                     thought=thought_fn(j, m, inputs), inputs=inputs, options=[], decision=decision, confidence=0.8,
                     artifact={"effects": effects} if effects else None)
     build.effects = effects
+    build.label = f"{AGENTS.get(frm, frm)}: {title}" if isinstance(title, str) else f"{AGENTS.get(frm, frm)}: live signal"
     return build
 
 
