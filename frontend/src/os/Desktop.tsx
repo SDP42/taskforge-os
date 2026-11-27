@@ -25,19 +25,26 @@ import Galaxy from "./viz/Galaxy";
 import LedWallApp from "./viz/LedWall";
 import ProofTree from "./viz/ProofTree";
 import Theatre from "./viz/Theatre";
+import TheatreWall from "./viz/TheatreWall";
 import Notifications from "./Notifications";
 import Palette, { Cmd } from "./Palette";
+import MenuBar, { Menu } from "./MenuBar";
+import Widgets from "./Widgets";
+import LockScreen from "./LockScreen";
 import TwinPage from "../twin/TwinPage";
 import Window, { WinState } from "./Window";
 
+const DESK_ICONS = ["command", "campus", "library", "theatre", "wall", "city", "explorer", "factory", "arena", "evallab", "atlas", "jarvis"];
 type Ctx = { open: (id: string) => void; openMission: (id: string) => void; missionId: string | null };
 type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (c: Ctx) => ReactNode; dock?: boolean; group?: string; desc?: string };
 const APPS: AppDef[] = [
+  { id: "command", title: "Command Center", icon: "home", w: 1240, h: 700, render: (c) => <div className="cc-host"><CommandCenter openMission={c.openMission} /></div>, dock: true, group: "Operate", desc: "Live company network, mission control, KPIs, calendar" },
   { id: "missions", title: "Mission Viewer", icon: "missions", w: 1040, h: 640, render: (c) => <MissionViewer missionId={c.missionId} />, dock: true, group: "Operate", desc: "Watch a mission step by step: reasoning, code, results, report" },
   { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} />, dock: true, group: "Operate", desc: "Browse and launch 104 business scenarios" },
   { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity />, dock: true, group: "Visualise", desc: "Functions as buildings — complexity, test strength, ₹ risk" },
   { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps />, dock: false, group: "Quality", desc: "₹ at risk per function and auto-written tests" },
   { id: "theatre", title: "Mission Theatre", icon: "play", w: 1300, h: 720, render: () => <Theatre />, dock: true, group: "Visualise", desc: "Cinematic replay: chat, live code, test lights" },
+  { id: "wall", title: "Theatre Wall", icon: "play", w: 1300, h: 760, render: (c) => <TheatreWall openMission={c.openMission} />, dock: true, group: "Visualise", desc: "Four live missions performing side by side" },
   { id: "ledwall", title: "Test LED Wall", icon: "bolt", w: 960, h: 560, render: () => <LedWallApp />, dock: false, group: "Evidence", desc: "Hidden tests light red then green" },
   { id: "proof", title: "Repeatability Proof", icon: "check", w: 1100, h: 520, render: () => <ProofTree />, dock: false, group: "Evidence", desc: "Two seeded runs → identical Merkle root" },
   { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy />, dock: false, group: "Evidence", desc: "Tasks as stars, clusters as nebulae" },
@@ -75,6 +82,10 @@ export default function Desktop() {
   const [par, setPar] = useState({ x: 0, y: 0 });
   const kp = useRef({ x: 0, y: 0 });
   const [missionsLib, setMissionsLib] = useState<any[]>([]);
+  const [locked, setLocked] = useState(() => { try { return sessionStorage.getItem("tf-unlocked") !== "1"; } catch { return true; } });
+  const [switcher, setSwitcher] = useState<number | null>(null);
+  const [dockHover, setDockHover] = useState<number | null>(null);
+  const [selIcon, setSelIcon] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const open = (id: string) => setWins((ws) => {
@@ -88,6 +99,13 @@ export default function Desktop() {
     return [...ws, { id, x: Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8)), y: 64 + (n % 3) * 18, w, h, z: z.current }];
   });
   const openMission = (id: string) => { setMissionId(id); open("missions"); };
+  const commitSwitch = useRef<(i: number) => void>(() => {});
+  const snap = (id: string, cx: number, cy: number) => {
+    const W = innerWidth, H = innerHeight - 150;
+    if (cy < 44) update(id, { max: true });
+    else if (cx < 14) update(id, { x: 8, y: 40, w: W / 2 - 12, h: H, max: false });
+    else if (cx > W - 14) update(id, { x: W / 2 + 4, y: 40, w: W / 2 - 12, h: H, max: false });
+  };
   const update = (id: string, patch: Partial<WinState>) => setWins((ws) => ws.map((w) => (w.id === id ? { ...w, ...patch } : w)));
 
   useEffect(() => {
@@ -101,11 +119,15 @@ export default function Desktop() {
       if (hot) { setToast(hot); setTimeout(() => setToast(null), 6000); }
     };
     get("/sim/library").then(setMissionsLib).catch(() => {});
+    setTimeout(() => open("command"), 50);
     const mm = (e: PointerEvent) => { kp.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; };
     addEventListener("pointermove", mm);
     let raf = 0; const loop = () => { setPar((p) => ({ x: p.x + (kp.current.x - p.x) * 0.08, y: p.y + (kp.current.y - p.y) * 0.08 })); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
-    const key = (e: KeyboardEvent) => { if (e.key === "F3" || ((e.metaKey || e.ctrlKey) && e.key === "ArrowUp")) { e.preventDefault(); setOverview((o) => !o); } if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } if (e.key === "Escape") { setLaunch(false); setBell(false); setOverview(false); } };
+    const key = (e: KeyboardEvent) => { if (e.key === "F3" || ((e.metaKey || e.ctrlKey) && e.key === "ArrowUp")) { e.preventDefault(); setOverview((o) => !o); } if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } if (e.key === "Escape") { setLaunch(false); setBell(false); setOverview(false); setSwitcher(null); }
+      if (e.ctrlKey && e.key === "`") { e.preventDefault(); setSwitcher((s) => (s === null ? 1 : s + 1)); } };
+    const keyUp = (e: KeyboardEvent) => { if (e.key === "Control") setSwitcher((s) => { if (s !== null) commitSwitch.current(s); return null; }); };
+    addEventListener("keyup", keyUp);
     addEventListener("keydown", key);
     return () => { clearInterval(t); clearInterval(t2); es.close(); removeEventListener("keydown", key); removeEventListener("pointermove", mm); cancelAnimationFrame(raf); };
   }, []);
@@ -120,27 +142,50 @@ export default function Desktop() {
     const scale = Math.min((cellW - 30) / ww, (cellH - 50) / hh, 0.9);
     return { x: 40 + c * cellW + (cellW - ww * scale) / 2, y: 90 + r * cellH + (cellH - hh * scale) / 2, scale };
   };
+  const focusedTitle = APPS.find((a) => a.id === wins.find((w) => w.z === topZ)?.id)?.title ?? "Desktop";
+  const menus: Menu[] = [
+    { label: <span className="mb-logo"><span className="hex" /> TaskForge</span>, items: [
+      { label: "About TaskForge OS", run: () => open("atlas") }, { label: "Landing page", run: () => navigate("/") }, { sep: true, label: "" },
+      { label: "Lock screen", hint: "", run: () => { try { sessionStorage.removeItem("tf-unlocked"); } catch { /* */ } setLocked(true); } }] },
+    { label: focusedTitle, bold: true, items: [{ label: `Close ${focusedTitle}`, run: () => setWins((ws) => ws.filter((x) => x.z !== topZ)) }, { label: "Minimise", run: () => setWins((ws) => ws.map((x) => (x.z === topZ ? { ...x, min: true } : x))) }] },
+    { label: "File", items: [
+      { label: "New mission…", hint: "Library", run: () => open("library") }, { label: "Generate task batch", run: () => open("factory") },
+      { label: "Run benchmark", run: () => open("arena") }, { sep: true, label: "" }, { label: "Download SWE-bench export", run: () => { location.href = "/api/evidence/export.jsonl"; } }] },
+    { label: "View", items: [
+      { label: "Overview", hint: "F3", checked: overview, run: () => setOverview((o) => !o) },
+      { label: "Spatial 3D windows", checked: spatial, run: () => { const v = !spatial; setSpatial(v); try { localStorage.setItem("tf-spatial", v ? "1" : "0"); } catch { /* */ } } },
+      { label: theme === "holo" ? "Switch to Aurora (light)" : "Switch to Holo (dark)", run: toggleTheme }, { sep: true, label: "" },
+      { label: "All apps", run: () => setLaunch(true) }, { label: "Search…", hint: "⌘K", run: () => setPalette(true) }] },
+    { label: "Go", items: [
+      { label: "Command Center", run: () => open("command") }, { label: "Digital Twin (full screen)", run: () => navigate("/twin") },
+      { label: "Mission Theatre", run: () => open("theatre") }, { label: "Theatre Wall (4 live)", run: () => open("wall") }, { label: "Eval Lab", run: () => open("evallab") }, { label: "Ask JARVIS", run: () => open("jarvis") }] },
+    { label: "Window", items: [
+      ...wins.map((w) => ({ label: APPS.find((a) => a.id === w.id)!.title, checked: w.z === topZ, run: () => open(w.id) })),
+      { sep: true, label: "" }, { label: "App switcher", hint: "Ctrl+`", run: () => setSwitcher(1) }, { label: "Close all windows", run: () => setWins([]) }] },
+    { label: "Help", items: [{ label: "Feature Atlas", run: () => open("atlas") }, { label: "Keyboard: ⌘K search · F3 overview · Ctrl+` switch · drag to edge = snap", run: () => {} }] },
+  ];
+  const order = [...wins].sort((a, b) => b.z - a.z);
+  commitSwitch.current = (i: number) => { const w = order[i % Math.max(order.length, 1)]; if (w) open(w.id); };
   return (
     <div className={`desktop ${spatial ? "is-spatial" : ""} ${overview ? "is-overview" : ""}`}>
       {theme === "holo" && <div className="wallpaper3d" style={{ transform: `translate(${par.x * -18}px, ${par.y * -12}px) scale(1.05)` }}><KernelScene progress={wallProgress} pulse={wallPulse} labels={false} light={false} /></div>}
       <div className="aurora"><i /><i /><i /></div>
-      <div className="topbar">
-        <b style={{ cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }} onClick={() => navigate("/")}><span className="hex" /> TaskForge OS</b>
-        <span className="chip"><span className="dot" style={{ color: "#16a34a" }} /> kernel · cycle {cycles}</span>
-        {events.map((e) => <span key={e} className="chip live"><span className="dot" /> {e} live</span>)}
-        <span className="spacer" />
-        <span className="tb-btn" onClick={() => setPalette(true)}>🔎 Search <span className="dim mono">⌘K</span></span>
-        <span className="tb-btn" onClick={() => setLaunch(true)}>▦ All apps</span>
-        <span className={`tb-btn ${overview ? "on" : ""}`} onClick={() => setOverview((o) => !o)} title="Overview of all open windows (F3)">⧉ Overview</span>
-        <span className={`tb-btn ${spatial ? "on" : ""}`} onClick={() => { const v = !spatial; setSpatial(v); try { localStorage.setItem("tf-spatial", v ? "1" : "0"); } catch { /* */ } }} title="Spatial 3D window arc">◫ Spatial {spatial ? "on" : "off"}</span>
-        <span className="tb-btn" onClick={() => navigate("/twin")}>🏙 Twin</span>
-        <span className="tb-btn" onClick={() => open("jarvis")}><Icon name="mic" size={14} /> JARVIS</span>
-        <span className="tb-btn" onClick={() => setBell((b) => !b)}>🔔 Alerts</span>
-        <span className="tb-btn theme-toggle" onClick={toggleTheme} title="Switch theme">{theme === "holo" ? "☀ Aurora theme" : "◐ Holo theme"}</span>
-        <span className={`chip ${pending ? "alert" : ""}`} onClick={() => open("jarvis")}>🛂 {pending} approvals</span>
-        <span className="mono small">{clock.toLocaleTimeString()}</span>
+      <MenuBar menus={menus} right={<>
+        <span className="tray" title="Kernel health"><span className="tray-dot" /> kernel {cycles}</span>
+        {events.map((e) => <span key={e} className="tray live-ev">● {e}</span>)}
+        <span className={`tray ${pending ? "warn" : ""}`} onClick={() => open("jarvis")} title="Decisions waiting">🛂 {pending}</span>
+        <span className="tray" onClick={() => setBell((b) => !b)} title="Notification Centre">🔔</span>
+        <span className="tray" onClick={() => setPalette(true)} title="Search (⌘K)">⌕</span>
+        <span className="tray" onClick={toggleTheme} title="Switch theme">{theme === "holo" ? "◐" : "☀"}</span>
+        <span className="tray clock">{clock.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })}  {clock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+      </>} />
+      <div className="desk-icons2" onMouseDown={() => setSelIcon(null)}>
+        {DESK_ICONS.map((id) => { const a = APPS.find((x) => x.id === id)!; return (
+          <button key={id} className={`dicon ${selIcon === id ? "sel" : ""}`} onMouseDown={(e) => { e.stopPropagation(); setSelIcon(id); }} onDoubleClick={() => open(id)} onKeyDown={(e) => e.key === "Enter" && open(id)} title={`${a.desc} — double-click to open`}>
+            <span className="dicon-ico"><Icon name={a.icon} size={24} /></span><span className="dicon-lbl">{a.title}</span>
+          </button>); })}
       </div>
-      <CommandCenter openMission={openMission} />
+      <Widgets openMission={openMission} open={open} />
       {wins.map((w) => {
         const app = APPS.find((a) => a.id === w.id)!;
         return (
@@ -150,7 +195,7 @@ export default function Desktop() {
             onFocus={() => { z.current += 1; update(w.id, { z: z.current }); }}
             onClose={() => setWins((ws) => ws.filter((x) => x.id !== w.id))}
             onMove={(x, y) => update(w.id, { x, y })}
-            onToggle={(k) => update(w.id, { [k]: !w[k] } as any)}>
+            onToggle={(k) => update(w.id, { [k]: !w[k] } as any)} onDrop={(cx, cy) => snap(w.id, cx, cy)}>
             {app.render({ open, openMission, missionId })}
           </Window>
         );
@@ -179,11 +224,16 @@ export default function Desktop() {
       {overview && visible.map((w) => { const o = ovFor(w); const app = APPS.find((a) => a.id === w.id)!; const hh = w.max ? innerHeight - 150 : w.h; const ww = w.max ? innerWidth - 16 : w.w;
         return <div key={"ov" + w.id} className="ov-name" style={{ left: o.x, top: o.y + hh * o.scale + 8, width: ww * o.scale }}><Icon name={app.icon} size={16} /> {app.title}</div>; })}
       {overview && <div className="ov-hint">Overview · click a window to focus it · F3 or Esc to exit</div>}
+      {switcher !== null && order.length > 0 && (
+        <div className="switcher">{order.map((w, i) => { const a = APPS.find((x) => x.id === w.id)!; return (
+          <div key={w.id} className={`sw-item ${i === switcher % order.length ? "on" : ""}`}><Icon name={a.icon} size={30} /><span>{a.title}</span></div>); })}</div>
+      )}
+      {locked && <LockScreen onUnlock={() => { setLocked(false); try { sessionStorage.setItem("tf-unlocked", "1"); } catch { /* */ } }} />}
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
-      <div className="dock">
-        <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="lbl">Home</span></button>
-        {APPS.filter((a) => a.dock).map((a) => (
-          <button key={a.id} className={`dock-item ${wins.some((w) => w.id === a.id) ? "open" : ""}`} onClick={() => open(a.id)} title={a.desc}>
+      <div className="dock" onMouseLeave={() => setDockHover(null)}>
+        {APPS.filter((a) => a.dock).map((a, i) => (
+          <button key={a.id} className={`dock-item ${wins.some((w) => w.id === a.id) ? "open" : ""}`} onClick={() => open(a.id)} title={a.desc}
+            onMouseEnter={() => setDockHover(i)} style={{ transform: dockHover === null ? undefined : `translateY(${-[14, 7, 2][Math.abs(dockHover - i)] || 0}px) scale(${[1.22, 1.1, 1.03][Math.abs(dockHover - i)] ?? 1})` }}>
             <Icon name={a.icon} /><span className="lbl">{a.title}</span>
           </button>
         ))}
