@@ -100,14 +100,17 @@ def generate(hours: int = 24 * 28, seed: int = 7, end: datetime | None = None) -
     return {"timestamps": stamps, "series": out, "drivers": {k: v.tolist() for k, v in drivers.items()}}
 
 
-def live_tick(metric: str, now: datetime, seed: int = 7) -> float:
-    """A single 'live' reading for the current moment (deterministic per minute, so replays are repeatable)."""
+def live_tick(metric: str, now: datetime, reference: float | None = None, seed: int = 7) -> float:
+    """A single 'live' reading. Continuity: anchored to the same hour last week (`reference`) when given.
+    Deterministic per minute so replays are repeatable; ~3% of ticks carry a live incident."""
     dept, base, d_amp, w_amp, trend, noise, *_ = METRICS[metric]
     minute_seed = int(now.timestamp() // 60) * 31 + zlib.crc32(metric.encode()) % 997 + seed
     rng = np.random.default_rng(abs(minute_seed))
-    daily = 1 + d_amp * math.sin(2 * math.pi * (now.hour + now.minute / 60 - 8) / 24)
-    weekly = 1 - w_amp * (now.weekday() >= 5)
-    value = base * daily * weekly * (1 + rng.normal(0, noise))
-    if rng.random() < 0.03:          # rare live incident
+    if reference is None:
+        daily = 1 + d_amp * math.sin(2 * math.pi * (now.hour + now.minute / 60 - 8) / 24)
+        weekly = 1 - w_amp * (now.weekday() >= 5)
+        reference = base * daily * weekly
+    value = reference * (1 + rng.normal(0, noise))
+    if rng.random() < 0.03:
         value *= rng.choice([0.4, 2.4])
     return round(max(value, 0.0), 3)

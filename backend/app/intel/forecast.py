@@ -58,7 +58,7 @@ def backtest(values: list[float], horizon: int = 24) -> dict:
 
 
 def forecast(values: list[float], horizon: int = 24, model: str | None = None) -> dict:
-    bt = backtest(values, horizon)
+    bt = backtest(values, horizon) if model is None else {"mape": {}, "best": model}
     chosen = model or bt["best"]
     pred = MODELS[chosen](np.asarray(values, float), horizon)
     resid_std = float(np.std(np.diff(values[-72:]))) if len(values) > 72 else 0.0
