@@ -323,6 +323,14 @@ def escalation_level(priority: str, hours_open: float) -> int:
                     "As a support lead I want aging tickets escalated automatically.", ["control-flow", "boundary-conditions"])
 
 
+TITLES = {
+    "discount_codes": "Add promo-code discounts at checkout", "bulk_tiers": "Add tiered bulk pricing",
+    "utm_validator": "Flag campaign links with missing UTM parameters", "pacing_alert": "Alert on ad-budget overspend",
+    "overtime_policy": "Implement the new shift overtime policy", "leave_carryover": "Add year-end leave carry-over",
+    "late_fee_policy": "Make invoice late fees configurable", "installments": "Split invoices into installment plans",
+    "reorder_report": "Generate a daily reorder report", "sla_escalation": "Escalate ageing tickets by SLA",
+}
+
 BLUEPRINTS: dict[str, tuple[str, Callable[[random.Random], Rendered]]] = {
     "discount_codes": ("sales", _discount_codes),
     "bulk_tiers": ("sales", _bulk_tiers),
@@ -371,7 +379,7 @@ def candidates(department: str, seed: int, variants: int = 3) -> list[Candidate]
             assert r.module.startswith(pkg + "/")
             out.append(Candidate(
                 department=department, line="blueprint", kind=name, target_symbol=r.func,
-                title=f"Feature: {r.story.split(' I want ')[1].split(' so that')[0].split(' before')[0].rstrip('.')}",
+                title=f"Feature: {TITLES[name]}",
                 target_files=[r.module], starter_files={test_path: tests}, solution_files={r.module: r.code},
                 skills=r.skills, context={"story": r.story, "acceptance": r.requirements, "module": r.module,
                                           "func": r.func, "test_path": test_path},
