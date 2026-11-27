@@ -380,6 +380,36 @@ def models_status():
     return {"models": status(), "pretrained_eval": _json.loads(pre.read_text()) if pre.exists() else {}}
 
 
+@router.get("/twin/state")
+def twin_state():
+    """Everything the 3D campus needs in one call: departments, live KPIs, agent states, missions, weather, incidents."""
+    from app.intel import risk
+    j = jarvis()
+    o = orchestra.get()
+    snap = signals.weather()
+    kpis = {}
+    for m, vals in j.metrics.items():
+        dept = j.meta[m][0]
+        v = list(vals)
+        prev = sum(v[-25:-1]) / 24 if len(v) > 25 else v[-1]
+        kpis.setdefault(dept, []).append({"metric": m, "value": v[-1], "unit": j.meta[m][1],
+                                          "delta_pct": round((v[-1] - prev) / (prev or 1) * 100, 1), "bad_up": j.meta[m][2]})
+    loss = {}
+    for r in risk.function_risk(j):
+        loss[r["department"]] = loss.get(r["department"], 0) + r["expected_loss_inr_per_hour"]
+    running = o.running()
+    incident = next((m.artifacts.get("incident") for m in running if m.template == "code_incident" and m.artifacts.get("incident")), None)
+    tasks = store.load_all()
+    return {"departments": [{"key": d.key, "name": d.name, "color": d.color, "pid": d.pid, "tagline": d.tagline,
+                             "kpis": kpis.get(d.key, []), "loss_inr_per_hour": loss.get(d.key, 0),
+                             "tasks": sum(1 for t in tasks if t["department"] == d.key),
+                             "agent": o.agent_status.get(d.key, {})} for d in DEPARTMENTS.values()],
+            "jarvis": o.agent_status.get("jarvis", {}), "feed": list(o.feed)[:12],
+            "missions": [m.summary() for m in running][:6], "incident": incident,
+            "weather": snap.get("current", {}), "weather_source": snap.get("source"), "live_events": j.live_events,
+            "pending": len(hitl.pending()), "cycles": j.cycles}
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
