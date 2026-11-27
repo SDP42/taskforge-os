@@ -17,7 +17,7 @@ OPERATOR_SUBTLETY = {"cmp_flip": 0.25, "const_shift": 0.15, "logic_swap": 0.2, "
                      "bool_negate": 0.05, "return_none": 0.0}
 FEATURES = ["line_base", "diff_lines", "complexity", "f2p", "subtlety", "loc"]
 WEIGHTS_FILE = DATA_DIR / "difficulty_weights.json"
-DEFAULT_WEIGHTS = {"bias": -2.2, "line_base": 2.0, "diff_lines": 0.06, "complexity": 0.18, "f2p": -0.12,
+DEFAULT_WEIGHTS = {"bias": -2.4, "line_base": 2.2, "diff_lines": 0.08, "complexity": 0.28, "f2p": -0.12,
                    "subtlety": 2.5, "loc": 0.03}
 
 
