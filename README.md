@@ -12,6 +12,8 @@ and measures before/after impact.
 | Validated tasks (seed 42) | 84 across 14 departments · oracle 100% / null 0% · identical batch hash across runs |
 | Factory lines | feature excavation · AST bug injection · 10 parametric feature blueprints |
 | Live simulation | 29 KPIs · 104 mission scenarios (auto-triggered) · 7 world events · festival/sports/statutory calendar |
+| Design | **Holo Command** HUD theme (default) + Aurora light theme · **Spatial OS** 3D window arc · Overview (F3) · Launchpad · ⌘K palette |
+| Eval science | Reverter-3/10/30 repair agents (9% / 19% / 40%) · IRT 2PL abilities · Overfit Hunter · Higher-Order Mutants · Local Model Hub (Ollama) |
 | Unique | Test Gap Hunter (auto-written verified tests) · ₹ revenue-at-risk · self-healing incidents · 3D Code City · voice JARVIS |
 | Models | MAD z-score (F1 0.76), IsolationForest, Holt-Winters/GBM forecasts, BGE-small embeddings, VADER |
 | Data | Open-Meteo weather + air quality, GDELT/NewsAPI, Frankfurter FX, Wikimedia pageviews, Nager.Date |

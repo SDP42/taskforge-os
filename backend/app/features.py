@@ -39,6 +39,11 @@ FEATURES = [
     F("IRT 2PL Calibrator", "backend", "Evaluation", "Item difficulty + discrimination and solver ability from the arena matrix.", "Eval Lab"),
     F("Freshness Ledger + Contamination Check", "backend", "Evaluation", "Release date per task; pre/post model-cutoff pass rates.", "Eval Lab"),
     F("Skill Ontology Tagger", "backend", "Talent", "bge-small prototype matching assigns human-readable skills.", "Eval Lab"),
+    F("Spatial Holo OS (3D window arc)", "frontend", "OS", "visionOS-style depth: windows float on a curved arc, focused window comes forward, mouse parallax.", "Top bar · Spatial"),
+    F("Overview (Exposé)", "frontend", "OS", "All open windows tiled with large names; click to focus (F3).", "Top bar · Overview"),
+    F("Holo Command Theme", "frontend", "Visual", "HUD/Sci-Fi FUI design system: brackets, grid+scanlines, radar sweep, amber decision holograms.", "Top bar · theme toggle"),
+    F("Live 3D Wallpaper", "frontend", "Visual", "The kernel scene runs behind the desktop with parallax.", "Desktop"),
+    F("Eval Lab", "frontend", "Evaluation", "IRT scatter, overfit/ambiguity findings, multi-bug tasks, local models, skills.", "All apps · Eval Lab"),
     F("Decision Cards", "frontend", "Governance", "Every approval explains: question, if approve, if reject, risk, JARVIS suggestion.", "Mission Viewer · JARVIS"),
     F("Launchpad (All apps)", "frontend", "OS", "All apps grouped with names and one-line descriptions.", "Dock · All apps"),
     # intelligence
