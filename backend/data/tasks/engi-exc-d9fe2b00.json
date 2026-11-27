@@ -70,7 +70,7 @@
   },
   "title": "Implement `bump` in `devops/release.py`",
   "validation": {
-    "duration_ms": 1834,
+    "duration_ms": 7474,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

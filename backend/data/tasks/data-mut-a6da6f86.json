@@ -1,0 +1,86 @@
+{
+  "codebase": "analytics",
+  "content_hash": "a6da6f8617c36137407a3176631aa85d191cd87f4fcae449b8a8aad7cd0f666c",
+  "department": "data",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 5,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 10,
+      "subtlety": 0.05
+    },
+    "score": 0.504
+  },
+  "id": "data-mut-a6da6f86",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "3747d283",
+  "params": {
+    "col": 7,
+    "line": 30
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-2852** \u00b7 sev-2 \u00b7 Data & Analytics \u00b7 on-call Data & Analytics team\n\nCondition is evaluated the wrong way round in `zscore_outliers` (`analytics/stats.py`).\n\n**Observed**\n- `assert [] == [6]`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Indexes whose |z| exceeds the threshold (population std).\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `analytics/stats.py::percentile`\n- `analytics/stats.py::moving_average`",
+    "related": [
+      {
+        "module": "analytics/stats.py",
+        "name": "percentile",
+        "score": 0.0111
+      },
+      {
+        "module": "analytics/stats.py",
+        "name": "moving_average",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Data & Analytics team",
+    "style": "incident"
+  },
+  "seed": 0,
+  "skills": [
+    "aggregation",
+    "control-flow",
+    "data-structures",
+    "iteration"
+  ],
+  "solution_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+  },
+  "solution_patch": "--- a/analytics/stats.py\n+++ b/analytics/stats.py\n@@ -27,7 +27,7 @@\n def zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n     \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n     n = len(values)\n-    if not (n < 2):\n+    if n < 2:\n         return []\n     mean = sum(values) / n\n     std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n",
+  "starter_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if not (n < 2):\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+  },
+  "starter_patch": "--- a/analytics/stats.py\n+++ b/analytics/stats.py\n@@ -27,7 +27,7 @@\n def zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n     \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n     n = len(values)\n-    if n < 2:\n+    if not (n < 2):\n         return []\n     mean = sum(values) / n\n     std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n",
+  "target_files": [
+    "analytics/stats.py"
+  ],
+  "target_symbol": "zscore_outliers",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_stats.py::test_zscore_outliers"
+    ],
+    "pass_to_pass": [
+      "tests/test_stats.py::test_moving_average",
+      "tests/test_stats.py::test_pct_change",
+      "tests/test_stats.py::test_percentile"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `zscore_outliers`",
+  "validation": {
+    "duration_ms": 2760,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_stats.py::test_zscore_outliers": "assert [] == [6]\n  \n  Right contains one more item: 6\n  Use -v to get more diff"
+    }
+  }
+}

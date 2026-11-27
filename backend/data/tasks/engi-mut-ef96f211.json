@@ -72,7 +72,7 @@
   },
   "title": "Bug: wrong result at a boundary value in `can_deploy`",
   "validation": {
-    "duration_ms": 1907,
+    "duration_ms": 7268,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

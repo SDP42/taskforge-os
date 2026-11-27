@@ -75,7 +75,7 @@
   },
   "title": "Implement `build_utm_url` in `campaigns/audience.py`",
   "validation": {
-    "duration_ms": 3604,
+    "duration_ms": 8233,
     "oracle_passed": 10,
     "starter_failed": 1,
     "status": "validated",

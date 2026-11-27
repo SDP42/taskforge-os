@@ -78,7 +78,7 @@
   },
   "title": "Bug: condition is evaluated the wrong way round in `budget_variance`",
   "validation": {
-    "duration_ms": 3364,
+    "duration_ms": 7615,
     "oracle_passed": 8,
     "starter_failed": 1,
     "status": "validated",

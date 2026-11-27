@@ -79,7 +79,7 @@
   },
   "title": "Bug: business constant appears to be wrong in `nps`",
   "validation": {
-    "duration_ms": 1940,
+    "duration_ms": 5305,
     "oracle_passed": 7,
     "starter_failed": 1,
     "status": "validated",

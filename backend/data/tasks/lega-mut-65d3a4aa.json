@@ -74,7 +74,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `renewal_date`",
   "validation": {
-    "duration_ms": 1868,
+    "duration_ms": 9016,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

@@ -77,7 +77,7 @@
   },
   "title": "Implement `leave_balance` in `people/leave.py`",
   "validation": {
-    "duration_ms": 3690,
+    "duration_ms": 7757,
     "oracle_passed": 10,
     "starter_failed": 1,
     "status": "validated",

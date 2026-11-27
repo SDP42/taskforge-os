@@ -1,20 +1,20 @@
 {
   "codebase": "ledger",
-  "content_hash": "bcdeea431f3a7b5f3119944e6426afa00993d7bd6ebd93de980563b3fc42fa4a",
+  "content_hash": "7e68c22240f0aa291ba9677630431477f7feeb878f1d9f8f29aaf5c4018e73a6",
   "department": "finance",
   "difficulty": {
-    "bucket": "easy",
+    "bucket": "medium",
     "features": {
       "complexity": 3,
       "diff_lines": 13,
-      "f2p": 16,
+      "f2p": 8,
       "line_base": 0.45,
       "loc": 10,
       "subtlety": 0.1
     },
-    "score": 0.289
+    "score": 0.515
   },
-  "id": "fina-blu-bcdeea43",
+  "id": "fina-blu-7e68c222",
   "kind": "late_fee_policy",
   "line": "blueprint",
   "params": {
@@ -63,10 +63,6 @@
   "target_symbol": "policy_late_fee",
   "tests": {
     "fail_to_pass": [
-      "tests/test_accounting.py::test_budget_variance",
-      "tests/test_accounting.py::test_compound_interest",
-      "tests/test_accounting.py::test_convert",
-      "tests/test_accounting.py::test_depreciation",
       "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_0",
       "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_1",
       "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_2",
@@ -74,19 +70,24 @@
       "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_4",
       "tests/test_bp_late_fee_policy.py::test_policy_late_fee_case_5",
       "tests/test_bp_late_fee_policy.py::test_policy_late_fee_rejects_0",
-      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_rejects_1",
+      "tests/test_bp_late_fee_policy.py::test_policy_late_fee_rejects_1"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
       "tests/test_invoices.py::test_ageing_bucket",
       "tests/test_invoices.py::test_days_overdue",
       "tests/test_invoices.py::test_invoice_total",
       "tests/test_invoices.py::test_late_fee"
-    ],
-    "pass_to_pass": []
+    ]
   },
-  "title": "Feature: a configurable late-fee policy for overdue invoices",
+  "title": "Feature: Make invoice late fees configurable",
   "validation": {
-    "duration_ms": 3757,
+    "duration_ms": 7529,
     "oracle_passed": 16,
-    "starter_failed": 16,
+    "starter_failed": 8,
     "status": "validated",
     "symptoms": {}
   }

@@ -71,7 +71,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `three_way_match`",
   "validation": {
-    "duration_ms": 1875,
+    "duration_ms": 7293,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

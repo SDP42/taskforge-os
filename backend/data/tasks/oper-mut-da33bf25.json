@@ -77,7 +77,7 @@
   },
   "title": "Bug: condition is evaluated the wrong way round in `economic_order_quantity`",
   "validation": {
-    "duration_ms": 3597,
+    "duration_ms": 7152,
     "oracle_passed": 8,
     "starter_failed": 1,
     "status": "validated",

@@ -1,20 +1,20 @@
 {
   "codebase": "helpdesk",
-  "content_hash": "a53ed9f556ce09680e3603438a018ffb691dd1181997512e2c59dc73a182c94a",
+  "content_hash": "6edf6b63638788f1e97e786dc12e9407b0696b905be81833207ddd3c09701f88",
   "department": "support",
   "difficulty": {
     "bucket": "medium",
     "features": {
       "complexity": 3,
       "diff_lines": 20,
-      "f2p": 15,
+      "f2p": 8,
       "line_base": 0.45,
       "loc": 10,
       "subtlety": 0.1
     },
-    "score": 0.445
+    "score": 0.65
   },
-  "id": "supp-blu-a53ed9f5",
+  "id": "supp-blu-6edf6b63",
   "kind": "sla_escalation",
   "line": "blueprint",
   "params": {
@@ -69,7 +69,9 @@
       "tests/test_bp_sla_escalation.py::test_escalation_level_case_4",
       "tests/test_bp_sla_escalation.py::test_escalation_level_case_5",
       "tests/test_bp_sla_escalation.py::test_escalation_level_rejects_0",
-      "tests/test_bp_sla_escalation.py::test_escalation_level_rejects_1",
+      "tests/test_bp_sla_escalation.py::test_escalation_level_rejects_1"
+    ],
+    "pass_to_pass": [
       "tests/test_feedback.py::test_csat",
       "tests/test_feedback.py::test_dedupe_subjects",
       "tests/test_feedback.py::test_nps",
@@ -77,14 +79,13 @@
       "tests/test_tickets.py::test_priority",
       "tests/test_tickets.py::test_route",
       "tests/test_tickets.py::test_sla_deadline"
-    ],
-    "pass_to_pass": []
+    ]
   },
-  "title": "Feature: aging tickets escalated automatically",
+  "title": "Feature: Escalate ageing tickets by SLA",
   "validation": {
-    "duration_ms": 2087,
+    "duration_ms": 5866,
     "oracle_passed": 15,
-    "starter_failed": 15,
+    "starter_failed": 8,
     "status": "validated",
     "symptoms": {}
   }

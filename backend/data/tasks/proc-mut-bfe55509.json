@@ -73,7 +73,7 @@
   },
   "title": "Bug: business constant appears to be wrong in `approver_for`",
   "validation": {
-    "duration_ms": 1819,
+    "duration_ms": 6144,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

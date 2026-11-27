@@ -77,7 +77,7 @@
   },
   "title": "Bug: wrong result at a boundary value in `delivery_eta`",
   "validation": {
-    "duration_ms": 3744,
+    "duration_ms": 7134,
     "oracle_passed": 8,
     "starter_failed": 1,
     "status": "validated",

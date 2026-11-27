@@ -70,7 +70,7 @@
   },
   "title": "Implement `rice` in `roadmap/prioritize.py`",
   "validation": {
-    "duration_ms": 1780,
+    "duration_ms": 8456,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

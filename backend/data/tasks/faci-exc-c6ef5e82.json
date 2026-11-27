@@ -70,7 +70,7 @@
   },
   "title": "Implement `can_book` in `workplace/spaces.py`",
   "validation": {
-    "duration_ms": 1844,
+    "duration_ms": 22696,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

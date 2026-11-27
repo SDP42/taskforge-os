@@ -1,0 +1,80 @@
+{
+  "codebase": "tinybill",
+  "content_hash": "b5d5494d00372aa978689ef559a216c68d007bd01a6b159621748be38ea185bd",
+  "department": "tinybill",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 6,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 7,
+      "subtlety": 0.1
+    },
+    "score": 0.577
+  },
+  "id": "tiny-exc-b5d5494d",
+  "kind": "implement",
+  "line": "excavation",
+  "params": {},
+  "requirements": {
+    "acceptance_criteria": [
+      "`due_in_days` behaves as documented: 'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.",
+      "All existing tests of the codebase pass",
+      "Do not change the public signature"
+    ],
+    "markdown": "**Product brief** \u00b7 Tinybill roadmap \u00b7 owner Tinybill team\n\nThe `due_in_days` function in `tinybill/core.py` was lost during a refactor and now raises `NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\ndef due_in_days(terms: str) -> int:\n```\n\n**Documented behaviour**\n> 'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\n\n**Acceptance criteria**\n- [ ] `due_in_days` behaves as documented: 'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\n- [ ] All existing tests of the codebase pass\n- [ ] Do not change the public signature\n\n**Related code (retrieved)**\n- `tinybill/core.py::line_total`\n- `tinybill/core.py::invoice_total`",
+    "related": [
+      {
+        "module": "tinybill/core.py",
+        "name": "line_total",
+        "score": 0.078
+      },
+      {
+        "module": "tinybill/core.py",
+        "name": "invoice_total",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Tinybill team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "control-flow",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "tinybill/core.py": "\"\"\"Invoice maths.\"\"\"\nfrom __future__ import annotations\n\n\ndef line_total(qty: int, unit_price: float, discount_pct: float = 0.0) -> float:\n    \"\"\"qty \u00d7 price minus a percentage discount, rounded to 2 decimals. Negative qty raises ValueError.\"\"\"\n    if qty < 0:\n        raise ValueError(\"qty must be >= 0\")\n    return round(qty * unit_price * (1 - discount_pct / 100), 2)\n\n\ndef invoice_total(lines: list[tuple[int, float]], gst_pct: float = 18.0) -> float:\n    \"\"\"Sum of line totals plus GST, rounded to 2 decimals.\"\"\"\n    net = sum(line_total(q, p) for q, p in lines)\n    return round(net * (1 + gst_pct / 100), 2)\n\n\ndef due_in_days(terms: str) -> int:\n    \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n    if terms == \"DUE_ON_RECEIPT\":\n        return 0\n    if terms.startswith(\"NET\") and terms[3:].isdigit():\n        return int(terms[3:])\n    raise ValueError(f\"unknown terms {terms}\")\n"
+  },
+  "solution_patch": "--- a/tinybill/core.py\n+++ b/tinybill/core.py\n@@ -17,4 +17,8 @@\n \n def due_in_days(terms: str) -> int:\n     \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n-    raise NotImplementedError(\"due_in_days is not implemented yet\")\n+    if terms == \"DUE_ON_RECEIPT\":\n+        return 0\n+    if terms.startswith(\"NET\") and terms[3:].isdigit():\n+        return int(terms[3:])\n+    raise ValueError(f\"unknown terms {terms}\")\n",
+  "starter_files": {
+    "tinybill/core.py": "\"\"\"Invoice maths.\"\"\"\nfrom __future__ import annotations\n\n\ndef line_total(qty: int, unit_price: float, discount_pct: float = 0.0) -> float:\n    \"\"\"qty \u00d7 price minus a percentage discount, rounded to 2 decimals. Negative qty raises ValueError.\"\"\"\n    if qty < 0:\n        raise ValueError(\"qty must be >= 0\")\n    return round(qty * unit_price * (1 - discount_pct / 100), 2)\n\n\ndef invoice_total(lines: list[tuple[int, float]], gst_pct: float = 18.0) -> float:\n    \"\"\"Sum of line totals plus GST, rounded to 2 decimals.\"\"\"\n    net = sum(line_total(q, p) for q, p in lines)\n    return round(net * (1 + gst_pct / 100), 2)\n\n\ndef due_in_days(terms: str) -> int:\n    \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n    raise NotImplementedError(\"due_in_days is not implemented yet\")\n"
+  },
+  "starter_patch": "--- a/tinybill/core.py\n+++ b/tinybill/core.py\n@@ -17,8 +17,4 @@\n \n def due_in_days(terms: str) -> int:\n     \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n-    if terms == \"DUE_ON_RECEIPT\":\n-        return 0\n-    if terms.startswith(\"NET\") and terms[3:].isdigit():\n-        return int(terms[3:])\n-    raise ValueError(f\"unknown terms {terms}\")\n+    raise NotImplementedError(\"due_in_days is not implemented yet\")\n",
+  "target_files": [
+    "tinybill/core.py"
+  ],
+  "target_symbol": "due_in_days",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_core.py::test_due_in_days"
+    ],
+    "pass_to_pass": [
+      "tests/test_core.py::test_invoice_total",
+      "tests/test_core.py::test_line_total"
+    ]
+  },
+  "title": "Implement `due_in_days` in `tinybill/core.py`",
+  "validation": {
+    "duration_ms": 3563,
+    "oracle_passed": 3,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_core.py::test_due_in_days": "NotImplementedError: due_in_days is not implemented yet"
+    }
+  }
+}

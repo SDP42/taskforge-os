@@ -1,0 +1,95 @@
+{
+  "codebase": "storefront",
+  "content_hash": "099b64254049098e28be32d9d7b68d0211f0322c6b85bee43f81b512a047d96f",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.1
+    },
+    "score": 0.275
+  },
+  "id": "sale-mut-099b6425",
+  "kind": "arith_swap",
+  "line": "mutation",
+  "mission": "2c91c0f8",
+  "params": {
+    "col": 24,
+    "line": 12
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-6993** \u00b7 sev-3 \u00b7 Sales \u00b7 on-call Priya (Sales Ops)\n\nCalculation produces incorrect totals in `sales_tax` (`storefront/pricing.py`).\n\n**Observed**\n- `assert 0.24 == 16.5  (where 0.24 = sales_tax(200.0, 8.25))`\n- `assert 57.55 == 62.5  (where 57.55 = order_total(50.0, 10))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Tax on an amount for a percentage rate, rounded to 2 decimals.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `storefront/pricing.py::order_total`\n- `storefront/pricing.py::bulk_unit_price`",
+    "related": [
+      {
+        "module": "storefront/pricing.py",
+        "name": "order_total",
+        "score": 0.1832
+      },
+      {
+        "module": "storefront/pricing.py",
+        "name": "bulk_unit_price",
+        "score": 0.1138
+      }
+    ],
+    "reporter": "Priya (Sales Ops)",
+    "style": "incident"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "iteration",
+    "validation"
+  ],
+  "solution_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+  },
+  "solution_patch": "--- a/storefront/pricing.py\n+++ b/storefront/pricing.py\n@@ -9,7 +9,7 @@\n     \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n     if rate_percent < 0:\n         raise ValueError(\"rate must be non-negative\")\n-    return round(amount / rate_percent / 100, 2)\n+    return round(amount * rate_percent / 100, 2)\n \n \n def shipping_cost(subtotal: float, express: bool = False) -> float:\n",
+  "starter_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount / rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+  },
+  "starter_patch": "--- a/storefront/pricing.py\n+++ b/storefront/pricing.py\n@@ -9,7 +9,7 @@\n     \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n     if rate_percent < 0:\n         raise ValueError(\"rate must be non-negative\")\n-    return round(amount * rate_percent / 100, 2)\n+    return round(amount / rate_percent / 100, 2)\n \n \n def shipping_cost(subtotal: float, express: bool = False) -> float:\n",
+  "target_files": [
+    "storefront/pricing.py"
+  ],
+  "target_symbol": "sales_tax",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax"
+    ],
+    "pass_to_pass": [
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_most_expensive_item",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_loyalty_points",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ]
+  },
+  "title": "Bug: calculation produces incorrect totals in `sales_tax`",
+  "validation": {
+    "duration_ms": 5684,
+    "oracle_passed": 12,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_pricing.py::test_order_total": "assert 57.55 == 62.5\n +  where 57.55 = order_total(50.0, 10)",
+      "tests/test_pricing.py::test_sales_tax": "assert 0.24 == 16.5\n +  where 0.24 = sales_tax(200.0, 8.25)"
+    }
+  }
+}

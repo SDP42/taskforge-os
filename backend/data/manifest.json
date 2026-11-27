@@ -1,5 +1,5 @@
 {
-  "batch_hash": "2c07589fbbba1a1e5fd8c5ec39544d13f6ee28dda5a65a98201eefe98dfa4a5f",
+  "batch_hash": "283516862a4d8076439380344f66e1dd47f156d7ea97fadb91377f7642530772",
   "candidates": 154,
   "departments": [
     "sales",
@@ -21,9 +21,9 @@
     "count": 84,
     "histogram": {
       "counts": [
-        2905,
-        330,
-        166,
+        2906,
+        328,
+        167,
         43,
         10,
         14,
@@ -46,33 +46,33 @@
         1.0
       ]
     },
-    "max_similarity": 0.8905,
-    "mean_similarity": 0.0681,
+    "max_similarity": 0.8821,
+    "mean_similarity": 0.0683,
     "most_similar_pairs": [
       {
-        "a": "fina-blu-a0bcfc6f",
-        "b": "fina-blu-bcdeea43",
-        "similarity": 0.89
+        "a": "fina-blu-26fef529",
+        "b": "fina-blu-7e68c222",
+        "similarity": 0.882
       },
       {
-        "a": "mark-blu-c47daba6",
-        "b": "mark-blu-bd4d69f9",
-        "similarity": 0.866
+        "a": "mark-blu-81960c81",
+        "b": "mark-blu-28b58b3f",
+        "similarity": 0.868
       },
       {
-        "a": "sale-blu-1fd99aff",
-        "b": "sale-blu-0649a3fb",
-        "similarity": 0.845
+        "a": "sale-blu-9adae6c5",
+        "b": "sale-blu-74df280c",
+        "similarity": 0.844
       },
       {
-        "a": "hr-blu-33bc384f",
-        "b": "hr-blu-3bf03cea",
-        "similarity": 0.843
+        "a": "supp-blu-509ca04f",
+        "b": "supp-blu-6edf6b63",
+        "similarity": 0.835
       },
       {
-        "a": "supp-blu-0032207d",
-        "b": "supp-blu-a53ed9f5",
-        "similarity": 0.842
+        "a": "hr-blu-1b7edb2b",
+        "b": "hr-blu-9a68bf4f",
+        "similarity": 0.828
       }
     ],
     "p95_similarity": 0.2304,
@@ -91,11 +91,11 @@
       "validation"
     ]
   },
-  "elapsed_s": 49.57,
+  "elapsed_s": 187.18,
   "limit": 84,
   "near_duplicates_removed": 1,
-  "rejected": 10,
+  "rejected": 8,
   "seed": 42,
   "selected": 84,
-  "validated": 144
+  "validated": 146
 }

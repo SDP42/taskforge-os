@@ -1,20 +1,20 @@
 {
   "codebase": "storefront",
-  "content_hash": "1fd99affd55c267e183779e277ab18bc094d4ceb659cf2b7447831e340578f0d",
+  "content_hash": "9adae6c5bc17916c26604aa093d07e32666041958b4d2a644708bf069fc2b08b",
   "department": "sales",
   "difficulty": {
-    "bucket": "easy",
+    "bucket": "medium",
     "features": {
       "complexity": 3,
       "diff_lines": 20,
-      "f2p": 22,
+      "f2p": 10,
       "line_base": 0.45,
       "loc": 10,
       "subtlety": 0.1
     },
-    "score": 0.257
+    "score": 0.594
   },
-  "id": "sale-blu-1fd99aff",
+  "id": "sale-blu-9adae6c5",
   "kind": "discount_codes",
   "line": "blueprint",
   "params": {
@@ -77,7 +77,9 @@
       "tests/test_bp_discount_codes.py::test_apply_discount_case_6",
       "tests/test_bp_discount_codes.py::test_apply_discount_case_7",
       "tests/test_bp_discount_codes.py::test_apply_discount_case_8",
-      "tests/test_bp_discount_codes.py::test_apply_discount_rejects_0",
+      "tests/test_bp_discount_codes.py::test_apply_discount_rejects_0"
+    ],
+    "pass_to_pass": [
       "tests/test_cart.py::test_add_merges_quantities",
       "tests/test_cart.py::test_add_rejects_non_positive_quantity",
       "tests/test_cart.py::test_item_count",
@@ -90,14 +92,13 @@
       "tests/test_pricing.py::test_order_total",
       "tests/test_pricing.py::test_sales_tax",
       "tests/test_pricing.py::test_shipping_threshold_boundaries"
-    ],
-    "pass_to_pass": []
+    ]
   },
-  "title": "Feature: to enter a promo code at checkout",
+  "title": "Feature: Add promo-code discounts at checkout",
   "validation": {
-    "duration_ms": 3915,
+    "duration_ms": 5410,
     "oracle_passed": 22,
-    "starter_failed": 22,
+    "starter_failed": 10,
     "status": "validated",
     "symptoms": {}
   }

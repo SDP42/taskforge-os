@@ -71,7 +71,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `health_score`",
   "validation": {
-    "duration_ms": 1708,
+    "duration_ms": 10142,
     "oracle_passed": 3,
     "starter_failed": 1,
     "status": "validated",

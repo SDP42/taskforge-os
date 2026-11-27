@@ -1,20 +1,20 @@
 {
   "codebase": "people",
-  "content_hash": "33bc384f2de11279dacaa375979b06ec5d8a085ae0cab2c87d2283b60345c2e6",
+  "content_hash": "1b7edb2b113405d70fdafdd883a8d35f5034ba63c84ba3acce624e24e7ea0f01",
   "department": "hr",
   "difficulty": {
-    "bucket": "easy",
+    "bucket": "medium",
     "features": {
       "complexity": 3,
       "diff_lines": 12,
-      "f2p": 18,
+      "f2p": 8,
       "line_base": 0.45,
       "loc": 10,
       "subtlety": 0.1
     },
-    "score": 0.228
+    "score": 0.495
   },
-  "id": "hr-blu-33bc384f",
+  "id": "hr-blu-1b7edb2b",
   "kind": "overtime_policy",
   "line": "blueprint",
   "params": {
@@ -70,7 +70,9 @@
       "tests/test_bp_overtime_policy.py::test_shift_pay_case_4",
       "tests/test_bp_overtime_policy.py::test_shift_pay_case_5",
       "tests/test_bp_overtime_policy.py::test_shift_pay_rejects_0",
-      "tests/test_bp_overtime_policy.py::test_shift_pay_rejects_1",
+      "tests/test_bp_overtime_policy.py::test_shift_pay_rejects_1"
+    ],
+    "pass_to_pass": [
       "tests/test_leave.py::test_annual_leave_days",
       "tests/test_leave.py::test_attendance_rate",
       "tests/test_leave.py::test_in_probation",
@@ -81,14 +83,13 @@
       "tests/test_payroll.py::test_income_tax_brackets",
       "tests/test_payroll.py::test_net_monthly_salary",
       "tests/test_payroll.py::test_weekly_pay"
-    ],
-    "pass_to_pass": []
+    ]
   },
-  "title": "Feature: shift pay computed per the new union agreement",
+  "title": "Feature: Implement the new shift overtime policy",
   "validation": {
-    "duration_ms": 3682,
+    "duration_ms": 6805,
     "oracle_passed": 18,
-    "starter_failed": 18,
+    "starter_failed": 8,
     "status": "validated",
     "symptoms": {}
   }

@@ -77,7 +77,7 @@
   },
   "title": "Bug: business constant appears to be wrong in `delivery_eta`",
   "validation": {
-    "duration_ms": 3786,
+    "duration_ms": 7163,
     "oracle_passed": 8,
     "starter_failed": 1,
     "status": "validated",

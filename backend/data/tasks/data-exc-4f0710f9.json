@@ -72,7 +72,7 @@
   },
   "title": "Implement `percentile` in `analytics/stats.py`",
   "validation": {
-    "duration_ms": 1780,
+    "duration_ms": 7641,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",
