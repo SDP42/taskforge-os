@@ -22,3 +22,4 @@ dist/
 .vscode/
 backend/data/audit.log
 backend/data/difficulty_weights.json
+frontend/*.tsbuildinfo
