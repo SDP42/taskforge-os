@@ -19,8 +19,8 @@ export default function EvalLab() {
               <line x1={30} y1={H - 20} x2={W - 10} y2={H - 20} stroke="#c7cbe0" /><line x1={30} y1={10} x2={30} y2={H - 20} stroke="#c7cbe0" />
               <text x={W / 2} y={H - 4} fontSize="10" textAnchor="middle" fill="#6b7290">difficulty b → harder</text>
               <text x={10} y={H / 2} fontSize="10" fill="#6b7290" transform={`rotate(-90 10 ${H / 2})`} textAnchor="middle">discrimination a</text>
-              {items.map((it: any) => <circle key={it.task_id} cx={bx(it.b)} cy={ay(it.a)} r={4} fill={it.discriminating ? "#7c3aed" : "#cbd5e1"} opacity=".8"><title>{it.task_id} b={it.b} a={it.a}</title></circle>)}
-              {Object.entries(irt.solvers).map(([s, th]: any) => <g key={s}><line x1={bx(th)} x2={bx(th)} y1={12} y2={H - 20} stroke="#0891b2" strokeDasharray="3 3" /><text x={bx(th) + 3} y={20 + (s.length % 4) * 11} fontSize="9" fill="#0891b2">{s} θ={th}</text></g>)}
+              {items.map((it: any, k: number) => <circle key={it.task_id} cx={bx(it.b) + ((k * 37) % 13 - 6)} cy={ay(it.a) + ((k * 53) % 11 - 5)} r={3.5} fill={it.discriminating ? "#7c3aed" : "#cbd5e1"} opacity=".8"><title>{it.task_id} b={it.b} a={it.a}</title></circle>)}
+              {Object.entries(irt.solvers).sort((a: any, b: any) => a[1] - b[1]).map(([s, th]: any, k: number) => <g key={s}><line x1={bx(th)} x2={bx(th)} y1={12} y2={H - 20} stroke="#22a8c8" strokeDasharray="3 3" /><text x={Math.min(bx(th) + 3, W - 90)} y={18 + k * 12} fontSize="9" fill="#22a8c8">{s} θ={th}</text></g>)}
             </svg>
             <div className="small dim">{irt.n_items} tasks · {irt.non_discriminating} non-discriminating (everyone solves or nobody does — grey) · purple = tasks that separate strong from weak solvers</div>
           </> : <div className="dim">{irt?.reason ?? "fitting…"}</div>}
