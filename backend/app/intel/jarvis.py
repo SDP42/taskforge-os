@@ -21,6 +21,7 @@ from app.intel import detect, forecast, hitl, signals, synthetic
 from app.intel.prescribe import prescribe
 
 INTENTS = {
+    "briefing": ["morning briefing", "daily brief", "brief me", "good morning jarvis", "what do i need to know today"],
     "status": ["status", "how are we doing", "system status", "briefing", "what's happening", "summary", "report"],
     "anomalies": ["anomalies", "what is wrong", "any issues", "alerts", "incidents", "problems", "detect"],
     "forecast": ["forecast", "predict", "what will happen", "next 24 hours", "projection", "tomorrow"],
@@ -255,6 +256,9 @@ class Jarvis:
             pend = hitl.pending()
             reply["text"] = "\n".join(f"• {p['title']} — {p['department']}" for p in pend[:8]) or "Queue is empty."
             reply["data"] = pend[:8]
+        elif intent == "briefing":
+            from app.extras import briefing
+            reply["text"] = briefing()["markdown"].replace("# ", "").replace("**", "")
         elif intent == "weather":
             w = signals.weather(); c = w.get("current", {})
             reply["text"] = f"{w['city']}: {c.get('temperature_2m')}°C, wind {c.get('wind_speed_10m')} km/h (source {w['source']})."

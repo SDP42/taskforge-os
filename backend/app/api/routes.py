@@ -410,6 +410,80 @@ def twin_state():
             "pending": len(hitl.pending()), "cycles": j.cycles}
 
 
+# ---------------- feature batch #1
+@router.get("/features")
+def features_atlas():
+    from app.features import atlas
+    return atlas()
+
+
+@router.get("/x/curriculum/{department}")
+def x_curriculum(department: str):
+    from app import extras
+    return extras.curriculum(department)
+
+
+@router.get("/x/interview")
+def x_interview(candidate: str, role: str = "backend"):
+    from app import extras
+    return extras.interview_pack(candidate, role)
+
+
+@router.get("/x/dna")
+def x_dna():
+    from app import extras
+    return {"dna": extras.model_dna(), "elo": extras.elo()}
+
+
+@router.get("/x/clarity")
+def x_clarity():
+    from app import extras
+    return extras.spec_clarity()
+
+
+@router.get("/x/blast/{department}/{fn}")
+def x_blast(department: str, fn: str):
+    from app import extras
+    return extras.blast_radius(department, fn)
+
+
+class CanaryReq(BaseModel):
+    text: str
+
+
+@router.post("/x/canary/scan")
+def x_canary(req: CanaryReq):
+    from app import extras
+    return extras.canary_scan(req.text)
+
+
+@router.get("/x/canary/{task_id}")
+def x_canary_for(task_id: str):
+    from app import extras
+    t = store.load(task_id)
+    if not t:
+        raise HTTPException(404)
+    return {"task_id": task_id, "canary": extras.canary(t)}
+
+
+@router.get("/x/notifications")
+def x_notifications():
+    from app import extras
+    return extras.notifications()
+
+
+@router.get("/x/timeline")
+def x_timeline():
+    from app import extras
+    return extras.timeline()
+
+
+@router.get("/x/briefing")
+def x_briefing():
+    from app import extras
+    return extras.briefing()
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
