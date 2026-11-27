@@ -57,15 +57,15 @@ function Core({ pulse }: { pulse: MutableRefObject<number> }) {
     <group>
       <mesh ref={core}>
         <icosahedronGeometry args={[1.15, 12]} />
-        <MeshDistortMaterial color="#0b1020" emissive="#7c3aed" emissiveIntensity={1.6} roughness={0.15} metalness={0.9} distort={0.38} speed={2.4} />
+        <MeshDistortMaterial color="#4f46e5" emissive="#7c3aed" emissiveIntensity={0.9} roughness={0.15} metalness={0.9} distort={0.38} speed={2.4} />
       </mesh>
       <mesh ref={shellA}>
         <icosahedronGeometry args={[1.75, 1]} />
-        <meshBasicMaterial color="#22d3ee" wireframe transparent opacity={0.35} />
+        <meshBasicMaterial color="#0891b2" wireframe transparent opacity={0.45} />
       </mesh>
       <mesh ref={shellB}>
         <octahedronGeometry args={[2.3, 2]} />
-        <meshBasicMaterial color="#f472b6" wireframe transparent opacity={0.12} />
+        <meshBasicMaterial color="#db2777" wireframe transparent opacity={0.18} />
       </mesh>
       <pointLight color="#a78bfa" intensity={40} distance={20} />
     </group>
@@ -127,15 +127,15 @@ function Departments({ labels }: { labels: boolean }) {
   return (
     <group ref={group}>
       <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial color="#64748b" transparent opacity={0.18} />
+        <lineBasicMaterial color="#64748b" transparent opacity={0.3} />
       </lineSegments>
       <points geometry={packetGeo}>
-        <pointsMaterial size={0.09} vertexColors transparent opacity={0.95} sizeAttenuation />
+        <pointsMaterial size={0.12} vertexColors transparent opacity={0.95} sizeAttenuation />
       </points>
       {DEPTS.map((d, i) => (
         <mesh key={d.key} ref={(m) => { if (m) nodes.current[i] = m; }}>
           <sphereGeometry args={[0.22, 32, 32]} />
-          <meshStandardMaterial color={d.color} emissive={d.color} emissiveIntensity={2.2} />
+          <meshStandardMaterial color={d.color} emissive={d.color} emissiveIntensity={0.8} roughness={0.3} metalness={0.2} />
           {labels && (
             <Html center distanceFactor={6} style={{ pointerEvents: "none" }}>
               <div className="node-label" style={{ borderColor: d.color, color: d.color }}>
@@ -185,25 +185,27 @@ function ValidationGate() {
   );
 }
 
-export default function KernelScene({ progress, pulse, labels = true }: {
-  progress: MutableRefObject<number>; pulse: MutableRefObject<number>; labels?: boolean;
+export default function KernelScene({ progress, pulse, labels = true, light = true }: {
+  progress: MutableRefObject<number>; pulse: MutableRefObject<number>; labels?: boolean; light?: boolean;
 }) {
+  const bg = light ? "#eef1fa" : "#03040a";
   return (
     <Canvas camera={{ position: [0, 1.2, 15], fov: 55 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
-      <color attach="background" args={["#03040a"]} />
-      <fog attach="fog" args={["#03040a", 14, 42]} />
-      <ambientLight intensity={0.25} />
-      <Stars radius={80} depth={40} count={2500} factor={2.4} fade speed={0.6} />
-      <Sparkles count={70} scale={[22, 12, 22]} size={2.2} speed={0.35} color="#a78bfa" />
+      <color attach="background" args={[bg]} />
+      <fog attach="fog" args={[bg, 16, 44]} />
+      <ambientLight intensity={light ? 0.9 : 0.25} />
+      <directionalLight position={[5, 8, 6]} intensity={light ? 1.2 : 0.3} />
+      {!light && <Stars radius={80} depth={40} count={2500} factor={2.4} fade speed={0.6} />}
+      <Sparkles count={90} scale={[22, 12, 22]} size={light ? 3 : 2.2} speed={0.35} color={light ? "#6366f1" : "#a78bfa"} />
       <Core pulse={pulse} />
       <Departments labels={labels} />
       <ValidationGate />
       <CameraRig progress={progress} />
       <EffectComposer>
-        <Bloom intensity={0.85} luminanceThreshold={0.25} luminanceSmoothing={0.85} mipmapBlur />
+        <Bloom intensity={light ? 0.45 : 0.85} luminanceThreshold={light ? 0.85 : 0.25} luminanceSmoothing={0.85} mipmapBlur />
         <ChromaticAberration offset={new THREE.Vector2(0.0009, 0.0012)} blendFunction={BlendFunction.NORMAL} radialModulation={false} modulationOffset={0} />
         <Noise opacity={0.03} />
-        <Vignette eskil={false} offset={0.2} darkness={0.85} />
+        <Vignette eskil={false} offset={0.25} darkness={light ? 0.25 : 0.85} />
       </EffectComposer>
     </Canvas>
   );
