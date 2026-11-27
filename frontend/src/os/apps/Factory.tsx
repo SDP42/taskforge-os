@@ -9,6 +9,21 @@ export default function Factory() {
   const [busy, setBusy] = useState(false); const [result, setResult] = useState<any>(null);
   const box = useRef<HTMLDivElement>(null);
   const [ex, setEx] = useState<any>(null); const [exBusy, setExBusy] = useState(false);
+  const [repo, setRepo] = useState(""); const [imp, setImp] = useState<any>(null); const [impBusy, setImpBusy] = useState(false);
+  const importRepo = async () => {
+    setImpBusy(true); setImp(null);
+    setLogs((l) => [...l, `$ forge import ${repo}`, "  cloning / copying…", "  detecting package + tests…", "  running the repo's own test-suite (must be green)…"]);
+    const r = await post("/repos/import", { source: repo }); setImp(r);
+    setLogs((l) => [...l, r.ok ? `  ✓ ${r.department}: package ${r.package}, ${r.tests_passing} tests green, ${r.functions} functions, ${r.candidates.excavation + r.candidates.mutation} task candidates` : `  ✗ ${r.stage}: ${r.error}`]);
+    setImpBusy(false);
+  };
+  const genRepo = async () => {
+    setImpBusy(true); setLogs((l) => [...l, `$ forge generate --department ${imp.department}`]);
+    const j = await post(`/repos/${imp.department}/generate?limit=6`);
+    const done = await pollJob(j.id, (lines) => setLogs((l) => [...l, ...lines]));
+    const r = done.result; setLogs((l) => [...l, `  ✓ ${r.selected} validated tasks from ${r.candidates} candidates (${r.rejected} rejected)`, ...r.tasks.map((t: any) => `    · ${t.id}  ${t.title}`)]);
+    setImpBusy(false);
+  };
   const [code, setCode] = useState("FESTIVE20"); const [pct, setPct] = useState(20); const [minOrder, setMinOrder] = useState(500);
   const runExample = async () => {
     setExBusy(true); setEx(null);
@@ -34,6 +49,14 @@ export default function Factory() {
         <label className="small dim">limit <input type="number" value={limit} onChange={(e) => setLimit(+e.target.value)} style={{ width: 70 }} /></label>
         <button className="btn pri" disabled={busy} onClick={run}>{busy ? "⚙ forging…" : "⚙ Generate batch"}</button>
         <span className="small dim">Same seed ⇒ identical batch hash. Change the seed for a fresh, equally-valid batch.</span>
+      </div>
+      <div className="panel-box" style={{ marginBottom: 0 }}>
+        <div className="panel-head"><span>Bring your own repository — any Python + pytest codebase</span></div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <input value={repo} onChange={(e) => setRepo(e.target.value)} placeholder="git URL or local folder path (only import code you trust)" style={{ flex: 1, minWidth: 260 }} />
+          <button className="btn pri" disabled={impBusy || !repo} onClick={importRepo}>{impBusy ? "working…" : "Import"}</button>
+          {imp?.ok && <button className="btn" disabled={impBusy} onClick={genRepo}>Generate tasks from {imp.department}</button>}
+        </div>
       </div>
       <div className="panel-box" style={{ marginBottom: 0 }}>
         <div className="panel-head"><span>The brief's example — "add discount codes to a shopping app", end to end</span></div>

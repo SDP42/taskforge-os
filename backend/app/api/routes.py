@@ -649,6 +649,32 @@ def testgen_grade(department: str, fn: str, req: TestSubmission):
     return grade(department, fn, req.source)
 
 
+class RepoImport(BaseModel):
+    source: str
+    name: str | None = None
+
+
+@router.post("/repos/import")
+def repos_import(req: RepoImport):
+    from app.factory.repos import import_repo
+    return import_repo(req.source, req.name)
+
+
+@router.post("/repos/{name}/generate")
+def repos_generate(name: str, limit: int = 6):
+    from app.factory.repos import generate_for
+    if name not in DEPARTMENTS:
+        raise HTTPException(404)
+    return jobs.submit("repo-generate", lambda log: generate_for(name, limit))
+
+
+@router.get("/repos")
+def repos_list():
+    import json as _json
+    from app.factory.repos import REGISTRY
+    return _json.loads(REGISTRY.read_text()) if REGISTRY.exists() else {}
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

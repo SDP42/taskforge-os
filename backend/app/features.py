@@ -52,6 +52,8 @@ FEATURES = [
     F("PS Example End-to-End (Discount Codes at Checkout)", "backend", "Factory", "2-file feature integrated with Cart, tax and shipping; 8 integration tests; one click in Factory.", "Factory · brief's example"),
     F("Issue Back-Translator (hint levels)", "backend", "Factory", "Re-render any ticket as located / module-only / symptom-only bug report — realism and difficulty knob.", "Task Explorer · Ticket realism"),
     F("Test-Writing Task Line", "backend", "Factory", "'Write tests for X' tasks graded by mutation kill rate on hidden bugs.", "Eval Lab · Test-Writing Challenge"),
+    F("Bring-Your-Own-Repo Importer", "backend", "Factory", "Import any Python+pytest repo (git URL or folder); baseline must be green; all factory lines work on it.", "Factory · Import"),
+    F("Sandbox resource limits", "backend", "Safety", "Test subprocesses run with CPU, file-size and core-dump limits and a stripped environment.", "Factory"),
     F("Decision Cards", "frontend", "Governance", "Every approval explains: question, if approve, if reject, risk, JARVIS suggestion.", "Mission Viewer · JARVIS"),
     F("Launchpad (All apps)", "frontend", "OS", "All apps grouped with names and one-line descriptions.", "Dock · All apps"),
     # intelligence
