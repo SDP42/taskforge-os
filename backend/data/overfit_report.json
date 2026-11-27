@@ -1,0 +1,417 @@
+{
+  "at": 1795773230.022534,
+  "patches_checked": 45,
+  "overfit": 1,
+  "ambiguous": 0,
+  "findings": [
+    {
+      "task_id": "data-mut-aa83ccfc",
+      "solver": "reverter10",
+      "function": "pct_change",
+      "inputs": 72,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "engi-mut-111d63b3",
+      "solver": "reverter10",
+      "function": "error_budget_remaining",
+      "inputs": 149,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "engi-mut-64d8ade7",
+      "solver": "reverter10",
+      "function": "bump",
+      "inputs": 34,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "engi-mut-ef96f211",
+      "solver": "reverter10",
+      "function": "can_deploy",
+      "inputs": 251,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "faci-mut-f66c678c",
+      "solver": "reverter10",
+      "function": "overlaps",
+      "inputs": 4,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "fina-mut-ddebd021",
+      "solver": "reverter10",
+      "function": "budget_variance",
+      "inputs": 87,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "hr-mut-210c02b6",
+      "solver": "reverter10",
+      "function": "tenure_years",
+      "inputs": 20,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "lega-mut-65d3a4aa",
+      "solver": "reverter10",
+      "function": "renewal_date",
+      "inputs": 73,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "lega-mut-b9d623bf",
+      "solver": "reverter10",
+      "function": "notice_deadline",
+      "inputs": 37,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "lega-mut-ca8d15da",
+      "solver": "reverter10",
+      "function": "renewal_date",
+      "inputs": 73,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "mark-mut-8763cfbb",
+      "solver": "reverter10",
+      "function": "ctr",
+      "inputs": 38,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "mark-mut-f5c7058a",
+      "solver": "reverter10",
+      "function": "segment",
+      "inputs": 119,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "oper-mut-2b6c6aa0",
+      "solver": "reverter10",
+      "function": "delivery_eta",
+      "inputs": 48,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "oper-mut-b63ff771",
+      "solver": "reverter10",
+      "function": "delivery_eta",
+      "inputs": 48,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "prod-mut-31134348",
+      "solver": "reverter10",
+      "function": "rice",
+      "inputs": 244,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "prod-mut-d1111355",
+      "solver": "reverter10",
+      "function": "rice",
+      "inputs": 244,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "sale-mut-02586f30",
+      "solver": "reverter10",
+      "function": "sales_tax",
+      "inputs": 68,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "sale-mut-099b6425",
+      "solver": "reverter10",
+      "function": "sales_tax",
+      "inputs": 68,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "secu-mut-02c99796",
+      "solver": "reverter10",
+      "function": "password_issues",
+      "inputs": 19,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "secu-mut-99e3b37f",
+      "solver": "reverter10",
+      "function": "password_issues",
+      "inputs": 19,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "succ-mut-53b28fa8",
+      "solver": "reverter10",
+      "function": "health_score",
+      "inputs": 178,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "succ-mut-90261c8b",
+      "solver": "reverter10",
+      "function": "churn_risk",
+      "inputs": 98,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "data-mut-0bea0a54",
+      "solver": "reverter30",
+      "function": "percentile",
+      "inputs": 122,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "data-mut-1244f820",
+      "solver": "reverter30",
+      "function": "zscore_outliers",
+      "inputs": 9,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "engi-mut-23049516",
+      "solver": "reverter30",
+      "function": "error_budget_remaining",
+      "inputs": 149,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "faci-mut-2278a577",
+      "solver": "reverter30",
+      "function": "utilisation",
+      "inputs": 31,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "faci-mut-4851955f",
+      "solver": "reverter30",
+      "function": "energy_cost",
+      "inputs": 72,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "faci-mut-98b0b148",
+      "solver": "reverter30",
+      "function": "can_book",
+      "inputs": 2,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "faci-mut-e1632b18",
+      "solver": "reverter30",
+      "function": "energy_cost",
+      "inputs": 72,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "fina-mut-1711a152",
+      "solver": "reverter30",
+      "function": "budget_variance",
+      "inputs": 87,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "fina-mut-abc13a46",
+      "solver": "reverter30",
+      "function": "compound_interest",
+      "inputs": 45,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "lega-mut-1c3232b3",
+      "solver": "reverter30",
+      "function": "risk_score",
+      "inputs": 15,
+      "divergent": 1,
+      "overfit": true,
+      "example": {
+        "input": "(['unlimited_liability'],)",
+        "reference": "('ok', 40)",
+        "patch": "('ok', 39)"
+      }
+    },
+    {
+      "task_id": "mark-mut-b28aaae8",
+      "solver": "reverter30",
+      "function": "budget_pacing",
+      "inputs": 300,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "oper-mut-96553030",
+      "solver": "reverter30",
+      "function": "economic_order_quantity",
+      "inputs": 87,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "oper-mut-c2575199",
+      "solver": "reverter30",
+      "function": "delivery_eta",
+      "inputs": 48,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "oper-mut-da33bf25",
+      "solver": "reverter30",
+      "function": "economic_order_quantity",
+      "inputs": 87,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "proc-mut-145d989b",
+      "solver": "reverter30",
+      "function": "approver_for",
+      "inputs": 38,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "proc-mut-15684b1d",
+      "solver": "reverter30",
+      "function": "vendor_score",
+      "inputs": 185,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "proc-mut-5cb81e40",
+      "solver": "reverter30",
+      "function": "three_way_match",
+      "inputs": 100,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "proc-mut-9bf1a1f0",
+      "solver": "reverter30",
+      "function": "best_vendor",
+      "inputs": 3,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "prod-mut-3361f214",
+      "solver": "reverter30",
+      "function": "in_rollout",
+      "inputs": 61,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "sale-mut-8c091c32",
+      "solver": "reverter30",
+      "function": "bulk_unit_price",
+      "inputs": 83,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "supp-mut-0df20176",
+      "solver": "reverter30",
+      "function": "route",
+      "inputs": 31,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "supp-mut-64c1adf9",
+      "solver": "reverter30",
+      "function": "dedupe_subjects",
+      "inputs": 5,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    },
+    {
+      "task_id": "supp-mut-cf13f9f7",
+      "solver": "reverter30",
+      "function": "nps",
+      "inputs": 18,
+      "divergent": 0,
+      "overfit": false,
+      "example": null
+    }
+  ]
+}

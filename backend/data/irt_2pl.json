@@ -1,0 +1,833 @@
+{
+  "fitted": true,
+  "solvers": {
+    "null": -5.323,
+    "oracle": 4.646,
+    "reverter10": -1.759,
+    "reverter3": -2.991,
+    "reverter30": -0.19
+  },
+  "items": [
+    {
+      "task_id": "data-exc-3b1d9233",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-exc-4f0710f9",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-exc-a82be084",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-mut-0bea0a54",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-mut-1244f820",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-mut-aa83ccfc",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-mut-c6529841",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "data-mut-e878aec2",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-exc-217f84cf",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-exc-d5c8bb40",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-exc-d9fe2b00",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-mut-027af321",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-mut-111d63b3",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-mut-23049516",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-mut-64d8ade7",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-mut-bbb64f68",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "engi-mut-ef96f211",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-exc-32b43a77",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-exc-6c169c9f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-exc-c6ef5e82",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-mut-2278a577",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-mut-4851955f",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-mut-98b0b148",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-mut-e1632b18",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "faci-mut-f66c678c",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-blu-a0bcfc6f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-blu-bcdeea43",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-exc-7a41e609",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-exc-e7550002",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-mut-1711a152",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-mut-abc13a46",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "fina-mut-ddebd021",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-blu-33bc384f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-blu-3bf03cea",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-exc-13bcd7ca",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-exc-56e0cccd",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-mut-210c02b6",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-mut-ba4bfd81",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "hr-mut-c119bbc5",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-exc-1c11e1e8",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-exc-2d0fcbaa",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-exc-ad5f2c1f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-mut-1070bf94",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-mut-1c3232b3",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-mut-65d3a4aa",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-mut-b9d623bf",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "lega-mut-ca8d15da",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-blu-bd4d69f9",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-blu-c47daba6",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-exc-3cf176ed",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-exc-6a37fdad",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-mut-8763cfbb",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-mut-b28aaae8",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-mut-f2cafe8c",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-mut-f5c7058a",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "mark-mut-fca1aef1",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-blu-324beb22",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-exc-9c19b4dc",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-exc-ff1dbeb1",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-2b6c6aa0",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-4c32a44e",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-96553030",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-b63ff771",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-c2575199",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-da33bf25",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "oper-mut-e08f0569",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-exc-5f007590",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-exc-a5ce847f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-exc-fad06add",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-mut-145d989b",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-mut-15684b1d",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-mut-5cb81e40",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-mut-9bf1a1f0",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "proc-mut-bfe55509",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-exc-03ab01c8",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-exc-7e090d63",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-exc-cf794b30",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-mut-31134348",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-mut-3361f214",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-mut-d1111355",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "prod-mut-d8e9f811",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-blu-0649a3fb",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-blu-1fd99aff",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-blu-65d776c3",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-blu-8038d3e3",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-blu-b6ee63d5",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-blu-df500ddf",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-exc-161819ce",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-exc-170f7d6f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-mut-02586f30",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-mut-099b6425",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-mut-58c95d18",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-mut-8c091c32",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-mut-91ebc6d0",
+      "b": 1.363,
+      "a": 1.594,
+      "p_value": 0.0,
+      "discriminating": false
+    },
+    {
+      "task_id": "sale-mut-9f8ff437",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "sale-mut-cfbd77f0",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-exc-3b25323d",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-exc-5531195e",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-exc-9582b35f",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-mut-02c99796",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-mut-42fa900d",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-mut-4f22493f",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "secu-mut-99e3b37f",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "succ-exc-11bd51ff",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "succ-exc-a6088bc9",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "succ-exc-bd825f51",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "succ-mut-023ff1b2",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "succ-mut-53b28fa8",
+      "b": -2.268,
+      "a": 2.856,
+      "p_value": 0.6,
+      "discriminating": true
+    },
+    {
+      "task_id": "succ-mut-90261c8b",
+      "b": -3.68,
+      "a": 2.283,
+      "p_value": 0.8,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-blu-0032207d",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-blu-a53ed9f5",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-exc-6f440c20",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-exc-c7315c71",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-mut-0df20176",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-mut-64c1adf9",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-mut-b136f9d4",
+      "b": 1.316,
+      "a": 1.651,
+      "p_value": 0.2,
+      "discriminating": true
+    },
+    {
+      "task_id": "supp-mut-cf13f9f7",
+      "b": -0.902,
+      "a": 2.638,
+      "p_value": 0.4,
+      "discriminating": true
+    }
+  ],
+  "non_discriminating": 1,
+  "n_items": 117
+}

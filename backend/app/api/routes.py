@@ -545,6 +545,50 @@ def viz_frontier():
     return visuals.frontier()
 
 
+# ---------------- backend top picks (eval science)
+@router.get("/eval/local")
+def eval_local():
+    from app.factory.solvers import local_status
+    return local_status()
+
+
+@router.post("/eval/hom")
+def eval_hom(per_dept: int = 1):
+    from app import advanced
+    return jobs.submit("higher-order", lambda log: advanced.higher_order_all(per_dept, log=log))
+
+
+@router.post("/eval/overfit")
+def eval_overfit():
+    from app import advanced
+    return jobs.submit("overfit", lambda log: {k: v for k, v in advanced.overfit_hunt(log=log).items() if k != "findings"})
+
+
+@router.get("/eval/overfit")
+def eval_overfit_report():
+    import json as _json
+    from app.advanced import OVERFIT
+    return _json.loads(OVERFIT.read_text()) if OVERFIT.exists() else {}
+
+
+@router.get("/eval/irt")
+def eval_irt():
+    from app import advanced
+    return advanced.irt_fit()
+
+
+@router.get("/eval/contamination")
+def eval_contamination(cutoff: str = "2026-06-30"):
+    from app import advanced
+    return advanced.contamination_check(cutoff)
+
+
+@router.get("/eval/skills")
+def eval_skills():
+    from app import advanced
+    return advanced.skill_tags()
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
