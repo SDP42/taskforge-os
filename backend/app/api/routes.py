@@ -7,7 +7,7 @@ import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -325,11 +325,11 @@ def calendar_upcoming(days: int = 120):
 
 
 @router.get("/stream")
-async def stream():
-    """Server-sent events: JARVIS activity + KPI pulse every 2s."""
+async def stream(request: Request):
+    """Server-sent events: JARVIS activity + KPI pulse every 2s (ends when the client disconnects)."""
     async def gen():
         last = None
-        while True:
+        while not await request.is_disconnected():
             j = jarvis()
             act = list(j.activity)[:10]
             head = act[0]["at"] if act else None
