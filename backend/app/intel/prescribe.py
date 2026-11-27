@@ -69,7 +69,16 @@ def prescribe(metric: str, department: str, direction: str, severity: float, for
     for i, action in enumerate(actions):
         level = "auto" if pb.get("risk") == "low" else "approval"
         pid = hashlib.sha1(f"{metric}:{direction}:{action}".encode()).hexdigest()[:10]
-        out.append({"id": pid, "metric": metric, "department": department, "title": action, "direction": direction,
+        decision = {"question": f"Should we {action[0].lower() + action[1:]}?",
+                    "context": f"{metric.replace('_', ' ').capitalize()} has gone {'up' if direction == 'up' else 'down'} much more than usual for this time of day"
+                               + (f" and is expected to change {forecast_delta_pct:+.0f}% over the next day." if abs(forecast_delta_pct) >= 5 else "."),
+                    "if_approve": f"JARVIS will {action[0].lower() + action[1:]} and keep tracking {metric.replace('_', ' ')}.",
+                    "if_reject": "No action is taken; the alert is closed and JARVIS keeps watching.",
+                    "risk_plain": {"low": "Low risk — easy to undo.", "medium": "Medium risk — reversible, small cost.",
+                                   "high": "High risk — affects money, customers or people."}[pb.get("risk", "medium")],
+                    "recommendation": "Approve" if confidence >= 0.7 else "Review carefully",
+                    "why_recommended": f"Signal confidence {round(confidence * 100)}%."}
+        out.append({"decision": decision, "id": pid, "metric": metric, "department": department, "title": action, "direction": direction,
                     "confidence": confidence, "impact": impact, "priority": round(confidence * impact, 3),
                     "risk": pb.get("risk", "medium"), "automation": level, "evidence": evidence})
     # Always prescribe a code-hardening task batch for the affected codebase (safe → auto)

@@ -197,7 +197,20 @@ def s_approval(title_fn, risk="high", effects=None, customer_facing=True):
         confidence = float(np.mean([x["confidence"] for x in m.messages if x.get("confidence")] or [0.75]))
         rs = risk_score(risk, confidence, effects, customer_facing)
         m.ctx["risk"] = rs
-        item = {"id": f"mission-{m.id}-{m.step}", "metric": "mission", "department": "jarvis", "title": title,
+        plain = PLAIN.get(m.template, {})
+        eff_txt = ", ".join(f"{k.replace('_', ' ')} {'+' if v > 1 else '−'}{abs(round((v - 1) * 100))}%" for k, v in (effects or {}).items())
+        decision = {
+            "question": f"Should we go ahead and {title[0].lower() + title[1:]}?",
+            "context": plain.get("what", m.title),
+            "if_approve": f"The team will: {plain.get('how', title)}" + (f" Expected effect: {eff_txt}." if eff_txt else ""),
+            "if_reject": "Nothing changes. The mission stops here and the situation stays as it is — JARVIS keeps monitoring and may ask again if it gets worse.",
+            "risk_plain": {"low": "Low risk — easy to undo, no money or customers affected.",
+                           "medium": "Medium risk — affects customers or spending a little; can be reversed.",
+                           "high": "High risk — money, customers or people are directly affected; hard to undo."}[risk],
+            "recommendation": "Approve" if confidence >= 0.7 else "Review carefully",
+            "why_recommended": f"Upstream checks agree with {round(confidence * 100)}% average confidence.",
+        }
+        item = {"id": f"mission-{m.id}-{m.step}", "metric": "mission", "department": "jarvis", "title": title, "decision": decision,
                 "confidence": round(confidence, 2), "impact": 0.8, "priority": 0.9, "risk": risk, "automation": "approval",
                 "risk_score": rs, "evidence": [f"Mission: {m.title}", f"risk score {rs['score']} → {rs['mode']}",
                                                *[f"{k}: {v}" for k, v in list(m.artifacts.items())[:2] if k != "before"]], "mission": m.id}
@@ -224,7 +237,7 @@ def s_approval(title_fn, risk="high", effects=None, customer_facing=True):
                         {"option": "auto (score < 0.35)", "selected": rs["mode"] == "auto"},
                         {"option": "escalate-on-timeout (0.35–0.55)", "selected": rs["mode"] == "escalate-on-timeout"},
                         {"option": "human-required (≥ 0.55)", "selected": rs["mode"] == "human-required"}],
-                    decision=rs["mode"], confidence=round(confidence, 2), artifact={"approval_id": item["id"], "risk": rs})
+                    decision=rs["mode"], confidence=round(confidence, 2), artifact={"approval_id": item["id"], "risk": rs, "decision": decision})
     build.on_approve = effects
     return build
 
