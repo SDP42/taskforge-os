@@ -1,0 +1,165 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { deptColor, get, post } from "../lib/api";
+import Icon from "../lib/Icon";
+import { Spark } from "./ui";
+
+const SPECIAL: Record<string, { label: string; color: string }> = {
+  jarvis: { label: "JARVIS", color: "#4f46e5" }, calendar: { label: "Calendar", color: "#db2777" }, human: { label: "You", color: "#0f1222" },
+};
+const ABBR: Record<string, string> = { sales: "SA", marketing: "MK", hr: "HR", finance: "FI", operations: "OP", support: "SU", legal: "LG",
+  engineering: "EN", data: "DA", procurement: "PR", security: "SE", success: "CS", product: "PD", facilities: "FA", calendar: "📅", human: "👤" };
+const colorOf = (k: string) => SPECIAL[k]?.color ?? deptColor(k);
+const short = (k: string, name: string) => (k === "jarvis" ? "JARVIS" : name.replace("Customer ", "").replace(" & Analytics", "").replace("IT & ", ""));
+
+type Packet = { id: string; from: string; to: string; born: number };
+
+export default function CommandCenter({ openMission }: { openMission: (id: string) => void }) {
+  const [sim, setSim] = useState<any>(null);
+  const [kpis, setKpis] = useState<any[]>([]);
+  const [packets, setPackets] = useState<Packet[]>([]);
+  const seen = useRef<Set<string>>(new Set());
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 800, h: 520 });
+  const [, force] = useState(0);
+
+  useEffect(() => {
+    const load = async () => {
+      const s = await get("/sim/state");
+      setSim(s);
+      const fresh = s.feed.filter((m: any) => !seen.current.has(m.id));
+      fresh.forEach((m: any) => seen.current.add(m.id));
+      if (seen.current.size > fresh.length || fresh.length < 6)
+        setPackets((p) => [...p.filter((x) => Date.now() - x.born < 1600), ...fresh.slice(0, 4).map((m: any) => ({ id: m.id, from: m.from, to: m.to, born: Date.now() }))]);
+    };
+    const k = () => get("/intel/kpis").then(setKpis);
+    load(); k();
+    const t1 = setInterval(load, 1500), t2 = setInterval(k, 5000);
+    let raf = 0; const anim = () => { force((x) => x + 1); raf = requestAnimationFrame(anim); }; raf = requestAnimationFrame(anim);
+    return () => { clearInterval(t1); clearInterval(t2); cancelAnimationFrame(raf); };
+  }, []);
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    if (box.current) ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const agents: any[] = sim?.agents ?? [];
+  const pos = useMemo(() => {
+    const p: Record<string, { x: number; y: number }> = {};
+    const cx = size.w / 2, cy = size.h / 2, rx = size.w * 0.4, ry = size.h * 0.38;
+    p.jarvis = { x: cx, y: cy };
+    p.calendar = { x: cx - rx * 0.42, y: cy - ry * 0.32 };
+    p.human = { x: cx + rx * 0.42, y: cy + ry * 0.32 };
+    const ring = agents.filter((a) => !SPECIAL[a.key]);
+    ring.forEach((a, i) => {
+      const ang = (i / ring.length) * Math.PI * 2 - Math.PI / 2;
+      p[a.key] = { x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+    });
+    return p;
+  }, [agents.length, size.w, size.h]);
+
+  const hotEdges = new Set((sim?.feed ?? []).slice(0, 3).map((m: any) => `${m.from}>${m.to}`));
+  const running = (sim?.missions ?? []).filter((m: any) => m.status !== "done" && m.status !== "cancelled");
+  const current = running[0] ?? sim?.missions?.[0];
+  const pendingApproval = (sim?.feed ?? []).find((m: any) => m.kind === "approval" && current && m.mission === current.id && current.status === "waiting");
+
+  return (
+    <div className="cc">
+      <div className="cc-card">
+        <div className="cc-head">
+          <span>Live company network <span className="sub">· agents collaborate in real time · click a node or message</span></span>
+          <span className="sub mono">{sim ? `${sim.feed.length} messages` : "connecting…"}</span>
+        </div>
+        <div className="net" ref={box}>
+          <svg>
+            {agents.filter((a) => a.key !== "jarvis").map((a) => {
+              const p = pos[a.key], c = pos.jarvis; if (!p || !c) return null;
+              return <line key={a.key} className="edge" x1={c.x} y1={c.y} x2={p.x} y2={p.y} />;
+            })}
+            {[...hotEdges].map((e) => {
+              const [f, t] = (e as string).split(">"); const a = pos[f], b = pos[t]; if (!a || !b) return null;
+              return <line key={e as string} className="edge hot" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+            })}
+          </svg>
+          {packets.map((pk) => {
+            const a = pos[pk.from], b = pos[pk.to]; if (!a || !b) return null;
+            const t = Math.min((Date.now() - pk.born) / 1400, 1);
+            const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            return <div key={pk.id} className="packet" style={{ left: a.x + (b.x - a.x) * e, top: a.y + (b.y - a.y) * e, ["--c" as any]: colorOf(pk.from), opacity: 1 - t * 0.3 }} />;
+          })}
+          {agents.map((a) => {
+            const p = pos[a.key]; if (!p) return null;
+            return (
+              <div key={a.key} className={`node ${a.key === "jarvis" ? "core" : ""} ${a.state}`} style={{ left: p.x, top: p.y, ["--c" as any]: colorOf(a.key) }}>
+                <div className="bub">{a.key === "jarvis" ? "JARVIS" : ABBR[a.key] ?? a.key.slice(0, 2).toUpperCase()}</div>
+                {a.key !== "jarvis" && <div className="nm">{short(a.key, a.name)}</div>}
+                {a.state === "talking" && a.doing && <div className="doing">{a.doing}</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="cc-card">
+        <div className="cc-head"><span>Mission control</span>
+          {current && <button className="btn" onClick={() => openMission(current.id)}><Icon name="missions" size={14} /> Open mission</button>}</div>
+        {current && (
+          <div className="mission-bar">
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+              <b>{current.title}</b><span className={`kind ${current.status === "waiting" ? "approval" : ""}`}>{current.status}</span>
+            </div>
+            <div className="progress"><div style={{ width: `${(current.step / current.total) * 100}%` }} /></div>
+            <div className="small dim">step {current.step}/{current.total} · trigger {current.trigger} · {running.length} active</div>
+            {pendingApproval && (
+              <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4 }}>
+                <span className="small" style={{ flex: 1 }}>🛂 {pendingApproval.title.replace("Awaiting approval: ", "")}</span>
+                <button className="btn ok" onClick={async () => { await post(`/hitl/${pendingApproval.artifact.approval_id}`, { approve: true }); openMission(current.id); }}><Icon name="check" size={14} />Approve</button>
+                <button className="btn no" onClick={() => post(`/hitl/${pendingApproval.artifact.approval_id}`, { approve: false })}><Icon name="x" size={14} /></button>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="feed2">
+          {(sim?.feed ?? []).slice(0, 14).map((m: any) => (
+            <div key={m.id} className="msg" style={{ ["--c" as any]: colorOf(m.from), cursor: "pointer" }} onClick={() => openMission(m.mission)}>
+              <div className="route"><b>{m.from}</b> → {m.to} <span className={`kind ${m.kind}`}>{m.kind}</span><span style={{ marginLeft: "auto" }}>{new Date(m.at * 1000).toLocaleTimeString()}</span></div>
+              <div className="ttl">{m.title}</div>
+              <div className="thought">{m.thought}</div>
+              {m.inputs && Object.keys(m.inputs).length > 0 && (
+                <div className="inputs">{Object.entries(m.inputs).slice(0, 5).map(([k, v]) => <span key={k}>{k}: {Array.isArray(v) ? `${v.length} items` : String(v)}</span>)}</div>
+              )}
+              {m.decision && <div className="dec"><b>Decision:</b> {m.decision}{m.confidence != null && <span className="dim"> · confidence {Math.round(m.confidence * 100)}%</span>}</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="bottom">
+        <div className="cc-card">
+          <div className="cc-head"><span>Live KPIs</span><span className="sub">{kpis.length} metrics · hourly ticks</span></div>
+          <div className="ticker">
+            {kpis.map((k) => (
+              <div className="tk" key={k.metric}>
+                <div className="l" style={{ color: deptColor(k.department) }}>{k.metric.replace(/_/g, " ")}</div>
+                <div className="v">{k.latest >= 1000 ? Math.round(k.latest).toLocaleString() : k.latest.toFixed(1)} <span className="l">{k.unit}</span></div>
+                <Spark values={k.spark.slice(-24)} color={deptColor(k.department)} w={130} h={22} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="cc-card">
+          <div className="cc-head"><span><Icon name="calendar" size={14} /> Business calendar</span><span className="sub">festivals · retail · sports · statutory</span></div>
+          <div className="cal">
+            {(sim?.calendar ?? []).map((e: any) => (
+              <div className="ev" key={e.key + e.start}>
+                <div className={`ph ${e.phase}`}>{e.phase === "live" ? "● live" : e.phase === "prep" ? `prep · ${e.days_until}d` : `${e.days_until}d`}</div>
+                <div style={{ fontWeight: 600, margin: "2px 0" }}>{e.name}</div>
+                <div className="dim small">{e.start} · {e.region} · {e.category}{e.approx ? " · ≈" : ""}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
