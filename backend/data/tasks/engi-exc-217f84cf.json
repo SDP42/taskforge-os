@@ -68,7 +68,7 @@
   },
   "title": "Implement `can_deploy` in `devops/release.py`",
   "validation": {
-    "duration_ms": 1328,
+    "duration_ms": 2496,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

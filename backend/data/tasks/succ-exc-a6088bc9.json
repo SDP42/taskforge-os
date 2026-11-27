@@ -69,7 +69,7 @@
   },
   "title": "Implement `net_revenue_retention` in `accounts/health.py`",
   "validation": {
-    "duration_ms": 1292,
+    "duration_ms": 2795,
     "oracle_passed": 3,
     "starter_failed": 1,
     "status": "validated",

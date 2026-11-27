@@ -75,7 +75,7 @@
   },
   "title": "Implement `nps` in `helpdesk/feedback.py`",
   "validation": {
-    "duration_ms": 1400,
+    "duration_ms": 2226,
     "oracle_passed": 7,
     "starter_failed": 1,
     "status": "validated",

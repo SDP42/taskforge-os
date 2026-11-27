@@ -1,6 +1,6 @@
 {
   "codebase": "warehouse",
-  "content_hash": "324beb22745f6fad19fc50bd980887b709232109522951378073397488b0cdf8",
+  "content_hash": "3a5a81d3223df0eb9de37c130a79e03e3fc60e3a4f6f868e9acca1f66dd04fbe",
   "department": "operations",
   "difficulty": {
     "bucket": "medium",
@@ -14,7 +14,7 @@
     },
     "score": 0.525
   },
-  "id": "oper-blu-324beb22",
+  "id": "oper-blu-3a5a81d3",
   "kind": "reorder_report",
   "line": "blueprint",
   "params": {
@@ -80,9 +80,9 @@
     ],
     "pass_to_pass": []
   },
-  "title": "Feature: a daily list of SKUs to reorder",
+  "title": "Feature: Generate a daily reorder report",
   "validation": {
-    "duration_ms": 1331,
+    "duration_ms": 2411,
     "oracle_passed": 13,
     "starter_failed": 13,
     "status": "validated",

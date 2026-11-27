@@ -73,7 +73,7 @@
   },
   "title": "Implement `sla_deadline` in `helpdesk/tickets.py`",
   "validation": {
-    "duration_ms": 1162,
+    "duration_ms": 2159,
     "oracle_passed": 7,
     "starter_failed": 2,
     "status": "validated",

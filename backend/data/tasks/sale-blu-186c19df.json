@@ -1,6 +1,6 @@
 {
   "codebase": "storefront",
-  "content_hash": "0649a3fb3f9944ec5ae661201ac87ddb70bb114974ef0433c31eba2de133f99e",
+  "content_hash": "186c19dfc1d3ef84b71ff969409f2e51fefacb96dac60c9e06a239c923b023f6",
   "department": "sales",
   "difficulty": {
     "bucket": "easy",
@@ -14,7 +14,7 @@
     },
     "score": 0.257
   },
-  "id": "sale-blu-0649a3fb",
+  "id": "sale-blu-186c19df",
   "kind": "discount_codes",
   "line": "blueprint",
   "params": {
@@ -93,9 +93,9 @@
     ],
     "pass_to_pass": []
   },
-  "title": "Feature: to enter a promo code at checkout",
+  "title": "Feature: Add promo-code discounts at checkout",
   "validation": {
-    "duration_ms": 1341,
+    "duration_ms": 2031,
     "oracle_passed": 22,
     "starter_failed": 22,
     "status": "validated",

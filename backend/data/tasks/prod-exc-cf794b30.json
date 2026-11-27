@@ -71,7 +71,7 @@
   },
   "title": "Implement `rank_features` in `roadmap/prioritize.py`",
   "validation": {
-    "duration_ms": 1345,
+    "duration_ms": 2599,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

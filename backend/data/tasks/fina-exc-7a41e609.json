@@ -75,7 +75,7 @@
   },
   "title": "Implement `invoice_total` in `ledger/invoices.py`",
   "validation": {
-    "duration_ms": 1326,
+    "duration_ms": 2317,
     "oracle_passed": 8,
     "starter_failed": 1,
     "status": "validated",

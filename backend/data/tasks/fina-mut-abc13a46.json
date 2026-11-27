@@ -75,7 +75,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `compound_interest`",
   "validation": {
-    "duration_ms": 1274,
+    "duration_ms": 2550,
     "oracle_passed": 8,
     "starter_failed": 1,
     "status": "validated",

@@ -1,6 +1,6 @@
 {
   "codebase": "people",
-  "content_hash": "3bf03cea06931e58d55604a18bca22d3bf08abdeaeb320577d14a40d039d05cf",
+  "content_hash": "119a611e0bac18e6e8956216966f78e6630bff870101630fe8908968950fe24c",
   "department": "hr",
   "difficulty": {
     "bucket": "easy",
@@ -14,7 +14,7 @@
     },
     "score": 0.228
   },
-  "id": "hr-blu-3bf03cea",
+  "id": "hr-blu-119a611e",
   "kind": "overtime_policy",
   "line": "blueprint",
   "params": {
@@ -84,9 +84,9 @@
     ],
     "pass_to_pass": []
   },
-  "title": "Feature: shift pay computed per the new union agreement",
+  "title": "Feature: Implement the new shift overtime policy",
   "validation": {
-    "duration_ms": 1348,
+    "duration_ms": 2086,
     "oracle_passed": 18,
     "starter_failed": 18,
     "status": "validated",

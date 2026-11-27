@@ -68,7 +68,7 @@
   },
   "title": "Implement `three_way_match` in `sourcing/vendors.py`",
   "validation": {
-    "duration_ms": 1389,
+    "duration_ms": 2661,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

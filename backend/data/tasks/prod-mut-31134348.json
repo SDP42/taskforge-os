@@ -73,7 +73,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `rice`",
   "validation": {
-    "duration_ms": 1462,
+    "duration_ms": 2328,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

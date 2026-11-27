@@ -73,7 +73,7 @@
   },
   "title": "Implement `utilisation` in `workplace/spaces.py`",
   "validation": {
-    "duration_ms": 1372,
+    "duration_ms": 2384,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",
