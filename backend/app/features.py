@@ -54,6 +54,7 @@ FEATURES = [
     F("Test-Writing Task Line", "backend", "Factory", "'Write tests for X' tasks graded by mutation kill rate on hidden bugs.", "Eval Lab · Test-Writing Challenge"),
     F("Bring-Your-Own-Repo Importer", "backend", "Factory", "Import any Python+pytest repo (git URL or folder); baseline must be green; all factory lines work on it.", "Factory · Import"),
     F("Sandbox resource limits", "backend", "Safety", "Test subprocesses run with CPU, file-size and core-dump limits and a stripped environment.", "Factory"),
+    F("Code-Review Task Line", "backend", "Factory", "Approve/request-changes on PR diffs: real bugs (killed mutants) vs harmless edits; graded on verdict + line.", "Eval Lab · Code Review Challenge"),
     F("Decision Cards", "frontend", "Governance", "Every approval explains: question, if approve, if reject, risk, JARVIS suggestion.", "Mission Viewer · JARVIS"),
     F("Launchpad (All apps)", "frontend", "OS", "All apps grouped with names and one-line descriptions.", "Dock · All apps"),
     # intelligence

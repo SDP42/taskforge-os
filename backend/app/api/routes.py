@@ -675,6 +675,33 @@ def repos_list():
     return _json.loads(REGISTRY.read_text()) if REGISTRY.exists() else {}
 
 
+_REVIEWS: dict = {}
+
+
+@router.get("/review/{department}")
+def review_tasks(department: str, n: int = 6):
+    from app.factory.lines.review import make_reviews
+    if department not in DEPARTMENTS:
+        raise HTTPException(404)
+    rs = make_reviews(department, n)
+    for r in rs:
+        _REVIEWS[r["id"]] = r
+    return [{k: v for k, v in r.items() if k not in ("answer", "line", "explanation")} for r in rs]
+
+
+class ReviewAnswer(BaseModel):
+    verdict: str
+    line: int | None = None
+
+
+@router.post("/review/grade/{rid}")
+def review_grade(rid: str, req: ReviewAnswer):
+    from app.factory.lines.review import grade
+    if rid not in _REVIEWS:
+        raise HTTPException(404, "load reviews first")
+    return grade(_REVIEWS[rid], req.verdict, req.line)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
