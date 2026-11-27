@@ -8,7 +8,7 @@ export default function Atlas({ open }: { open: (id: string) => void }) {
   const shown = (a?.features ?? []).filter((f: any) => (!area || f.area === area) && (!q || (f.name + f.description).toLowerCase().includes(q.toLowerCase())));
   const appFor: Record<string, string> = { "Mission Library": "library", "Code City": "city", "Risk & Gaps": "risk", "Risk app": "risk", "Talent app": "talent", "Feature Lab": "lab",
     "Explorer": "explorer", "Factory app": "factory", "Arena app": "arena", "Monitor": "monitor", "Signals": "signals", "Mission Viewer": "missions", "Talk to JARVIS": "jarvis",
-    "Knowledge Graph": "twin", "Digital Twin · /twin": "campus" };
+    "Knowledge Graph": "twin", "Mission Theatre": "theatre", "Test LED Wall": "ledwall", "Repeatability Proof": "proof", "Diversity Galaxy": "galaxy", "Capability Frontier": "frontier", "Digital Twin · /twin": "campus" };
   const target = (where: string) => Object.entries(appFor).find(([k]) => where.startsWith(k))?.[1];
   return (
     <div>

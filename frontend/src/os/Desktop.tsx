@@ -17,6 +17,11 @@ import Atlas from "./apps/Atlas";
 import Lab from "./apps/Lab";
 import Talent from "./apps/Talent";
 import CommandCenter from "./CommandCenter";
+import Frontier from "./viz/Frontier";
+import Galaxy from "./viz/Galaxy";
+import LedWallApp from "./viz/LedWall";
+import ProofTree from "./viz/ProofTree";
+import Theatre from "./viz/Theatre";
 import Notifications from "./Notifications";
 import Palette, { Cmd } from "./Palette";
 import TwinPage from "../twin/TwinPage";
@@ -29,6 +34,11 @@ const APPS: AppDef[] = [
   { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} /> },
   { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity /> },
   { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps /> },
+  { id: "theatre", title: "Mission Theatre", icon: "play", w: 1300, h: 720, render: () => <Theatre /> },
+  { id: "ledwall", title: "Test LED Wall", icon: "bolt", w: 960, h: 560, render: () => <LedWallApp /> },
+  { id: "proof", title: "Repeatability Proof", icon: "check", w: 1100, h: 520, render: () => <ProofTree /> },
+  { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy /> },
+  { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier /> },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} /> },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent /> },
   { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab /> },
