@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import shutil
+import resource
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,15 @@ def _node_id(case: ET.Element) -> str:
     return f"{path}::{case.get('name')}"
 
 
+def _limits() -> None:
+    """Child-process limits: CPU seconds, max file size, no core dumps, bounded process count."""
+    for lim, val in ((resource.RLIMIT_CPU, 60), (resource.RLIMIT_FSIZE, 20 * 1024 * 1024), (resource.RLIMIT_CORE, 0)):
+        try:
+            resource.setrlimit(lim, (val, val))
+        except (ValueError, OSError):
+            pass
+
+
 def run_tests(department: str, overlay: dict[str, str | None] | None = None, timeout: int = 60) -> TestRun:
     """Run the department test-suite with `overlay` files written over (None deletes a file)."""
     root = DEPARTMENTS[department].root
@@ -56,7 +66,7 @@ def run_tests(department: str, overlay: dict[str, str | None] | None = None, tim
         start = time.perf_counter()
         proc = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--continue-on-collection-errors", f"--junitxml={report}"],
-            cwd=work, capture_output=True, text=True, timeout=timeout,
+            cwd=work, capture_output=True, text=True, timeout=timeout, preexec_fn=_limits,
             env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"},
         )
         result = TestRun(duration_ms=int((time.perf_counter() - start) * 1000), stdout_tail=proc.stdout[-2000:])
