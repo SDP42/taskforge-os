@@ -96,6 +96,8 @@ def main():
         ["Prescriptive", f"{len(RX)} KPI playbooks, risk-scored autonomy (auto / escalate / human-required)", "audit log of every decision"],
         ["Pre-trained models", "BGE-small embeddings (intent routing), VADER sentiment",
          f"intent acc {pre['intent_accuracy']['bge-small (pre-trained)']} vs {pre['intent_accuracy']['char-tfidf (baseline)']}; sentiment {pre['sentiment_accuracy']['vader (pre-trained)']} vs {pre['sentiment_accuracy']['lexicon (baseline)']}"],
+        ["Unique features", "Test Gap Hunter (42 verified auto-written tests), mutation score per function, ₹ revenue-at-risk, self-healing code incidents, 3D Code City",
+         "mutation score 0.90 across 732 mutants"],
         ["Frontend", "3D landing, OS desktop, Command Center network, Mission Viewer (reasoning, live code, before/after), 8 apps", "React + three.js"],
     ], [32 * mm, 80 * mm, 62 * mm]))
 
@@ -103,7 +105,9 @@ def main():
         "Each mission is explained three ways: in plain English (for anyone), as the agent workflow (for the business), and with the "
         "automation policy and measurable outcome (for judges and operators).", B)]
     triggers = {v: k for k, v in SCENARIO_TO_MISSION.items()}
-    for tpl in PLAYBOOKS:
+    from app.intel.catalog import CATALOG
+    cat_keys = {c.key for c in CATALOG}
+    for tpl in [k for k in PLAYBOOKS if k not in cat_keys]:
         plain = PLAIN.get(tpl, {})
         title = TEMPLATE_TITLES[tpl].format(event="Festive / retail / sports event")
         plain = {k: v.replace("({event})", "(e.g. Black Friday, Diwali, IPL)") for k, v in plain.items()}
@@ -127,6 +131,12 @@ def main():
         "&lt; 0.35 → executes automatically; 0.35–0.55 → asks a human, proceeds after a timeout; ≥ 0.55 → waits for an explicit human decision "
         "(demo autopilot steps in only after a long timeout and is labelled). Every decision is written to an append-only audit log.", B)]
 
+    story += [PageBreak(), Paragraph(f"3b. Mission library — {len(CATALOG)} data-driven scenarios (auto-start on KPI patterns)", H2),
+              Paragraph("Every library mission runs: signal → diagnosis (weather/news/calendar correlation) → collaborating departments → "
+                        "risk-scored approval → execution with KPI effects → factory hardening task on the named function → before/after report.", B)]
+    story.append(tbl([["#", "Scenario", "Lead → with", "Trigger", "In simple words", "Risk"]] +
+                     [[i + 1, c.title, f"{c.lead} → {', '.join(c.collab)}", f"{c.trigger} {c.direction}", c.what, c.risk]
+                      for i, c in enumerate(CATALOG)], [8 * mm, 34 * mm, 36 * mm, 30 * mm, 54 * mm, 12 * mm]))
     story += [PageBreak(), Paragraph("4. World events you can inject (demo buttons)", H2)]
     story.append(tbl([["Event", "KPI effects (multipliers)", "Mission"]] +
                      [[v["label"], ", ".join(f"{k} ×{f}" for k, f in v["effects"].items()), SCENARIO_TO_MISSION.get(k, "-")] for k, v in SCENARIOS.items()],
@@ -176,9 +186,9 @@ def main():
         "Difficulty model is hand-weighted until enough real solver outcomes exist for the logistic calibrator.",
         "Simulation KPIs are synthetic; connectors to real systems (Shopify, Zoho/Tally, Freshdesk, Jira, GA4) are not built.",
         "No authentication / multi-tenant workspaces / roles for approvers; audit log is a local file.",
-        "Voice: browser text-to-speech exists; speech-to-text input and multilingual (Hindi) support are not done.",
-        "Landing 3D scene: requested redesign (labelled JARVIS+OS core, departments connected by shaded edges per scenario) is pending.",
+        "Voice: English (India) speech input and spoken replies work in Chrome/Edge; Hindi and wake-word are not done.",
         "Spotlight command palette, notification centre and widgets for the OS are pending.",
+        "Task Darwinism (evolving tasks to the model's capability frontier) and Spec Ambiguity Radar need an LLM key to be meaningful.",
         "Movable festival dates are estimates for 2026-27; no automatic panchang/holiday-API sync for India.",
         "Mission learning loop: outcomes are measured but not yet fed back to tune playbooks or risk thresholds.",
     ]
