@@ -13,7 +13,12 @@ import Twin from "./apps/Twin";
 import CodeCity from "./apps/CodeCity";
 import Library from "./apps/Library";
 import RiskGaps from "./apps/RiskGaps";
+import Atlas from "./apps/Atlas";
+import Lab from "./apps/Lab";
+import Talent from "./apps/Talent";
 import CommandCenter from "./CommandCenter";
+import Notifications from "./Notifications";
+import Palette, { Cmd } from "./Palette";
 import TwinPage from "../twin/TwinPage";
 import Window, { WinState } from "./Window";
 
@@ -24,6 +29,9 @@ const APPS: AppDef[] = [
   { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} /> },
   { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity /> },
   { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps /> },
+  { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} /> },
+  { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent /> },
+  { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab /> },
   { id: "jarvis", title: "Ask JARVIS", icon: "jarvis", w: 720, h: 520, render: (c) => <Jarvis open={c.open} openMission={c.openMission} /> },
   { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer /> },
   { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory /> },
@@ -43,6 +51,9 @@ export default function Desktop() {
   const [cycles, setCycles] = useState(0);
   const [events, setEvents] = useState<string[]>([]);
   const [toast, setToast] = useState<any>(null);
+  const [palette, setPalette] = useState(false);
+  const [bell, setBell] = useState(false);
+  const [missionsLib, setMissionsLib] = useState<any[]>([]);
   const navigate = useNavigate();
 
   const open = (id: string) => setWins((ws) => {
@@ -66,7 +77,8 @@ export default function Desktop() {
       const hot = (d.feed ?? []).find((m: any) => m.kind === "approval" && Date.now() / 1000 - m.at < 4);
       if (hot) { setToast(hot); setTimeout(() => setToast(null), 6000); }
     };
-    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); open("jarvis"); } };
+    get("/sim/library").then(setMissionsLib).catch(() => {});
+    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } };
     addEventListener("keydown", key);
     return () => { clearInterval(t); clearInterval(t2); es.close(); removeEventListener("keydown", key); };
   }, []);
@@ -79,7 +91,11 @@ export default function Desktop() {
         <span className="chip"><span className="dot" style={{ color: "#16a34a" }} /> kernel · cycle {cycles}</span>
         {events.map((e) => <span key={e} className="chip live"><span className="dot" /> {e} live</span>)}
         <span className="spacer" />
-        <span className="chip" style={{ cursor: "pointer" }} onClick={() => open("jarvis")}><Icon name="mic" size={14} /> Talk to JARVIS <span className="dim mono">⌘K</span></span>
+        <span className="tb-btn" onClick={() => setPalette(true)}>🔎 Search features <span className="dim mono">⌘K</span></span>
+        <span className="tb-btn" onClick={() => navigate("/twin")}>🏙 Full-screen Twin</span>
+        <span className="tb-btn" onClick={() => open("atlas")}>🧭 Feature Atlas</span>
+        <span className="tb-btn" onClick={() => open("jarvis")}><Icon name="mic" size={14} /> Talk to JARVIS</span>
+        <span className="tb-btn" onClick={() => setBell((b) => !b)}>🔔 Notifications</span>
         <span className={`chip ${pending ? "alert" : ""}`} onClick={() => open("jarvis")}>🛂 {pending} approvals</span>
         <span className="mono small">{clock.toLocaleTimeString()}</span>
       </div>
@@ -96,6 +112,13 @@ export default function Desktop() {
           </Window>
         );
       })}
+      {bell && <Notifications onOpenMission={(id) => { openMission(id); setBell(false); }} onClose={() => setBell(false)} />}
+      {palette && <Palette onClose={() => setPalette(false)} cmds={[
+        ...APPS.map((a): Cmd => ({ id: "app:" + a.id, label: a.title, hint: "open app", run: () => open(a.id) })),
+        { id: "nav:twin", label: "Full-screen Digital Twin", hint: "page", run: () => navigate("/twin") },
+        { id: "nav:home", label: "Landing page", hint: "page", run: () => navigate("/") },
+        ...missionsLib.map((m): Cmd => ({ id: "m:" + m.key, label: `Run mission: ${m.title}`, hint: `${m.lead} · ${m.risk} risk`, run: () => { fetch("/api/sim/missions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ template: m.key }) }).then((r) => r.json()).then((x) => openMission(x.id)); } })),
+      ]} />}
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
       <div className="dock">
         <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="lbl">Home</span></button>
