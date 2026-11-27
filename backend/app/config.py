@@ -47,5 +47,13 @@ DEPARTMENTS: dict[str, Department] = {
         Department("finance", "Finance", 104, "ledger", "ledger", "#34d399", "coins", "Invoices, FX, budgets"),
         Department("operations", "Operations", 105, "warehouse", "warehouse", "#fbbf24", "package", "Inventory, logistics"),
         Department("support", "Customer Support", 106, "helpdesk", "helpdesk", "#fb7185", "headset", "SLA, routing, NPS"),
+        Department("legal", "Legal", 107, "contracts", "contracts", "#e2e8f0", "scale", "Contracts, renewals, risk"),
+        Department("engineering", "Engineering", 108, "devops", "devops", "#60a5fa", "cpu", "SemVer, SLOs, deploy gates"),
+        Department("data", "Data & Analytics", 109, "analytics", "analytics", "#2dd4bf", "chart", "Stats, outliers, trends"),
+        Department("procurement", "Procurement", 110, "sourcing", "sourcing", "#f59e0b", "truck", "Vendors, PO approvals"),
+        Department("security", "IT & Security", 111, "guard", "guard", "#ef4444", "shield", "Passwords, access hygiene"),
+        Department("success", "Customer Success", 112, "accounts", "accounts", "#4ade80", "heart", "Health, churn, NRR"),
+        Department("product", "Product", 113, "roadmap", "roadmap", "#c084fc", "rocket", "RICE, flags, adoption"),
+        Department("facilities", "Facilities", 114, "workplace", "workplace", "#94a3b8", "building", "Rooms, energy"),
     ]
 }
