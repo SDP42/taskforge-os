@@ -53,12 +53,15 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
   const [mid, setMid] = useState<string | null>(missionId);
   const [m, setM] = useState<any>(null);
   const [sel, setSel] = useState<number>(-1);
+  const [tab, setTab] = useState<"live" | "report">("live");
+  const [rep, setRep] = useState<any>(null);
   useEffect(() => { setMid(missionId); }, [missionId]);
   useEffect(() => {
     const load = async () => {
       const s = await get("/sim/state"); setList(s.missions);
       const id = mid ?? s.missions[0]?.id; if (!id) return;
       const d = await get(`/sim/missions/${id}`); setM(d);
+      if (d.status === "done" || d.status === "cancelled") get(`/sim/missions/${id}/report`).then(setRep); else setRep(null);
     };
     load(); const t = setInterval(load, 2000); return () => clearInterval(t);
   }, [mid]);
@@ -90,7 +93,16 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
         </div>
       </div>
       <div style={{ overflow: "auto" }}>
-        {cur && (
+        <div className="tabs">
+          <button className={`tab ${tab === "live" ? "on" : ""}`} onClick={() => setTab("live")}>Live reasoning</button>
+          <button className={`tab ${tab === "report" ? "on" : ""}`} onClick={() => setTab("report")}>Report {rep ? "✓" : "(after completion)"}</button>
+          {m.plain?.what && <span className="small dim" style={{ marginLeft: 8, alignSelf: "center" }}>💡 {m.plain.what}</span>}
+        </div>
+        {tab === "report" && (rep ? (
+          <div className="panel-box"><div style={{ display: "flex", justifyContent: "flex-end" }}><a className="btn pri" href={`/api/sim/missions/${m.id}/report.pdf`}>⬇ Download PDF</a></div><Md text={rep.markdown} /></div>
+        ) : <div className="panel-box"><b>Mission still running.</b><div className="dim">The plain-language report (what happened, why, what we did, who approved, results) appears here when it finishes.</div>
+            {m.plain && <div style={{ marginTop: 8 }}><p><b>What:</b> {m.plain.what}</p><p><b>Why:</b> {m.plain.why}</p><p><b>Plan:</b> {m.plain.how}</p></div>}</div>)}
+        {tab === "live" && cur && (
           <>
             <div className="route mono small dim"><b style={{ color: colorOf(cur.from) }}>{cur.from}</b> → {cur.to} · {new Date(cur.at * 1000).toLocaleTimeString()}</div>
             <h3 style={{ fontSize: 18, margin: "6px 0 10px" }}>{cur.title}</h3>
@@ -106,7 +118,7 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
               {cur.artifact.spec && <details style={{ marginTop: 8 }}><summary className="small dim">generated requirement</summary><Md text={cur.artifact.spec} /></details>}</div>}
           </>
         )}
-        {m.impact && (
+        {tab === "live" && m.impact && (
           <div className="panel-box">
             <div className="panel-head">Before / after analysis (vs counterfactual forecast)</div>
             <div className="legend"><span><i style={{ background: "#94a3b8" }} />before</span><span><i style={{ background: "#a78bfa" }} />forecast without action</span><span><i style={{ background: "#16a34a" }} />actual after</span></div>
