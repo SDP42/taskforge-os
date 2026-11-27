@@ -17,7 +17,9 @@ from app.factory import difficulty, diversity, store
 from app.factory.pipeline import generate
 from app.factory.scanner import scan_department
 from app.factory.solvers import evaluate
+from app.intel import calendar as bizcal
 from app.intel import hitl, signals
+from app.intel import orchestra
 from app.intel.jarvis import SCENARIOS
 from app.intel.jarvis import get as jarvis
 
@@ -269,6 +271,46 @@ def hitl_decide(item_id: str, req: DecisionReq):
     return item
 
 
+# ---------------- live simulation / missions ----------------
+class MissionReq(BaseModel):
+    template: str
+
+
+class AutopilotReq(BaseModel):
+    approve_after: int | None = None
+
+
+@router.get("/sim/state")
+def sim_state():
+    return orchestra.get().state()
+
+
+@router.get("/sim/missions/{mid}")
+def sim_mission(mid: str):
+    m = orchestra.get().mission(mid)
+    if not m:
+        raise HTTPException(404)
+    return m
+
+
+@router.post("/sim/missions")
+def sim_start(req: MissionReq):
+    if req.template not in orchestra.PLAYBOOKS:
+        raise HTTPException(404, f"choose from {sorted(orchestra.PLAYBOOKS)}")
+    return orchestra.get().start(req.template, "manual").summary()
+
+
+@router.post("/sim/autopilot")
+def sim_autopilot(req: AutopilotReq):
+    orchestra.get().autopilot_approve_after = req.approve_after
+    return {"approve_after": req.approve_after}
+
+
+@router.get("/calendar")
+def calendar_upcoming(days: int = 120):
+    return bizcal.upcoming(horizon_days=days)
+
+
 @router.get("/stream")
 async def stream():
     """Server-sent events: JARVIS activity + KPI pulse every 2s."""
@@ -278,7 +320,9 @@ async def stream():
             j = jarvis()
             act = list(j.activity)[:10]
             head = act[0]["at"] if act else None
-            payload = {"cycles": j.cycles, "activity": act if head != last else [],
+            o = orchestra.get()
+            payload = {"cycles": j.cycles, "activity": act if head != last else [], "feed": list(o.feed)[:8],
+                       "agents": o.agent_status, "missions": [m.summary() for m in o.running()][:4],
                        "pulse": {m: v[-1] for m, v in j.metrics.items()}, "pending": len(hitl.pending())}
             last = head
             yield f"data: {json.dumps(payload)}\n\n"

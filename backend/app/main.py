@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
+from app.intel import orchestra
 from app.intel.jarvis import get as jarvis
 
 CYCLE_SECONDS = int(os.getenv("JARVIS_CYCLE_SECONDS", "8"))
@@ -22,11 +23,23 @@ async def _autopilot():
         await asyncio.sleep(CYCLE_SECONDS)
 
 
+SIM_SECONDS = float(os.getenv("SIM_TICK_SECONDS", "3"))
+
+
+async def _simulation():
+    loop = asyncio.get_running_loop()
+    while True:
+        with contextlib.suppress(Exception):
+            await loop.run_in_executor(None, orchestra.get().tick, jarvis())
+        await asyncio.sleep(SIM_SECONDS)
+
+
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
-    task = asyncio.create_task(_autopilot())
+    tasks = [asyncio.create_task(_autopilot()), asyncio.create_task(_simulation())]
     yield
-    task.cancel()
+    for t in tasks:
+        t.cancel()
 
 
 app = FastAPI(title="TaskForge OS", version="0.1.0", lifespan=lifespan,
