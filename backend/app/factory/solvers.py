@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import difflib
 import re
+import threading
+import time
 
 import httpx
 
@@ -10,6 +12,13 @@ from app.config import ANTHROPIC_API_KEY, ANTHROPIC_MODEL
 from app.factory.rag import retrieve
 from app.factory.sandbox import run_tests
 from app.factory.scanner import codebase_files
+
+
+_usage = threading.local()
+
+
+def _record_usage(prompt_tokens: int, completion_tokens: int, usd: float = 0.0) -> None:
+    _usage.v = {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens, "usd": usd}
 
 
 def oracle(task: dict) -> dict[str, str | None]:
@@ -38,7 +47,10 @@ def llm(task: dict) -> dict[str, str | None]:
         "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"},
         json={"model": ANTHROPIC_MODEL, "max_tokens": 4000, "messages": [{"role": "user", "content": prompt}]})
     resp.raise_for_status()
-    text = "".join(b.get("text", "") for b in resp.json()["content"])
+    js = resp.json()
+    u = js.get("usage", {})
+    _record_usage(u.get("input_tokens", 0), u.get("output_tokens", 0), u.get("input_tokens", 0) * 3e-6 + u.get("output_tokens", 0) * 15e-6)
+    text = "".join(b.get("text", "") for b in js["content"])
     m = re.search(r"```python\n(.*?)```", text, re.S)
     _ = visible_tests
     return {target: (m.group(1) if m else text)}
@@ -73,7 +85,9 @@ def local_llm(task: dict) -> dict[str, str | None]:
     r = httpx.post(f"{LOCAL_BASE}/chat/completions", timeout=300,
                    json={"model": model, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]})
     r.raise_for_status()
-    text = r.json()["choices"][0]["message"]["content"]
+    js = r.json(); u = js.get("usage", {})
+    _record_usage(u.get("prompt_tokens", 0), u.get("completion_tokens", 0), 0.0)
+    text = js["choices"][0]["message"]["content"]
     m = re.search(r"```python\n(.*?)```", text, re.S)
     return {target: (m.group(1) if m else text)}
 
@@ -119,6 +133,8 @@ SOLVERS = {"oracle": oracle, "null": null, "llm": llm, "local": local_llm,
 
 
 def evaluate(task: dict, solver: str) -> dict:
+    _usage.v = {"prompt_tokens": 0, "completion_tokens": 0, "usd": 0.0}
+    t0 = time.perf_counter()
     try:
         patch = SOLVERS[solver](task)
     except Exception as exc:  # noqa: BLE001
@@ -132,8 +148,17 @@ def evaluate(task: dict, solver: str) -> dict:
     sim = difflib.SequenceMatcher(None, (patch.get(target) or task["starter_files"].get(target) or ""),
                                   task["solution_files"].get(target) or "").ratio()
     solved = f2p_ok == len(f2p) and p2p_ok == len(p2p)
-    return {"task_id": task["id"], "solver": solver, "solved": solved,
+    return {"task_id": task["id"], "solver": solver, "solved": solved, "wall_ms": int((time.perf_counter() - t0) * 1000),
+            **getattr(_usage, "v", {}),
             "patch": {k: v for k, v in patch.items() if solved and solver != "oracle"} or None,
             "hybrid_score": round(0.8 * (f2p_ok / max(len(f2p), 1)) + 0.2 * sim, 3), "oracle_similarity": round(sim, 3),
             "f2p": f"{f2p_ok}/{len(f2p)}", "p2p": f"{p2p_ok}/{len(p2p)}", "duration_ms": run.duration_ms,
             "features": task["difficulty"]["features"], "department": task["department"], "line": task["line"]}
+
+
+def pass_at_k(n: int, c: int, k: int) -> float:
+    """Unbiased pass@k estimator (Chen et al., 2021): 1 − C(n−c, k) / C(n, k)."""
+    import math
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)
