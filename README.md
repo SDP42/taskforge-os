@@ -1,5 +1,41 @@
 # TaskForge OS
 
-> A **Coding Task Factory** dressed as an operating system — every company department (Sales, Marketing, HR, Finance, Ops, Support) is a running "process" with its own real codebase, and the kernel continuously **mines, generates, solves and validates** realistic coding challenges from those codebases to evaluate AI coding capability.
+**A Coding Task Factory that runs your company like an operating system.**
+Fourteen department codebases (Sales, Marketing, HR, Finance, Operations, Support, Legal, Engineering, Data, Procurement,
+Security, Customer Success, Product, Facilities) are mined into realistic coding challenges, each with requirements, a
+reference solution and hidden tests that provably **fail before and pass after**. Around the factory, a live multi-agent
+company simulation (JARVIS) detects patterns, forecasts, prescribes, asks humans when risk is high, ships validated code
+and measures before/after impact.
 
-Status: 🚧 base scaffolding — see [`docs/`](docs/) for research, ideation and architecture.
+| | |
+|---|---|
+| Validated tasks (seed 42) | 84 across 14 departments · oracle 100% / null 0% · identical batch hash across runs |
+| Factory lines | feature excavation · AST bug injection · 10 parametric feature blueprints |
+| Live simulation | 29 KPIs · 7 mission playbooks · 6 world events · festival/sports/statutory calendar |
+| Models | MAD z-score (F1 0.76), IsolationForest, Holt-Winters/GBM forecasts, BGE-small embeddings, VADER |
+| Data | Open-Meteo weather + air quality, GDELT/NewsAPI, Frankfurter FX, Wikimedia pageviews, Nager.Date |
+
+📘 **Scenario book (PDF):** [`docs/TaskForge-Scenarios.pdf`](docs/TaskForge-Scenarios.pdf) — regenerate with
+`backend/.venv/bin/python docs/tools/build_scenarios_pdf.py`.
+
+## Run it
+
+```bash
+cd backend && uv venv .venv --python 3.12 && uv pip install -p .venv/bin/python -r requirements.txt
+.venv/bin/uvicorn app.main:app --port 8077 --timeout-graceful-shutdown 2
+```
+
+```bash
+cd frontend && npm install && npm run dev      # http://localhost:5173  (landing)  ·  /os  (Command Center)
+```
+
+CLI: `python -m app.cli generate --seed 42 --limit 84` · `python -m app.cli evaluate --solver oracle` ·
+`python -m app.cli repeatability` · `python -m app.intel.train` · `python -m app.ml.evaluate`
+
+Optional env: `ANTHROPIC_API_KEY` (LLM solver), `NEWSAPI_KEY`, `COMPANY_LAT/LON/CITY`, `TASKFORGE_OFFLINE=1`.
+
+## Docs
+[Research](docs/01-problem-research.md) · [Ideation](docs/02-ideation.md) · [Architecture](docs/03-architecture.md) ·
+[Taxonomy](docs/04-task-taxonomy.md) · [Roadmap](docs/05-roadmap.md) · [Decision log](docs/06-decision-log.md) ·
+[Data sources & APIs](docs/07-data-sources-and-apis.md) · [Business & market](docs/08-business-and-market.md) ·
+[Model report](docs/models/intel-models.md)
