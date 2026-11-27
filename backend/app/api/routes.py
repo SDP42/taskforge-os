@@ -1,0 +1,286 @@
+"""REST API — the OS 'syscalls'."""
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from app import jobs
+from app.config import DEPARTMENTS, RUNS_DIR
+from app.factory import difficulty, diversity, store
+from app.factory.pipeline import generate
+from app.factory.scanner import scan_department
+from app.factory.solvers import evaluate
+from app.intel import hitl, signals
+from app.intel.jarvis import SCENARIOS
+from app.intel.jarvis import get as jarvis
+
+router = APIRouter(prefix="/api")
+
+
+class GenerateReq(BaseModel):
+    seed: int = 42
+    limit: int = Field(84, ge=1, le=300)
+    departments: list[str] | None = None
+
+
+class EvalReq(BaseModel):
+    solver: str = "oracle"
+    task_ids: list[str] | None = None
+
+
+class CommandReq(BaseModel):
+    text: str
+
+
+class DecisionReq(BaseModel):
+    approve: bool
+    note: str = ""
+
+
+def _summary(t: dict) -> dict:
+    return {k: t[k] for k in ("id", "department", "line", "kind", "title", "skills", "target_symbol", "target_files")} | {
+        "difficulty": t["difficulty"]["bucket"], "difficulty_score": t["difficulty"]["score"],
+        "f2p": len(t["tests"]["fail_to_pass"]), "p2p": len(t["tests"]["pass_to_pass"]),
+        "style": t["requirements"]["style"], "hash": t["content_hash"][:12]}
+
+
+@router.get("/health")
+def health():
+    return {"ok": True, "tasks": len(store.load_all()), "jarvis_cycles": jarvis().cycles}
+
+
+@router.get("/departments")
+def departments():
+    tasks = store.load_all()
+    counts = Counter(t["department"] for t in tasks)
+    return [{"key": d.key, "name": d.name, "pid": d.pid, "package": d.package, "color": d.color, "icon": d.icon,
+             "tagline": d.tagline, "functions": len(scan_department(d.key)), "tasks": counts.get(d.key, 0)}
+            for d in DEPARTMENTS.values()]
+
+
+@router.get("/departments/{key}/functions")
+def functions(key: str):
+    if key not in DEPARTMENTS:
+        raise HTTPException(404)
+    return [f.to_dict() for f in scan_department(key)]
+
+
+@router.get("/tasks")
+def tasks(department: str | None = None, line: str | None = None, difficulty_bucket: str | None = None):
+    out = store.load_all()
+    if department:
+        out = [t for t in out if t["department"] == department]
+    if line:
+        out = [t for t in out if t["line"] == line]
+    if difficulty_bucket:
+        out = [t for t in out if t["difficulty"]["bucket"] == difficulty_bucket]
+    return [_summary(t) for t in out]
+
+
+@router.get("/tasks/{task_id}")
+def task(task_id: str):
+    t = store.load(task_id)
+    if not t:
+        raise HTTPException(404)
+    return t
+
+
+@router.post("/tasks/{task_id}/validate")
+def revalidate(task_id: str, solver: str = "oracle"):
+    t = store.load(task_id)
+    if not t:
+        raise HTTPException(404)
+    return {"oracle": evaluate(t, "oracle"), "null": evaluate(t, "null")} if solver == "both" else evaluate(t, solver)
+
+
+@router.post("/factory/generate")
+def factory_generate(req: GenerateReq):
+    def work(log):
+        out = generate(req.seed, req.limit, req.departments, log=log)
+        div = diversity.report(out["tasks"])
+        store.save_batch(out["tasks"], {**out["manifest"],
+                                        "diversity": {k: v for k, v in div.items() if k not in ("clusters", "projection")}})
+        return out["manifest"]
+    return jobs.submit("generate", work)
+
+
+@router.post("/evaluate")
+def run_eval(req: EvalReq):
+    def work(log):
+        ts = store.load_all()
+        if req.task_ids:
+            ts = [t for t in ts if t["id"] in req.task_ids]
+        log(f"⚔ arena: solver={req.solver} tasks={len(ts)}")
+        with ThreadPoolExecutor(8) as ex:
+            results = []
+            for r in ex.map(lambda t: evaluate(t, req.solver), ts):
+                results.append(r)
+                log(f"  {'✓' if r['solved'] else '✗'} {r['task_id']}  f2p {r.get('f2p', '-')}  {r.get('error', '')}")
+        solved = sum(r["solved"] for r in results)
+        run = {"solver": req.solver, "at": time.time(), "solved": solved, "total": len(results), "results": results}
+        (RUNS_DIR / f"{req.solver}-{int(time.time())}.json").write_text(json.dumps(run, indent=2))
+        log(f"✔ {solved}/{len(results)} solved")
+        return {k: v for k, v in run.items() if k != "results"} | {"by_department": _rate(results, "department"),
+                                                                     "by_line": _rate(results, "line")}
+    return jobs.submit("evaluate", work)
+
+
+def _rate(results: list[dict], key: str) -> dict:
+    agg: dict[str, list[int]] = {}
+    for r in results:
+        agg.setdefault(r.get(key, "?"), [0, 0])
+        agg[r.get(key, "?")][0] += r["solved"]; agg[r.get(key, "?")][1] += 1
+    return {k: {"solved": a, "total": b} for k, (a, b) in agg.items()}
+
+
+@router.get("/runs")
+def runs():
+    out = []
+    for p in sorted(RUNS_DIR.glob("*.json"), reverse=True)[:20]:
+        r = json.loads(p.read_text())
+        out.append({"file": p.name, "solver": r["solver"], "solved": r["solved"], "total": r["total"], "at": r["at"]})
+    return out
+
+
+@router.post("/models/difficulty/calibrate")
+def calibrate():
+    return difficulty.calibrate()
+
+
+@router.get("/jobs/{job_id}")
+def job(job_id: str, since: int = 0):
+    j = jobs.JOBS.get(job_id)
+    if not j:
+        raise HTTPException(404)
+    return {**{k: v for k, v in j.items() if k != "logs"}, "logs": j["logs"][since:], "log_count": len(j["logs"])}
+
+
+@router.get("/metrics")
+def metrics():
+    ts = store.load_all()
+    m = store.manifest()
+    return {"manifest": m, "count": len(ts), "by_department": Counter(t["department"] for t in ts),
+            "by_line": Counter(t["line"] for t in ts), "by_difficulty": Counter(t["difficulty"]["bucket"] for t in ts),
+            "by_style": Counter(t["requirements"]["style"] for t in ts),
+            "skills": Counter(s for t in ts for s in t["skills"]),
+            "validation_rate": round(m.get("validated", 0) / max(m.get("candidates", 1), 1), 3),
+            "difficulty_scores": [t["difficulty"]["score"] for t in ts]}
+
+
+@router.get("/metrics/diversity")
+def metrics_diversity():
+    return diversity.report(store.load_all())
+
+
+@router.get("/graph")
+def graph():
+    """Digital twin graph: kernel → departments → modules → functions → tasks."""
+    ts = store.load_all()
+    nodes = [{"id": "kernel", "type": "kernel", "label": "TaskForge Kernel"}]
+    links = []
+    for d in DEPARTMENTS.values():
+        nodes.append({"id": d.key, "type": "department", "label": d.name, "color": d.color})
+        links.append({"source": "kernel", "target": d.key})
+        modules = set()
+        for f in scan_department(d.key):
+            mid = f"{d.key}:{f.module}"
+            if mid not in modules:
+                modules.add(mid)
+                nodes.append({"id": mid, "type": "module", "label": f.module, "color": d.color})
+                links.append({"source": d.key, "target": mid})
+            fid = f"{d.key}:{f.name}"
+            nodes.append({"id": fid, "type": "function", "label": f.name, "color": d.color, "complexity": f.complexity})
+            links.append({"source": mid, "target": fid})
+    fn_ids = {n["id"] for n in nodes}
+    for t in ts:
+        nodes.append({"id": t["id"], "type": "task", "label": t["title"], "line": t["line"],
+                      "difficulty": t["difficulty"]["bucket"], "color": DEPARTMENTS[t["department"]].color})
+        fid = f"{t['department']}:{t['target_symbol']}"
+        links.append({"source": fid if fid in fn_ids else t["department"], "target": t["id"]})
+    return {"nodes": nodes, "links": links}
+
+
+# ---------------- intelligence / JARVIS ----------------
+@router.get("/jarvis/state")
+def jarvis_state():
+    return jarvis().state()
+
+
+@router.post("/jarvis/cycle")
+def jarvis_cycle():
+    return jarvis().cycle()
+
+
+@router.post("/jarvis/command")
+def jarvis_command(req: CommandReq):
+    return jarvis().command(req.text)
+
+
+@router.post("/jarvis/scenario/{name}")
+def jarvis_scenario(name: str):
+    if name not in SCENARIOS:
+        raise HTTPException(404, f"unknown scenario; choose from {sorted(SCENARIOS)}")
+    return jarvis().inject(name)
+
+
+@router.get("/intel/series/{metric}")
+def intel_series(metric: str, hours: int = 168):
+    j = jarvis()
+    if metric not in j.metrics:
+        raise HTTPException(404)
+    return j.series(metric, hours)
+
+
+@router.get("/intel/kpis")
+def intel_kpis():
+    j = jarvis()
+    return [{"metric": m, "department": j.meta[m][0], "unit": j.meta[m][1], "higher_is_bad": j.meta[m][2],
+             "latest": vals[-1], "spark": list(vals)[-48:]} for m, vals in j.metrics.items()]
+
+
+@router.get("/intel/signals")
+def intel_signals():
+    return signals.snapshot()
+
+
+@router.get("/hitl/pending")
+def hitl_pending():
+    return hitl.pending()
+
+
+@router.get("/hitl/history")
+def hitl_history():
+    return hitl.history()
+
+
+@router.post("/hitl/{item_id}")
+def hitl_decide(item_id: str, req: DecisionReq):
+    item = hitl.decide(item_id, req.approve, note=req.note)
+    if not item:
+        raise HTTPException(404)
+    jarvis().log("decision", f"{'✅ approved' if req.approve else '⛔ rejected'}: {item['title']}", id=item_id)
+    return item
+
+
+@router.get("/stream")
+async def stream():
+    """Server-sent events: JARVIS activity + KPI pulse every 2s."""
+    async def gen():
+        last = None
+        while True:
+            j = jarvis()
+            act = list(j.activity)[:10]
+            head = act[0]["at"] if act else None
+            payload = {"cycles": j.cycles, "activity": act if head != last else [],
+                       "pulse": {m: v[-1] for m, v in j.metrics.items()}, "pending": len(hitl.pending())}
+            last = head
+            yield f"data: {json.dumps(payload)}\n\n"
+            await asyncio.sleep(2)
+    return StreamingResponse(gen(), media_type="text/event-stream")
