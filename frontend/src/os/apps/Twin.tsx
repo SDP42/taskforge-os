@@ -17,9 +17,9 @@ export default function Twin() {
   }, []);
   return (
     <div ref={wrap} style={{ position: "relative", height: "100%", margin: -14 }}>
-      {data && <ForceGraph3D graphData={data} width={dims.w} height={dims.h} backgroundColor="#02030a"
+      {data && <ForceGraph3D graphData={data} width={dims.w} height={dims.h} backgroundColor="#f4f6fb"
         nodeVal={(n: any) => SIZE[n.type]} nodeColor={(n: any) => n.type === "kernel" ? "#a78bfa" : n.color}
-        nodeOpacity={0.95} linkOpacity={0.25} linkColor={() => "#64748b"} linkDirectionalParticles={(l: any) => (l.target?.type === "task" ? 2 : 0)}
+        nodeOpacity={0.95} linkOpacity={0.25} linkColor={() => "#94a3b8"} linkDirectionalParticles={(l: any) => (l.target?.type === "task" ? 2 : 0)}
         linkDirectionalParticleSpeed={0.006} linkDirectionalParticleWidth={1.4} onNodeHover={setHover} nodeLabel={(n: any) => `${n.type}: ${n.label}`} />}
       <div className="mono small" style={{ position: "absolute", left: 12, top: 10, pointerEvents: "none" }}>
         <div style={{ color: "#a78bfa" }}>DIGITAL TWIN · kernel → departments → modules → functions → tasks</div>

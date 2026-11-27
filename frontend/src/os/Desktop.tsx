@@ -1,95 +1,98 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import KernelScene from "../three/KernelScene";
+import { get } from "../lib/api";
+import Icon from "../lib/Icon";
 import Arena from "./apps/Arena";
 import Explorer from "./apps/Explorer";
 import Factory from "./apps/Factory";
 import Jarvis from "./apps/Jarvis";
+import MissionViewer from "./apps/MissionViewer";
 import Monitor from "./apps/Monitor";
 import Signals from "./apps/Signals";
 import Twin from "./apps/Twin";
+import CommandCenter from "./CommandCenter";
 import Window, { WinState } from "./Window";
 
-type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (open: (id: string) => void) => ReactNode };
+type Ctx = { open: (id: string) => void; openMission: (id: string) => void; missionId: string | null };
+type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (c: Ctx) => ReactNode };
 const APPS: AppDef[] = [
-  { id: "jarvis", title: "J.A.R.V.I.S.", icon: "◉", w: 980, h: 620, render: (open) => <Jarvis open={open} /> },
-  { id: "explorer", title: "Task Explorer", icon: "🗂", w: 1000, h: 600, render: () => <Explorer /> },
-  { id: "factory", title: "Factory", icon: "⚙", w: 760, h: 520, render: () => <Factory /> },
-  { id: "arena", title: "Arena", icon: "⚔", w: 860, h: 540, render: () => <Arena /> },
-  { id: "twin", title: "Digital Twin", icon: "🕸", w: 900, h: 600, render: () => <Twin /> },
-  { id: "monitor", title: "Kernel Monitor", icon: "📈", w: 900, h: 620, render: () => <Monitor /> },
-  { id: "signals", title: "Signals", icon: "📡", w: 880, h: 600, render: () => <Signals /> },
+  { id: "missions", title: "Mission Viewer", icon: "missions", w: 1040, h: 640, render: (c) => <MissionViewer missionId={c.missionId} /> },
+  { id: "jarvis", title: "Ask JARVIS", icon: "jarvis", w: 720, h: 520, render: (c) => <Jarvis open={c.open} openMission={c.openMission} /> },
+  { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer /> },
+  { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory /> },
+  { id: "arena", title: "Arena", icon: "arena", w: 860, h: 540, render: () => <Arena /> },
+  { id: "twin", title: "Digital Twin", icon: "twin", w: 900, h: 600, render: () => <Twin /> },
+  { id: "monitor", title: "Kernel Monitor", icon: "monitor", w: 900, h: 620, render: () => <Monitor /> },
+  { id: "signals", title: "Signals & Data", icon: "signals", w: 900, h: 600, render: () => <Signals /> },
 ];
 
 export default function Desktop() {
   const [wins, setWins] = useState<WinState[]>([]);
+  const [missionId, setMissionId] = useState<string | null>(null);
   const z = useRef(10);
   const [clock, setClock] = useState(new Date());
-  const [pulse, setPulse] = useState<{ cycles: number; pending: number }>({ cycles: 0, pending: 0 });
-  const [toast, setToast] = useState<string | null>(null);
-  const progress = useRef(0.02); const kpulse = useRef(0);
+  const [pending, setPending] = useState(0);
+  const [cycles, setCycles] = useState(0);
+  const [events, setEvents] = useState<string[]>([]);
+  const [toast, setToast] = useState<any>(null);
   const navigate = useNavigate();
 
   const open = (id: string) => setWins((ws) => {
     const app = APPS.find((a) => a.id === id)!;
-    const existing = ws.find((w) => w.id === id);
     z.current += 1;
-    if (existing) return ws.map((w) => (w.id === id ? { ...w, min: false, z: z.current } : w));
+    if (ws.find((w) => w.id === id)) return ws.map((w) => (w.id === id ? { ...w, min: false, z: z.current } : w));
     const n = ws.length;
-    const w = Math.min(app.w, innerWidth - 16), h = Math.min(app.h, innerHeight - 140);
-    return [...ws, { id, x: Math.max(8, Math.min(60 + n * 34, innerWidth - w - 8)), y: 48 + n * 26, w, h, z: z.current }];
+    const w = Math.min(app.w, innerWidth - 16), h = Math.min(app.h, innerHeight - 150);
+    return [...ws, { id, x: Math.max(8, Math.min(80 + n * 30, innerWidth - w - 8)), y: 60 + n * 24, w, h, z: z.current }];
   });
+  const openMission = (id: string) => { setMissionId(id); open("missions"); };
   const update = (id: string, patch: Partial<WinState>) => setWins((ws) => ws.map((w) => (w.id === id ? { ...w, ...patch } : w)));
 
   useEffect(() => {
-    open("jarvis");
     const t = setInterval(() => setClock(new Date()), 1000);
+    const st = () => get("/jarvis/state").then((s) => { setPending(s.pending.length); setCycles(s.cycles); setEvents(s.live_events ?? []); }).catch(() => {});
+    st(); const t2 = setInterval(st, 4000);
     const es = new EventSource("/api/stream");
     es.onmessage = (e) => {
       const d = JSON.parse(e.data);
-      setPulse((p) => {
-        if (d.pending > p.pending) { kpulse.current = 3; }
-        return { cycles: d.cycles, pending: d.pending };
-      });
-      const hot = d.activity?.find((a: any) => a.kind === "approval" || a.kind === "world");
-      if (hot) { setToast(hot.text); setTimeout(() => setToast(null), 5000); }
+      const hot = (d.feed ?? []).find((m: any) => m.kind === "approval" && Date.now() / 1000 - m.at < 4);
+      if (hot) { setToast(hot); setTimeout(() => setToast(null), 6000); }
     };
     const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); open("jarvis"); } };
     addEventListener("keydown", key);
-    return () => { clearInterval(t); es.close(); removeEventListener("keydown", key); };
+    return () => { clearInterval(t); clearInterval(t2); es.close(); removeEventListener("keydown", key); };
   }, []);
 
   return (
     <div className="desktop">
-      <div className="desktop-scene"><KernelScene progress={progress} pulse={kpulse} labels={false} /></div>
-      <div className="menubar">
-        <b className="mono" style={{ cursor: "pointer" }} onClick={() => navigate("/")}>⬢ TASKFORGE//OS</b>
-        {APPS.slice(0, 4).map((a) => <span key={a.id} style={{ cursor: "pointer" }} onClick={() => open(a.id)}>{a.title}</span>)}
+      <div className="topbar">
+        <b style={{ cursor: "pointer", display: "flex", gap: 8, alignItems: "center" }} onClick={() => navigate("/")}><span className="hex" /> TaskForge OS</b>
+        <span className="chip"><span className="dot" style={{ color: "#16a34a" }} /> kernel · cycle {cycles}</span>
+        {events.map((e) => <span key={e} className="chip live"><span className="dot" /> {e} live</span>)}
         <span className="spacer" />
-        <span className="pill mono">kernel ● cycle {pulse.cycles}</span>
-        <span className={`pill mono ${pulse.pending ? "alert" : ""}`} style={{ cursor: "pointer" }} onClick={() => open("jarvis")}>🛂 {pulse.pending} approvals</span>
-        <span className="mono">{clock.toLocaleTimeString()}</span>
+        <span className="chip" style={{ cursor: "pointer" }} onClick={() => open("jarvis")}><Icon name="jarvis" size={14} /> Ask JARVIS <span className="dim mono">⌘K</span></span>
+        <span className={`chip ${pending ? "alert" : ""}`} onClick={() => open("jarvis")}>🛂 {pending} approvals</span>
+        <span className="mono small">{clock.toLocaleTimeString()}</span>
       </div>
-      <div className="desk-icons">
-        {APPS.slice(1).map((a) => <div key={a.id} className="desk-icon" onDoubleClick={() => open(a.id)} onClick={() => open(a.id)}><div>{a.icon}</div>{a.title}</div>)}
-      </div>
+      <CommandCenter openMission={openMission} />
       {wins.map((w) => {
         const app = APPS.find((a) => a.id === w.id)!;
         return (
-          <Window key={w.id} st={w} title={app.title} icon={app.icon}
+          <Window key={w.id} st={w} title={app.title} icon={<Icon name={app.icon} size={15} />}
             onFocus={() => { z.current += 1; update(w.id, { z: z.current }); }}
             onClose={() => setWins((ws) => ws.filter((x) => x.id !== w.id))}
             onMove={(x, y) => update(w.id, { x, y })}
             onToggle={(k) => update(w.id, { [k]: !w[k] } as any)}>
-            {app.render(open)}
+            {app.render({ open, openMission, missionId })}
           </Window>
         );
       })}
-      {toast && <div className="toast">◉ JARVIS · {toast}</div>}
+      {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
       <div className="dock">
+        <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="tip">Command Center</span></button>
         {APPS.map((a) => (
           <button key={a.id} className={`dock-item ${wins.some((w) => w.id === a.id) ? "open" : ""}`} onClick={() => open(a.id)}>
-            {a.icon}<span className="tip">{a.title}</span>
+            <Icon name={a.icon} /><span className="tip">{a.title}</span>
           </button>
         ))}
       </div>

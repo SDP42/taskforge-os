@@ -3,7 +3,7 @@ import { ReactNode, useRef } from "react";
 export type WinState = { id: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; max?: boolean };
 
 export default function Window({ st, title, icon, children, onFocus, onClose, onMove, onToggle }: {
-  st: WinState; title: string; icon: string; children: ReactNode;
+  st: WinState; title: string; icon: ReactNode; children: ReactNode;
   onFocus: () => void; onClose: () => void; onMove: (x: number, y: number) => void; onToggle: (k: "min" | "max") => void;
 }) {
   const drag = useRef<{ dx: number; dy: number } | null>(null);
@@ -20,7 +20,7 @@ export default function Window({ st, title, icon, children, onFocus, onClose, on
         <div className="lights">
           <span className="l r" onClick={onClose} /><span className="l y" onClick={() => onToggle("min")} /><span className="l g" onClick={() => onToggle("max")} />
         </div>
-        <div className="win-title"><span>{icon}</span> {title}</div>
+        <div className="win-title">{icon} {title}</div>
         <div className="mono small dim">pid:{st.id}</div>
       </div>
       <div className="win-body">{children}</div>

@@ -4,7 +4,7 @@ import { Panel } from "../ui";
 
 type Msg = { who: "u" | "j"; text: string };
 
-export default function Jarvis({ open }: { open: (app: string) => void }) {
+export default function Jarvis({ open, openMission }: { open: (app: string) => void; openMission: (id: string) => void }) {
   const [st, setSt] = useState<any>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState("");
@@ -25,17 +25,21 @@ export default function Jarvis({ open }: { open: (app: string) => void }) {
     setMsgs((m) => [...m, { who: "j", text: r.text }]);
     if (r.open_app) open(r.open_app);
   };
-  const decide = async (id: string, approve: boolean) => { await post(`/hitl/${id}`, { approve }); load(); };
+  const decide = async (id: string, approve: boolean) => {
+    const item = (st?.pending ?? []).find((p: any) => p.id === id);
+    await post(`/hitl/${id}`, { approve }); load();
+    if (approve && item?.mission) openMission(item.mission);
+  };
   const scenario = async (name: string) => { await post(`/jarvis/scenario/${name}`); await post("/jarvis/cycle"); load(); };
 
   return (
-    <div className="grid2" style={{ height: "100%" }}>
+    <div className="grid2" style={{ height: "100%", gridTemplateColumns: "1fr 1fr" }}>
       <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
         <div className={`orb ${thinking ? "think" : ""}`} />
         <div className="mono small dim" style={{ textAlign: "center", marginBottom: 8 }}>
           cycle {st?.cycles ?? "…"} · detector z&gt;{st?.params?.threshold} · weather {st?.external?.weather_source ?? "…"} · news {st?.external?.news_source ?? "…"}
         </div>
-        <div className="term" style={{ flex: 1, color: "#e9d5ff" }}>
+        <div className="term" style={{ flex: 1, color: "#e9d5ff", minHeight: 120 }}>
           {msgs.map((m, i) => <div key={i} style={{ marginBottom: 8, color: m.who === "u" ? "#67e8f9" : "#e9d5ff" }}>{m.who === "u" ? "› " : "◉ "}{m.text}</div>)}
           {thinking && <div>◉ …</div>}
           <div ref={end} />

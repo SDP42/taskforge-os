@@ -27,7 +27,7 @@ export default function Monitor() {
       <div className="grid2">
         <Panel title="skill coverage"><Bars data={m.skills} color="#a78bfa" /></Panel>
         <Panel title="semantic map (TF-IDF → SVD) · each dot = task">
-          <svg viewBox="-3.2 -3.2 6.4 6.4" style={{ width: "100%", height: 260, background: "#02030a", borderRadius: 10 }}>
+          <svg viewBox="-3.2 -3.2 6.4 6.4" style={{ width: "100%", height: 260, background: "#f7f8fc", borderRadius: 10 }}>
             {pts.map(([id, c]) => <circle key={id} cx={Math.max(-3, Math.min(3, c[0]))} cy={Math.max(-3, Math.min(3, c[1]))} r={0.07}
               fill={deptColor(id.startsWith("oper") ? "operations" : id.startsWith("mark") ? "marketing" : id.startsWith("fina") ? "finance" : id.startsWith("supp") ? "support" : id.startsWith("sale") ? "sales" : id.startsWith("proc") ? "procurement" : id.startsWith("secu") ? "security" : id.startsWith("succ") ? "success" : id.startsWith("prod") ? "product" : id.startsWith("faci") ? "facilities" : id.startsWith("engi") ? "engineering" : id.startsWith("lega") ? "legal" : id.startsWith("data") ? "data" : "hr")} opacity={0.85}><title>{id}</title></circle>)}
           </svg>

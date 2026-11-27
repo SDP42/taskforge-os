@@ -51,14 +51,14 @@ export default function Landing() {
   const progress = useRef(0);
   const pulse = useRef(0);
   const [booting, setBooting] = useState(false);
-  const [stats, setStats] = useState({ tasks: 84, rate: 89, depts: 14, kpis: 21 });
+  const [stats, setStats] = useState({ tasks: 84, rate: 94, depts: 14, kpis: 29 });
   const [hash, setHash] = useState("2c07589fbbba1a1e");
   const [deptCounts, setDeptCounts] = useState<Record<string, number>>({});
   const navigate = useNavigate();
 
   useEffect(() => {
     get("/metrics").then((m) => {
-      setStats({ tasks: m.count, rate: Math.round(m.validation_rate * 100), depts: Object.keys(m.by_department).length, kpis: 21 });
+      if (m.count) setStats({ tasks: m.count, rate: Math.round(m.validation_rate * 100), depts: Object.keys(m.by_department).length, kpis: 29 });
       if (m.manifest?.batch_hash) setHash(m.manifest.batch_hash.slice(0, 16));
       setDeptCounts(m.by_department);
     }).catch(() => {});
@@ -119,7 +119,7 @@ export default function Landing() {
   return (
     <div className="landing">
       <Cursor />
-      <div className="scene-fixed"><KernelScene progress={progress} pulse={pulse} labels={false} /></div>
+      <div className="scene-fixed"><KernelScene progress={progress} pulse={pulse} labels={false} light /></div>
       <div className="scrim" />
       <div className="grain" />
       <header className="nav">
