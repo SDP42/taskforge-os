@@ -249,7 +249,12 @@ def intel_kpis():
 
 @router.get("/intel/signals")
 def intel_signals():
-    return signals.snapshot()
+    return signals.full_snapshot()
+
+
+@router.get("/intel/holidays/{year}")
+def intel_holidays(year: int):
+    return signals.global_holidays(year)
 
 
 @router.get("/hitl/pending")

@@ -72,6 +72,7 @@ def s_detect_event(j, m):
 
 def s_mkt_research(j, m):
     news = signals.news()
+    trend = signals.demand_trend()
     ctr, ctr_d = _now_kpi(j, "ad_ctr_pct")
     social, social_d = _now_kpi(j, "social_mentions")
     top = [a["title"] for a in news["articles"][:3]]
@@ -79,11 +80,12 @@ def s_mkt_research(j, m):
     return dict(frm="marketing", to="jarvis", kind="research", title="Market research: demand, sentiment, channels",
                 thought=(f"Scanned {len(news['articles'])} headlines ({news['source']}); net sentiment {news['sentiment']:+.2f}. "
                          f"Social mentions are {social_d:+.0f}% vs the same hour last week and CTR is {ctr:.2f}% ({ctr_d:+.0f}%). "
+                         f"Public interest (Wikipedia pageviews, {trend['source']}) is {trend['growth_%']:+.0f}% over 3 weeks. "
                          + ("A positive mood plus rising mentions means a promo will be amplified organically; "
                             if news["sentiment"] >= 0 else
                             "Mood is negative, so messaging should lead with value and reliability rather than hype; ")
                          + "competitor coverage suggests 20–30% is the expected headline discount."),
-                inputs={"news_sentiment": news["sentiment"], "social_mentions_Δ%": round(social_d, 1), "ctr_%": round(ctr, 2),
+                inputs={"news_sentiment": news["sentiment"], "pageview_growth_%": trend["growth_%"], "social_mentions_Δ%": round(social_d, 1), "ctr_%": round(ctr, 2),
                         "headlines": top}, options=[], decision="Recommend a percentage promo on top channels",
                 confidence=0.81, artifact=None)
 
@@ -210,7 +212,13 @@ def s_eng_ship(j, m):
                          "The task is now also in the evaluation pool so AI coding agents can be benchmarked on exactly this change."),
                 inputs={"code": sc["code"], "percent": sc["value"], "min_order": sc["min_order"], "expiry": sc["expiry"]},
                 options=[], decision="deploy behind feature flag", confidence=0.95 if task else 0.2,
-                artifact={"task_id": task["id"] if task else None, "fail_to_pass": f2p})
+                artifact={"task_id": task["id"] if task else None, "fail_to_pass": f2p,
+                          "file": task["target_files"][0] if task else None,
+                          "patch": task["solution_patch"] if task else "", "tests": next(iter(cand.starter_files.values())),
+                          "spec": task["requirements"]["markdown"] if task else "",
+                          "trace": ["read requirements + acceptance criteria", f"retrieve context: {', '.join(r['name'] for r in (task or {}).get('requirements', {}).get('related', []))}",
+                                    f"create {task['target_files'][0] if task else '?'}", "write hidden tests from scheme parameters",
+                                    f"run gate: starter → {f2p} failing", "apply patch → all tests green", "register task in evaluation pool"]})
 
 
 def s_simple(frm, to, kind, title, thought_fn, decision, metric=None, effects=None):
@@ -332,9 +340,22 @@ PLAYBOOKS: dict[str, list] = {
         s_simple("legal", "procurement", "collab", "Renewing contracts expiring this quarter", lambda j, m, i: "Notice windows close before quarter end.", "renew"),
         s_simple("hr", "finance", "action", "Overtime cap for finance team", lambda j, m, i: "Close crunch raises overtime; capped at 10h/week.", "cap", "overtime_hours", {"overtime_hours": 0.8}),
         s_measure(["overdue_invoices", "cash_in_per_hour", "overtime_hours"])],
+    "air_quality": [
+        s_simple("facilities", "jarvis", "signal", lambda m: f"Live AQI {m.ctx.get('aqi', '?')} in {m.ctx.get('city', 'HQ')} (unhealthy)",
+                 lambda j, m, i: f"Open-Meteo reports US-AQI {m.ctx.get('aqi')} and PM2.5 {m.ctx.get('pm25')} µg/m³. Above 150, "
+                                 "sensitive groups face health effects; productivity studies show measurable drops on high-AQI days.",
+                 "open mission"),
+        s_simple("hr", "facilities", "collab", "Draft WFH advisory for sensitive groups",
+                 lambda j, m, i: "Policy allows hybrid work during health advisories; on-site roles (warehouse) get N95 masks and extra breaks.",
+                 "advisory", "overtime_hours"),
+        s_approval(lambda m: "Issue company-wide air-quality advisory + WFH option", "medium", {"energy_kwh": 0.9, "attrition_signals": 0.9}),
+        s_simple("facilities", "operations", "action", "HVAC switched to recirculation, filters checked",
+                 lambda j, m, i: f"Energy draw {i.get('energy_kwh', '?')} kWh; recirculation lowers intake of outdoor particulates.",
+                 "recirculate", "energy_kwh", {"energy_kwh": 0.92}),
+        s_measure(["energy_kwh", "overtime_hours", "attrition_signals"])],
 }
 
-TEMPLATE_TITLES = {"festive_sale": "{event} campaign", "monsoon_response": "Monsoon disruption response",
+TEMPLATE_TITLES = {"air_quality": "Air-quality health advisory", "festive_sale": "{event} campaign", "monsoon_response": "Monsoon disruption response",
                    "outage_response": "Cloud outage response", "security_incident": "Credential-stuffing containment",
                    "pr_crisis": "Reputation crisis response", "quarter_close": "Statutory close"}
 SCENARIO_TO_MISSION = {"monsoon_storm": "monsoon_response", "cloud_outage": "outage_response", "credential_stuffing": "security_incident",
@@ -376,6 +397,11 @@ class Orchestra:
                 self.started_events.add(k)
                 self.start("festive_sale", f"calendar:{ev['name']}", {"event": ev})
                 break
+        if self.ticks % 25 == 5 and not any(x.template == "air_quality" for x in self.missions):
+            aq = signals.air_quality()
+            aqi = aq.get("current", {}).get("us_aqi") or 0
+            if aqi > 150:
+                self.start("air_quality", f"signal:aqi={aqi}", {"aqi": aqi, "pm25": aq["current"].get("pm2_5"), "city": aq.get("city")})
         if not self.running() and self.ticks % 20 == 0:
             names = sorted(SCENARIO_TO_MISSION)
             j.inject(names[(self.ticks // 20) % len(names)])
