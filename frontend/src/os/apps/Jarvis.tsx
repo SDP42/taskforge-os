@@ -14,6 +14,18 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
   useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
+  const [listening, setListening] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  const recRef = useRef<any>(null);
+  const listen = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { setMsgs((m) => [...m, { who: "j", text: "Voice input needs Chrome or Edge (Web Speech API)." }]); return; }
+    if (listening) { recRef.current?.stop(); return; }
+    const rec = new SR(); rec.lang = "en-IN"; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = (e: any) => { const t = Array.from(e.results).map((r: any) => r[0].transcript).join(""); setQ(t); if (e.results[e.results.length - 1].isFinal) ask(t); };
+    rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
+    recRef.current = rec; setListening(true); rec.start();
+  };
   const speak = (text: string) => {
     try { const u = new SpeechSynthesisUtterance(text.replace(/[•⚡🛂⚠✓✗]/g, "")); u.rate = 1.05; u.pitch = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* optional */ }
   };
@@ -23,6 +35,7 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
     const r = await post("/jarvis/command", { text });
     setThinking(false);
     setMsgs((m) => [...m, { who: "j", text: r.text }]);
+    if (autoSpeak) speak(r.text);
     if (r.open_app) open(r.open_app);
   };
   const decide = async (id: string, approve: boolean) => {
@@ -46,8 +59,9 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
         </div>
         <form onSubmit={(e) => { e.preventDefault(); ask(q); }} style={{ display: "flex", gap: 6, marginTop: 8 }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask JARVIS — status, anomalies, forecast sales, what should we do…" style={{ flex: 1 }} />
+          <button type="button" className={`mic ${listening ? "on" : ""}`} onClick={listen} title="Speak to JARVIS">{listening ? <span className="wave"><i /><i /><i /><i /></span> : "🎙"}</button>
           <button className="btn pri">Send</button>
-          <button type="button" className="btn" onClick={() => speak(msgs[msgs.length - 1]?.text ?? "")}>🔊</button>
+          <button type="button" className="btn" onClick={() => setAutoSpeak(!autoSpeak)} title="JARVIS speaks replies">{autoSpeak ? "🔊" : "🔇"}</button>
         </form>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
           {["status", "any anomalies?", "what should we do?", "forecast support", "news", "weather"].map((s) => <button key={s} className="btn" onClick={() => ask(s)}>{s}</button>)}
