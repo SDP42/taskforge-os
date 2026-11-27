@@ -1,0 +1,1541 @@
+{
+  "generated_at": "2026-11-27 13:16",
+  "elapsed_s": 115.5,
+  "mutants": 732,
+  "killed": 657,
+  "score": 0.898,
+  "by_department": {
+    "sales": 0.828,
+    "marketing": 0.925,
+    "hr": 0.859,
+    "finance": 0.917,
+    "operations": 0.889,
+    "support": 0.962,
+    "legal": 0.853,
+    "engineering": 0.979,
+    "data": 0.904,
+    "procurement": 0.947,
+    "security": 0.955,
+    "success": 0.867,
+    "product": 0.833,
+    "facilities": 0.839
+  },
+  "functions": {
+    "sales:Cart.add": {
+      "department": "sales",
+      "function": "Cart.add",
+      "module": "storefront/cart.py",
+      "total": 5,
+      "killed": 5,
+      "guards": [
+        "tests/test_cart.py::test_add_merges_quantities",
+        "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+        "tests/test_cart.py::test_item_count",
+        "tests/test_cart.py::test_most_expensive_item",
+        "tests/test_cart.py::test_remove_and_unknown",
+        "tests/test_cart.py::test_subtotal"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "sales:Cart.remove": {
+      "department": "sales",
+      "function": "Cart.remove",
+      "module": "storefront/cart.py",
+      "total": 2,
+      "killed": 2,
+      "guards": [
+        "tests/test_cart.py::test_remove_and_unknown"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "sales:subtotal": {
+      "department": "sales",
+      "function": "subtotal",
+      "module": "storefront/cart.py",
+      "total": 4,
+      "killed": 3,
+      "guards": [
+        "tests/test_cart.py::test_subtotal"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 42,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.75
+    },
+    "sales:item_count": {
+      "department": "sales",
+      "function": "item_count",
+      "module": "storefront/cart.py",
+      "total": 1,
+      "killed": 1,
+      "guards": [
+        "tests/test_cart.py::test_item_count"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "sales:most_expensive_item": {
+      "department": "sales",
+      "function": "most_expensive_item",
+      "module": "storefront/cart.py",
+      "total": 8,
+      "killed": 5,
+      "guards": [
+        "tests/test_cart.py::test_most_expensive_item"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 55,
+          "original": "1",
+          "mutated": "2"
+        },
+        {
+          "operator": "arith_swap",
+          "line": 56,
+          "original": "*",
+          "mutated": "/"
+        },
+        {
+          "operator": "cmp_flip",
+          "line": 56,
+          "original": ">",
+          "mutated": ">="
+        }
+      ],
+      "score": 0.625
+    },
+    "sales:sales_tax": {
+      "department": "sales",
+      "function": "sales_tax",
+      "module": "storefront/pricing.py",
+      "total": 8,
+      "killed": 5,
+      "guards": [
+        "tests/test_pricing.py::test_order_total",
+        "tests/test_pricing.py::test_sales_tax"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 10,
+          "original": "<",
+          "mutated": "<="
+        },
+        {
+          "operator": "const_shift",
+          "line": 10,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 12,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.625
+    },
+    "sales:shipping_cost": {
+      "department": "sales",
+      "function": "shipping_cost",
+      "module": "storefront/pricing.py",
+      "total": 5,
+      "killed": 5,
+      "guards": [
+        "tests/test_pricing.py::test_express_shipping",
+        "tests/test_pricing.py::test_order_total",
+        "tests/test_pricing.py::test_shipping_threshold_boundaries"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "sales:loyalty_points": {
+      "department": "sales",
+      "function": "loyalty_points",
+      "module": "storefront/pricing.py",
+      "total": 6,
+      "killed": 6,
+      "guards": [
+        "tests/test_pricing.py::test_loyalty_points"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "sales:bulk_unit_price": {
+      "department": "sales",
+      "function": "bulk_unit_price",
+      "module": "storefront/pricing.py",
+      "total": 15,
+      "killed": 13,
+      "guards": [
+        "tests/test_pricing.py::test_bulk_unit_price_tiers"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 34,
+          "original": "2",
+          "mutated": "3"
+        },
+        {
+          "operator": "const_shift",
+          "line": 36,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.867
+    },
+    "sales:order_total": {
+      "department": "sales",
+      "function": "order_total",
+      "module": "storefront/pricing.py",
+      "total": 4,
+      "killed": 3,
+      "guards": [
+        "tests/test_pricing.py::test_order_total"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 42,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.75
+    },
+    "marketing:segment": {
+      "department": "marketing",
+      "function": "segment",
+      "module": "campaigns/audience.py",
+      "total": 17,
+      "killed": 17,
+      "guards": [
+        "tests/test_audience.py::test_segment"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "marketing:build_utm_url": {
+      "department": "marketing",
+      "function": "build_utm_url",
+      "module": "campaigns/audience.py",
+      "total": 3,
+      "killed": 3,
+      "guards": [
+        "tests/test_audience.py::test_build_utm_url"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "marketing:top_channels": {
+      "department": "marketing",
+      "function": "top_channels",
+      "module": "campaigns/audience.py",
+      "total": 3,
+      "killed": 2,
+      "guards": [
+        "tests/test_audience.py::test_top_channels"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 34,
+          "original": "0",
+          "mutated": "1"
+        }
+      ],
+      "score": 0.667
+    },
+    "marketing:ctr": {
+      "department": "marketing",
+      "function": "ctr",
+      "module": "campaigns/metrics.py",
+      "total": 10,
+      "killed": 9,
+      "guards": [
+        "tests/test_metrics.py::test_ctr"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 11,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.9
+    },
+    "marketing:conversion_rate": {
+      "department": "marketing",
+      "function": "conversion_rate",
+      "module": "campaigns/metrics.py",
+      "total": 10,
+      "killed": 9,
+      "guards": [
+        "tests/test_metrics.py::test_conversion_rate"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 18,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.9
+    },
+    "marketing:roas": {
+      "department": "marketing",
+      "function": "roas",
+      "module": "campaigns/metrics.py",
+      "total": 6,
+      "killed": 4,
+      "guards": [
+        "tests/test_metrics.py::test_roas"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 23,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 25,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.667
+    },
+    "marketing:cost_per_acquisition": {
+      "department": "marketing",
+      "function": "cost_per_acquisition",
+      "module": "campaigns/metrics.py",
+      "total": 6,
+      "killed": 5,
+      "guards": [
+        "tests/test_metrics.py::test_cpa"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 32,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.833
+    },
+    "marketing:budget_pacing": {
+      "department": "marketing",
+      "function": "budget_pacing",
+      "module": "campaigns/metrics.py",
+      "total": 13,
+      "killed": 12,
+      "guards": [
+        "tests/test_metrics.py::test_budget_pacing"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 42,
+          "original": ">",
+          "mutated": ">="
+        }
+      ],
+      "score": 0.923
+    },
+    "marketing:ab_test_z_score": {
+      "department": "marketing",
+      "function": "ab_test_z_score",
+      "module": "campaigns/metrics.py",
+      "total": 23,
+      "killed": 23,
+      "guards": [
+        "tests/test_metrics.py::test_ab_z_score"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "marketing:is_significant": {
+      "department": "marketing",
+      "function": "is_significant",
+      "module": "campaigns/metrics.py",
+      "total": 2,
+      "killed": 2,
+      "guards": [
+        "tests/test_metrics.py::test_is_significant"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "hr:tenure_years": {
+      "department": "hr",
+      "function": "tenure_years",
+      "module": "people/leave.py",
+      "total": 5,
+      "killed": 5,
+      "guards": [
+        "tests/test_leave.py::test_annual_leave_days",
+        "tests/test_leave.py::test_tenure_years"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "hr:annual_leave_days": {
+      "department": "hr",
+      "function": "annual_leave_days",
+      "module": "people/leave.py",
+      "total": 4,
+      "killed": 4,
+      "guards": [
+        "tests/test_leave.py::test_annual_leave_days"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "hr:leave_balance": {
+      "department": "hr",
+      "function": "leave_balance",
+      "module": "people/leave.py",
+      "total": 5,
+      "killed": 5,
+      "guards": [
+        "tests/test_leave.py::test_leave_balance"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "hr:attendance_rate": {
+      "department": "hr",
+      "function": "attendance_rate",
+      "module": "people/leave.py",
+      "total": 10,
+      "killed": 9,
+      "guards": [
+        "tests/test_leave.py::test_attendance_rate"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 32,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.9
+    },
+    "hr:in_probation": {
+      "department": "hr",
+      "function": "in_probation",
+      "module": "people/leave.py",
+      "total": 10,
+      "killed": 7,
+      "guards": [
+        "tests/test_leave.py::test_in_probation"
+      ],
+      "survivors": [
+        {
+          "operator": "arith_swap",
+          "line": 37,
+          "original": "*",
+          "mutated": "/"
+        },
+        {
+          "operator": "const_shift",
+          "line": 37,
+          "original": "12",
+          "mutated": "13"
+        },
+        {
+          "operator": "const_shift",
+          "line": 39,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.7
+    },
+    "hr:pipeline_conversion": {
+      "department": "hr",
+      "function": "pipeline_conversion",
+      "module": "people/leave.py",
+      "total": 7,
+      "killed": 6,
+      "guards": [
+        "tests/test_leave.py::test_pipeline_conversion"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 47,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.857
+    },
+    "hr:weekly_pay": {
+      "department": "hr",
+      "function": "weekly_pay",
+      "module": "people/payroll.py",
+      "total": 11,
+      "killed": 8,
+      "guards": [
+        "tests/test_payroll.py::test_weekly_pay"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 10,
+          "original": "<",
+          "mutated": "<="
+        },
+        {
+          "operator": "const_shift",
+          "line": 10,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 14,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.727
+    },
+    "hr:income_tax": {
+      "department": "hr",
+      "function": "income_tax",
+      "module": "people/payroll.py",
+      "total": 19,
+      "killed": 15,
+      "guards": [
+        "tests/test_payroll.py::test_income_tax_brackets",
+        "tests/test_payroll.py::test_net_monthly_salary"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 21,
+          "original": "0.0",
+          "mutated": "1.0"
+        },
+        {
+          "operator": "cmp_flip",
+          "line": 23,
+          "original": ">",
+          "mutated": ">="
+        },
+        {
+          "operator": "cmp_flip",
+          "line": 26,
+          "original": ">",
+          "mutated": ">="
+        },
+        {
+          "operator": "const_shift",
+          "line": 28,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.789
+    },
+    "hr:net_monthly_salary": {
+      "department": "hr",
+      "function": "net_monthly_salary",
+      "module": "people/payroll.py",
+      "total": 5,
+      "killed": 5,
+      "guards": [
+        "tests/test_payroll.py::test_net_monthly_salary"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "hr:bonus": {
+      "department": "hr",
+      "function": "bonus",
+      "module": "people/payroll.py",
+      "total": 16,
+      "killed": 15,
+      "guards": [
+        "tests/test_payroll.py::test_bonus"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 41,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.938
+    },
+    "finance:straight_line_depreciation": {
+      "department": "finance",
+      "function": "straight_line_depreciation",
+      "module": "ledger/accounting.py",
+      "total": 12,
+      "killed": 10,
+      "guards": [
+        "tests/test_accounting.py::test_depreciation"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 7,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 10,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.833
+    },
+    "finance:convert": {
+      "department": "finance",
+      "function": "convert",
+      "module": "ledger/accounting.py",
+      "total": 5,
+      "killed": 5,
+      "guards": [
+        "tests/test_accounting.py::test_convert"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "finance:budget_variance": {
+      "department": "finance",
+      "function": "budget_variance",
+      "module": "ledger/accounting.py",
+      "total": 15,
+      "killed": 14,
+      "guards": [
+        "tests/test_accounting.py::test_budget_variance"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 24,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.933
+    },
+    "finance:compound_interest": {
+      "department": "finance",
+      "function": "compound_interest",
+      "module": "ledger/accounting.py",
+      "total": 9,
+      "killed": 9,
+      "guards": [
+        "tests/test_accounting.py::test_compound_interest"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "finance:invoice_total": {
+      "department": "finance",
+      "function": "invoice_total",
+      "module": "ledger/invoices.py",
+      "total": 8,
+      "killed": 7,
+      "guards": [
+        "tests/test_invoices.py::test_invoice_total"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 10,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.875
+    },
+    "finance:days_overdue": {
+      "department": "finance",
+      "function": "days_overdue",
+      "module": "ledger/invoices.py",
+      "total": 3,
+      "killed": 3,
+      "guards": [
+        "tests/test_invoices.py::test_days_overdue"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "finance:late_fee": {
+      "department": "finance",
+      "function": "late_fee",
+      "module": "ledger/invoices.py",
+      "total": 15,
+      "killed": 13,
+      "guards": [
+        "tests/test_invoices.py::test_late_fee"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 21,
+          "original": "<=",
+          "mutated": "<"
+        },
+        {
+          "operator": "const_shift",
+          "line": 24,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.867
+    },
+    "finance:ageing_bucket": {
+      "department": "finance",
+      "function": "ageing_bucket",
+      "module": "ledger/invoices.py",
+      "total": 17,
+      "killed": 16,
+      "guards": [
+        "tests/test_invoices.py::test_ageing_bucket"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 33,
+          "original": "60",
+          "mutated": "61"
+        }
+      ],
+      "score": 0.941
+    },
+    "operations:reorder_point": {
+      "department": "operations",
+      "function": "reorder_point",
+      "module": "warehouse/inventory.py",
+      "total": 3,
+      "killed": 3,
+      "guards": [
+        "tests/test_inventory.py::test_reorder_point"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "operations:needs_reorder": {
+      "department": "operations",
+      "function": "needs_reorder",
+      "module": "warehouse/inventory.py",
+      "total": 3,
+      "killed": 3,
+      "guards": [
+        "tests/test_inventory.py::test_needs_reorder"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "operations:economic_order_quantity": {
+      "department": "operations",
+      "function": "economic_order_quantity",
+      "module": "warehouse/inventory.py",
+      "total": 8,
+      "killed": 7,
+      "guards": [
+        "tests/test_inventory.py::test_eoq"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 19,
+          "original": "0",
+          "mutated": "1"
+        }
+      ],
+      "score": 0.875
+    },
+    "operations:abc_classify": {
+      "department": "operations",
+      "function": "abc_classify",
+      "module": "warehouse/inventory.py",
+      "total": 14,
+      "killed": 10,
+      "guards": [
+        "tests/test_inventory.py::test_abc_classify"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 29,
+          "original": "0.0",
+          "mutated": "1.0"
+        },
+        {
+          "operator": "const_shift",
+          "line": 30,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 31,
+          "original": "100",
+          "mutated": "101"
+        },
+        {
+          "operator": "const_shift",
+          "line": 31,
+          "original": "0.0",
+          "mutated": "1.0"
+        }
+      ],
+      "score": 0.714
+    },
+    "operations:apply_moves": {
+      "department": "operations",
+      "function": "apply_moves",
+      "module": "warehouse/inventory.py",
+      "total": 6,
+      "killed": 6,
+      "guards": [
+        "tests/test_inventory.py::test_apply_moves"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "operations:delivery_eta": {
+      "department": "operations",
+      "function": "delivery_eta",
+      "module": "warehouse/logistics.py",
+      "total": 8,
+      "killed": 8,
+      "guards": [
+        "tests/test_logistics.py::test_delivery_eta_skips_weekend"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "operations:pallets_needed": {
+      "department": "operations",
+      "function": "pallets_needed",
+      "module": "warehouse/logistics.py",
+      "total": 2,
+      "killed": 2,
+      "guards": [
+        "tests/test_logistics.py::test_pallets_needed"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "operations:fill_rate": {
+      "department": "operations",
+      "function": "fill_rate",
+      "module": "warehouse/logistics.py",
+      "total": 10,
+      "killed": 9,
+      "guards": [
+        "tests/test_logistics.py::test_fill_rate"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 27,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.9
+    },
+    "support:nps": {
+      "department": "support",
+      "function": "nps",
+      "module": "helpdesk/feedback.py",
+      "total": 14,
+      "killed": 13,
+      "guards": [
+        "tests/test_feedback.py::test_nps"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 11,
+          "original": "100",
+          "mutated": "101"
+        }
+      ],
+      "score": 0.929
+    },
+    "support:csat": {
+      "department": "support",
+      "function": "csat",
+      "module": "helpdesk/feedback.py",
+      "total": 11,
+      "killed": 10,
+      "guards": [
+        "tests/test_feedback.py::test_csat"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 18,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.909
+    },
+    "support:dedupe_subjects": {
+      "department": "support",
+      "function": "dedupe_subjects",
+      "module": "helpdesk/feedback.py",
+      "total": 2,
+      "killed": 2,
+      "guards": [
+        "tests/test_feedback.py::test_dedupe_subjects"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "support:priority": {
+      "department": "support",
+      "function": "priority",
+      "module": "helpdesk/tickets.py",
+      "total": 11,
+      "killed": 11,
+      "guards": [
+        "tests/test_tickets.py::test_priority"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "support:sla_deadline": {
+      "department": "support",
+      "function": "sla_deadline",
+      "module": "helpdesk/tickets.py",
+      "total": 2,
+      "killed": 2,
+      "guards": [
+        "tests/test_tickets.py::test_is_breached",
+        "tests/test_tickets.py::test_sla_deadline"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "support:is_breached": {
+      "department": "support",
+      "function": "is_breached",
+      "module": "helpdesk/tickets.py",
+      "total": 2,
+      "killed": 2,
+      "guards": [
+        "tests/test_tickets.py::test_is_breached"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "support:route": {
+      "department": "support",
+      "function": "route",
+      "module": "helpdesk/tickets.py",
+      "total": 10,
+      "killed": 10,
+      "guards": [
+        "tests/test_tickets.py::test_route"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "legal:renewal_date": {
+      "department": "legal",
+      "function": "renewal_date",
+      "module": "contracts/terms.py",
+      "total": 13,
+      "killed": 11,
+      "guards": [
+        "tests/test_terms.py::test_renewal_date"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 12,
+          "original": "30",
+          "mutated": "31"
+        },
+        {
+          "operator": "const_shift",
+          "line": 12,
+          "original": "29",
+          "mutated": "30"
+        }
+      ],
+      "score": 0.846
+    },
+    "legal:notice_deadline": {
+      "department": "legal",
+      "function": "notice_deadline",
+      "module": "contracts/terms.py",
+      "total": 5,
+      "killed": 3,
+      "guards": [
+        "tests/test_terms.py::test_notice_deadline"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 22,
+          "original": "<",
+          "mutated": "<="
+        },
+        {
+          "operator": "const_shift",
+          "line": 22,
+          "original": "0",
+          "mutated": "1"
+        }
+      ],
+      "score": 0.6
+    },
+    "legal:risk_score": {
+      "department": "legal",
+      "function": "risk_score",
+      "module": "contracts/terms.py",
+      "total": 7,
+      "killed": 6,
+      "guards": [
+        "tests/test_terms.py::test_risk_score"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 29,
+          "original": "30",
+          "mutated": "31"
+        }
+      ],
+      "score": 0.857
+    },
+    "legal:risk_label": {
+      "department": "legal",
+      "function": "risk_label",
+      "module": "contracts/terms.py",
+      "total": 9,
+      "killed": 9,
+      "guards": [
+        "tests/test_terms.py::test_risk_label"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "engineering:parse_semver": {
+      "department": "engineering",
+      "function": "parse_semver",
+      "module": "devops/release.py",
+      "total": 8,
+      "killed": 8,
+      "guards": [
+        "tests/test_release.py::test_bump",
+        "tests/test_release.py::test_parse_semver"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "engineering:bump": {
+      "department": "engineering",
+      "function": "bump",
+      "module": "devops/release.py",
+      "total": 15,
+      "killed": 15,
+      "guards": [
+        "tests/test_release.py::test_bump"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "engineering:error_budget_remaining": {
+      "department": "engineering",
+      "function": "error_budget_remaining",
+      "module": "devops/release.py",
+      "total": 16,
+      "killed": 15,
+      "guards": [
+        "tests/test_release.py::test_error_budget"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 30,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.938
+    },
+    "engineering:can_deploy": {
+      "department": "engineering",
+      "function": "can_deploy",
+      "module": "devops/release.py",
+      "total": 8,
+      "killed": 8,
+      "guards": [
+        "tests/test_release.py::test_can_deploy"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "data:moving_average": {
+      "department": "data",
+      "function": "moving_average",
+      "module": "analytics/stats.py",
+      "total": 9,
+      "killed": 8,
+      "guards": [
+        "tests/test_stats.py::test_moving_average"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 11,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.889
+    },
+    "data:percentile": {
+      "department": "data",
+      "function": "percentile",
+      "module": "analytics/stats.py",
+      "total": 18,
+      "killed": 17,
+      "guards": [
+        "tests/test_stats.py::test_percentile"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 24,
+          "original": "4",
+          "mutated": "5"
+        }
+      ],
+      "score": 0.944
+    },
+    "data:zscore_outliers": {
+      "department": "data",
+      "function": "zscore_outliers",
+      "module": "analytics/stats.py",
+      "total": 16,
+      "killed": 14,
+      "guards": [
+        "tests/test_stats.py::test_zscore_outliers"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 30,
+          "original": "<",
+          "mutated": "<="
+        },
+        {
+          "operator": "const_shift",
+          "line": 30,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.875
+    },
+    "data:pct_change": {
+      "department": "data",
+      "function": "pct_change",
+      "module": "analytics/stats.py",
+      "total": 9,
+      "killed": 8,
+      "guards": [
+        "tests/test_stats.py::test_pct_change"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 43,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.889
+    },
+    "procurement:vendor_score": {
+      "department": "procurement",
+      "function": "vendor_score",
+      "module": "sourcing/vendors.py",
+      "total": 13,
+      "killed": 11,
+      "guards": [
+        "tests/test_vendors.py::test_vendor_score"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 8,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 10,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.846
+    },
+    "procurement:best_vendor": {
+      "department": "procurement",
+      "function": "best_vendor",
+      "module": "sourcing/vendors.py",
+      "total": 6,
+      "killed": 6,
+      "guards": [
+        "tests/test_vendors.py::test_best_vendor"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "procurement:approver_for": {
+      "department": "procurement",
+      "function": "approver_for",
+      "module": "sourcing/vendors.py",
+      "total": 13,
+      "killed": 13,
+      "guards": [
+        "tests/test_vendors.py::test_approver_for"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "procurement:three_way_match": {
+      "department": "procurement",
+      "function": "three_way_match",
+      "module": "sourcing/vendors.py",
+      "total": 6,
+      "killed": 6,
+      "guards": [
+        "tests/test_vendors.py::test_three_way_match"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "security:password_issues": {
+      "department": "security",
+      "function": "password_issues",
+      "module": "guard/policy.py",
+      "total": 7,
+      "killed": 7,
+      "guards": [
+        "tests/test_policy.py::test_password_issues"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "security:stale_accounts": {
+      "department": "security",
+      "function": "stale_accounts",
+      "module": "guard/policy.py",
+      "total": 3,
+      "killed": 3,
+      "guards": [
+        "tests/test_policy.py::test_stale_accounts"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "security:failed_login_lockout": {
+      "department": "security",
+      "function": "failed_login_lockout",
+      "module": "guard/policy.py",
+      "total": 4,
+      "killed": 3,
+      "guards": [
+        "tests/test_policy.py::test_lockout"
+      ],
+      "survivors": [
+        {
+          "operator": "return_none",
+          "line": 31,
+          "original": "False",
+          "mutated": "None"
+        }
+      ],
+      "score": 0.75
+    },
+    "security:mask_secret": {
+      "department": "security",
+      "function": "mask_secret",
+      "module": "guard/policy.py",
+      "total": 8,
+      "killed": 8,
+      "guards": [
+        "tests/test_policy.py::test_mask_secret"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "success:health_score": {
+      "department": "success",
+      "function": "health_score",
+      "module": "accounts/health.py",
+      "total": 18,
+      "killed": 14,
+      "guards": [
+        "tests/test_health.py::test_health_score"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 7,
+          "original": "100",
+          "mutated": "101"
+        },
+        {
+          "operator": "const_shift",
+          "line": 8,
+          "original": "100",
+          "mutated": "101"
+        },
+        {
+          "operator": "const_shift",
+          "line": 8,
+          "original": "20",
+          "mutated": "21"
+        },
+        {
+          "operator": "const_shift",
+          "line": 8,
+          "original": "0",
+          "mutated": "1"
+        }
+      ],
+      "score": 0.778
+    },
+    "success:churn_risk": {
+      "department": "success",
+      "function": "churn_risk",
+      "module": "accounts/health.py",
+      "total": 16,
+      "killed": 16,
+      "guards": [
+        "tests/test_health.py::test_churn_risk"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "success:net_revenue_retention": {
+      "department": "success",
+      "function": "net_revenue_retention",
+      "module": "accounts/health.py",
+      "total": 11,
+      "killed": 9,
+      "guards": [
+        "tests/test_health.py::test_nrr"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 25,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 27,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.818
+    },
+    "product:rice": {
+      "department": "product",
+      "function": "rice",
+      "module": "roadmap/prioritize.py",
+      "total": 10,
+      "killed": 9,
+      "guards": [
+        "tests/test_prioritize.py::test_rice"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 11,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.9
+    },
+    "product:rank_features": {
+      "department": "product",
+      "function": "rank_features",
+      "module": "roadmap/prioritize.py",
+      "total": 3,
+      "killed": 3,
+      "guards": [
+        "tests/test_prioritize.py::test_rank_features"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "product:in_rollout": {
+      "department": "product",
+      "function": "in_rollout",
+      "module": "roadmap/prioritize.py",
+      "total": 7,
+      "killed": 4,
+      "guards": [
+        "tests/test_prioritize.py::test_in_rollout"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 23,
+          "original": "16",
+          "mutated": "17"
+        },
+        {
+          "operator": "const_shift",
+          "line": 23,
+          "original": "100",
+          "mutated": "101"
+        },
+        {
+          "operator": "cmp_flip",
+          "line": 24,
+          "original": "<",
+          "mutated": "<="
+        }
+      ],
+      "score": 0.571
+    },
+    "product:adoption_rate": {
+      "department": "product",
+      "function": "adoption_rate",
+      "module": "roadmap/prioritize.py",
+      "total": 10,
+      "killed": 9,
+      "guards": [
+        "tests/test_prioritize.py::test_adoption_rate"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 31,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.9
+    },
+    "facilities:overlaps": {
+      "department": "facilities",
+      "function": "overlaps",
+      "module": "workplace/spaces.py",
+      "total": 8,
+      "killed": 8,
+      "guards": [
+        "tests/test_spaces.py::test_can_book",
+        "tests/test_spaces.py::test_overlaps"
+      ],
+      "survivors": [],
+      "score": 1.0
+    },
+    "facilities:can_book": {
+      "department": "facilities",
+      "function": "can_book",
+      "module": "workplace/spaces.py",
+      "total": 6,
+      "killed": 4,
+      "guards": [
+        "tests/test_spaces.py::test_can_book"
+      ],
+      "survivors": [
+        {
+          "operator": "cmp_flip",
+          "line": 12,
+          "original": "<=",
+          "mutated": "<"
+        },
+        {
+          "operator": "return_none",
+          "line": 13,
+          "original": "False",
+          "mutated": "None"
+        }
+      ],
+      "score": 0.667
+    },
+    "facilities:utilisation": {
+      "department": "facilities",
+      "function": "utilisation",
+      "module": "workplace/spaces.py",
+      "total": 9,
+      "killed": 7,
+      "guards": [
+        "tests/test_spaces.py::test_utilisation"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 19,
+          "original": "0",
+          "mutated": "1"
+        },
+        {
+          "operator": "const_shift",
+          "line": 22,
+          "original": "1",
+          "mutated": "2"
+        }
+      ],
+      "score": 0.778
+    },
+    "facilities:energy_cost": {
+      "department": "facilities",
+      "function": "energy_cost",
+      "module": "workplace/spaces.py",
+      "total": 8,
+      "killed": 7,
+      "guards": [
+        "tests/test_spaces.py::test_energy_cost"
+      ],
+      "survivors": [
+        {
+          "operator": "const_shift",
+          "line": 29,
+          "original": "2",
+          "mutated": "3"
+        }
+      ],
+      "score": 0.875
+    }
+  }
+}
