@@ -1,0 +1,74 @@
+"""Revenue-at-risk: put a rupee value on every function and every coding task.
+
+impact ₹/h   = department exposure (live KPIs) × function criticality share × live calendar multiplier
+expected ₹/h = impact × slip probability (1 − mutation score, floored at 2%) — the chance a bug escapes the tests
+This turns an AI benchmark into a business-weighted one: failing a task on `shipping_cost` during Black Friday
+costs more than failing one on `room booking` on a quiet Tuesday.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from app.config import DEPARTMENTS
+from app.factory import mutscore
+from app.factory.scanner import scan_department, test_references
+from app.intel import calendar as bizcal
+
+DEPT_KPIS = {"sales": ["orders_per_hour", "revenue_per_hour", "conversion_rate_pct"], "finance": ["cash_in_per_hour"],
+             "marketing": ["ad_spend_per_hour", "ad_ctr_pct"], "support": ["tickets_per_hour"], "operations": ["stockouts", "late_deliveries_pct"],
+             "hr": ["overtime_hours"], "engineering": ["api_error_rate_pct"], "security": ["failed_logins"],
+             "success": ["churn_risk_accounts"], "facilities": ["energy_kwh"]}
+
+
+def exposure(j) -> dict[str, float]:
+    k = {m: float(np.mean(list(v)[-6:])) for m, v in j.metrics.items()}
+    rev, aov = k["revenue_per_hour"], k["avg_order_value"]
+    return {"sales": rev, "finance": k["cash_in_per_hour"], "marketing": k["ad_spend_per_hour"] * 3.2,
+            "support": k["tickets_per_hour"] * 120 + k["churn_risk_accounts"] * 300, "operations": k["stockouts"] * aov * 4,
+            "hr": k["overtime_hours"] * 450, "legal": 15000.0, "engineering": rev * 0.35, "data": 6000.0, "procurement": 9000.0,
+            "security": rev * 0.2, "success": k["churn_risk_accounts"] * 2500, "product": 7000.0, "facilities": k["energy_kwh"] * 9}
+
+
+def calendar_multiplier(department: str) -> tuple[float, list[str]]:
+    mult, names = bizcal.active_multipliers()
+    kp = DEPT_KPIS.get(department, [])
+    factors = [mult[m] for m in kp if m in mult]
+    return (round(max(factors), 2) if factors else 1.0), names if factors else []
+
+
+def function_risk(j) -> list[dict]:
+    exp = exposure(j)
+    matrix = mutscore.load().get("functions", {})
+    out = []
+    for dept in DEPARTMENTS:
+        funcs = scan_department(dept)
+        refs = test_references(dept)
+        callers = {f.name.split(".")[-1]: 0 for f in funcs}
+        for f in funcs:
+            for c in f.calls:
+                if c in callers:
+                    callers[c] += 1
+        raw = {f.name: (1 + len(refs.get(f.name.split(".")[-1], []))) * (1 + callers.get(f.name.split(".")[-1], 0)) * (1 + f.complexity / 5)
+               for f in funcs}
+        total = sum(raw.values()) or 1
+        cal, events = calendar_multiplier(dept)
+        for f in funcs:
+            m = matrix.get(f"{dept}:{f.name}", {})
+            score = m.get("score", 1.0)
+            impact = exp[dept] * raw[f.name] / total * cal
+            slip = max(1 - score, 0.02)
+            out.append({"department": dept, "function": f.name, "module": f.module, "complexity": f.complexity, "loc": f.loc,
+                        "mutation_score": score, "survivors": len(m.get("survivors", [])), "guards": len(m.get("guards", [])),
+                        "impact_inr_per_hour": round(impact), "slip_probability": round(slip, 3),
+                        "expected_loss_inr_per_hour": round(impact * slip), "calendar_multiplier": cal, "events": events})
+    return sorted(out, key=lambda r: -r["expected_loss_inr_per_hour"])
+
+
+def task_weights(j, tasks: list[dict]) -> dict[str, dict]:
+    fr = {f"{r['department']}:{r['function']}": r for r in function_risk(j)}
+    out = {}
+    for t in tasks:
+        r = fr.get(f"{t['department']}:{t['target_symbol']}")
+        out[t["id"]] = {"impact_inr_per_hour": r["impact_inr_per_hour"] if r else 0,
+                        "expected_loss_inr_per_hour": r["expected_loss_inr_per_hour"] if r else 0}
+    return out
