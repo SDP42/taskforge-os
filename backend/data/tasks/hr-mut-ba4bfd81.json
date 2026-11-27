@@ -79,7 +79,7 @@
   },
   "title": "Bug: business constant appears to be wrong in `attendance_rate`",
   "validation": {
-    "duration_ms": 3075,
+    "duration_ms": 3651,
     "oracle_passed": 10,
     "starter_failed": 1,
     "status": "validated",

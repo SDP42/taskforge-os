@@ -75,7 +75,7 @@
   },
   "title": "Implement `annual_leave_days` in `people/leave.py`",
   "validation": {
-    "duration_ms": 2690,
+    "duration_ms": 3626,
     "oracle_passed": 10,
     "starter_failed": 1,
     "status": "validated",

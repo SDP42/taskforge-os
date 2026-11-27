@@ -70,7 +70,7 @@
   },
   "title": "Implement `renewal_date` in `contracts/terms.py`",
   "validation": {
-    "duration_ms": 2354,
+    "duration_ms": 1898,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

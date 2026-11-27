@@ -77,7 +77,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `stale_accounts`",
   "validation": {
-    "duration_ms": 2977,
+    "duration_ms": 1886,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

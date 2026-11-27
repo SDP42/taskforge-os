@@ -73,7 +73,7 @@
   },
   "title": "Implement `stale_accounts` in `guard/policy.py`",
   "validation": {
-    "duration_ms": 4220,
+    "duration_ms": 1880,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

@@ -69,7 +69,7 @@
   },
   "title": "Implement `error_budget_remaining` in `devops/release.py`",
   "validation": {
-    "duration_ms": 2435,
+    "duration_ms": 1882,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

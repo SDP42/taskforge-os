@@ -73,7 +73,7 @@
   },
   "title": "Bug: wrong result at a boundary value in `error_budget_remaining`",
   "validation": {
-    "duration_ms": 2415,
+    "duration_ms": 1887,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

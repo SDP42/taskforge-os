@@ -79,7 +79,7 @@
   },
   "title": "Implement `sales_tax` in `storefront/pricing.py`",
   "validation": {
-    "duration_ms": 1942,
+    "duration_ms": 3817,
     "oracle_passed": 12,
     "starter_failed": 2,
     "status": "validated",

@@ -1,6 +1,6 @@
 {
   "codebase": "campaigns",
-  "content_hash": "995bfae335f5835f007ffd33a0f7d1472f816cc0920a8c839674920dfd0ec98b",
+  "content_hash": "bd4d69f90fbd10ea4c902bcb85be50827453de50d346ffae7a4eafab3d148690",
   "department": "marketing",
   "difficulty": {
     "bucket": "easy",
@@ -14,7 +14,7 @@
     },
     "score": 0.323
   },
-  "id": "mark-blu-995bfae3",
+  "id": "mark-blu-bd4d69f9",
   "kind": "utm_validator",
   "line": "blueprint",
   "params": {
@@ -83,9 +83,9 @@
     ],
     "pass_to_pass": []
   },
-  "title": "Feature: Flag campaign links with missing UTM parameters",
+  "title": "Feature: broken campaign links flagged",
   "validation": {
-    "duration_ms": 1938,
+    "duration_ms": 3889,
     "oracle_passed": 16,
     "starter_failed": 16,
     "status": "validated",

@@ -81,7 +81,7 @@
   },
   "title": "Bug: function silently returns nothing in `bulk_unit_price`",
   "validation": {
-    "duration_ms": 2005,
+    "duration_ms": 3695,
     "oracle_passed": 12,
     "starter_failed": 1,
     "status": "validated",

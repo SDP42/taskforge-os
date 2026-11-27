@@ -73,7 +73,7 @@
   },
   "title": "Implement `moving_average` in `analytics/stats.py`",
   "validation": {
-    "duration_ms": 2670,
+    "duration_ms": 1824,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

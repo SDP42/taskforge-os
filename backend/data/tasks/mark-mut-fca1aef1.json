@@ -78,7 +78,7 @@
   },
   "title": "Bug: calculation produces incorrect totals in `ab_test_z_score`",
   "validation": {
-    "duration_ms": 1911,
+    "duration_ms": 3409,
     "oracle_passed": 10,
     "starter_failed": 1,
     "status": "validated",

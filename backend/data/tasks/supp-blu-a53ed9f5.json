@@ -1,6 +1,6 @@
 {
   "codebase": "helpdesk",
-  "content_hash": "8d6bcd05049683a3af704047642236a7abf51a42208706206416692da9220b4b",
+  "content_hash": "a53ed9f556ce09680e3603438a018ffb691dd1181997512e2c59dc73a182c94a",
   "department": "support",
   "difficulty": {
     "bucket": "medium",
@@ -14,7 +14,7 @@
     },
     "score": 0.445
   },
-  "id": "supp-blu-8d6bcd05",
+  "id": "supp-blu-a53ed9f5",
   "kind": "sla_escalation",
   "line": "blueprint",
   "params": {
@@ -80,9 +80,9 @@
     ],
     "pass_to_pass": []
   },
-  "title": "Feature: Escalate ageing tickets by SLA",
+  "title": "Feature: aging tickets escalated automatically",
   "validation": {
-    "duration_ms": 2260,
+    "duration_ms": 2087,
     "oracle_passed": 15,
     "starter_failed": 15,
     "status": "validated",
