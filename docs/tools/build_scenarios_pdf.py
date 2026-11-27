@@ -96,6 +96,9 @@ def main():
         ["Prescriptive", f"{len(RX)} KPI playbooks, risk-scored autonomy (auto / escalate / human-required)", "audit log of every decision"],
         ["Pre-trained models", "BGE-small embeddings (intent routing), VADER sentiment",
          f"intent acc {pre['intent_accuracy']['bge-small (pre-trained)']} vs {pre['intent_accuracy']['char-tfidf (baseline)']}; sentiment {pre['sentiment_accuracy']['vader (pre-trained)']} vs {pre['sentiment_accuracy']['lexicon (baseline)']}"],
+        ["PS example end-to-end", "Discount codes generated as a 2-file feature wired into Cart checkout with 8 integration tests; one click in Factory", "8 fail→pass, 12 pass→pass"],
+        ["Task types", "implement · bug-fix · new feature · multi-bug (HOM) · test-writing (kill rate) · code review (verdict+line)", "6 lines"],
+        ["Bring-your-own-repo", "Import any Python+pytest repo; green-baseline check; all lines apply", "demo: tinybill → 4 validated tasks"],
         ["Unique features", "Test Gap Hunter (42 verified auto-written tests), mutation score per function, ₹ revenue-at-risk, self-healing code incidents, 3D Code City",
          "mutation score 0.90 across 732 mutants"],
         ["Frontend", "3D landing, OS desktop, Command Center network, Mission Viewer (reasoning, live code, before/after), 8 apps", "React + three.js"],
@@ -179,15 +182,15 @@ def main():
 
     story += [PageBreak(), Paragraph("9. What is not done yet (gaps to review)", H2)]
     gaps = [
-        "GitHub remote: the repo is committed locally; creating/pushing to github.com/SDP42 must be run by you (blocked by the agent's permission policy).",
-        "Docker sandbox: tests run in isolated temp folders via subprocess, not containers; untrusted LLM code should run in Docker/firejail.",
+
+        "Docker sandbox: tests run in temp folders via a resource-limited subprocess, not containers (Docker not installed here).",
         "Blueprints exist for 6 of 14 departments; the 8 newer departments get excavation + mutation tasks only.",
         "LLM solver is single-shot; no multi-turn tool-using agent (read/edit/run-tests loop) yet, and no pass@k leaderboard across models.",
         "Difficulty model is hand-weighted until enough real solver outcomes exist for the logistic calibrator.",
         "Simulation KPIs are synthetic; connectors to real systems (Shopify, Zoho/Tally, Freshdesk, Jira, GA4) are not built.",
         "No authentication / multi-tenant workspaces / roles for approvers; audit log is a local file.",
         "Voice: English (India) speech input and spoken replies work in Chrome/Edge; Hindi and wake-word are not done.",
-        "Spotlight command palette, notification centre and widgets for the OS are pending.",
+        "Agentic multi-turn solver with tool trajectories is not built; LLM solvers are single-shot.",
         "Task Darwinism (evolving tasks to the model's capability frontier) and Spec Ambiguity Radar need an LLM key to be meaningful.",
         "Movable festival dates are estimates for 2026-27; no automatic panchang/holiday-API sync for India.",
         "Mission learning loop: outcomes are measured but not yet fed back to tune playbooks or risk thresholds.",
