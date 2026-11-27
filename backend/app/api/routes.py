@@ -610,6 +610,19 @@ def ev_repro():
     return benchcard.repro_manifest()
 
 
+@router.post("/x/discount-e2e")
+def x_discount_e2e(code: str = "FESTIVE20", value: float = 20, min_order: float = 500, expiry: str = "2026-12-31", kind: str = "percent"):
+    """The brief's example end to end: requirements → 2-file integrated reference → integration tests → validation gate."""
+    from app.factory.lines.e2e import discount_checkout
+    from app.factory.pipeline import build_task
+    task = build_task(discount_checkout(code, value, min_order, expiry, kind), 0, lambda _: None)
+    if not task:
+        raise HTTPException(422, "candidate failed the validation gate")
+    store.add(task)
+    return {"id": task["id"], "title": task["title"], "fail_to_pass": task["tests"]["fail_to_pass"], "files": task["target_files"],
+            "requirements": task["requirements"]["markdown"]}
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

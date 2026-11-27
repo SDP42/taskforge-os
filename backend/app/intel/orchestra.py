@@ -245,14 +245,15 @@ def s_approval(title_fn, risk="high", effects=None, customer_facing=True):
 def s_eng_ship(j, m):
     sc = m.artifacts["scheme"]
     from app.factory.pipeline import build_task  # local import: heavy
-    cand = custom_discount(sc["code"], sc["value"], sc["min_order"], sc["expiry"], sc["kind"])
+    from app.factory.lines.e2e import discount_checkout
+    cand = discount_checkout(sc["code"], sc["value"], sc["min_order"], sc["expiry"], sc["kind"])
     task = build_task(cand, 0, lambda _: None)
     if task:
         task["mission"] = m.id
         store.add(task)
         m.artifacts["task_id"] = task["id"]
     f2p = len(task["tests"]["fail_to_pass"]) if task else 0
-    return dict(frm="engineering", to="sales", kind="code", title=f"Shipped {sc['code']} support — task {task['id'] if task else 'FAILED'}",
+    return dict(frm="engineering", to="sales", kind="code", title=f"Shipped {sc['code']} at checkout (2 files, integrated) — task {task['id'] if task else 'FAILED'}",
                 thought=("Turned the approved scheme into a specification, generated a reference implementation and hidden tests from the "
                          f"same parameters, and ran the validation gate: {f2p} tests fail on the current checkout and all pass with the patch. "
                          "The task is now also in the evaluation pool so AI coding agents can be benchmarked on exactly this change."),
