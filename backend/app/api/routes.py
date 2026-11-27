@@ -484,6 +484,40 @@ def x_briefing():
     return extras.briefing()
 
 
+# ---------------- benchmark evidence pack
+@router.get("/evidence/health")
+def ev_health():
+    from app import evidence
+    return evidence.health_card()
+
+
+@router.get("/evidence/merkle")
+def ev_merkle():
+    from app import evidence
+    m = evidence.merkle()
+    return {"root": m["root"], "leaves": m["leaves"], "depth": len(m["levels"])}
+
+
+@router.get("/evidence/proof/{task_id}")
+def ev_proof(task_id: str):
+    from app import evidence
+    return evidence.proof(task_id)
+
+
+@router.post("/evidence/flake")
+def ev_flake():
+    from app import evidence
+    return jobs.submit("flake", lambda log: evidence.flake_scan(log=log))
+
+
+@router.get("/evidence/export.jsonl")
+def ev_export():
+    from fastapi.responses import PlainTextResponse
+    from app import evidence
+    return PlainTextResponse(evidence.export_swebench(), media_type="application/jsonl",
+                             headers={"Content-Disposition": 'attachment; filename="taskforge-swebench.jsonl"'})
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

@@ -27,6 +27,10 @@ FEATURES = [
     F("Notification Centre", "backend", "OS", "Approvals, incidents, completed missions and quality alerts in one feed.", "🔔 top bar"),
     F("Activity Timeline", "backend", "OS", "Chronological event log of every agent message.", "Feature Lab"),
     F("JARVIS Daily Briefing", "backend", "JARVIS", "Morning summary: missions, calendar, ₹ risk, signals.", "Talk to JARVIS"),
+    F("Flake Sentinel", "backend", "Evaluation", "Re-runs every task's gate 3× (oracle+null); any disagreement quarantines the task.", "Feature Lab · Evidence"),
+    F("Merkle Provenance Receipts", "backend", "Evaluation", "Merkle root over all task hashes + per-task inclusion proof (tamper-evident).", "Feature Lab · Evidence"),
+    F("Benchmark Health Report Card", "backend", "Evaluation", "A–F grade from validity, repeatability, diversity, spread, test strength, stability.", "Feature Lab · Evidence"),
+    F("SWE-bench Interop Export", "backend", "Evaluation", "Download the benchmark as SWE-bench-style JSONL for any harness.", "Feature Lab · Evidence"),
     # intelligence
     F("Synthetic Company Telemetry", "backend", "Simulation", "29 KPIs with seasonality, weather/news coupling and labelled incidents.", "Signals app"),
     F("Anomaly Detection (MAD/CUSUM/IForest)", "backend", "Predictive", "Grid-searched detector, held-out F1 0.76.", "JARVIS"),
