@@ -1,0 +1,16 @@
+{
+  "intent_accuracy": {
+    "bge-small (pre-trained)": 0.944,
+    "char-tfidf (baseline)": 0.889,
+    "n": 18
+  },
+  "sentiment_accuracy": {
+    "vader (pre-trained)": 0.8,
+    "lexicon (baseline)": 0.6,
+    "n": 10
+  },
+  "models": {
+    "embeddings": "BAAI/bge-small-en-v1.5",
+    "sentiment": "vader"
+  }
+}
