@@ -201,6 +201,15 @@ class Jarvis:
 
     # ---------------- talk ----------------
     def classify(self, text: str) -> tuple[str, float]:
+        """Intent routing: pre-trained sentence embeddings (bge-small) with char-TF-IDF fallback."""
+        from app.ml.models import embed
+        if not hasattr(self, "_intent_emb"):
+            self._intent_emb = embed([e for i, exs in INTENTS.items() for e in exs])
+        if self._intent_emb is not None:
+            q = embed([text])
+            sims = (self._intent_emb @ q[0]).ravel()
+            i = int(np.argmax(sims))
+            return self._intent_labels[i], round(float(sims[i]), 3)
         sims = cosine_similarity(self._vec.transform([text.lower()]), self._intent_matrix).ravel()
         i = int(np.argmax(sims))
         return self._intent_labels[i], round(float(sims[i]), 3)
@@ -223,7 +232,7 @@ class Jarvis:
 
     def command(self, text: str) -> dict:
         intent, conf = self.classify(text)
-        if conf < 0.15:
+        if conf < (0.55 if getattr(self, "_intent_emb", None) is not None else 0.15):
             intent = "status"
         reply: dict = {"intent": intent, "confidence": conf}
         if intent == "status":

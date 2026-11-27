@@ -30,7 +30,11 @@ def _cached(key: str, fn):
 
 
 def headline_sentiment(text: str) -> float:
-    """Lexicon sentiment in [-1, 1] (swap for a pre-trained transformer, e.g. FinBERT, when available)."""
+    """Sentiment in [-1, 1]: pre-trained VADER when available, else a small business lexicon."""
+    from app.ml.models import sentiment
+    pre = sentiment(text)
+    if pre is not None:
+        return pre
     words = {w.strip(".,:;!?'\"()").lower() for w in text.split()}
     pos, neg = len(words & POSITIVE), len(words & NEGATIVE)
     return 0.0 if pos == neg else round((pos - neg) / (pos + neg), 3)
