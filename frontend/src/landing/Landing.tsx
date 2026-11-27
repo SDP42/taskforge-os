@@ -7,14 +7,10 @@ import { DEPTS, get } from "../lib/api";
 import KernelScene from "../three/KernelScene";
 import BootSequence from "./BootSequence";
 import Cursor from "./Cursor";
+import { JarvisHUD, LiveTicket, PytestTerminal, CodeCard } from "./Realistic";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LINES = [
-  { code: "L1", name: "Feature Excavation", text: "AST-locate a real function, hollow it out, and write the spec back from its docstring, call-sites and RAG context.", tag: "implement" },
-  { code: "L2", name: "Bug Injection", text: "Span-precise mutation operators — boundary flips, wrong maths, magic numbers. Only mutants the test-suite kills survive.", tag: "debug" },
-  { code: "L3", name: "Feature Blueprints", text: "Parametric product features — discount codes, SLA ladders, late-fee policies — rendered with tests from a seeded RNG.", tag: "build" },
-];
 
 const DEPT_COPY: Record<string, string> = {
   sales: "Cart maths, tax, shipping tiers, promo codes", marketing: "CTR, ROAS, pacing, A/B significance",
@@ -57,12 +53,14 @@ export default function Landing() {
   const [booting, setBooting] = useState(false);
   const [stats, setStats] = useState({ tasks: 84, rate: 89, depts: 14, kpis: 21 });
   const [hash, setHash] = useState("2c07589fbbba1a1e");
+  const [deptCounts, setDeptCounts] = useState<Record<string, number>>({});
   const navigate = useNavigate();
 
   useEffect(() => {
     get("/metrics").then((m) => {
       setStats({ tasks: m.count, rate: Math.round(m.validation_rate * 100), depts: Object.keys(m.by_department).length, kpis: 21 });
       if (m.manifest?.batch_hash) setHash(m.manifest.batch_hash.slice(0, 16));
+      setDeptCounts(m.by_department);
     }).catch(() => {});
   }, []);
 
@@ -88,12 +86,12 @@ export default function Landing() {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
         const dir = el.dataset.reveal;
-        const from: gsap.TweenVars = { opacity: 0, duration: 1.2, ease: "expo.out" };
-        if (dir === "up") from.y = 120;
-        if (dir === "down") from.y = -120;
-        if (dir === "left") from.x = -220;
-        if (dir === "right") from.x = 220;
-        if (dir === "zoom") { from.scale = 0.6; from.filter = "blur(18px)"; }
+        const from: gsap.TweenVars = { opacity: 0, duration: 1.1, ease: "power3.out" };
+        if (dir === "up") from.y = 60;
+        if (dir === "down") from.y = -60;
+        if (dir === "left") from.x = -90;
+        if (dir === "right") from.x = 90;
+        if (dir === "zoom") { from.scale = 0.92; }
         gsap.from(el, { ...from, scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none reverse" } });
       });
       gsap.utils.toArray<HTMLElement>(".split").forEach((el) => {
@@ -109,8 +107,7 @@ export default function Landing() {
           scrollTrigger: { trigger: ".h-section", pin: true, scrub: 1, end: () => `+=${track.scrollWidth}`, invalidateOnRefresh: true },
         });
       }
-      gsap.to(".hero-title", { yPercent: -40, scale: 1.25, opacity: 0, scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-      gsap.to(".marquee-inner", { xPercent: -50, repeat: -1, duration: 28, ease: "none" });
+      gsap.to(".hero-grid", { yPercent: -18, opacity: 0, scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
       gsap.fromTo(".gate-bar", { scaleX: 0 }, { scaleX: 1, scrollTrigger: { trigger: ".gate", start: "top 70%", end: "bottom 60%", scrub: true } });
     });
 
@@ -122,87 +119,99 @@ export default function Landing() {
   return (
     <div className="landing">
       <Cursor />
-      <div className="scene-fixed"><KernelScene progress={progress} pulse={pulse} /></div>
+      <div className="scene-fixed"><KernelScene progress={progress} pulse={pulse} labels={false} /></div>
+      <div className="scrim" />
       <div className="grain" />
       <header className="nav">
-        <div className="logo"><span className="hex" /> TASKFORGE<span className="slash">//</span>OS</div>
+        <div className="logo"><span className="hex" /> TaskForge <span className="slash">OS</span></div>
         <nav>
-          <a href="#lines">Factory</a><a href="#gate">Gate</a><a href="#depts">Processes</a><a href="#jarvis">JARVIS</a>
-          <button className="btn-ghost magnetic" onClick={() => navigate("/os")}>Open OS ↗</button>
+          <a href="#lines">Factory</a><a href="#gate">Validation</a><a href="#depts">Departments</a><a href="#jarvis">JARVIS</a>
+          <button className="btn-ghost sm magnetic" onClick={() => navigate("/os")}>Open the OS</button>
         </nav>
       </header>
 
       <section className="hero" data-scene>
-        <div className="hero-title">
-          <div className="eyebrow mono">kernel v0.1 · 14 processes · {stats.tasks} validated tasks</div>
-          <h1 className="mega glitch" data-text="TASKFORGE">TASKFORGE</h1>
-          <h2 className="mega outline">OPERATING&nbsp;SYSTEM</h2>
-          <p className="lede">Boot your company like an OS. Every department is a process. The kernel mines its codebases into
-            <b> never-seen-before, execution-validated coding challenges</b> — and benchmarks any AI against them.</p>
-          <div className="cta-row">
-            <button className="btn-primary magnetic" onClick={boot}>⏻ Boot the company</button>
-            <a className="btn-ghost" href="#problem">Scroll to descend ↓</a>
+        <div className="hero-grid">
+          <div className="hero-title">
+            <div className="status-line mono"><span className="live" /> kernel online · {stats.depts} departments · {stats.tasks} validated tasks</div>
+            <h1 className="display">The coding-task factory<br />that runs your company<br /><span className="accent">like an operating system.</span></h1>
+            <p className="lede">TaskForge mines real department codebases into fresh coding challenges — each with requirements,
+              a reference solution and hidden tests that <b>provably fail before and pass after</b>. Then it benchmarks any AI against them.</p>
+            <div className="cta-row">
+              <button className="btn-primary magnetic" onClick={boot}>Boot TaskForge OS</button>
+              <a className="btn-ghost" href="#gate">See a task get validated</a>
+            </div>
+            <div className="stack-strip mono">FastAPI · pytest · scikit-learn · RAG · three.js · Open-Meteo · GDELT</div>
           </div>
+          <div className="hero-ticket" data-reveal="right"><LiveTicket /></div>
         </div>
-        <div className="marquee mono"><div className="marquee-inner">
-          {Array(2).fill(0).map((_, k) => <span key={k}>FAIL_TO_PASS ◆ PASS_TO_PASS ◆ SEEDED ◆ SHA-256 REPEATABLE ◆ AST MUTATION ◆ RAG REQUIREMENTS ◆ HUMAN-IN-THE-LOOP ◆ PRESCRIPTIVE AI ◆ DIGITAL TWIN ◆ </span>)}
-        </div></div>
+        <div className="scroll-hint mono">scroll</div>
       </section>
 
       <section id="problem" className="panel left" data-scene>
         <div className="glass">
-          <div className="eyebrow mono" data-reveal="left">01 · the problem</div>
-          <h3 className="h-big"><Split text="Benchmarks leak. Models memorise. Scores lie." /></h3>
-          <p data-reveal="up">Static suites like HumanEval and SWE-bench end up inside training data. Hand-written tasks don't scale,
-            and LLM-written tasks are rarely <i>proven</i> correct. Evaluation needs a <b>factory</b>: fresh, grounded, executed, verified.</p>
-          <div className="chips" data-reveal="up"><span>contamination</span><span>unverified tests</span><span>diversity collapse</span><span>non-repeatable</span></div>
+          <div className="eyebrow mono" data-reveal="left">01 — The problem</div>
+          <h3 className="h-big"><Split text="Benchmarks leak. Models memorise. Scores drift." /></h3>
+          <p data-reveal="up">Static suites such as HumanEval and SWE-bench end up in training data. Hand-written tasks don’t scale,
+            and LLM-written tasks are rarely <b>proven</b> correct. Evaluation needs a factory: fresh, grounded in real code, executed and verified.</p>
+          <div className="problem-grid" data-reveal="up">
+            <div><b>Contamination</b><span>public tasks are memorised</span></div>
+            <div><b>Unverified tests</b><span>tests that never fail prove nothing</span></div>
+            <div><b>Diversity collapse</b><span>50 variants of “add a field”</span></div>
+            <div><b>Non-repeatable</b><span>no seed, no audit trail</span></div>
+          </div>
         </div>
       </section>
 
       <section id="lines" className="panel right" data-scene>
         <div className="stack">
-          <div className="eyebrow mono" data-reveal="right">02 · three factory lines</div>
-          <h3 className="h-big"><Split text="Mined from real code. Never imagined." /></h3>
+          <div className="eyebrow mono" data-reveal="right">02 — Three factory lines</div>
+          <h3 className="h-big narrow"><Split text="Mined from real code, not imagined." /></h3>
           <div className="cards">
-            {LINES.map((l, i) => (
-              <div className="card tilt" key={l.code} data-reveal={i % 2 ? "left" : "right"}>
-                <div className="card-code mono">{l.code}</div>
-                <h4>{l.name}</h4><p>{l.text}</p><span className="tag mono">{l.tag}</span>
-              </div>
-            ))}
+            <div className="card" data-reveal="up">
+              <div className="card-top"><span className="mono">L1</span><b>Feature excavation</b></div>
+              <CodeCard file="people/leave.py" lines={[["def in_probation(joined, today, months=6):"], ['    """True while fewer than `months` have elapsed."""', "cm"], ['-   elapsed = (today.year - joined.year) * 12 + ...', "del"], ['+   raise NotImplementedError', "add"]]} />
+              <p>Hollow out a real function; the spec is rebuilt from its docstring, call-sites and retrieved context.</p>
+            </div>
+            <div className="card" data-reveal="up">
+              <div className="card-top"><span className="mono">L2</span><b>Bug injection</b></div>
+              <CodeCard file="storefront/pricing.py" lines={[["def shipping_cost(subtotal, express=False):"], ["-   base = 0.0 if subtotal >= THRESHOLD else FLAT", "del"], ["+   base = 0.0 if subtotal > THRESHOLD else FLAT", "add"], ["    # mutant killed by 2 tests ✓", "cm"]]} />
+              <p>Span-precise AST mutations. Only mutants that the test-suite actually catches become tasks.</p>
+            </div>
+            <div className="card" data-reveal="up">
+              <div className="card-top"><span className="mono">L3</span><b>Feature blueprints</b></div>
+              <CodeCard file="blueprints/discount_codes.yaml" lines={[["kind:      percent | fixed"], ["value:     {10, 15, 20, 25}"], ["min_order: {0, 30, 50, 75, 100}"], ["expires:   seeded date", "cm"]]} />
+              <p>Parametric product features — discount codes, SLA ladders, late-fee policies — rendered with tests.</p>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="gate" className="panel left gate" data-scene>
-        <div className="glass wide">
-          <div className="eyebrow mono" data-reveal="down">03 · the validation gate</div>
-          <h3 className="h-big"><Split text="Red before. Green after. Or it never ships." /></h3>
-          <div className="diff mono" data-reveal="zoom">
-            <div className="d-file">storefront/pricing.py</div>
-            <div className="d-del">-    base = 0.0 if subtotal &gt; FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING</div>
-            <div className="d-add">+    base = 0.0 if subtotal &gt;= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING</div>
-            <div className="d-run"><span className="fail">✗ starter: 2 failed</span><span className="arrow">→</span><span className="pass">✓ oracle: 12 passed</span></div>
+        <div className="gate-grid">
+          <div className="glass">
+            <div className="eyebrow mono" data-reveal="down">03 — The validation gate</div>
+            <h3 className="h-big"><Split text="Red before. Green after. Or it never ships." /></h3>
+            <ul className="gate-list" data-reveal="up">
+              <li><b>Starter + hidden tests</b> must fail — the task is real.</li>
+              <li><b>Starter + reference patch</b> must pass — the task is solvable.</li>
+              <li><b>Same seed, twice</b> must hash-match — the task is repeatable.</li>
+            </ul>
             <div className="gate-track"><div className="gate-bar" /></div>
           </div>
-          <ul className="gate-list" data-reveal="up">
-            <li><b>starter + hidden tests</b> must FAIL — the task is real</li>
-            <li><b>starter + oracle patch</b> must PASS — the task is solvable</li>
-            <li><b>generate(seed) ×2</b> must hash-match — the task is repeatable</li>
-          </ul>
+          <div data-reveal="right"><PytestTerminal /></div>
         </div>
       </section>
 
       <section id="depts" className="h-section" data-scene>
-        <div className="h-head"><div className="eyebrow mono">04 · processes</div><h3 className="h-big">ps aux | grep company</h3></div>
+        <div className="h-head"><div className="eyebrow mono">04 — Departments as processes</div><h3 className="h-big">Fourteen codebases. One kernel.</h3></div>
         <div className="h-track">
           {DEPTS.map((d, i) => (
             <div className="dept-card" key={d.key} style={{ ["--c" as any]: d.color }}>
-              <div className="pid mono">PID {101 + i}</div>
-              <div className="dept-orb" />
+              <div className="dept-top mono"><span>PID {101 + i}</span><span className="run">● running</span></div>
               <h4>{d.name}</h4>
               <p>{DEPT_COPY[d.key]}</p>
-              <div className="mono small">{d.key}.d · running</div>
+              <div className="dept-meta mono"><span>{d.key}.d</span><span>{deptCounts[d.key] ?? 6} tasks</span></div>
             </div>
           ))}
         </div>
@@ -210,35 +219,32 @@ export default function Landing() {
 
       <section className="panel center" data-scene>
         <div className="stack">
-          <div className="eyebrow mono" data-reveal="up">05 · evidence, not vibes</div>
+          <div className="eyebrow mono" data-reveal="up">05 — Evidence, not vibes</div>
           <div className="stats">
-            <div className="stat" data-reveal="zoom"><div className="num"><Counter to={stats.tasks} /></div><div>validated tasks</div></div>
-            <div className="stat" data-reveal="zoom"><div className="num"><Counter to={stats.rate} suffix="%" /></div><div>candidate pass-gate rate</div></div>
-            <div className="stat" data-reveal="zoom"><div className="num"><Counter to={100} suffix="%" /></div><div>oracle solve · 0% null</div></div>
-            <div className="stat" data-reveal="zoom"><div className="num"><Counter to={stats.depts} /></div><div>department codebases</div></div>
+            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.tasks} /></div><div>validated tasks</div></div>
+            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.rate} suffix="%" /></div><div>candidates pass the gate</div></div>
+            <div className="stat" data-reveal="up"><div className="num"><Counter to={100} suffix="%" /></div><div>reference solve rate · null 0%</div></div>
+            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.depts} /></div><div>department codebases</div></div>
           </div>
-          <div className="hash mono" data-reveal="up">batch sha256 → {hash}… <span className="ok">identical across runs ✓</span></div>
+          <div className="hash mono" data-reveal="up">batch sha256 {hash}… <span className="ok">identical across runs</span></div>
         </div>
       </section>
 
-      <section id="jarvis" className="panel right" data-scene>
-        <div className="glass">
-          <div className="eyebrow mono" data-reveal="right">06 · J.A.R.V.I.S.</div>
-          <h3 className="h-big"><Split text="It watches. It predicts. It prescribes." /></h3>
-          <p data-reveal="up">An autonomous operator streams {stats.kpis} live KPIs, live weather and news sentiment, detects anomalies, forecasts the next 24h,
-            and turns patterns into actions — auto-executing the safe ones and routing risky ones to a <b>human-in-the-loop</b> queue.</p>
-          <div className="chat mono" data-reveal="up">
-            <div className="u">› what should we do?</div>
-            <div className="j">⚠ late deliveries +44% · correlated with rain (r=0.62)<br />🛂 approve: notify customers in affected zones<br />⚡ auto: generate hardening tasks → delivery_eta</div>
-          </div>
+      <section id="jarvis" className="panel center" data-scene>
+        <div className="stack">
+          <div className="eyebrow mono" data-reveal="up">06 — J.A.R.V.I.S.</div>
+          <h3 className="h-big narrow center-t"><Split text="Watches. Predicts. Prescribes. Asks before it acts." /></h3>
+          <p className="sub" data-reveal="up">Live KPIs, weather and news sentiment flow into anomaly detection and 24-hour forecasts. Safe actions run automatically;
+            anything touching money, people or customers waits for a human.</p>
+          <div data-reveal="up"><JarvisHUD /></div>
         </div>
       </section>
 
       <section className="panel center final" data-scene>
         <div className="stack">
-          <h2 className="mega" data-reveal="zoom">READY TO BOOT?</h2>
-          <button className="btn-primary xl magnetic" onClick={boot} data-reveal="up">⏻ Power on TaskForge OS</button>
-          <div className="mono small dim" data-reveal="up">FastAPI · scikit-learn · RAG · three.js · seeded & reproducible</div>
+          <h2 className="display big" data-reveal="up">Ready to boot?</h2>
+          <button className="btn-primary xl magnetic" onClick={boot} data-reveal="up">Power on TaskForge OS</button>
+          <div className="mono small dim" data-reveal="up" style={{ marginTop: 18 }}>Seeded · reproducible · open source</div>
         </div>
       </section>
 

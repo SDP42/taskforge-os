@@ -189,20 +189,20 @@ export default function KernelScene({ progress, pulse, labels = true }: {
   progress: MutableRefObject<number>; pulse: MutableRefObject<number>; labels?: boolean;
 }) {
   return (
-    <Canvas camera={{ position: [0, 1.2, 15], fov: 55 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
+    <Canvas camera={{ position: [0, 1.2, 15], fov: 55 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
       <color attach="background" args={["#03040a"]} />
       <fog attach="fog" args={["#03040a", 14, 42]} />
       <ambientLight intensity={0.25} />
-      <Stars radius={80} depth={40} count={4000} factor={3} fade speed={0.6} />
-      <Sparkles count={160} scale={[22, 12, 22]} size={2.2} speed={0.35} color="#a78bfa" />
+      <Stars radius={80} depth={40} count={2500} factor={2.4} fade speed={0.6} />
+      <Sparkles count={70} scale={[22, 12, 22]} size={2.2} speed={0.35} color="#a78bfa" />
       <Core pulse={pulse} />
       <Departments labels={labels} />
       <ValidationGate />
       <CameraRig progress={progress} />
       <EffectComposer>
-        <Bloom intensity={1.25} luminanceThreshold={0.18} luminanceSmoothing={0.85} mipmapBlur />
+        <Bloom intensity={0.85} luminanceThreshold={0.25} luminanceSmoothing={0.85} mipmapBlur />
         <ChromaticAberration offset={new THREE.Vector2(0.0009, 0.0012)} blendFunction={BlendFunction.NORMAL} radialModulation={false} modulationOffset={0} />
-        <Noise opacity={0.06} />
+        <Noise opacity={0.03} />
         <Vignette eskil={false} offset={0.2} darkness={0.85} />
       </EffectComposer>
     </Canvas>
