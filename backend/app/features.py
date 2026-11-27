@@ -49,6 +49,9 @@ FEATURES = [
     F("Voice JARVIS v2", "frontend", "JARVIS", "Neural/natural voice picker, continuous talk, 'Jarvis' wake word, barge-in, live waveform.", "Ask JARVIS"),
     F("Theatre Wall", "frontend", "Visual", "Four live missions performing side by side with speaking agents highlighted.", "Theatre Wall"),
     F("OS Shell (menu bar, widgets, lock screen)", "frontend", "OS", "Dropdown menus, status tray, desktop icons & widgets, snapping, Ctrl+` switcher, magnifying dock.", "Desktop"),
+    F("PS Example End-to-End (Discount Codes at Checkout)", "backend", "Factory", "2-file feature integrated with Cart, tax and shipping; 8 integration tests; one click in Factory.", "Factory · brief's example"),
+    F("Issue Back-Translator (hint levels)", "backend", "Factory", "Re-render any ticket as located / module-only / symptom-only bug report — realism and difficulty knob.", "Task Explorer · Ticket realism"),
+    F("Test-Writing Task Line", "backend", "Factory", "'Write tests for X' tasks graded by mutation kill rate on hidden bugs.", "Eval Lab · Test-Writing Challenge"),
     F("Decision Cards", "frontend", "Governance", "Every approval explains: question, if approve, if reject, risk, JARVIS suggestion.", "Mission Viewer · JARVIS"),
     F("Launchpad (All apps)", "frontend", "OS", "All apps grouped with names and one-line descriptions.", "Dock · All apps"),
     # intelligence

@@ -623,6 +623,32 @@ def x_discount_e2e(code: str = "FESTIVE20", value: float = 20, min_order: float 
             "requirements": task["requirements"]["markdown"]}
 
 
+@router.get("/tasks/{task_id}/ticket")
+def task_ticket(task_id: str, hint: str = "symptom"):
+    from app.factory.tickets import render_by_id
+    r = render_by_id(task_id, hint)
+    if not r:
+        raise HTTPException(404)
+    return r
+
+
+@router.get("/testgen/{department}/{fn}")
+def testgen_task(department: str, fn: str):
+    from app.factory.lines.testgen import make_task, reference_tests
+    t = make_task(department, fn)
+    return {k: v for k, v in t.items() if not k.startswith("_")} | {"baseline_tests": reference_tests(department, fn)}
+
+
+class TestSubmission(BaseModel):
+    source: str
+
+
+@router.post("/testgen/{department}/{fn}/grade")
+def testgen_grade(department: str, fn: str, req: TestSubmission):
+    from app.factory.lines.testgen import grade
+    return grade(department, fn, req.source)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

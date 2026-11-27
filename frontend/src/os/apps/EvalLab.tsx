@@ -2,6 +2,31 @@ import { useEffect, useState } from "react";
 import { deptColor, get, pollJob, post } from "../../lib/api";
 import { Panel } from "../ui";
 
+function TestWriting() {
+  const [risk, setRisk] = useState<any[]>([]); const [fn, setFn] = useState("sales:shipping_cost"); const [task, setTask] = useState<any>(null);
+  const [src, setSrc] = useState(""); const [res, setRes] = useState<any>(null); const [busy, setBusy] = useState(false);
+  useEffect(() => { get("/intel/risk").then((r) => setRisk(r.filter((x: any) => !x.function.includes(".")))); }, []);
+  useEffect(() => { const [d, f] = fn.split(":"); setRes(null); get(`/testgen/${d}/${f}`).then((t) => { setTask(t); setSrc(t.baseline_tests); }); }, [fn]);
+  const gradeIt = async () => { const [d, f] = fn.split(":"); setBusy(true); setRes(await post(`/testgen/${d}/${f}/grade`, { source: src })); setBusy(false); };
+  return (
+    <Panel title="✍ Test-Writing Challenge — graded by mutation kill rate">
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <select value={fn} onChange={(e) => setFn(e.target.value)}>{risk.slice(0, 40).map((r) => <option key={r.department + r.function} value={`${r.department}:${r.function}`}>{r.department} · {r.function}</option>)}</select>
+        <button className="btn" onClick={() => setSrc(`from ${task?.module.replace(/\.py$/, "").replaceAll("/", ".")} import ${fn.split(":")[1]}\n\n\ndef test_one_case():\n    assert ${fn.split(":")[1]}(...) == ...\n`)}>Start blank</button>
+        <button className="btn" onClick={() => setSrc(task?.baseline_tests ?? "")}>Load team's tests</button>
+        <button className="btn pri" disabled={busy} onClick={gradeIt}>{busy ? "grading against hidden bugs…" : "Grade my tests"}</button>
+      </div>
+      {task && <div className="small dim" style={{ margin: "6px 0" }}>{task.held_out_mutants} hidden realistic bugs are waiting. Your tests must pass on the correct code and fail on as many bugs as possible.</div>}
+      <textarea className="mono" value={src} onChange={(e) => setSrc(e.target.value)} rows={9} style={{ width: "100%", fontSize: 11.5 }} />
+      {res && (res.valid ? <div style={{ marginTop: 6 }}>
+        <div className="bar-row"><span className="bar-k">kill rate</span><div className="bar-track"><div className="bar-fill" style={{ width: `${res.kill_rate * 100}%`, background: res.kill_rate > 0.8 ? "#2ee59d" : res.kill_rate > 0.5 ? "#ffb020" : "#ff4d5e" }} /></div><span className="bar-v">{Math.round(res.kill_rate * 100)}%</span></div>
+        <div className="small">{res.tests_written} tests · caught {res.killed}/{res.mutants} hidden bugs</div>
+        {res.missed?.length > 0 && <div className="small dim">missed: {res.missed.map((m: any) => `L${m.line} ${m.original}→${m.mutated}`).join(" · ")}</div>}
+      </div> : <div className="small" style={{ color: "#ff4d5e", marginTop: 6 }}>✗ {res.reason}</div>)}
+    </Panel>
+  );
+}
+
 export default function EvalLab() {
   const [irt, setIrt] = useState<any>(null); const [ov, setOv] = useState<any>(null); const [loc, setLoc] = useState<any>(null);
   const [cont, setCont] = useState<any>(null); const [skills, setSkills] = useState<any[]>([]); const [busy, setBusy] = useState(""); const [log, setLog] = useState<string[]>([]);
@@ -51,6 +76,7 @@ export default function EvalLab() {
           <div className="small dim">Combines two real bugs in different functions; kept only if the combined failure set covers both. Raises the share of hard tasks.</div>
           {busy && <pre className="term" style={{ minHeight: 70, marginTop: 6 }}>{log.join("\n")}</pre>}
         </Panel>
+        <TestWriting />
         <Panel title="🏷 Skill ontology (bge-small prototypes)">
           <div className="list">{skills.slice(0, 10).map((s) => <div key={s.id} className="row" style={{ cursor: "default" }}><span className="dotc" style={{ background: deptColor(s.department) }} /><span className="mono small" style={{ width: 150 }}>{s.id}</span><span className="small">{s.skills.join(" · ")}</span></div>)}</div>
         </Panel>

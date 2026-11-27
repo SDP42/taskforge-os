@@ -6,6 +6,8 @@ export default function Explorer() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [dept, setDept] = useState(""); const [line, setLine] = useState(""); const [q, setQ] = useState("");
   const [sel, setSel] = useState<any>(null); const [tab, setTab] = useState("spec"); const [val, setVal] = useState<any>(null);
+  const [hint, setHint] = useState<"located" | "module" | "symptom">("located"); const [ticket, setTicket] = useState<string | null>(null);
+  useEffect(() => { if (!sel) return; if (hint === "located") { setTicket(null); return; } get(`/tasks/${sel.id}/ticket?hint=${hint}`).then((r) => setTicket(r.markdown)); }, [sel?.id, hint]);
   useEffect(() => { get("/tasks").then(setTasks); }, []);
   const shown = useMemo(() => tasks.filter((t) => (!dept || t.department === dept) && (!line || t.line === line)
     && (!q || (t.title + t.skills.join(" ")).toLowerCase().includes(q.toLowerCase()))), [tasks, dept, line, q]);
@@ -48,7 +50,11 @@ export default function Explorer() {
               <>oracle: <span style={{ color: val.oracle.solved ? "#86efac" : "#fca5a5" }}>{val.oracle.solved ? "SOLVED" : "FAILED"}</span> (f2p {val.oracle.f2p}) ·
                 null: <span style={{ color: val.null.solved ? "#fca5a5" : "#86efac" }}>{val.null.solved ? "SOLVED?!" : "fails as expected"}</span> (f2p {val.null.f2p})</>)}</div>}
             <div className="tabs">{["spec", "starter patch", "solution", "tests", "difficulty"].map((t) => <button key={t} className={`tab ${tab === t ? "on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}</div>
-            {tab === "spec" && <Md text={sel.requirements.markdown} />}
+            {tab === "spec" && <>
+              <div className="hintbar"><span className="small dim">Ticket realism:</span>
+                {(["located", "module", "symptom"] as const).map((h) => <button key={h} className={`tab ${hint === h ? "on" : ""}`} onClick={() => setHint(h)}>{h === "located" ? "Names the function (easy)" : h === "module" ? "Names the area (medium)" : "Symptom only (realistic)"}</button>)}
+              </div>
+              <Md text={ticket ?? sel.requirements.markdown} /></>}
             {tab === "starter patch" && <Diff patch={sel.starter_patch} />}
             {tab === "solution" && <Diff patch={sel.solution_patch} />}
             {tab === "tests" && (<div className="mono small">
