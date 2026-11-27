@@ -5,6 +5,8 @@ import Landing from "./landing/Landing";
 import Desktop from "./os/Desktop";
 import TwinPage from "./twin/TwinPage";
 import "./styles.css";
+import { applyTheme, getTheme } from "./lib/theme";
+applyTheme(getTheme());
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
