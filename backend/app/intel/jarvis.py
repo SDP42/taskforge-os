@@ -16,6 +16,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from app.config import DATA_DIR, DEPARTMENTS
+from app.intel import calendar as bizcal
 from app.intel import detect, forecast, hitl, signals, synthetic
 from app.intel.prescribe import prescribe
 
@@ -61,6 +62,7 @@ class Jarvis:
         self.auto_actions: deque = deque(maxlen=100)
         self.factory_requests: deque = deque(maxlen=50)
         self.cycles = 0
+        self.live_events: list[str] = []
         self.active_scenarios: dict[str, int] = {}
         self.autopilot_world = True
         self.last_cycle: float = 0
@@ -86,6 +88,10 @@ class Jarvis:
         if scenario not in SCENARIOS:
             raise KeyError(scenario)
         self.active_scenarios[scenario] = ticks
+        from app.intel import orchestra
+        tpl = orchestra.SCENARIO_TO_MISSION.get(scenario)
+        if tpl:
+            orchestra.get().start(tpl, f"scenario:{scenario}")
         self.log("world", f"🌩 world event: {SCENARIOS[scenario]['label']}", scenario=scenario)
         return {"scenario": scenario, **SCENARIOS[scenario], "ticks": ticks}
 
@@ -95,7 +101,8 @@ class Jarvis:
         if self.autopilot_world and not self.active_scenarios and self.cycles and self.cycles % 9 == 0:
             names = sorted(SCENARIOS)
             self.inject(names[(self.cycles // 9) % len(names)])
-        multipliers: dict[str, float] = {}
+        multipliers, self.live_events = bizcal.active_multipliers()
+        multipliers = dict(multipliers)
         for name in list(self.active_scenarios):
             for metric, factor in SCENARIOS[name]["effects"].items():
                 multipliers[metric] = multipliers.get(metric, 1.0) * factor
@@ -136,7 +143,11 @@ class Jarvis:
                 drivers.append({"name": name, **c})
             top_driver = max(drivers, key=lambda d: abs(d["r"]))
             severity = abs(zi) if recent else abs(delta) / 5
-            insight = {"metric": m, "department": dept, "unit": unit, "direction": direction,
+            cal_mult, _ = bizcal.active_multipliers()
+            explained = [e for e in self.live_events if m in cal_mult] if m in cal_mult else []
+            if explained and recent:
+                severity *= 0.5
+            insight = {"explained_by": explained, "metric": m, "department": dept, "unit": unit, "direction": direction,
                        "severity": round(severity, 2), "latest": vals[-1], "forecast_delta_pct": round(delta, 1),
                        "driver": top_driver, "kind": "anomaly" if recent else "trend",
                        "summary": (f"{DEPARTMENTS[dept].name}: {m.replace('_', ' ')} {'spiked' if direction == 'up' else 'dropped'}"
@@ -241,7 +252,7 @@ class Jarvis:
         return {"cycles": self.cycles, "last_cycle": self.last_cycle, "insights": self.insights[:12],
                 "prescriptions": self.prescriptions[:12], "pending": hitl.pending()[:12],
                 "auto_actions": list(self.auto_actions)[:12], "factory_requests": list(self.factory_requests)[:8],
-                "activity": list(self.activity)[:40], "active_scenarios": self.active_scenarios,
+                "activity": list(self.activity)[:40], "live_events": self.live_events, "active_scenarios": self.active_scenarios,
                 "scenarios": {k: v["label"] for k, v in SCENARIOS.items()}, "briefing": self.briefing(), "params": self._params,
                 "external": {"derived": self.external.get("derived", {}),
                              "weather_source": self.external.get("weather", {}).get("source"),
