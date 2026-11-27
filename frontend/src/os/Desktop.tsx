@@ -14,6 +14,7 @@ import CodeCity from "./apps/CodeCity";
 import Library from "./apps/Library";
 import RiskGaps from "./apps/RiskGaps";
 import CommandCenter from "./CommandCenter";
+import TwinPage from "../twin/TwinPage";
 import Window, { WinState } from "./Window";
 
 type Ctx = { open: (id: string) => void; openMission: (id: string) => void; missionId: string | null };
@@ -27,7 +28,8 @@ const APPS: AppDef[] = [
   { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer /> },
   { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory /> },
   { id: "arena", title: "Arena", icon: "arena", w: 860, h: 540, render: () => <Arena /> },
-  { id: "twin", title: "Digital Twin", icon: "twin", w: 900, h: 600, render: () => <Twin /> },
+  { id: "campus", title: "Digital Twin", icon: "city", w: 1400, h: 820, render: () => <TwinPage embedded /> },
+  { id: "twin", title: "Knowledge Graph", icon: "twin", w: 900, h: 600, render: () => <Twin /> },
   { id: "monitor", title: "Kernel Monitor", icon: "monitor", w: 900, h: 620, render: () => <Monitor /> },
   { id: "signals", title: "Signals & Data", icon: "signals", w: 900, h: 600, render: () => <Signals /> },
 ];

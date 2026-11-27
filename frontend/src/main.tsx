@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Landing from "./landing/Landing";
 import Desktop from "./os/Desktop";
+import TwinPage from "./twin/TwinPage";
 import "./styles.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -11,6 +12,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/os" element={<Desktop />} />
+        <Route path="/twin" element={<TwinPage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>
