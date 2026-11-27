@@ -133,7 +133,7 @@ export default function Landing() {
       <section className="hero" data-scene>
         <div className="hero-grid">
           <div className="hero-title">
-            <div className="status-line mono"><span className="live" /> kernel online · {stats.depts} departments · {stats.tasks} validated tasks</div>
+            <div className="status-line mono"><span className="livedot" /> kernel online · {stats.depts} departments · {stats.tasks} validated tasks</div>
             <h1 className="display">The coding-task factory<br />that runs your company<br /><span className="accent">like an operating system.</span></h1>
             <p className="lede">TaskForge mines real department codebases into fresh coding challenges — each with requirements,
               a reference solution and hidden tests that <b>provably fail before and pass after</b>. Then it benchmarks any AI against them.</p>

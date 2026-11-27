@@ -28,28 +28,28 @@ import TwinPage from "../twin/TwinPage";
 import Window, { WinState } from "./Window";
 
 type Ctx = { open: (id: string) => void; openMission: (id: string) => void; missionId: string | null };
-type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (c: Ctx) => ReactNode };
+type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (c: Ctx) => ReactNode; dock?: boolean; group?: string; desc?: string };
 const APPS: AppDef[] = [
-  { id: "missions", title: "Mission Viewer", icon: "missions", w: 1040, h: 640, render: (c) => <MissionViewer missionId={c.missionId} /> },
-  { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} /> },
-  { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity /> },
-  { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps /> },
-  { id: "theatre", title: "Mission Theatre", icon: "play", w: 1300, h: 720, render: () => <Theatre /> },
-  { id: "ledwall", title: "Test LED Wall", icon: "bolt", w: 960, h: 560, render: () => <LedWallApp /> },
-  { id: "proof", title: "Repeatability Proof", icon: "check", w: 1100, h: 520, render: () => <ProofTree /> },
-  { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy /> },
-  { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier /> },
-  { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} /> },
-  { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent /> },
-  { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab /> },
-  { id: "jarvis", title: "Ask JARVIS", icon: "jarvis", w: 720, h: 520, render: (c) => <Jarvis open={c.open} openMission={c.openMission} /> },
-  { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer /> },
-  { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory /> },
-  { id: "arena", title: "Arena", icon: "arena", w: 860, h: 540, render: () => <Arena /> },
-  { id: "campus", title: "Digital Twin", icon: "city", w: 1400, h: 820, render: () => <TwinPage embedded /> },
-  { id: "twin", title: "Knowledge Graph", icon: "twin", w: 900, h: 600, render: () => <Twin /> },
-  { id: "monitor", title: "Kernel Monitor", icon: "monitor", w: 900, h: 620, render: () => <Monitor /> },
-  { id: "signals", title: "Signals & Data", icon: "signals", w: 900, h: 600, render: () => <Signals /> },
+  { id: "missions", title: "Mission Viewer", icon: "missions", w: 1040, h: 640, render: (c) => <MissionViewer missionId={c.missionId} />, dock: true, group: "Operate", desc: "Watch a mission step by step: reasoning, code, results, report" },
+  { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} />, dock: true, group: "Operate", desc: "Browse and launch 104 business scenarios" },
+  { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity />, dock: true, group: "Visualise", desc: "Functions as buildings — complexity, test strength, ₹ risk" },
+  { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps />, dock: false, group: "Quality", desc: "₹ at risk per function and auto-written tests" },
+  { id: "theatre", title: "Mission Theatre", icon: "play", w: 1300, h: 720, render: () => <Theatre />, dock: true, group: "Visualise", desc: "Cinematic replay: chat, live code, test lights" },
+  { id: "ledwall", title: "Test LED Wall", icon: "bolt", w: 960, h: 560, render: () => <LedWallApp />, dock: false, group: "Evidence", desc: "Hidden tests light red then green" },
+  { id: "proof", title: "Repeatability Proof", icon: "check", w: 1100, h: 520, render: () => <ProofTree />, dock: false, group: "Evidence", desc: "Two seeded runs → identical Merkle root" },
+  { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy />, dock: false, group: "Evidence", desc: "Tasks as stars, clusters as nebulae" },
+  { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier />, dock: false, group: "Evidence", desc: "Difficulty mountains vs model ability tide" },
+  { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
+  { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },
+  { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab />, dock: false, group: "Quality", desc: "Spec clarity, blast radius, canaries, health card" },
+  { id: "jarvis", title: "Ask JARVIS", icon: "jarvis", w: 720, h: 520, render: (c) => <Jarvis open={c.open} openMission={c.openMission} />, dock: true, group: "Operate", desc: "Chat or talk to the AI operator; approve decisions" },
+  { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer />, dock: true, group: "Factory", desc: "Every generated coding task with spec, patch, tests" },
+  { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory />, dock: true, group: "Factory", desc: "Generate a new seeded batch of validated tasks" },
+  { id: "arena", title: "Arena", icon: "arena", w: 860, h: 540, render: () => <Arena />, dock: true, group: "Factory", desc: "Benchmark solvers / AI models on the tasks" },
+  { id: "campus", title: "Digital Twin", icon: "city", w: 1400, h: 820, render: () => <TwinPage embedded />, dock: true, group: "Visualise", desc: "3D live company campus" },
+  { id: "twin", title: "Knowledge Graph", icon: "twin", w: 900, h: 600, render: () => <Twin />, dock: false, group: "Visualise", desc: "Kernel → departments → functions → tasks graph" },
+  { id: "monitor", title: "Kernel Monitor", icon: "monitor", w: 900, h: 620, render: () => <Monitor />, dock: false, group: "Evidence", desc: "Counts, diversity, difficulty, skills" },
+  { id: "signals", title: "Signals & Data", icon: "signals", w: 900, h: 600, render: () => <Signals />, dock: false, group: "Operate", desc: "Live KPIs, weather, news, forecasts" },
 ];
 
 export default function Desktop() {
@@ -63,6 +63,7 @@ export default function Desktop() {
   const [toast, setToast] = useState<any>(null);
   const [palette, setPalette] = useState(false);
   const [bell, setBell] = useState(false);
+  const [launch, setLaunch] = useState(false);
   const [missionsLib, setMissionsLib] = useState<any[]>([]);
   const navigate = useNavigate();
 
@@ -84,11 +85,11 @@ export default function Desktop() {
     const es = new EventSource("/api/stream");
     es.onmessage = (e) => {
       const d = JSON.parse(e.data);
-      const hot = (d.feed ?? []).find((m: any) => m.kind === "approval" && Date.now() / 1000 - m.at < 4);
+      const hot = (d.feed ?? []).find((m: any) => m.kind === "approval" && m.title.startsWith("Awaiting approval") && Date.now() / 1000 - m.at < 4);
       if (hot) { setToast(hot); setTimeout(() => setToast(null), 6000); }
     };
     get("/sim/library").then(setMissionsLib).catch(() => {});
-    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } };
+    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } if (e.key === "Escape") { setLaunch(false); setBell(false); } };
     addEventListener("keydown", key);
     return () => { clearInterval(t); clearInterval(t2); es.close(); removeEventListener("keydown", key); };
   }, []);
@@ -101,11 +102,11 @@ export default function Desktop() {
         <span className="chip"><span className="dot" style={{ color: "#16a34a" }} /> kernel · cycle {cycles}</span>
         {events.map((e) => <span key={e} className="chip live"><span className="dot" /> {e} live</span>)}
         <span className="spacer" />
-        <span className="tb-btn" onClick={() => setPalette(true)}>🔎 Search features <span className="dim mono">⌘K</span></span>
-        <span className="tb-btn" onClick={() => navigate("/twin")}>🏙 Full-screen Twin</span>
-        <span className="tb-btn" onClick={() => open("atlas")}>🧭 Feature Atlas</span>
-        <span className="tb-btn" onClick={() => open("jarvis")}><Icon name="mic" size={14} /> Talk to JARVIS</span>
-        <span className="tb-btn" onClick={() => setBell((b) => !b)}>🔔 Notifications</span>
+        <span className="tb-btn" onClick={() => setPalette(true)}>🔎 Search <span className="dim mono">⌘K</span></span>
+        <span className="tb-btn" onClick={() => setLaunch(true)}>▦ All apps</span>
+        <span className="tb-btn" onClick={() => navigate("/twin")}>🏙 Twin</span>
+        <span className="tb-btn" onClick={() => open("jarvis")}><Icon name="mic" size={14} /> JARVIS</span>
+        <span className="tb-btn" onClick={() => setBell((b) => !b)}>🔔 Alerts</span>
         <span className={`chip ${pending ? "alert" : ""}`} onClick={() => open("jarvis")}>🛂 {pending} approvals</span>
         <span className="mono small">{clock.toLocaleTimeString()}</span>
       </div>
@@ -122,6 +123,20 @@ export default function Desktop() {
           </Window>
         );
       })}
+      {launch && (
+        <div className="launchpad-bg" onClick={() => setLaunch(false)}>
+          <div className="launchpad" onClick={(e) => e.stopPropagation()}>
+            <h2>All apps</h2><div className="sub">Click any app to open it · press ⌘K to search by name · Esc or click outside to close</div>
+            {[...new Set(APPS.map((a) => a.group ?? "Other"))].map((g) => (
+              <div key={g} className="lp-group"><h3>{g}</h3>
+                <div className="lp-grid">{APPS.filter((a) => (a.group ?? "Other") === g).map((a) => (
+                  <button key={a.id} className="lp-app" onClick={() => { open(a.id); setLaunch(false); }}>
+                    <span className="lp-ico"><Icon name={a.icon} size={22} /></span><span><b>{a.title}</b><span>{a.desc}</span></span>
+                  </button>))}</div>
+              </div>))}
+          </div>
+        </div>
+      )}
       {bell && <Notifications onOpenMission={(id) => { openMission(id); setBell(false); }} onClose={() => setBell(false)} />}
       {palette && <Palette onClose={() => setPalette(false)} cmds={[
         ...APPS.map((a): Cmd => ({ id: "app:" + a.id, label: a.title, hint: "open app", run: () => open(a.id) })),
@@ -132,11 +147,13 @@ export default function Desktop() {
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
       <div className="dock">
         <button className="dock-item" onClick={() => setWins([])}><Icon name="home" /><span className="lbl">Home</span></button>
-        {APPS.map((a) => (
-          <button key={a.id} className={`dock-item ${wins.some((w) => w.id === a.id) ? "open" : ""}`} onClick={() => open(a.id)}>
-            <Icon name={a.icon} /><span className="lbl">{a.title.replace("Mission ", "").replace(" 3D", "").replace("Ask ", "").replace(" & Test Gaps", "").replace("Kernel ", "").replace(" & Data", "").replace("Task ", "")}</span>
+        {APPS.filter((a) => a.dock).map((a) => (
+          <button key={a.id} className={`dock-item ${wins.some((w) => w.id === a.id) ? "open" : ""}`} onClick={() => open(a.id)} title={a.desc}>
+            <Icon name={a.icon} /><span className="lbl">{a.title}</span>
           </button>
         ))}
+        <span className="sep" />
+        <button className="dock-item" onClick={() => setLaunch(true)} title="Every app, grouped, with descriptions"><Icon name="library" /><span className="lbl">All apps ({APPS.length})</span></button>
       </div>
     </div>
   );

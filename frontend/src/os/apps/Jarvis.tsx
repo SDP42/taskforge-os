@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
 import { Panel } from "../ui";
+import DecisionCard from "../DecisionCard";
 
 type Msg = { who: "u" | "j"; text: string };
 
@@ -68,19 +69,10 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
         </div>
       </div>
       <div style={{ overflow: "auto" }}>
-        <Panel title={`🛂 human-in-the-loop · ${st?.pending?.length ?? 0} pending`}>
+        <Panel title={`🛂 Needs your decision · ${st?.pending?.length ?? 0} waiting`}>
           <div className="list">
-            {(st?.pending ?? []).slice(0, 6).map((p: any) => (
-              <div key={p.id} className="row" style={{ cursor: "default", alignItems: "flex-start" }}>
-                <span className="dotc" style={{ color: deptColor(p.department), background: deptColor(p.department), marginTop: 5 }} />
-                <div style={{ flex: 1 }}>
-                  <div>{p.title}</div>
-                  <div className="small dim">{p.evidence?.join(" · ")}</div>
-                  <div className="mono small" style={{ color: "#fde68a" }}>risk {p.risk} · conf {p.confidence} · impact {p.impact}</div>
-                </div>
-                <button className="btn ok" onClick={() => decide(p.id, true)}>Approve</button>
-                <button className="btn no" onClick={() => decide(p.id, false)}>Reject</button>
-              </div>
+            {(st?.pending ?? []).slice(0, 4).map((p: any) => (
+              <DecisionCard key={p.id} item={p} approvalId={p.id} onDone={(ok) => { load(); if (ok && p.mission) openMission(p.mission); }} />
             ))}
             {!st?.pending?.length && <div className="dim small">Nothing waiting for you.</div>}
           </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { deptColor, get, post } from "../lib/api";
 import Icon from "../lib/Icon";
 import { Spark } from "./ui";
+import DecisionCard from "./DecisionCard";
 
 const SPECIAL: Record<string, { label: string; color: string }> = {
   jarvis: { label: "JARVIS", color: "#4f46e5" }, calendar: { label: "Calendar", color: "#db2777" }, human: { label: "You", color: "#0f1222" },
@@ -110,13 +111,7 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
             </div>
             <div className="progress"><div style={{ width: `${(current.step / current.total) * 100}%` }} /></div>
             <div className="small dim">step {current.step}/{current.total} · trigger {current.trigger} · {running.length} active</div>
-            {pendingApproval && (
-              <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4 }}>
-                <span className="small" style={{ flex: 1 }}>🛂 {pendingApproval.title.replace("Awaiting approval: ", "")}</span>
-                <button className="btn ok" onClick={async () => { await post(`/hitl/${pendingApproval.artifact.approval_id}`, { approve: true }); openMission(current.id); }}><Icon name="check" size={14} />Approve</button>
-                <button className="btn no" onClick={() => post(`/hitl/${pendingApproval.artifact.approval_id}`, { approve: false })}><Icon name="x" size={14} /></button>
-              </div>
-            )}
+            {pendingApproval && <DecisionCard item={pendingApproval} approvalId={pendingApproval.artifact.approval_id} compact onDone={(ok) => ok && openMission(current.id)} />}
           </div>
         )}
         <div className="feed2">
@@ -140,8 +135,8 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
           <div className="ticker">
             {kpis.map((k) => (
               <div className="tk" key={k.metric}>
-                <div className="l" style={{ color: deptColor(k.department) }}>{k.metric.replace(/_/g, " ")}</div>
-                <div className="v">{k.latest >= 1000 ? Math.round(k.latest).toLocaleString() : k.latest.toFixed(1)} <span className="l">{k.unit}</span></div>
+                <div className="kl"><span className="kdot" style={{ background: deptColor(k.department) }} /><span className="ktxt">{k.metric.replace(/_/g, " ")}</span></div>
+                <div className="v">{k.latest >= 1000 ? Math.round(k.latest).toLocaleString() : k.latest.toFixed(1)} <span className="kl unit">{k.unit}</span></div>
                 <Spark values={k.spark.slice(-24)} color={deptColor(k.department)} w={130} h={22} />
               </div>
             ))}

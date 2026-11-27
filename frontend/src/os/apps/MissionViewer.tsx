@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
 import { Md } from "../ui";
+import DecisionCard from "../DecisionCard";
 
 const colorOf = (k: string) => ({ jarvis: "#4f46e5", calendar: "#db2777", human: "#0f1222" } as any)[k] ?? deptColor(k);
 
@@ -79,11 +80,7 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
         </select>
         <div className="progress"><div style={{ width: `${(m.step / m.total) * 100}%` }} /></div>
         <div className="small dim">{m.status} · step {m.step}/{m.total} · {m.participants.length} agents · trigger {m.trigger}</div>
-        {approval && <div className="panel-box" style={{ background: "#fff7ed" }}>
-          <div className="small" style={{ marginBottom: 6 }}>🛂 {approval.title}</div>
-          <button className="btn ok" onClick={() => post(`/hitl/${approval.artifact.approval_id}`, { approve: true })}>Approve & watch</button>{" "}
-          <button className="btn no" onClick={() => post(`/hitl/${approval.artifact.approval_id}`, { approve: false })}>Reject</button>
-        </div>}
+        {approval && <div className="small" style={{ padding: "6px 10px", borderRadius: 10, background: "#fef3c7", color: "#92400e", fontWeight: 600 }}>🛂 Your decision is needed → see the card on the right</div>}
         <div className="tl">
           {msgs.map((x: any, i: number) => (
             <div key={x.id} className={`tl-item ${cur?.id === x.id ? "on" : ""}`} style={{ ["--c" as any]: colorOf(x.from) }} onClick={() => setSel(i)}>
@@ -100,6 +97,7 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
           <button className={`tab ${tab === "report" ? "on" : ""}`} onClick={() => setTab("report")}>Report {rep ? "✓" : "(after completion)"}</button>
           {m.plain?.what && <span className="small dim" style={{ marginLeft: 8, alignSelf: "center" }}>💡 {m.plain.what}</span>}
         </div>
+        {approval && <div style={{ marginBottom: 12 }}><DecisionCard item={approval} approvalId={approval.artifact.approval_id} /></div>}
         {tab === "report" && (rep ? (
           <div className="panel-box"><div style={{ display: "flex", justifyContent: "flex-end" }}><a className="btn pri" href={`/api/sim/missions/${m.id}/report.pdf`}>⬇ Download PDF</a></div><Md text={rep.markdown} /></div>
         ) : <div className="panel-box"><b>Mission still running.</b><div className="dim">The plain-language report (what happened, why, what we did, who approved, results) appears here when it finishes.</div>
