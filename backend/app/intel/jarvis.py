@@ -63,6 +63,7 @@ class Jarvis:
         self.factory_requests: deque = deque(maxlen=50)
         self.cycles = 0
         self.live_events: list[str] = []
+        self.interventions: list[dict] = []   # mission actions feeding back into the simulated world
         self.active_scenarios: dict[str, int] = {}
         self.autopilot_world = True
         self.last_cycle: float = 0
@@ -83,6 +84,10 @@ class Jarvis:
 
     def log(self, kind: str, text: str, **data) -> None:
         self.activity.appendleft({"at": datetime.now(timezone.utc).isoformat(), "kind": kind, "text": text, **data})
+
+    def intervene(self, effects: dict[str, float], ticks: int = 30, label: str = "") -> None:
+        self.interventions.append({"effects": effects, "remaining": ticks, "label": label})
+        self.log("action", f"↯ intervention live: {label}", effects=effects)
 
     def inject(self, scenario: str, ticks: int = 4) -> dict:
         if scenario not in SCENARIOS:
@@ -110,6 +115,12 @@ class Jarvis:
             if self.active_scenarios[name] <= 0:
                 del self.active_scenarios[name]
                 self.log("world", f"✓ world event resolved: {SCENARIOS[name]['label']}", scenario=name)
+        for iv in list(self.interventions):
+            for metric, factor in iv["effects"].items():
+                multipliers[metric] = multipliers.get(metric, 1.0) * factor
+            iv["remaining"] -= 1
+            if iv["remaining"] <= 0:
+                self.interventions.remove(iv)
         for m in self.metrics:
             ref = self.metrics[m][-168] if len(self.metrics[m]) >= 168 else None
             self.metrics[m].append(round(synthetic.live_tick(m, now, ref) * multipliers.get(m, 1.0), 3))
@@ -252,7 +263,8 @@ class Jarvis:
         return {"cycles": self.cycles, "last_cycle": self.last_cycle, "insights": self.insights[:12],
                 "prescriptions": self.prescriptions[:12], "pending": hitl.pending()[:12],
                 "auto_actions": list(self.auto_actions)[:12], "factory_requests": list(self.factory_requests)[:8],
-                "activity": list(self.activity)[:40], "live_events": self.live_events, "active_scenarios": self.active_scenarios,
+                "activity": list(self.activity)[:40], "live_events": self.live_events,
+                "interventions": [{"label": i["label"], "remaining": i["remaining"], "effects": i["effects"]} for i in self.interventions], "active_scenarios": self.active_scenarios,
                 "scenarios": {k: v["label"] for k, v in SCENARIOS.items()}, "briefing": self.briefing(), "params": self._params,
                 "external": {"derived": self.external.get("derived", {}),
                              "weather_source": self.external.get("weather", {}).get("source"),
