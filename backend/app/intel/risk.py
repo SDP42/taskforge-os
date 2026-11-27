@@ -55,7 +55,7 @@ def function_risk(j) -> list[dict]:
         for f in funcs:
             m = matrix.get(f"{dept}:{f.name}", {})
             score = m.get("score", 1.0)
-            impact = exp[dept] * raw[f.name] / total * cal
+            impact = exp.get(dept, 5000.0) * raw[f.name] / total * cal
             slip = max(1 - score, 0.02)
             out.append({"department": dept, "function": f.name, "module": f.module, "complexity": f.complexity, "loc": f.loc,
                         "mutation_score": score, "survivors": len(m.get("survivors", [])), "guards": len(m.get("guards", [])),
