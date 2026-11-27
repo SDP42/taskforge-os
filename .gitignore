@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+backend/data/runs/
+backend/data/workspaces/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Env / OS
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
