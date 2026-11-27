@@ -128,12 +128,48 @@ def _reverter(budget: int):
     return solve
 
 
-SOLVERS = {"oracle": oracle, "null": null, "llm": llm, "local": local_llm,
+# ---------------------------------------------------------------- agentic solver with test feedback (deep-dive #20)
+_traj = threading.local()
+
+
+def local_agent(task: dict, max_steps: int = 3) -> dict[str, str | None]:
+    """Propose → run tests → read failures → revise. Records a trajectory of every step."""
+    files = {**codebase_files(task["department"]), **task["starter_files"]}
+    target = task["target_files"][0]
+    st = local_status()
+    model = LOCAL_MODEL if LOCAL_MODEL in st.get("models", []) else (st.get("models") or [LOCAL_MODEL])[0]
+    current = files.get(target, "")
+    history = [{"role": "user", "content": (f"You are fixing a Python file. TASK:\n{task['requirements']['markdown']}\n\nFILE `{target}`:\n```python\n{current}\n```\n"
+                                             "Reply with ONLY the full corrected file in one ```python block.")}]
+    traj, tokens = [], [0, 0]
+    for step in range(max_steps):
+        r = httpx.post(f"{LOCAL_BASE}/chat/completions", timeout=300, json={"model": model, "temperature": 0.2, "messages": history})
+        r.raise_for_status()
+        js = r.json(); u = js.get("usage", {}); tokens[0] += u.get("prompt_tokens", 0); tokens[1] += u.get("completion_tokens", 0)
+        text = js["choices"][0]["message"]["content"]
+        m = re.search(r"```python\n(.*?)```", text, re.S)
+        cand = m.group(1) if m else text
+        run = run_tests(task["department"], {**task["starter_files"], target: cand})
+        failing = run.failed + run.errors
+        traj.append({"step": step + 1, "action": "edit+run_tests", "passed": len(run.passed), "failing": failing[:5],
+                     "feedback": "; ".join((run.messages.get(t) or "").splitlines()[0] for t in failing[:3] if run.messages.get(t))[:400]})
+        current = cand
+        if run.ok:
+            break
+        history += [{"role": "assistant", "content": f"```python\n{cand}\n```"},
+                    {"role": "user", "content": f"Tests still fail: {traj[-1]['feedback'] or failing[:3]}. Fix the file. Reply with ONLY the full file."}]
+    _record_usage(tokens[0], tokens[1], 0.0)
+    _traj.v = traj
+    return {target: current}
+
+
+SOLVERS = {"oracle": oracle, "local_agent": local_agent, "null": null, "llm": llm, "local": local_llm,
            "reverter3": _reverter(3), "reverter10": _reverter(10), "reverter30": _reverter(30)}
 
 
 def evaluate(task: dict, solver: str) -> dict:
     _usage.v = {"prompt_tokens": 0, "completion_tokens": 0, "usd": 0.0}
+    _traj.v = None
     t0 = time.perf_counter()
     try:
         patch = SOLVERS[solver](task)
@@ -149,7 +185,7 @@ def evaluate(task: dict, solver: str) -> dict:
                                   task["solution_files"].get(target) or "").ratio()
     solved = f2p_ok == len(f2p) and p2p_ok == len(p2p)
     return {"task_id": task["id"], "solver": solver, "solved": solved, "wall_ms": int((time.perf_counter() - t0) * 1000),
-            **getattr(_usage, "v", {}),
+            **getattr(_usage, "v", {}), "trajectory": getattr(_traj, "v", None),
             "patch": {k: v for k, v in patch.items() if solved and solver != "oracle"} or None,
             "hybrid_score": round(0.8 * (f2p_ok / max(len(f2p), 1)) + 0.2 * sim, 3), "oracle_similarity": round(sim, 3),
             "f2p": f"{f2p_ok}/{len(f2p)}", "p2p": f"{p2p_ok}/{len(p2p)}", "duration_ms": run.duration_ms,
