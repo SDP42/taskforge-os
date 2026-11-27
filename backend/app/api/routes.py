@@ -518,6 +518,33 @@ def ev_export():
                              headers={"Content-Disposition": 'attachment; filename="taskforge-swebench.jsonl"'})
 
 
+# ---------------- visual evidence suite
+@router.get("/viz/ledwall/{task_id}")
+def viz_ledwall(task_id: str):
+    from app import visuals
+    if not store.load(task_id):
+        raise HTTPException(404)
+    return visuals.led_wall(task_id)
+
+
+@router.post("/viz/repeatability")
+def viz_repeat(seed: int = 42):
+    from app import visuals
+    return jobs.submit("repeatability", lambda log: visuals.repeatability_runs(seed, log=log))
+
+
+@router.get("/viz/galaxy")
+def viz_galaxy():
+    from app import visuals
+    return visuals.galaxy()
+
+
+@router.get("/viz/frontier")
+def viz_frontier():
+    from app import visuals
+    return visuals.frontier()
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
