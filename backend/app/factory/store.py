@@ -28,3 +28,8 @@ def load(task_id: str) -> dict | None:
 
 def manifest() -> dict:
     return json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+
+
+def add(task: dict) -> None:
+    """Persist a single task produced outside a batch (e.g. by a live mission)."""
+    (TASKS_DIR / f"{task['id']}.json").write_text(json.dumps(task, indent=2, sort_keys=True))

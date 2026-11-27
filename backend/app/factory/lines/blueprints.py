@@ -25,12 +25,12 @@ class Rendered:
     skills: list[str]
 
 
-def _discount_codes(rng: random.Random) -> Rendered:
-    kind = rng.choice(["percent", "fixed"])
-    value = rng.choice([10, 15, 20, 25]) if kind == "percent" else rng.choice([5, 10, 15, 25])
-    min_order = rng.choice([0, 30, 50, 75, 100])
-    code = rng.choice(["WELCOME", "FESTIVE", "SAVEBIG", "FLASH", "LOYAL"]) + str(value)
-    expiry = rng.choice(["2026-12-31", "2027-01-15", "2026-11-30"])
+def _discount_codes(rng: random.Random, **ov) -> Rendered:
+    kind = ov.get("kind") or rng.choice(["percent", "fixed"])
+    value = ov.get("value") or (rng.choice([10, 15, 20, 25]) if kind == "percent" else rng.choice([5, 10, 15, 25]))
+    min_order = ov.get("min_order", rng.choice([0, 30, 50, 75, 100]))
+    code = ov.get("code") or rng.choice(["WELCOME", "FESTIVE", "SAVEBIG", "FLASH", "LOYAL"]) + str(value)
+    expiry = ov.get("expiry") or rng.choice(["2026-12-31", "2027-01-15", "2026-11-30"])
     body = (f"    discount = subtotal * {value} / 100\n" if kind == "percent"
             else f"    discount = min({value}.0, subtotal)\n")
     src = f'''"""Discount code support."""
@@ -357,6 +357,22 @@ def render_tests(r: Rendered) -> str:
     for i, args in enumerate(r.raises):
         lines += ["", f"def test_{r.func}_rejects_{i}():", "    with pytest.raises(ValueError):", f"        {r.func}(*{args!r})"]
     return "\n".join(lines) + "\n"
+
+
+def to_candidate(name: str, r: Rendered, variant: int = 1) -> Candidate:
+    dept = BLUEPRINTS[name][0]
+    test_path = f"tests/test_bp_{name}.py"
+    return Candidate(
+        department=dept, line="blueprint", kind=name, target_symbol=r.func, title=f"Feature: {TITLES[name]}",
+        target_files=[r.module], starter_files={test_path: render_tests(r)}, solution_files={r.module: r.code},
+        skills=r.skills, context={"story": r.story, "acceptance": r.requirements, "module": r.module, "func": r.func,
+                                  "test_path": test_path}, params={"variant": variant})
+
+
+def custom_discount(code: str, value: int, min_order: int, expiry: str, kind: str = "percent") -> Candidate:
+    """Render the discount-code blueprint with business-chosen parameters (used by live missions)."""
+    r = _discount_codes(random.Random(code), kind=kind, value=value, min_order=min_order, code=code, expiry=expiry)
+    return to_candidate("discount_codes", r, variant=0)
 
 
 def candidates(department: str, seed: int, variants: int = 3) -> list[Candidate]:
