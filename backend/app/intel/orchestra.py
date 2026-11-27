@@ -655,3 +655,182 @@ def get() -> Orchestra:
     if _ORCH is None:
         _ORCH = Orchestra()
     return _ORCH
+
+
+# =============================================================== data-driven mission library (catalog)
+from app.intel import catalog as _cat  # noqa: E402
+
+
+def _focus_dept(func: str) -> str | None:
+    from app.factory.scanner import scan_department
+    for d in DEPARTMENTS:
+        if any(f.name == func for f in scan_department(d)):
+            return d
+    return None
+
+
+def _cat_steps(spec: _cat.Spec) -> list:
+    def signal(j, m):
+        v, d = _now_kpi(j, spec.trigger)
+        return dict(frm=spec.lead, to="jarvis", kind="signal", title=f"{spec.title}: {spec.trigger.replace('_', ' ')} {d:+.0f}%",
+                    thought=f"{spec.what} Live reading {v:,.2f} ({d:+.0f}% vs the same hour last week). {spec.why}",
+                    inputs={spec.trigger: round(v, 2), "Δ% vs last week": round(d, 1)}, options=[], decision="open mission",
+                    confidence=0.8, artifact=None)
+    signal.label = f"{AGENTS.get(spec.lead, spec.lead)}: detects {spec.trigger.replace('_', ' ')} moving {spec.direction}"
+
+    def diagnose(j, m):
+        drivers = {}
+        for name in ("rain_mm", "news_sentiment"):
+            from app.intel import detect
+            c = detect.lagged_correlation(list(j.metrics[spec.trigger]), list(j.drivers[name]))
+            drivers[f"corr_{name}"] = c["r"]
+        events = j.live_events or ["none"]
+        return dict(frm="jarvis", to=spec.lead, kind="research", title="Diagnosis: internal or external cause?",
+                    thought=(f"Checked external drivers (weather r={drivers['corr_rain_mm']}, news r={drivers['corr_news_sentiment']}) and live "
+                             f"calendar events ({', '.join(events)}). "
+                             + ("An external driver explains part of the move; plan should be temporary. " if max(abs(v) for v in drivers.values()) > 0.4
+                                else "No strong external driver, so treat it as an internal issue. ")
+                             + f"Recommended response: {spec.how}"),
+                    inputs={**drivers, "live_events": ", ".join(events)}, options=[], decision="proceed with playbook", confidence=0.74, artifact=None)
+    diagnose.label = "JARVIS: diagnoses cause (weather, news, calendar correlation)"
+
+    collab_steps = []
+    for c in spec.collab:
+        def collab(j, m, c=c):
+            return dict(frm=c, to=spec.lead, kind="collab", title=f"{AGENTS.get(c, c)} {_cat.DEPT_ACTIONS.get(c, 'contributes')}",
+                        thought=f"{AGENTS.get(c, c)} reviewed the plan for '{spec.title}' and {_cat.DEPT_ACTIONS.get(c, 'contributes')} so the response works end to end.",
+                        inputs={}, options=[], decision="aligned", confidence=0.78, artifact=None)
+        collab.label = f"{AGENTS.get(c, c)}: {_cat.DEPT_ACTIONS.get(c, 'contributes')}"
+        collab_steps.append(collab)
+
+    def execute(j, m):
+        return dict(frm=spec.lead, to="jarvis", kind="action", title=f"Executed: {spec.approval}",
+                    thought=f"{spec.how} Expected effect on KPIs: " + ", ".join(f"{k} ×{v}" for k, v in spec.effects.items()) + ".",
+                    inputs={}, options=[], decision="done", confidence=0.8, artifact={"effects": spec.effects})
+    execute.effects = spec.effects
+    execute.label = f"{AGENTS.get(spec.lead, spec.lead)}: executes '{spec.approval}'"
+
+    def harden(j, m):
+        from app.factory.lines import excavation, mutation as mut
+        from app.factory.pipeline import build_task
+        dept = _focus_dept(spec.focus)
+        task = None
+        if dept:
+            cands = [c for c in mut.candidates(dept) if c.target_symbol == spec.focus] or \
+                    [c for c in excavation.candidates(dept) if c.target_symbol == spec.focus]
+            for c in cands[:4]:
+                task = build_task(c, 0, lambda _: None)
+                if task:
+                    task["mission"] = m.id
+                    store.add(task)
+                    m.artifacts["task_id"] = task["id"]
+                    break
+        return dict(frm="engineering", to=spec.lead, kind="code", title=f"Hardened `{spec.focus}` — task {task['id'] if task else 'n/a'}",
+                    thought=(f"The decision depends on `{spec.focus}` behaving correctly, so the factory generated a validated challenge on it "
+                             "(defect injected, tests fail before, pass after). It now guards this logic and benchmarks AI agents on it."),
+                    inputs={"function": spec.focus, "department_code": dept}, options=[], decision="task added to pool",
+                    confidence=0.9 if task else 0.3,
+                    artifact={"task_id": task["id"] if task else None, "fail_to_pass": len(task["tests"]["fail_to_pass"]) if task else 0,
+                              "file": task["target_files"][0] if task else None, "patch": task["solution_patch"] if task else "",
+                              "tests": "\n".join(task["tests"]["fail_to_pass"]) if task else "", "spec": task["requirements"]["markdown"] if task else "",
+                              "trace": [f"locate {spec.focus}", "inject realistic defect", "run tests → failures confirm detection",
+                                        "restore reference fix", "register task"]})
+    harden.label = f"Engineering: hardens `{spec.focus}` via the task factory"
+
+    return [signal, diagnose, *collab_steps,
+            s_approval(lambda m, t=spec.approval: t, spec.risk, spec.effects, customer_facing=spec.lead in ("sales", "marketing", "support", "success")),
+            execute, harden, s_measure(spec.measure)]
+
+
+for _spec in _cat.CATALOG:
+    PLAYBOOKS[_spec.key] = _cat_steps(_spec)
+    PLAIN[_spec.key] = {"what": _spec.what, "why": _spec.why, "how": _spec.how}
+    TEMPLATE_TITLES[_spec.key] = _spec.title
+CATALOG_BY_TRIGGER: dict[tuple[str, str], list[str]] = {}
+for _spec in _cat.CATALOG:
+    CATALOG_BY_TRIGGER.setdefault((_spec.trigger, _spec.direction), []).append(_spec.key)
+
+
+def library() -> list[dict]:
+    lead = {s.key: s for s in _cat.CATALOG}
+    out = []
+    for key in PLAYBOOKS:
+        s = lead.get(key)
+        out.append({"key": key, "title": TEMPLATE_TITLES[key].format(event="Festive event"), "lead": s.lead if s else "jarvis",
+                    "collab": s.collab if s else [], "trigger": s.trigger if s else "event/scenario", "risk": s.risk if s else "mixed",
+                    "steps": len(PLAYBOOKS[key]), **PLAIN.get(key, {})})
+    return out
+
+
+def _auto_trigger(self, j) -> None:
+    """Start catalog missions when JARVIS sees their trigger KPI moving the wrong way."""
+    if len(self.running()) >= 3:
+        return
+    for ins in j.insights[:5]:
+        keys = CATALOG_BY_TRIGGER.get((ins["metric"], ins["direction"]), [])
+        recent = {mm.template for mm in list(self.missions)[:12]}
+        fresh = [k for k in keys if k not in recent]
+        if fresh:
+            self.start(fresh[self.ticks % len(fresh)], f"pattern:{ins['metric']} {ins['direction']} (sev {ins['severity']})")
+            return
+    if not self.running() and self.ticks % 12 == 6:
+        keys = [s.key for s in _cat.CATALOG]
+        self.start(keys[(self.ticks // 12) % len(keys)], "rotation:library")
+
+
+Orchestra.auto_trigger = _auto_trigger
+_orig_tick = Orchestra.tick
+
+
+def _tick(self, j) -> None:
+    if self.ticks % 4 == 0:
+        self.auto_trigger(j)
+    _orig_tick(self, j)
+
+
+Orchestra.tick = _tick
+
+
+# =============================================================== post-mission report (plain language)
+def report(self, mid: str) -> dict | None:
+    m = next((x for x in self.missions if x.id == mid), None)
+    if not m:
+        return None
+    s = m.summary()
+    plain = s["plain"]
+    msgs = m.messages
+    approvals = [x for x in msgs if x["kind"] == "approval"]
+    decisions = [x for x in msgs if x["from"] == "human"]
+    impact = m.artifacts.get("impact") or {}
+    lines = [f"# Mission report — {m.title}", "",
+             f"**Status:** {m.status} · **Trigger:** {m.trigger} · **Started:** {time.strftime('%d %b %Y %H:%M', time.localtime(m.started))}",
+             f"**Departments involved:** {', '.join(AGENTS.get(p, p) for p in s['participants'])}", "",
+             "## In simple words", f"- **What happened:** {plain.get('what', '')}", f"- **Why it mattered:** {plain.get('why', '')}",
+             f"- **What we did:** {plain.get('how', '')}", "", "## Step by step"]
+    for i, x in enumerate(msgs, 1):
+        lines.append(f"{i}. **{AGENTS.get(x['from'], x['from'])} → {AGENTS.get(x['to'], x['to'])}:** {x['title']}"
+                     + (f" — _decision: {x['decision']}_" if x.get("decision") else ""))
+    lines += ["", "## Decisions & approvals"]
+    for a in approvals:
+        rs = (a.get("artifact") or {}).get("risk") or {}
+        lines.append(f"- {a['title']} — risk score **{rs.get('score', '?')}** → policy **{rs.get('mode', '?')}**")
+    for d in decisions:
+        lines.append(f"- Human decision: **{d['title']}** ({d['thought']})")
+    if not approvals:
+        lines.append("- No approval was required.")
+    if impact:
+        lines += ["", "## Results (before → after, and vs. what would have happened anyway)", "",
+                  "| KPI | Before | After | Change | vs forecast |", "|---|---|---|---|---|"]
+        for k, v in impact.items():
+            lines.append(f"| {k.replace('_', ' ')} | {v['before']:,.2f} | {v['after']:,.2f} | {v['change_%']:+.1f}% | {v['uplift_vs_forecast_%']:+.1f}% |")
+        best = max(impact.items(), key=lambda kv: kv[1]["uplift_vs_forecast_%"])
+        lines += ["", f"**Bottom line:** the biggest effect was on **{best[0].replace('_', ' ')}** "
+                      f"({best[1]['uplift_vs_forecast_%']:+.1f}% compared with the forecast without action)."]
+    if m.artifacts.get("task_id"):
+        lines += ["", "## Code & AI evaluation",
+                  f"- New validated coding task **{m.artifacts['task_id']}** was created from this mission and added to the AI benchmark pool."]
+    lines += ["", "## What to watch next", "- JARVIS keeps monitoring these KPIs for 24 hours and will reopen the mission if they slip back."]
+    return {"id": m.id, "title": m.title, "status": m.status, "markdown": "\n".join(lines)}
+
+
+Orchestra.report = report
