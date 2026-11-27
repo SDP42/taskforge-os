@@ -1,0 +1,80 @@
+"""Isolated execution: copy a codebase, overlay files, run pytest, parse JUnit XML."""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from app.config import DEPARTMENTS
+
+
+@dataclass
+class TestRun:
+    passed: list[str] = field(default_factory=list)
+    failed: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    messages: dict[str, str] = field(default_factory=dict)
+    duration_ms: int = 0
+    collection_error: bool = False
+    stdout_tail: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return not self.failed and not self.errors and not self.collection_error and bool(self.passed)
+
+    def to_dict(self) -> dict:
+        return {"passed": self.passed, "failed": self.failed, "errors": self.errors, "messages": self.messages,
+                "duration_ms": self.duration_ms, "collection_error": self.collection_error}
+
+
+def _node_id(case: ET.Element) -> str:
+    classname = case.get("classname", "")
+    parts = classname.split(".")
+    path = "/".join(parts) + ".py" if parts and parts[0] else ""
+    return f"{path}::{case.get('name')}"
+
+
+def run_tests(department: str, overlay: dict[str, str | None] | None = None, timeout: int = 60) -> TestRun:
+    """Run the department test-suite with `overlay` files written over (None deletes a file)."""
+    root = DEPARTMENTS[department].root
+    with tempfile.TemporaryDirectory(prefix=f"tf-{department}-") as tmp:
+        work = Path(tmp) / department
+        shutil.copytree(root, work, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+        for rel, content in (overlay or {}).items():
+            target = work / rel
+            if content is None:
+                target.unlink(missing_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content)
+        report = Path(tmp) / "report.xml"
+        start = time.perf_counter()
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={report}"],
+            cwd=work, capture_output=True, text=True, timeout=timeout,
+            env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"},
+        )
+        result = TestRun(duration_ms=int((time.perf_counter() - start) * 1000), stdout_tail=proc.stdout[-2000:])
+        if not report.exists():
+            result.collection_error = True
+            return result
+        for case in ET.parse(report).getroot().iter("testcase"):
+            nid = _node_id(case)
+            failure = case.find("failure")
+            error = case.find("error")
+            if failure is not None:
+                result.failed.append(nid)
+                result.messages[nid] = (failure.get("message") or "")[:400]
+            elif error is not None:
+                result.errors.append(nid)
+                result.messages[nid] = (error.get("message") or "")[:400]
+                if case.get("name", "").startswith("tests.") or "collect" in (error.get("message") or "").lower():
+                    result.collection_error = True
+            elif case.find("skipped") is None:
+                result.passed.append(nid)
+        return result
