@@ -31,7 +31,7 @@ def _examples_from_symptoms(symptoms: dict[str, str], limit: int = 2) -> list[st
 
 def render(c: Candidate, rng: random.Random, symptoms: dict[str, str]) -> dict:
     dept = DEPARTMENTS[c.department]
-    style = rng.choice(STYLES if c.line == "mutation" else STYLES[:3])
+    style = rng.choice(STYLES if c.line in ("mutation", "higher-order") else STYLES[:3])
     related = retrieve(f"{c.target_symbol} {c.context.get('docstring', '')} {c.context.get('story', '')}", k=2,
                        department=c.department, exclude=c.target_symbol)
     reporter = _reporter(c, rng)
@@ -43,7 +43,7 @@ def render(c: Candidate, rng: random.Random, symptoms: dict[str, str]) -> dict:
         body = (f"The `{c.target_symbol}` function in `{module}` was lost during a refactor and now raises "
                 f"`NotImplementedError`. Re-implement it.\n\n**Signature**\n```python\n{c.context['signature']}\n```\n\n"
                 f"**Documented behaviour**\n> {c.context['docstring'] or '(undocumented — infer from callers and tests)'}")
-    elif c.line == "mutation":
+    elif c.line in ("mutation", "higher-order"):
         examples = _examples_from_symptoms(symptoms)
         acceptance = ["The reported scenario returns the correct value", "No other behaviour changes",
                       "All existing tests pass"]

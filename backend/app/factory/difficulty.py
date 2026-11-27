@@ -12,7 +12,7 @@ import math
 
 from app.config import DATA_DIR, RUNS_DIR
 
-LINE_BASE = {"excavation": 0.35, "mutation": 0.25, "blueprint": 0.45}
+LINE_BASE = {"excavation": 0.35, "mutation": 0.25, "blueprint": 0.45, "higher-order": 0.6}
 OPERATOR_SUBTLETY = {"cmp_flip": 0.25, "const_shift": 0.15, "logic_swap": 0.2, "arith_swap": 0.1,
                      "bool_negate": 0.05, "return_none": 0.0}
 FEATURES = ["line_base", "diff_lines", "complexity", "f2p", "subtlety", "loc"]
