@@ -14,6 +14,7 @@ import CodeCity from "./apps/CodeCity";
 import Library from "./apps/Library";
 import RiskGaps from "./apps/RiskGaps";
 import Atlas from "./apps/Atlas";
+import EvalLab from "./apps/EvalLab";
 import Lab from "./apps/Lab";
 import Talent from "./apps/Talent";
 import CommandCenter from "./CommandCenter";
@@ -39,6 +40,7 @@ const APPS: AppDef[] = [
   { id: "proof", title: "Repeatability Proof", icon: "check", w: 1100, h: 520, render: () => <ProofTree />, dock: false, group: "Evidence", desc: "Two seeded runs → identical Merkle root" },
   { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy />, dock: false, group: "Evidence", desc: "Tasks as stars, clusters as nebulae" },
   { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier />, dock: false, group: "Evidence", desc: "Difficulty mountains vs model ability tide" },
+  { id: "evallab", title: "Eval Lab", icon: "monitor", w: 1120, h: 680, render: () => <EvalLab />, dock: false, group: "Evidence", desc: "IRT, overfit hunter, ambiguity, multi-bug tasks, local models" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },
   { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab />, dock: false, group: "Quality", desc: "Spec clarity, blast radius, canaries, health card" },
