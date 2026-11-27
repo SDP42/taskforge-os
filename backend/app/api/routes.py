@@ -319,6 +319,67 @@ def sim_by_approval(approval_id: str):
     return m
 
 
+@router.get("/sim/library")
+def sim_library():
+    return orchestra.library()
+
+
+@router.get("/sim/missions/{mid}/report")
+def sim_report(mid: str):
+    r = orchestra.get().report(mid)
+    if not r:
+        raise HTTPException(404)
+    return r
+
+
+@router.get("/sim/missions/{mid}/report.pdf")
+def sim_report_pdf(mid: str):
+    from app.reports import markdown_pdf
+    r = orchestra.get().report(mid)
+    if not r:
+        raise HTTPException(404)
+    from fastapi.responses import Response
+    return Response(markdown_pdf(r["markdown"]), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="mission-{mid}.pdf"'})
+
+
+@router.get("/intel/risk")
+def intel_risk():
+    from app.intel import risk
+    return risk.function_risk(jarvis())
+
+
+@router.get("/factory/mutation")
+def factory_mutation():
+    from app.factory import mutscore
+    return mutscore.load()
+
+
+@router.get("/factory/gaps")
+def factory_gaps():
+    from app.factory import gaphunter
+    return gaphunter.load()
+
+
+@router.post("/factory/gaps/run")
+def factory_gaps_run():
+    from app.factory import gaphunter, mutscore
+
+    def work(log):
+        mutscore.run(log=log)
+        return {k: v for k, v in gaphunter.run(log=log).items() if k != "gaps"}
+    return jobs.submit("gaps", work)
+
+
+@router.get("/models/status")
+def models_status():
+    import json as _json
+    from app.config import DATA_DIR
+    from app.ml.models import status
+    pre = DATA_DIR / "pretrained_eval.json"
+    return {"models": status(), "pretrained_eval": _json.loads(pre.read_text()) if pre.exists() else {}}
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
