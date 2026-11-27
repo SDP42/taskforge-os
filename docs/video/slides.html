@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>TaskForge OS slides</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#050a14;--ink:#e6f1ff;--ink2:#a9b8d0;--cyan:#22e1ff;--violet:#8b7cff;--amber:#ffb020;--green:#2ee59d;--red:#ff4d5e;--pink:#ff5fa2;--line:rgba(34,225,255,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden;color:var(--ink);font-family:"IBM Plex Sans",sans-serif}
+body{background:radial-gradient(60% 60% at 80% 0%,rgba(34,225,255,.14),transparent 60%),radial-gradient(50% 60% at 0% 100%,rgba(139,124,255,.18),transparent 60%),linear-gradient(rgba(34,225,255,.045) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(34,225,255,.045) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+.slide{position:absolute;inset:0;padding:64px 90px 150px;display:none;flex-direction:column;gap:20px}.slide.on{display:flex}
+.kicker{font-family:"JetBrains Mono",monospace;color:var(--cyan);letter-spacing:.25em;text-transform:uppercase;font-size:16px}
+h1{font-family:"Chakra Petch",sans-serif;font-size:84px;line-height:1.02}h2{font-family:"Chakra Petch",sans-serif;font-size:50px;line-height:1.1}
+.accent{background:linear-gradient(90deg,var(--cyan),var(--violet) 60%,var(--pink));-webkit-background-clip:text;color:transparent}
+.lede{font-size:26px;color:var(--ink2);max-width:1250px;line-height:1.5}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{position:relative;padding:20px 22px;border-radius:18px;background:rgba(9,18,33,.9);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top left/18px 2px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) top left/2px 18px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/18px 2px no-repeat,linear-gradient(var(--c,var(--cyan)),var(--c,var(--cyan))) bottom right/2px 18px no-repeat}
+.card h3{font-family:"Chakra Petch",sans-serif;font-size:25px;margin-bottom:8px}.card p{font-size:18.5px;color:var(--ink2);line-height:1.5}
+.num{font-family:"Chakra Petch",sans-serif;font-size:50px;font-weight:700;color:var(--cyan);line-height:1}.lbl{font-size:16px;color:var(--ink2);margin-top:6px;line-height:1.4}
+.pill{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);font-size:17px;margin:0 8px 8px 0}
+.red{color:var(--red)}.green{color:var(--green)}.amber{color:var(--amber)}
+.stagger>*{opacity:0;transform:translateY(20px);animation:in .7s cubic-bezier(.2,.8,.2,1) forwards}
+.stagger>*:nth-child(1){animation-delay:.6s}.stagger>*:nth-child(2){animation-delay:1.6s}.stagger>*:nth-child(3){animation-delay:2.6s}.stagger>*:nth-child(4){animation-delay:3.6s}.stagger>*:nth-child(5){animation-delay:4.6s}.stagger>*:nth-child(6){animation-delay:5.6s}.stagger>*:nth-child(7){animation-delay:6.6s}.stagger>*:nth-child(8){animation-delay:7.6s}
+@keyframes in{to{opacity:1;transform:none}}
+.orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#22e1ff 25%,#4d3bd6 70%,#12082e);box-shadow:0 0 60px #22e1ff,0 0 140px rgba(139,124,255,.5);animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:scale(1.06)}}
+.hex{display:inline-block;width:34px;height:34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,var(--cyan),var(--violet));vertical-align:middle;margin-right:12px}
+.gate{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center}.arrow{color:var(--cyan);font-size:34px;text-align:center}
+</style></head><body>
+<section class="slide" id="title" style="justify-content:center"><div class="stagger" style="display:flex;flex-direction:column;gap:22px">
+<div class="kicker"><span class="hex"></span>Challenge 01 · Coding Task Factory</div><h1>TaskForge <span class="accent">OS</span></h1>
+<div class="lede">A coding-task factory that runs your company like an operating system. It mines real codebases into <b>validated, repeatable</b> coding challenges and benchmarks any AI against them.</div>
+<div><span class="pill">FastAPI · Python</span><span class="pill">React · three.js</span><span class="pill">scikit-learn · pre-trained models</span><span class="pill">14 department codebases</span><span class="pill">live multi-agent simulation</span></div></div></section>
+
+<section class="slide" id="problem"><div class="kicker">Part 1 · The problem</div>
+<h2>“Build a system that creates, tests and validates <span class="accent">real-world coding challenges</span> to evaluate AI.”</h2>
+<div class="grid g3 stagger"><div class="card"><h3>① Generate from real code</h3><p>A pipeline that produces coding tasks from an <b>existing codebase</b>, not invented puzzles.</p></div>
+<div class="card"><h3>② Prove every task</h3><p>Requirements, a <b>working reference solution</b> and <b>automated tests</b> that validate it.</p></div>
+<div class="card"><h3>③ Show the evidence</h3><p>Tasks must be <b>different</b>, <b>reliable</b> and <b>repeatable</b>.</p></div>
+<div class="card" style="--c:var(--amber);grid-column:1/-1"><p><span class="amber">Example from the brief:</span> a task asks a shopping app to <b>add discount codes</b>. The system must write the requirements, implement the feature and test that it works.</p></div></div></section>
+
+<section class="slide" id="hard"><div class="kicker">Why this is hard</div><h2>Most task generators produce tasks <span class="red">nobody can trust</span></h2>
+<div class="grid g3 stagger">
+<div class="card" style="--c:var(--red)"><h3>Contamination</h3><p>Public benchmarks leak into training data. Models memorise instead of solving.</p></div>
+<div class="card" style="--c:var(--red)"><h3>Unverified tests</h3><p>Tests that look right but never actually fail on broken code.</p></div>
+<div class="card" style="--c:var(--red)"><h3>Diversity collapse</h3><p>Fifty variants of the same task. No spread of skills or difficulty.</p></div>
+<div class="card" style="--c:var(--red)"><h3>Not repeatable</h3><p>No seed, no hash, no audit trail. Nobody can regenerate the benchmark.</p></div>
+<div class="card" style="--c:var(--red)"><h3>Unrealistic</h3><p>Toy puzzles instead of business code: pricing, payroll, invoices, SLAs.</p></div>
+<div class="card" style="--c:var(--red)"><h3>No business meaning</h3><p>A bug in checkout on Black Friday matters more than one in room booking.</p></div></div></section>
+
+<section class="slide" id="solution"><div class="kicker">Part 2 · Our solution</div><h2>Treat the company as an <span class="accent">operating system</span></h2>
+<div class="grid g4 stagger">
+<div class="card"><h3>Processes</h3><p>14 departments, from Sales to Facilities, each with a <b>real Python codebase and test-suite</b>.</p></div>
+<div class="card"><h3>Kernel</h3><p>The <b>Task Factory</b> mines the code into tasks, writes requirements and runs every candidate through a <b>validation gate</b>.</p></div>
+<div class="card"><h3>Live twin</h3><p>A simulated company with KPIs, a festival & sports calendar, live weather and news, and <b>missions</b> where agents collaborate.</p></div>
+<div class="card"><h3>JARVIS</h3><p>An AI operator that detects, forecasts, prescribes and <b>asks a human</b> before anything risky, by text or voice.</p></div></div></section>
+
+<section class="slide" id="gate"><div class="kicker">The heart of the system</div><h2>Every task must pass the <span class="accent">validation gate</span></h2>
+<div class="gate stagger"><div class="card" style="--c:var(--red)"><h3 class="red">Starter code</h3><p>Broken or missing code plus hidden tests: tests must <b class="red">FAIL</b>. The task is real.</p></div><div class="arrow">➜</div>
+<div class="card" style="--c:var(--green)"><h3 class="green">Reference patch</h3><p>Apply our solution: hidden tests <b class="green">PASS</b> and the rest of the suite stays green. It is solvable.</p></div><div class="arrow">➜</div>
+<div class="card"><h3>Seed + hash</h3><p>Generate twice with the same seed: identical SHA-256 and Merkle root. It is <b>repeatable</b>.</p></div></div>
+<div class="grid g3 stagger"><div class="card"><h3>Excavation</h3><p>Hollow out a real function; rebuild the spec from its docstring and callers.</p></div>
+<div class="card"><h3>Bug injection</h3><p>Realistic code mutations; only bugs the tests actually catch become tasks.</p></div>
+<div class="card"><h3>Features and more</h3><p>Discount codes end to end, multi-bug, test-writing and code-review tasks.</p></div></div></section>
+
+<section class="slide" id="unique"><div class="kicker">What makes us different</div><h2>One factory, <span class="accent">many problems solved</span></h2>
+<div class="grid g3 stagger">
+<div class="card"><h3>Execution-proven</h3><p>100% reference solve rate, 0% for a do-nothing solver. Nothing ships unproven.</p></div>
+<div class="card"><h3>Test-suite doctor</h3><p>Bugs the tests miss become <b>auto-written, verified tests</b>.</p></div>
+<div class="card"><h3>Business-weighted</h3><p>Every task carries <b>rupees at risk</b>, multiplied by live festival and sports events.</p></div>
+<div class="card"><h3>Self-healing</h3><p>A bad release is detected, localised, turned into a task, fixed and deployed.</p></div>
+<div class="card"><h3>Human in the loop</h3><p>Risk-scored autonomy with plain decision cards: what approve or reject will do.</p></div>
+<div class="card"><h3>Bring your own repo</h3><p>Point it at any Python repository and it generates validated tasks.</p></div></div></section>
+
+<section class="slide" id="demo" style="justify-content:center;align-items:center;text-align:center"><div class="stagger" style="display:flex;flex-direction:column;gap:24px;align-items:center">
+<div class="orb"></div><div class="kicker">Part 3 · Live prototype</div><h2>Let’s boot the company</h2>
+<div class="lede">Everything you are about to see is the running prototype: real API calls, real test runs, live data.</div></div></section>
+
+<section class="slide" id="evidence"><div class="kicker">Part 4 · Evidence</div><h2>Different · reliable · <span class="accent">repeatable</span></h2>
+<div class="grid g4 stagger">
+<div class="card"><div class="num">84</div><div class="lbl">validated tasks in the seed-42 batch across 14 departments</div></div>
+<div class="card"><div class="num">100% / 0%</div><div class="lbl">reference solver vs do-nothing solver</div></div>
+<div class="card"><div class="num">identical</div><div class="lbl">batch hash and Merkle root when regenerated with the same seed</div></div>
+<div class="card"><div class="num">0.07</div><div class="lbl">mean similarity between tasks: high diversity</div></div>
+<div class="card"><div class="num">0 flaky</div><div class="lbl">every gate re-run gave the same verdict</div></div>
+<div class="card"><div class="num">90%</div><div class="lbl">of 732 injected bugs caught; 42 tests auto-written for the rest</div></div>
+<div class="card"><div class="num">33 · 18 · 7%</div><div class="lbl">repair agents with search budgets 30, 10 and 3: a real ability ladder</div></div>
+<div class="card"><div class="num">B</div><div class="lbl">health grade, honestly flagging too few hard tasks</div></div></div></section>
+
+<section class="slide" id="close" style="justify-content:center"><div class="stagger" style="display:flex;flex-direction:column;gap:22px">
+<div class="kicker"><span class="hex"></span>TaskForge OS</div><h1>From real code to <span class="accent">trusted AI evaluation</span></h1>
+<div class="lede">Generate from any repository. Prove every task. Show the evidence. And run the business around it with a human always in control.</div>
+<div class="lede" style="font-size:24px">Thank you.</div></div></section>
+<script>document.getElementById(new URLSearchParams(location.search).get("s")||"title").classList.add("on")</script>
+</body></html>
