@@ -589,6 +589,27 @@ def eval_skills():
     return advanced.skill_tags()
 
 
+@router.get("/evidence/card")
+def ev_card():
+    from app import benchcard
+    return {"markdown": benchcard.card_markdown(), "ledger": benchcard.runs_ledger()}
+
+
+@router.get("/evidence/card.pdf")
+def ev_card_pdf():
+    from fastapi.responses import Response
+    from app import benchcard
+    from app.reports import markdown_pdf
+    return Response(markdown_pdf(benchcard.card_markdown()), media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="taskforge-benchmark-card.pdf"'})
+
+
+@router.get("/evidence/repro.json")
+def ev_repro():
+    from app import benchcard
+    return benchcard.repro_manifest()
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

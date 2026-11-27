@@ -44,6 +44,11 @@ FEATURES = [
     F("Holo Command Theme", "frontend", "Visual", "HUD/Sci-Fi FUI design system: brackets, grid+scanlines, radar sweep, amber decision holograms.", "Top bar · theme toggle"),
     F("Live 3D Wallpaper", "frontend", "Visual", "The kernel scene runs behind the desktop with parallax.", "Desktop"),
     F("Eval Lab", "frontend", "Evaluation", "IRT scatter, overfit/ambiguity findings, multi-bug tasks, local models, skills.", "All apps · Eval Lab"),
+    F("Benchmark Card + repro.json", "backend", "Evaluation", "One-page PDF for judges (composition, quality checks, solver ledger, how to reproduce) + reproducibility manifest.", "Feature Lab · Evidence"),
+    F("pass@k + cost/time ledger", "backend", "Evaluation", "Unbiased pass@k estimator; wall time, tokens and USD recorded per solver run.", "Benchmark Card"),
+    F("Voice JARVIS v2", "frontend", "JARVIS", "Neural/natural voice picker, continuous talk, 'Jarvis' wake word, barge-in, live waveform.", "Ask JARVIS"),
+    F("Theatre Wall", "frontend", "Visual", "Four live missions performing side by side with speaking agents highlighted.", "Theatre Wall"),
+    F("OS Shell (menu bar, widgets, lock screen)", "frontend", "OS", "Dropdown menus, status tray, desktop icons & widgets, snapping, Ctrl+` switcher, magnifying dock.", "Desktop"),
     F("Decision Cards", "frontend", "Governance", "Every approval explains: question, if approve, if reject, risk, JARVIS suggestion.", "Mission Viewer · JARVIS"),
     F("Launchpad (All apps)", "frontend", "OS", "All apps grouped with names and one-line descriptions.", "Dock · All apps"),
     # intelligence

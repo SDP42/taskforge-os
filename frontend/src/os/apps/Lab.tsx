@@ -38,6 +38,8 @@ export default function Lab() {
           <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
             <button className="btn" onClick={() => get("/tasks").then((ts) => get(`/evidence/proof/${ts[0].id}`)).then(setProofR)}>Verify a Merkle receipt</button>
             <a className="btn" href="/api/evidence/export.jsonl">⬇ SWE-bench JSONL export</a>
+            <a className="btn pri" href="/api/evidence/card.pdf">⬇ Benchmark Card (PDF)</a>
+            <a className="btn" href="/api/evidence/repro.json" target="_blank">repro.json manifest</a>
             <button className="btn" onClick={() => post("/evidence/flake").then(() => setTimeout(() => get("/evidence/health").then(setHealth), 25000))}>Run Flake Sentinel</button>
           </div>
           {proofR && <div className="small" style={{ marginTop: 6, color: proofR.verified ? "#16a34a" : "#dc2626" }}>{proofR.verified ? "✓" : "✗"} {proofR.task_id}: {proofR.path.length}-step proof reproduces root {proofR.root.slice(0, 12)}…</div>}
