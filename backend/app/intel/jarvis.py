@@ -43,6 +43,7 @@ SCENARIOS = {
     "credential_stuffing": {"label": "Credential-stuffing attack", "effects": {"failed_logins": 8.0, "tickets_per_hour": 1.3}},
     "negative_press": {"label": "Negative press cycle", "effects": {"churn_risk_accounts": 1.9, "orders_per_hour": 0.75,
                        "attrition_signals": 2.0}, "drivers": {"news_sentiment": -0.8}},
+    "bad_release": {"label": "Defective release (self-healing drill)", "effects": {}},
     "quarter_close": {"label": "Quarter-end close crunch", "effects": {"overdue_invoices": 1.7, "overtime_hours": 1.8,
                       "contracts_pending": 1.9, "po_cycle_days": 1.6}},
 }

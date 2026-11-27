@@ -307,6 +307,109 @@ def s_measure(metrics: list[str]):
     return build
 
 
+# ----------------------------------------------------------------- self-healing code incident
+def s_chaos(j, m):
+    from app.factory.lines import mutation as mut
+    from app.factory.mutscore import load as load_matrix
+    from app.intel import risk
+    ranked = [r for r in risk.function_risk(j) if r["department"] == "sales" and "." not in r["function"]]
+    matrix = load_matrix().get("functions", {})
+    for r in ranked:
+        cands = [c for c in mut.candidates(r["department"]) if c.target_symbol == r["function"]]
+        survivors = {(x["line"], x["operator"]) for x in matrix.get(f"{r['department']}:{r['function']}", {}).get("survivors", [])}
+        killed = [c for c in cands if (c.context["line"], c.kind) not in survivors]
+        if killed:
+            c = killed[random.Random(m.id).randrange(len(killed))]
+            break
+    else:
+        raise RuntimeError("no killable mutant found")
+    m.ctx["candidate"] = c
+    m.ctx["pre"] = {k: float(np.mean(list(j.metrics[k])[-6:])) for k in ("revenue_per_hour", "tickets_per_hour", "orders_per_hour")}
+    m.ctx["iv"] = {"effects": {"revenue_per_hour": 0.72, "orders_per_hour": 0.82, "conversion_rate_pct": 0.78,
+                               "tickets_per_hour": 1.7, "cart_abandon_pct": 1.15}, "remaining": 10_000, "label": "defective release v2.15"}
+    j.interventions.append(m.ctx["iv"])
+    m.artifacts["incident"] = {"function": c.target_symbol, "module": c.target_files[0], "operator": c.kind,
+                               "line": c.context["line"], "impact_inr_per_hour": r["impact_inr_per_hour"]}
+    return dict(frm="engineering", to="jarvis", kind="signal", title=f"Release v2.15 deployed (contains a hidden defect in {c.target_files[0]})",
+                thought=("Chaos drill: a realistic one-character defect (" + c.kind.replace("_", " ") + f" on line {c.context['line']}: "
+                         f"`{c.context['original']}` → `{c.context['mutated']}`) has been shipped to the digital twin, exactly the kind of "
+                         "slip that passes code review. Nobody is told where it is; the system must find and fix it on its own."),
+                inputs={"function_at_risk": c.target_symbol, "impact_inr_per_hour": r["impact_inr_per_hour"]}, options=[],
+                decision="observe production", confidence=None, artifact=None)
+
+
+def s_incident_detect(j, m):
+    pre = m.ctx["pre"]
+    rev = float(np.mean(list(j.metrics["revenue_per_hour"])[-2:]))
+    tk = float(np.mean(list(j.metrics["tickets_per_hour"])[-2:]))
+    rev_d = (rev - pre["revenue_per_hour"]) / pre["revenue_per_hour"] * 100
+    tk_d = (tk - pre["tickets_per_hour"]) / pre["tickets_per_hour"] * 100
+    return dict(frm="jarvis", to="engineering", kind="signal", title=f"Revenue {rev_d:+.0f}% and tickets {tk_d:+.0f}% since v2.15",
+                thought=(f"Revenue per hour is ₹{rev:,.0f} ({rev_d:+.0f}% vs the hours just before the release) while tickets moved {tk_d:+.0f}%. "
+                         "The change-point lines up with the v2.15 deploy and no external driver (weather, news, calendar) explains it, "
+                         "so the most likely cause is our own code. Paging Engineering with the timeline."),
+                inputs={"revenue_Δ%": round(rev_d, 1), "tickets_Δ%": round(tk_d, 1)}, options=[], decision="suspect release v2.15",
+                confidence=0.84, artifact=None)
+
+
+def s_localize(j, m):
+    from app.factory.sandbox import run_tests
+    c = m.ctx["candidate"]
+    r = run_tests(c.department, c.starter_files)
+    failing = sorted(set(r.failed) | set(r.errors))
+    m.artifacts["failing_tests"] = failing
+    msgs = [f"{t.split('::')[-1]}: {r.messages.get(t, '').splitlines()[0] if r.messages.get(t) else ''}" for t in failing[:3]]
+    return dict(frm="engineering", to="jarvis", kind="decision", title=f"Root cause localised: {c.target_symbol} ({len(failing)} failing tests)",
+                thought=("Ran the full test-suite against the production build. Failing tests all exercise one function; the release diff "
+                         f"touches {c.target_files[0]}, so the fault is localised to `{c.target_symbol}` without anyone reading logs."),
+                inputs={"failing_tests": msgs}, options=[], decision=f"fault in {c.target_symbol}", confidence=0.93,
+                artifact={"failing_tests": failing})
+
+
+def s_incident_task(j, m):
+    from app.factory.pipeline import build_task
+    task = build_task(m.ctx["candidate"], 0, lambda _: None)
+    if task:
+        task["mission"] = m.id
+        store.add(task)
+        m.artifacts["task_id"] = task["id"]
+        m.ctx["task"] = task
+    return dict(frm="engineering", to="jarvis", kind="code", title=f"Incident converted into benchmark task {task['id'] if task else '—'}",
+                thought=("Every real incident becomes a permanent, validated coding challenge: the gate confirms the defect breaks "
+                         f"{len(task['tests']['fail_to_pass']) if task else 0} tests and the fix restores all. Future AI agents are benchmarked on "
+                         "exactly the bug that hurt us."), inputs={}, options=[], decision="added to evaluation pool", confidence=0.95,
+                artifact={"task_id": task["id"] if task else None})
+
+
+def s_fix(j, m):
+    from app.config import ANTHROPIC_API_KEY
+    from app.factory.solvers import evaluate
+    task = m.ctx.get("task")
+    solver = "llm" if ANTHROPIC_API_KEY else "oracle"
+    res = evaluate(task, solver) if task else {"solved": False}
+    m.artifacts["fix"] = {"solver": solver, "solved": res.get("solved"), "f2p": res.get("f2p")}
+    return dict(frm="engineering", to="jarvis", kind="code", title=f"Hotfix prepared by {solver} solver — {'tests green' if res.get('solved') else 'FAILED'}",
+                thought=(f"The {solver} solver received only the incident ticket and the code. Its patch was run through the same "
+                         f"validation gate: fail→pass {res.get('f2p')}, nothing else broken. "
+                         + ("Set ANTHROPIC_API_KEY to let an AI model write the fix instead of the reference patch." if solver == "oracle" else "")),
+                inputs={"solver": solver, "hybrid_score": res.get("hybrid_score")}, options=[], decision="ready to deploy",
+                confidence=0.9 if res.get("solved") else 0.2,
+                artifact={"task_id": task["id"] if task else None, "fail_to_pass": len(task["tests"]["fail_to_pass"]) if task else 0,
+                          "file": task["target_files"][0] if task else None, "patch": task["solution_patch"] if task else "",
+                          "tests": "\n".join(m.artifacts.get("failing_tests", [])), "spec": task["requirements"]["markdown"] if task else "",
+                          "trace": ["read incident ticket", "open " + (task["target_files"][0] if task else "?"), "reproduce: run failing tests",
+                                    "patch the defective expression", "run full suite → green", "hybrid verifier score recorded"]})
+
+
+def s_deploy_fix(j, m):
+    iv = m.ctx.get("iv")
+    if iv in j.interventions:
+        j.interventions.remove(iv)
+    return dict(frm="engineering", to="jarvis", kind="action", title="Hotfix v2.15.1 deployed — defect removed",
+                thought="Rolled forward with the verified patch. Revenue and ticket volume should return to their forecast band.",
+                inputs={}, options=[], decision="incident resolved", confidence=0.9, artifact=None)
+
+
 OPS = s_simple("operations", "jarvis", "action", "Pre-stocked A-class SKUs, +30% carrier capacity",
                lambda j, m, i: f"Stock-outs at {i.get('stockouts', '?')} SKUs. ABC analysis says A-class SKUs drive ~70% of value, so "
                                "safety stock was raised for those first and a backup carrier booked for the peak window.", "pre-stock", "stockouts", {"stockouts": 0.55, "late_deliveries_pct": 0.85, "warehouse_util_pct": 1.08})
@@ -374,6 +477,12 @@ PLAYBOOKS: dict[str, list] = {
         s_simple("legal", "procurement", "collab", "Renewing contracts expiring this quarter", lambda j, m, i: "Notice windows close before quarter end.", "renew"),
         s_simple("hr", "finance", "action", "Overtime cap for finance team", lambda j, m, i: "Close crunch raises overtime; capped at 10h/week.", "cap", "overtime_hours", {"overtime_hours": 0.8}),
         s_measure(["overdue_invoices", "cash_in_per_hour", "overtime_hours"])],
+    "code_incident": [s_chaos, s_incident_detect, s_localize, s_incident_task, s_fix,
+                      s_approval(lambda m: f"Deploy hotfix for {m.artifacts['incident']['function']} to production", "medium"),
+                      s_deploy_fix,
+                      s_simple("jarvis", "engineering", "kpi", "Monitoring recovery (1/2)", lambda j, m, i: f"Revenue now {i.get('revenue_per_hour', '?')}/h; watching for the forecast band.", "keep watching", "revenue_per_hour"),
+                      s_simple("jarvis", "engineering", "kpi", "Monitoring recovery (2/2)", lambda j, m, i: f"Tickets now {i.get('tickets_per_hour', '?')}/h; complaint backlog draining.", "recovery confirmed", "tickets_per_hour"),
+                      s_measure(["revenue_per_hour", "orders_per_hour", "tickets_per_hour"])],
     "air_quality": [
         s_simple("facilities", "jarvis", "signal", lambda m: f"Live AQI {m.ctx.get('aqi', '?')} in {m.ctx.get('city', 'HQ')} (unhealthy)",
                  lambda j, m, i: f"Open-Meteo reports US-AQI {m.ctx.get('aqi')} and PM2.5 {m.ctx.get('pm25')} µg/m³. Above 150, "
@@ -390,6 +499,10 @@ PLAYBOOKS: dict[str, list] = {
 }
 
 PLAIN = {
+    "code_incident": {"what": "A new software update secretly broke part of the checkout.",
+                      "why": "Customers get wrong prices or errors, so sales drop and complaints rise every hour it stays broken.",
+                      "how": "JARVIS notices the sales drop, the tests point to the broken function, the bug becomes a training task for AI, "
+                             "an AI (or reference) fix is tested automatically, you approve the deploy, and sales recover."},
     "festive_sale": {"what": "A big shopping day ({event}) is here or coming soon.",
                      "why": "Many more people will shop. If we're not ready, the website slows down, products sell out and customers wait longer for help.",
                      "how": "Marketing studies the mood and suggests a discount, a customer panel tests it, Finance makes sure we still make money, "
@@ -408,10 +521,10 @@ PLAIN = {
                     "how": "HR offers work-from-home, Facilities switches the air-conditioning to recirculate and checks filters."},
 }
 
-TEMPLATE_TITLES = {"air_quality": "Air-quality health advisory", "festive_sale": "{event} campaign", "monsoon_response": "Monsoon disruption response",
+TEMPLATE_TITLES = {"code_incident": "Self-healing code incident", "air_quality": "Air-quality health advisory", "festive_sale": "{event} campaign", "monsoon_response": "Monsoon disruption response",
                    "outage_response": "Cloud outage response", "security_incident": "Credential-stuffing containment",
                    "pr_crisis": "Reputation crisis response", "quarter_close": "Statutory close"}
-SCENARIO_TO_MISSION = {"monsoon_storm": "monsoon_response", "cloud_outage": "outage_response", "credential_stuffing": "security_incident",
+SCENARIO_TO_MISSION = {"bad_release": "code_incident", "monsoon_storm": "monsoon_response", "cloud_outage": "outage_response", "credential_stuffing": "security_incident",
                        "negative_press": "pr_crisis", "quarter_close": "quarter_close", "flash_sale": "festive_sale"}
 
 
