@@ -41,6 +41,13 @@ PLAYBOOKS: dict[str, dict] = {
                             "focus": ["failed_login_lockout", "password_issues"], "risk": "high"},
     "churn_risk_accounts": {"up": ["Assign CSM save-plays to critical accounts"], "focus": ["churn_risk", "health_score"], "risk": "medium"},
     "feature_adoption_pct": {"down": ["Trigger in-app guide for new feature"], "focus": ["adoption_rate"], "risk": "low"},
+    "revenue_per_hour":    {"down": ["Trigger flash promo on top-margin SKUs", "Audit payment-gateway success rate"],
+                            "focus": ["order_total", "subtotal"], "risk": "medium"},
+    "conversion_rate_pct": {"down": ["A/B test simplified checkout", "Retarget high-intent sessions"], "focus": ["apply_discount"], "risk": "low"},
+    "gross_margin_pct":    {"down": ["Raise promo margin floor", "Pause unprofitable discount codes"], "focus": ["bulk_unit_price"], "risk": "high"},
+    "csat_pct":            {"down": ["Review lowest-rated macros", "Callback detractors within 24h"], "focus": ["csat", "nps"], "risk": "low"},
+    "open_requisitions":   {"up": ["Open referral bonus for critical roles"], "focus": ["pipeline_conversion"], "risk": "medium"},
+    "warehouse_util_pct":  {"up": ["Rent overflow 3PL space for 2 weeks"], "focus": ["pallets_needed"], "risk": "high"},
     "energy_kwh":          {"up": ["Shift HVAC to eco schedule after hours"], "focus": ["energy_cost"], "risk": "low"},
 }
 

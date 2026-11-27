@@ -36,6 +36,14 @@ METRICS: dict[str, tuple] = {
     "churn_risk_accounts":    ("success", 14, 0.0, 0.10, 0.001, 0.10, 0.0, -0.20, "accounts", True),
     "feature_adoption_pct":   ("product", 37, 0.10, 0.05, 0.003, 0.03, 0.0, 0.05, "%", False),
     "energy_kwh":             ("facilities", 410, 0.55, 0.30, 0.0, 0.05, -0.08, 0.0, "kWh", True),
+    "revenue_per_hour":       ("sales", 186000, 0.45, 0.20, 0.002, 0.08, -0.08, 0.25, "₹", False),
+    "conversion_rate_pct":    ("sales", 3.1, 0.20, 0.10, 0.001, 0.05, -0.05, 0.12, "%", False),
+    "avg_order_value":        ("sales", 1550, 0.05, 0.08, 0.0, 0.04, 0.0, 0.05, "₹", False),
+    "gross_margin_pct":       ("finance", 41, 0.0, 0.02, 0.0, 0.02, 0.0, 0.0, "%", False),
+    "social_mentions":        ("marketing", 220, 0.50, 0.25, 0.002, 0.15, 0.05, 0.30, "mentions", False),
+    "csat_pct":               ("support", 88, 0.03, 0.02, 0.0, 0.02, -0.04, 0.03, "%", False),
+    "open_requisitions":      ("hr", 27, 0.0, 0.05, 0.001, 0.05, 0.0, 0.0, "roles", True),
+    "warehouse_util_pct":     ("operations", 71, 0.10, 0.05, 0.001, 0.03, 0.05, 0.0, "%", True),
 }
 
 INCIDENT_TYPES = [
