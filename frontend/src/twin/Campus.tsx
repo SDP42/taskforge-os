@@ -76,7 +76,7 @@ function Building({ d, i, n, night, selected, onSelect, incident }: { d: Dept; i
       {/* entrance */}
       <mesh position={[0, 0.6, dd / 2 + 0.02]}><planeGeometry args={[1.2, 1.1]} /><meshStandardMaterial color="#0f172a" emissive={d.color} emissiveIntensity={0.4} /></mesh>
       {incident && <Fire y={h} />}
-      <Html position={[0, h + 1.6, 0]} center distanceFactor={17} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+      <Html position={[0, h + 1.6, 0]} center distanceFactor={30} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <div className={`bsign ${selected ? "sel" : ""}`} style={{ ["--c" as any]: d.color }}>
           <div className="bname">{d.name}</div>
           {kpi && <div className="bkpi">{kpi.metric.replace(/_/g, " ")} <b>{fmt(kpi.value)}</b> <span className={(kpi.delta_pct > 0) === kpi.bad_up ? "bad" : "good"}>{kpi.delta_pct > 0 ? "▲" : "▼"}{Math.abs(kpi.delta_pct)}%</span></div>}
