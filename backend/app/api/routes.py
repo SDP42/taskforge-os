@@ -720,6 +720,25 @@ def bus_events(limit: int = 50, type: str | None = None):
     return bus.recent(limit, type)
 
 
+class BehaviorReq(BaseModel):
+    department: str
+    module: str
+    function: str
+    old_source: str | None = None
+    new_source: str
+    seed: int = 42
+
+
+@router.post("/behavior/diff")
+def behavior_diff(req: BehaviorReq):
+    from app.factory import behaviordiff
+    old = req.old_source or (DEPARTMENTS[req.department].root / req.module).read_text()
+    try:
+        return behaviordiff.diff(req.department, req.module, req.function, old, req.new_source, req.seed)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
