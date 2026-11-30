@@ -31,6 +31,12 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | Feature | Endpoint(s) | Backend module | UI |
 |---|---|---|---|
 | Evidence Bus | `GET /api/bus`, events in `GET /api/stream` | `app/bus.py` | Command Center · Evidence timeline |
+| N02 Behaviour Diff Lens | `POST /api/behavior/diff` | `factory/behaviordiff.py` (+ `sandbox.run_python`) | Trust Court → ◉ Behaviour Lens |
+| N01 Trust Court | `GET /api/trust/samples`, `POST /api/trust/evaluate`, CLI `trust --sample pr-bulk --markdown` | `factory/trustcourt.py` | Trust Court app (dock, ⌘K) |
+| N03 Reviewer Heat-Vision | `POST /api/review/heat` (also inside `/trust/evaluate`) | `factory/trustcourt.heat` | Trust Court → 🌡 Heat-Vision |
+| N26 Code Tectonics | `GET /api/tectonics?min_support=&min_conf=&prefix=` | `factory/tectonics.py` | Code Tectonics (`viz/Strata.tsx`) |
+| N25 Skill Passport | `POST /api/passport/issue`, `POST /api/passport/verify`, `GET /api/passport`, `GET /api/passport/{id}`, `GET /api/passport/{id}/qr.svg` | `factory/passport.py` | Skill Passport app; QR deep link `/os?passport=<id>` |
+| N09 Swarm Arena | `POST /api/swarm/run` | `factory/swarm.py` | Swarm Arena app |
 
 ## Demo order for Director Mode (3 minutes)
 1. Command Center: Evidence Bus shows live events (10 s)
@@ -43,9 +49,23 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 ## Status
 | Phase | Shipped | Deferred |
 |---|---|---|
-| 0 | in progress | — |
+| 0 | Liquid Holo, ShaderBackdrop, motion tokens, FPS overlay, provenance popover, density key, sound cues, Evidence Bus, lazy-loaded apps | WebGPU path |
+| 1 | N02, N01, N03 (shared `DiffViewer`), N26, N25, N09 thin — each with pytest, endpoint, UI, ⌘K/Launchpad entry | see below |
 
 ## Deferred (honest list)
 - WebGPU path for ShaderBackdrop: WebGL2 is used everywhere; WebGPU detection is logged but not used yet.
 - Memory / no-network sandbox limits: macOS does not support RLIMIT_AS reliably and has no unprivileged network
   namespace; CPU, file-size and core limits are enforced, network blocking is done at the Python level in Vault mode.
+- N01 scales + verdict stamp are SVG + framer-motion springs rather than a physics engine (deliberate: no new dependency).
+- N26 strata are an SVG cross-section over the WebGL2 `strata` shader instead of a full r3f 3D scene. Layers are
+  equal-commit slices (bursty histories made equal-time slices unreadable). Ownership is trivial on a single-author repo.
+- N25 card iridescence = WebGL2 `nebula` shader + CSS colour-dodge sheen; tilt follows the pointer (no gyro yet).
+  The demo session plays the holder's submissions with a deterministic solver (marked `demo:<solver>` inside the signed
+  credential); real submissions go through `submissions` on `/passport/issue`. The issuer key lives in
+  `backend/data/passport_ed25519.pem` (gitignored, created on first use) — key rotation is not built.
+- N09 is the thin version: 3 scripted agents that apply reference fixes, so it measures coordination only. Merges
+  (`git merge-file`) and the final test run are real; agent durations are seeded and labelled simulated. Bolt and Cy
+  are scripted to leave a note line at the top of files they edit — that is what makes same-file work collide. No
+  semantic conflicts have appeared in the seed bundles (the scoreboard reports 0 honestly). Uses JSON, not SSE; the UI
+  replays the referee timeline. Per-agent git worktrees and LLM agents are not built yet.
+- Director Mode scenes for Phase 1 apps are not wired yet (planned with Phase 5).
