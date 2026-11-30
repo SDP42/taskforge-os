@@ -30,6 +30,7 @@ const TrustCourt = lazy(() => import("./apps/TrustCourt"));
 const Strata = lazy(() => import("./viz/Strata"));
 const SkillPassport = lazy(() => import("./apps/SkillPassport"));
 const SwarmArena = lazy(() => import("./apps/SwarmArena"));
+const ComprehensionGate = lazy(() => import("./ComprehensionGate"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -61,6 +62,7 @@ const APPS: AppDef[] = [
   { id: "tectonics", title: "Code Tectonics", icon: "layers", w: 1100, h: 780, render: () => <Strata />, dock: false, group: "Evidence", desc: "Git history as rock strata: churn, hidden coupling (fault lines) and where the next bug is likely" },
   { id: "passport", title: "Skill Passport", icon: "badge", w: 1080, h: 740, render: () => <SkillPassport />, dock: false, group: "People", desc: "Signed, offline-verifiable proof of skill: real test results, Merkle proofs, Ed25519 signature and QR" },
   { id: "swarm", title: "Swarm Arena", icon: "swarm", w: 1100, h: 780, render: () => <SwarmArena />, dock: false, group: "Quality", desc: "Three agents fix one repo at once: collisions, waiting and speed-up under three strategies" },
+  { id: "gate", title: "Comprehension Gate", icon: "brain", w: 980, h: 760, render: () => <ComprehensionGate />, dock: false, group: "People", desc: "Predict-the-output questions about an AI change, checked by running the code; tracks your Understanding Score" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },

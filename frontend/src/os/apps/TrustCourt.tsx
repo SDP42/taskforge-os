@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { get, post } from "../../lib/api";
+import { GatePanel } from "../ComprehensionGate";
 import { BehaviourLens, HeatLens, TextLens } from "../DiffViewer";
 import { cue, HoloCard, Metric, SPRING } from "../holo";
 import { Md } from "../ui";
@@ -31,12 +32,13 @@ export default function TrustCourt() {
   const [samples, setSamples] = useState<any[]>([]); const [sel, setSel] = useState(0); const [src, setSrc] = useState("");
   const [r, setR] = useState<any>(null); const [busy, setBusy] = useState(false); const [shown, setShown] = useState(0);
   const [lens, setLens] = useState<"text" | "behaviour" | "heat">("heat"); const [err, setErr] = useState("");
+  const [gateOn, setGateOn] = useState(true); const [unlocked, setUnlocked] = useState(false); const [merged, setMerged] = useState(false);
   const reduce = useReducedMotion();
   useEffect(() => { get("/trust/samples").then((s) => { setSamples(s); setSrc(s[0]?.new_source ?? ""); }).catch(() => setErr("Could not load sample PRs — is the backend running?")); }, []);
   useEffect(() => { if (!r) return; setShown(0); let i = 0; const t = setInterval(() => { i++; setShown(i); const x = r.reasons[i - 1]; if (x) cue(x.side === "against" ? "fail" : "pass"); if (i >= r.reasons.length) { clearInterval(t); cue(r.verdict === "APPROVE" ? "verified" : "fail"); } }, reduce ? 60 : 700); return () => clearInterval(t); }, [r]);
   const s = samples[sel];
   const judge = async () => {
-    setBusy(true); setErr(""); setR(null);
+    setBusy(true); setErr(""); setR(null); setUnlocked(false); setMerged(false);
     try { setR(await post("/trust/evaluate", { department: s.department, module: s.module, new_source: src })); }
     catch { setErr("Evaluation failed — check that the PR changes the file and the code compiles."); }
     setBusy(false);
@@ -87,6 +89,14 @@ export default function TrustCourt() {
           {lens === "text" && <TextLens diff={r.diff} />}
           {lens === "heat" && <HeatLens hunks={r.heat} />}
           {lens === "behaviour" && (r.behaviour.length ? r.behaviour.map((b: any) => <BehaviourLens key={b.function} b={b} />) : <div className="dim">Only new functions changed — nothing to compare against.</div>)}
+        </HoloCard>
+      )}
+      {r && done && r.verdict !== "REJECT" && r.changed_functions.some((f: any) => !f.new) && (
+        <HoloCard title="🧠 Comprehension gate — prove you understood it before merging" state={unlocked || !gateOn ? "verified" : "uncertain"}
+          right={<div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <label className="small"><input type="checkbox" checked={gateOn} onChange={(e) => setGateOn(e.target.checked)} /> team requires the gate</label>
+            <button className="btn pri" disabled={(gateOn && !unlocked) || merged} onClick={() => setMerged(true)}>{merged ? "✓ merged (demo)" : gateOn && !unlocked ? "🔒 Merge" : "Merge"}</button></div>}>
+          {gateOn ? <GatePanel department={s.department} module={s.module} newSource={src} onUnlock={setUnlocked} /> : <div className="small dim">Gate disabled — merging without a comprehension check.</div>}
         </HoloCard>
       )}
       {r && done && <details><summary className="small dim">PR comment preview</summary><Md text={r.comment} /></details>}

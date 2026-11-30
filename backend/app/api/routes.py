@@ -850,6 +850,47 @@ def swarm_run(req: SwarmReq):
         raise HTTPException(400, str(e)) from e
 
 
+class GateReq(BaseModel):
+    department: str
+    module: str
+    new_source: str
+    old_source: str | None = None
+    function: str | None = None
+    seed: int = 42
+    n: int = Field(4, ge=3, le=5)
+
+
+class GateAnswer(BaseModel):
+    qid: str
+    choice: str
+    person: str = "reviewer"
+
+
+@router.post("/gate/questions")
+def gate_questions(req: GateReq):
+    """N04: predict-the-output questions whose answers come from executing the new code in the sandbox."""
+    from app.factory import comprehension
+    try:
+        return comprehension.questions(req.department, req.module, req.new_source, req.old_source, req.function, req.seed, req.n)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/gate/answer")
+def gate_answer(req: GateAnswer):
+    from app.factory import comprehension
+    try:
+        return comprehension.answer(req.qid, req.choice, req.person)
+    except KeyError as e:
+        raise HTTPException(404, "unknown question") from e
+
+
+@router.get("/gate/score")
+def gate_score(person: str = "reviewer"):
+    from app.factory import comprehension
+    return comprehension.score(person)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

@@ -758,3 +758,17 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .swarm-ev { display: grid; grid-template-columns: 38px 44px minmax(0, 1fr); gap: 6px; font-size: 11.5px; padding: 3px 6px; border-radius: 6px; }
 .swarm-ev .dim { grid-column: 3; } .swarm-ev.collision { background: rgba(255, 77, 94, .14); } .swarm-ev.merge { background: rgba(46, 229, 157, .07); }
 .opt-table tr.row-on td { background: rgba(34, 225, 255, .08); }
+
+/* ---------------------------------------------------------------- N04 Comprehension Gate */
+.gate { display: grid; gap: 10px; }
+.gate-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: center; }
+@media (max-width: 800px) { .gate-top { grid-template-columns: 1fr; } }
+.synapse { width: 100%; max-height: 230px; }
+.syn-e { stroke: rgba(148, 163, 184, .18); stroke-width: 1; } .syn-e.real { stroke-dasharray: none; stroke: rgba(148, 163, 184, .35); }
+.syn-e.on { stroke: #b388ff; stroke-width: 2.4; filter: drop-shadow(0 0 6px #b388ff); }
+.syn-n { fill: #1b2236; stroke: rgba(148, 163, 184, .5); } .syn-n.on { fill: #b388ff; stroke: #fff; filter: drop-shadow(0 0 10px #b388ff); }
+.syn-pulse { fill: none; stroke: #b388ff; } .syn-l { fill: var(--dim); font-size: 10px; text-anchor: middle; font-family: var(--mono, monospace); }
+.gate-q { display: grid; gap: 6px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
+.gate-q.ok { border-color: rgba(46, 229, 157, .5); } .gate-q.no { border-color: rgba(255, 77, 94, .5); }
+.gate-opts { display: flex; gap: 6px; flex-wrap: wrap; } .gate-opts .btn { font-family: var(--mono, monospace); font-size: 12px; }
+.gate-opts .btn.right { outline: 2px solid #2ee59d; } .gate-opts .btn.bad { background: rgba(255, 77, 94, .25); }
