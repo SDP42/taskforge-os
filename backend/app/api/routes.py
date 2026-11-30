@@ -909,6 +909,31 @@ def trace_task(task_id: str):
         raise HTTPException(400, str(e)) from e
 
 
+class ShadowReq(BaseModel):
+    department: str = "sales"
+    module: str = "storefront/pricing.py"
+    new_source: str
+    old_source: str | None = None
+    function: str | None = None
+    traffic: list[dict] | None = Field(None, max_length=900)
+    start: str = "2026-11-24"
+    days: int = Field(7, ge=1, le=21)
+    per_day: int = Field(60, ge=5, le=200)
+    seed: int = 42
+
+
+@router.post("/shadow/replay")
+def shadow_replay(req: ShadowReq):
+    """N06: replay real or calendar-shaped synthetic traffic through old and new code; diff every response."""
+    from datetime import date as _d
+    from app.intel import shadow
+    try:
+        return shadow.replay(req.department, req.module, req.new_source, req.old_source, req.function, req.traffic,
+                             _d.fromisoformat(req.start), req.days, req.per_day, req.seed)
+    except (ValueError, KeyError) as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

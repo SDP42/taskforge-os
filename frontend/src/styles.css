@@ -796,3 +796,12 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .rline .ln { display: inline-block; width: 28px; color: var(--dim); }
 .rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; } .rdot.covered { background: #ffe08a; } .rdot.weak { background: #ffb020; } .rdot.uncovered { background: #ff4d5e; }
 @media (prefers-reduced-motion: reduce) { .bulb.weak circle { animation: none; opacity: .7; } }
+
+/* ---------------------------------------------------------------- N06 Production Shadow */
+.shadow { display: grid; gap: 12px; }
+.shadow-river { border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(5, 12, 24, .95), rgba(10, 20, 36, .9)); overflow: hidden; }
+.shadow-river canvas { display: block; }
+.shadow-bar { position: relative; flex: 1; height: 8px; border-radius: 4px; background: rgba(148, 163, 184, .12); overflow: hidden; }
+.shadow-bar i { position: absolute; inset: 0 auto 0 0; background: rgba(155, 232, 255, .45); } .shadow-bar b { position: absolute; inset: 0 auto 0 0; background: #ff4d5e; }
+.shadow-d { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px; text-align: left; font-size: 11.5px; padding: 4px 6px; border-radius: 6px; background: rgba(255, 77, 94, .06); border: 1px solid transparent; color: inherit; cursor: pointer; }
+.shadow-d.on, .shadow-d:hover { border-color: rgba(255, 77, 94, .5); }
