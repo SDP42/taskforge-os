@@ -834,6 +834,22 @@ def passport_qr(cred_id: str):
     return Response(passport.qr_svg(cred_id), media_type="image/svg+xml")
 
 
+class SwarmReq(BaseModel):
+    department: str = "sales"
+    size: int = Field(6, ge=2, le=10)
+    seed: int = 42
+
+
+@router.post("/swarm/run")
+def swarm_run(req: SwarmReq):
+    """N09: three scripted agents fix one shared repo under three strategies; real merges and tests, simulated time."""
+    from app.factory import swarm
+    try:
+        return swarm.run(req.department, req.size, req.seed)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

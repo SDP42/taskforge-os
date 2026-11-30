@@ -739,3 +739,22 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .pp-checks { display: grid; gap: 6px; margin-top: 10px; }
 .pp-verdict { font-weight: 800; padding: 8px 10px; border-radius: 8px; } .pp-verdict.ok { background: rgba(46, 229, 157, .15); color: #6dffc0; } .pp-verdict.no { background: rgba(255, 77, 94, .15); color: #ff8a96; }
 .pp-check { font-size: 12px; } .pp-check.ok b { color: #2ee59d; } .pp-check.no b { color: #ff4d5e; }
+
+/* ---------------------------------------------------------------- N09 Swarm Arena */
+.swarm { display: grid; gap: 12px; }
+.arena { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, rgba(34, 225, 255, .10), rgba(5, 10, 20, .9) 70%); overflow: hidden; }
+.arena svg { display: block; width: 100%; height: auto; }
+.arena-file { fill: rgba(34, 225, 255, .10); stroke: #22e1ff; stroke-width: 1.5; filter: drop-shadow(0 0 12px rgba(34, 225, 255, .55)); }
+.arena-fl { fill: #e6f6ff; font-size: 12px; text-anchor: middle; font-family: var(--mono, monospace); }
+.arena-link { stroke: rgba(148, 163, 184, .25); stroke-dasharray: 3 3; }
+.arena-bug { fill: #ff4d5e; stroke: #fff; stroke-width: 1; filter: drop-shadow(0 0 6px #ff4d5e); transition: fill .3s; }
+.arena-bug.fixed { fill: #2ee59d; filter: drop-shadow(0 0 6px #2ee59d); }
+.arena-al { fill: #e2e8f0; font-size: 11px; text-anchor: middle; font-weight: 700; }
+.shock { fill: none; stroke: #ff4d5e; stroke-width: 3; } .fuse { fill: none; stroke: #2ee59d; stroke-width: 2; }
+.arena-alert { fill: #ff8a96; font-size: 13px; font-weight: 900; letter-spacing: .14em; text-anchor: middle; }
+.arena-ctl { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: rgba(5, 10, 20, .6); }
+.arena-ctl input[type=range] { flex: 1; }
+.swarm-log { max-height: 260px; overflow: auto; display: grid; gap: 3px; }
+.swarm-ev { display: grid; grid-template-columns: 38px 44px minmax(0, 1fr); gap: 6px; font-size: 11.5px; padding: 3px 6px; border-radius: 6px; }
+.swarm-ev .dim { grid-column: 3; } .swarm-ev.collision { background: rgba(255, 77, 94, .14); } .swarm-ev.merge { background: rgba(46, 229, 157, .07); }
+.opt-table tr.row-on td { background: rgba(34, 225, 255, .08); }
