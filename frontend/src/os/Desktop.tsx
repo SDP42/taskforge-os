@@ -1,38 +1,41 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { get } from "../lib/api";
 import Icon from "../lib/Icon";
 import { useTheme } from "../lib/theme";
-import Arena from "./apps/Arena";
-import Explorer from "./apps/Explorer";
-import Factory from "./apps/Factory";
-import Jarvis from "./apps/Jarvis";
-import MissionViewer from "./apps/MissionViewer";
-import Monitor from "./apps/Monitor";
-import Signals from "./apps/Signals";
-import Twin from "./apps/Twin";
-import CodeCity from "./apps/CodeCity";
-import Library from "./apps/Library";
-import RiskGaps from "./apps/RiskGaps";
-import Atlas from "./apps/Atlas";
-import EvalLab from "./apps/EvalLab";
-import Lab from "./apps/Lab";
-import Talent from "./apps/Talent";
+import { FpsOverlay, useDensityKey } from "./holo";
 import CommandCenter from "./CommandCenter";
 import KernelScene from "../three/KernelScene";
-import Frontier from "./viz/Frontier";
-import Galaxy from "./viz/Galaxy";
-import LedWallApp from "./viz/LedWall";
-import ProofTree from "./viz/ProofTree";
-import Theatre from "./viz/Theatre";
-import TheatreWall from "./viz/TheatreWall";
 import Notifications from "./Notifications";
 import Palette, { Cmd } from "./Palette";
 import MenuBar, { Menu } from "./MenuBar";
 import Widgets from "./Widgets";
 import LockScreen from "./LockScreen";
-import TwinPage from "../twin/TwinPage";
 import Window, { WinState } from "./Window";
+
+const Arena = lazy(() => import("./apps/Arena"));
+const Explorer = lazy(() => import("./apps/Explorer"));
+const Factory = lazy(() => import("./apps/Factory"));
+const Jarvis = lazy(() => import("./apps/Jarvis"));
+const MissionViewer = lazy(() => import("./apps/MissionViewer"));
+const Monitor = lazy(() => import("./apps/Monitor"));
+const Signals = lazy(() => import("./apps/Signals"));
+const Twin = lazy(() => import("./apps/Twin"));
+const CodeCity = lazy(() => import("./apps/CodeCity"));
+const Library = lazy(() => import("./apps/Library"));
+const RiskGaps = lazy(() => import("./apps/RiskGaps"));
+const Atlas = lazy(() => import("./apps/Atlas"));
+const EvidenceBus = lazy(() => import("./apps/EvidenceBus"));
+const EvalLab = lazy(() => import("./apps/EvalLab"));
+const Lab = lazy(() => import("./apps/Lab"));
+const Talent = lazy(() => import("./apps/Talent"));
+const Frontier = lazy(() => import("./viz/Frontier"));
+const Galaxy = lazy(() => import("./viz/Galaxy"));
+const LedWallApp = lazy(() => import("./viz/LedWall"));
+const ProofTree = lazy(() => import("./viz/ProofTree"));
+const Theatre = lazy(() => import("./viz/Theatre"));
+const TheatreWall = lazy(() => import("./viz/TheatreWall"));
+const TwinPage = lazy(() => import("../twin/TwinPage"));
 
 const DESK_ICONS = ["command", "campus", "library", "theatre", "wall", "city", "explorer", "factory", "arena", "evallab", "atlas", "jarvis"];
 type Ctx = { open: (id: string) => void; openMission: (id: string) => void; missionId: string | null };
@@ -50,6 +53,7 @@ const APPS: AppDef[] = [
   { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy />, dock: false, group: "Evidence", desc: "Tasks as stars, clusters as nebulae" },
   { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier />, dock: false, group: "Evidence", desc: "Difficulty mountains vs model ability tide" },
   { id: "evallab", title: "Eval Lab", icon: "monitor", w: 1120, h: 680, render: () => <EvalLab />, dock: false, group: "Evidence", desc: "IRT, overfit hunter, ambiguity, multi-bug tasks, local models" },
+  { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },
   { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab />, dock: false, group: "Quality", desc: "Spec clarity, blast radius, canaries, health card" },
@@ -77,6 +81,7 @@ export default function Desktop() {
   const [bell, setBell] = useState(false);
   const [launch, setLaunch] = useState(false);
   const [theme, toggleTheme] = useTheme();
+  useDensityKey();
   const [spatial, setSpatial] = useState(() => { try { return localStorage.getItem("tf-spatial") !== "0"; } catch { return true; } });
   const [overview, setOverview] = useState(false);
   const [par, setPar] = useState({ x: 0, y: 0 });
@@ -196,7 +201,9 @@ export default function Desktop() {
             onClose={() => setWins((ws) => ws.filter((x) => x.id !== w.id))}
             onMove={(x, y) => update(w.id, { x, y })}
             onToggle={(k) => update(w.id, { [k]: !w[k] } as any)} onDrop={(cx, cy) => snap(w.id, cx, cy)}>
-            {app.render({ open, openMission, missionId })}
+            <Suspense fallback={<div className="app-loading"><div className="skeleton" /><div className="skeleton short" /><div className="skeleton" /></div>}>
+              {app.render({ open, openMission, missionId })}
+            </Suspense>
           </Window>
         );
       })}
@@ -228,6 +235,7 @@ export default function Desktop() {
         <div className="switcher">{order.map((w, i) => { const a = APPS.find((x) => x.id === w.id)!; return (
           <div key={w.id} className={`sw-item ${i === switcher % order.length ? "on" : ""}`}><Icon name={a.icon} size={30} /><span>{a.title}</span></div>); })}</div>
       )}
+      <FpsOverlay />
       {locked && <LockScreen onUnlock={() => { setLocked(false); try { sessionStorage.setItem("tf-unlocked", "1"); } catch { /* */ } }} />}
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
       <div className="dock" onMouseLeave={() => setDockHover(null)}>

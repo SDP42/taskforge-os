@@ -17,6 +17,7 @@ type Packet = { id: string; from: string; to: string; born: number };
 export default function CommandCenter({ openMission }: { openMission: (id: string) => void }) {
   const [sim, setSim] = useState<any>(null);
   const [kpis, setKpis] = useState<any[]>([]);
+  const [bus, setBus] = useState<any[]>([]);
   const [packets, setPackets] = useState<Packet[]>([]);
   const seen = useRef<Set<string>>(new Set());
   const box = useRef<HTMLDivElement>(null);
@@ -32,7 +33,7 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
       if (seen.current.size > fresh.length || fresh.length < 6)
         setPackets((p) => [...p.filter((x) => Date.now() - x.born < 1600), ...fresh.slice(0, 4).map((m: any) => ({ id: m.id, from: m.from, to: m.to, born: Date.now() }))]);
     };
-    const k = () => get("/intel/kpis").then(setKpis);
+    const k = () => { get("/intel/kpis").then(setKpis); get("/bus?limit=4").then(setBus).catch(() => {}); };
     load(); k();
     const t1 = setInterval(load, 1500), t2 = setInterval(k, 5000);
     let raf = 0; const anim = () => { force((x) => x + 1); raf = requestAnimationFrame(anim); }; raf = requestAnimationFrame(anim);
@@ -114,6 +115,9 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
             {pendingApproval && <DecisionCard item={pendingApproval} approvalId={pendingApproval.artifact.approval_id} compact onDone={(ok) => ok && openMission(current.id)} />}
           </div>
         )}
+        {bus.length > 0 && <div className="bus" style={{ padding: "8px 12px 0" }} aria-label="Evidence Bus">
+          {bus.slice(0, 3).map((e) => <div key={e.id} className={`bus-ev ${e.severity}`}><span className="tm">{new Date(e.at * 1000).toLocaleTimeString()}</span><span className="ty">{e.type}</span><span>{e.title}</span></div>)}
+        </div>}
         <div className="feed2">
           {(sim?.feed ?? []).slice(0, 14).map((m: any) => (
             <div key={m.id} className="msg" style={{ ["--c" as any]: colorOf(m.from), cursor: "pointer" }} onClick={() => openMission(m.mission)}>
