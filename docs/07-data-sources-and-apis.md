@@ -17,3 +17,13 @@ indices), Google Trends (no official API), RBI DBIE (FX/rates downloads), CricAP
 
 All calls are cached for 15 minutes and fail soft to synthetic values. Only company coordinates and generic business
 keywords are sent; no personal data leaves the system.
+
+## Libraries added in "Beyond the Factory" (all free, OSI-licensed)
+
+| Library | Version | Licence | Used by |
+|---|---|---|---|
+| cryptography (pyca) | 44.0.0 | Apache-2.0 OR BSD-3-Clause | N25 Skill Passport — Ed25519 signing and verification |
+| qrcode | 8.0 | BSD-3-Clause | N25 Skill Passport — SVG QR code linking to the credential |
+| git (CLI, already present) | system | GPL-2.0 (invoked as a separate process, not linked) | N26 Code Tectonics — `git log --numstat` |
+
+No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).

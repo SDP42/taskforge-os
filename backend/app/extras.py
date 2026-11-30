@@ -50,7 +50,7 @@ def curriculum(department: str) -> dict:
 def interview_pack(candidate: str, role: str = "backend") -> dict:
     seed = int(hashlib.sha256(f"{candidate.lower().strip()}:{role}".encode()).hexdigest()[:8], 16)
     rng = random.Random(seed)
-    tasks = store.load_all()
+    tasks = [t for t in store.load_all() if t["department"] in DEPARTMENTS]   # only codebases we can run tests for
     pack = []
     for bucket in ("easy", "medium", "hard"):
         pool = [t for t in tasks if t["difficulty"]["bucket"] == bucket] or tasks

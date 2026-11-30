@@ -28,6 +28,7 @@ const Atlas = lazy(() => import("./apps/Atlas"));
 const EvidenceBus = lazy(() => import("./apps/EvidenceBus"));
 const TrustCourt = lazy(() => import("./apps/TrustCourt"));
 const Strata = lazy(() => import("./viz/Strata"));
+const SkillPassport = lazy(() => import("./apps/SkillPassport"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -57,6 +58,7 @@ const APPS: AppDef[] = [
   { id: "evallab", title: "Eval Lab", icon: "monitor", w: 1120, h: 680, render: () => <EvalLab />, dock: false, group: "Evidence", desc: "IRT, overfit hunter, ambiguity, multi-bug tasks, local models" },
   { id: "trust", title: "Trust Court", icon: "shield", w: 1180, h: 760, render: () => <TrustCourt />, dock: true, group: "Evidence", desc: "Should I merge this AI PR? Tests, behaviour diff, planted bugs and ₹ risk into one verdict" },
   { id: "tectonics", title: "Code Tectonics", icon: "layers", w: 1100, h: 780, render: () => <Strata />, dock: false, group: "Evidence", desc: "Git history as rock strata: churn, hidden coupling (fault lines) and where the next bug is likely" },
+  { id: "passport", title: "Skill Passport", icon: "badge", w: 1080, h: 740, render: () => <SkillPassport />, dock: false, group: "People", desc: "Signed, offline-verifiable proof of skill: real test results, Merkle proofs, Ed25519 signature and QR" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },
@@ -129,6 +131,7 @@ export default function Desktop() {
     };
     get("/sim/library").then(setMissionsLib).catch(() => {});
     setTimeout(() => open("command"), 50);
+    if (new URLSearchParams(location.search).get("passport")) setTimeout(() => open("passport"), 120);   // QR deep link (N25)
     const mm = (e: PointerEvent) => { kp.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; };
     addEventListener("pointermove", mm);
     let raf = 0; const loop = () => { setPar((p) => ({ x: p.x + (kp.current.x - p.x) * 0.08, y: p.y + (kp.current.y - p.y) * 0.08 })); raf = requestAnimationFrame(loop); };

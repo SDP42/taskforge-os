@@ -782,6 +782,58 @@ def tectonics_view(prefix: str = "", min_support: int = 3, min_conf: float = 0.5
     return r
 
 
+class PassportReq(BaseModel):
+    holder: str = Field(min_length=1, max_length=80)
+    role: str = "backend"
+    submissions: dict[str, dict[str, str]] | None = None
+    demo_solver: str | None = "oracle"
+    hints: int = Field(0, ge=0, le=100)
+
+
+@router.post("/passport/issue")
+def passport_issue(req: PassportReq):
+    """N25: score the holder's seeded session by running real tests, then sign the result (Ed25519)."""
+    from app.factory import passport
+    from app.factory.solvers import SOLVERS
+    if req.demo_solver and req.demo_solver not in ("oracle", "null", "reverter3", "reverter10", "reverter30"):
+        raise HTTPException(400, f"demo_solver must be a deterministic solver, not {req.demo_solver}")
+    assert not req.demo_solver or req.demo_solver in SOLVERS
+    try:
+        return passport.issue(req.holder, req.role, req.submissions, req.demo_solver, req.hints)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/passport/verify")
+def passport_verify(cred: dict):
+    from app.factory import passport
+    return passport.verify(cred)
+
+
+@router.get("/passport")
+def passport_list():
+    from app.factory import passport
+    return {"issuer_public_key": passport.issuer_public_key(), "recent": passport.recent()}
+
+
+@router.get("/passport/{cred_id}")
+def passport_get(cred_id: str):
+    from app.factory import passport
+    try:
+        return passport.load(cred_id)
+    except (KeyError, ValueError) as e:
+        raise HTTPException(404, "no such passport") from e
+
+
+@router.get("/passport/{cred_id}/qr.svg")
+def passport_qr(cred_id: str):
+    from fastapi.responses import Response
+    from app.factory import passport
+    if not cred_id.isalnum():
+        raise HTTPException(404, "no such passport")
+    return Response(passport.qr_svg(cred_id), media_type="image/svg+xml")
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

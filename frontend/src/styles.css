@@ -712,3 +712,30 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .tect-row.on { background: rgba(34, 225, 255, .12); }
 .risk-bar { display: inline-block; min-width: 60px; padding: 1px 6px; border-radius: 4px; background: linear-gradient(90deg, rgba(255, 122, 26, .55) var(--w), transparent var(--w)); }
 .tect .opt-table th { white-space: nowrap; word-break: normal; }
+
+/* ---------------------------------------------------------------- N25 Skill Passport */
+.pp { display: grid; gap: 12px; }
+.pp-form { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; } .pp-form input, .pp-form select { margin-left: 6px; }
+.pp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .pp-grid { grid-template-columns: 1fr; } }
+.pp-stage { perspective: 900px; padding: 6px; }
+.pp-card { position: relative; border-radius: 18px; overflow: hidden; min-height: 330px; transform-style: preserve-3d; border: 1px solid rgba(255, 255, 255, .25); box-shadow: 0 20px 60px -20px rgba(124, 58, 237, .6), 0 0 0 1px rgba(34, 225, 255, .2) inset; }
+.pp-card .shader-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pp-sheen { position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .35; pointer-events: none; background: linear-gradient(115deg, transparent 20%, #ff6ad5 35%, #22e1ff 45%, #9dff7a 55%, #ffd36a 65%, transparent 80%); background-size: 250% 100%; }
+.pp-body { position: relative; padding: 16px 18px; display: grid; gap: 8px; color: #f1f5ff; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.pp-top { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.pp-holder { font-size: 26px; font-weight: 800; letter-spacing: .01em; } .pp-role { font-size: 12px; opacity: .8; }
+.pp-tasks { display: grid; gap: 4px; }
+.pp-task { display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; align-items: center; font-size: 12px; padding: 4px 8px; border-radius: 8px; background: rgba(5, 8, 20, .45); }
+.pp-task.ok .mono { color: #6dffc0; } .pp-task.no .mono { color: #ff8a96; }
+.pp-tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-diff { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.pp-skills { display: flex; gap: 5px; flex-wrap: wrap; } .pp-skills span { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: rgba(34, 225, 255, .18); border: 1px solid rgba(34, 225, 255, .35); }
+.pp-foot { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
+.pp-score { font-size: 38px; font-weight: 900; line-height: 1; } .pp-score small { font-size: 14px; opacity: .7; }
+.pp-sig { font-size: 10px; opacity: .7; margin-top: 4px; }
+.pp-qr { width: 92px; height: 92px; background: #fff; border-radius: 8px; padding: 3px; }
+.pp-stamp { position: absolute; top: 58px; right: 18px; color: #6dffc0; border: 4px double currentColor; border-radius: 10px; padding: 4px 12px; font-weight: 900; letter-spacing: .14em; text-shadow: 0 0 12px currentColor; pointer-events: none; }
+.pp-checks { display: grid; gap: 6px; margin-top: 10px; }
+.pp-verdict { font-weight: 800; padding: 8px 10px; border-radius: 8px; } .pp-verdict.ok { background: rgba(46, 229, 157, .15); color: #6dffc0; } .pp-verdict.no { background: rgba(255, 77, 94, .15); color: #ff8a96; }
+.pp-check { font-size: 12px; } .pp-check.ok b { color: #2ee59d; } .pp-check.no b { color: #ff4d5e; }
