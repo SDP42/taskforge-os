@@ -88,3 +88,30 @@ def run_tests(department: str, overlay: dict[str, str | None] | None = None, tim
             elif case.find("skipped") is None:
                 result.passed.append(nid)
         return result
+
+
+def run_python(department: str, overlay: dict[str, str | None], script: str, timeout: int = 60) -> dict:
+    """Run an arbitrary probe script inside a copy of the department (same limits as run_tests).
+    Untrusted code is only ever executed here, never imported into the API process. Returns parsed JSON from stdout."""
+    import json as _json
+    root = DEPARTMENTS[department].root
+    with tempfile.TemporaryDirectory(prefix=f"tf-probe-{department}-") as tmp:
+        work = Path(tmp) / department
+        shutil.copytree(root, work, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+        for rel, content in (overlay or {}).items():
+            target = work / rel
+            if content is None:
+                target.unlink(missing_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content)
+        (work / "_tf_probe.py").write_text(script)
+        proc = subprocess.run([sys.executable, "-I", "_tf_probe.py"], cwd=work, capture_output=True, text=True, timeout=timeout,
+                              env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin", "PYTHONPATH": str(work)},
+                              preexec_fn=_limits)
+        if proc.returncode != 0:
+            return {"ok": False, "error": proc.stderr[-800:]}
+        try:
+            return {"ok": True, **_json.loads(proc.stdout.strip().splitlines()[-1])}
+        except (ValueError, IndexError):
+            return {"ok": False, "error": "probe produced no JSON", "stdout": proc.stdout[-400:]}
