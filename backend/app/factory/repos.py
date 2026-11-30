@@ -85,6 +85,8 @@ def import_repo(source: str, name: str | None = None) -> dict:
                 "errors": run.errors[:5], "stdout": run.stdout_tail[-600:]}
     from app.factory.lines import excavation, mutation
     reg[name] = {"source": source, "package": package}
+    from app import bus
+    bus.emit("repo.import", f"Imported repository {name} ({len(run.passed)} tests green)", "success", data={"department": name})
     REGISTRY.write_text(json.dumps(reg, indent=2))
     return {"ok": True, "department": name, "package": package, "tests_passing": len(run.passed),
             "functions": len(__import__("app.factory.scanner", fromlist=["scan_department"]).scan_department(name)),

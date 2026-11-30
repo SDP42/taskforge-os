@@ -629,6 +629,8 @@ def x_discount_e2e(code: str = "FESTIVE20", value: float = 20, min_order: float 
     if not task:
         raise HTTPException(422, "candidate failed the validation gate")
     store.add(task)
+    from app import bus
+    bus.emit("factory.task", f"Validated task {task['id']}: {task['title']}", "success", hashes=[task["content_hash"]])
     return {"id": task["id"], "title": task["title"], "fail_to_pass": task["tests"]["fail_to_pass"], "files": task["target_files"],
             "requirements": task["requirements"]["markdown"]}
 
@@ -712,6 +714,12 @@ def review_grade(rid: str, req: ReviewAnswer):
     return grade(_REVIEWS[rid], req.verdict, req.line)
 
 
+@router.get("/bus")
+def bus_events(limit: int = 50, type: str | None = None):
+    from app import bus
+    return bus.recent(limit, type)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
@@ -727,7 +735,8 @@ async def stream(request: Request):
             act = list(j.activity)[:10]
             head = act[0]["at"] if act else None
             o = orchestra.get()
-            payload = {"cycles": j.cycles, "activity": act if head != last else [], "feed": list(o.feed)[:8],
+            from app import bus as _bus
+            payload = {"cycles": j.cycles, "activity": act if head != last else [], "feed": list(o.feed)[:8], "bus": _bus.recent(6),
                        "agents": o.agent_status, "missions": [m.summary() for m in o.running()][:4],
                        "pulse": {m: v[-1] for m, v in j.metrics.items()}, "pending": len(hitl.pending())}
             last = head

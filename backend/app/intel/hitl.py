@@ -32,6 +32,12 @@ def decide(item_id: str, approve: bool, actor: str = "operator", note: str = "")
             return item
         item.update(status="approved" if approve else "rejected", decided_at=time.time(), actor=actor, note=note)
     audit("decided", id=item_id, approve=approve, actor=actor, note=note)
+    try:
+        from app import bus
+        bus.emit("hitl.decision", f"{'Approved' if approve else 'Rejected'}: {item['title']}", "success" if approve else "warn",
+                 data={"actor": actor, "mission": item.get("mission")})
+    except Exception:  # noqa: BLE001
+        pass
     return item
 
 

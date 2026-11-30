@@ -634,6 +634,11 @@ class Orchestra:
         self._emit(m, msg)
         if m.step >= len(steps) and not m.waiting_on:
             m.status = "done"
+            try:
+                from app import bus
+                bus.emit("mission.done", f"Mission complete: {m.title}", "success", data={"mission": m.id, "task": m.artifacts.get("task_id")})
+            except Exception:  # noqa: BLE001
+                pass
 
     def _emit(self, m: Mission, msg: dict) -> None:
         msg = {"id": uuid.uuid4().hex[:8], "mission": m.id, "mission_title": m.title, "at": time.time(),
