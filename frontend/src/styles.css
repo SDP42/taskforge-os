@@ -662,3 +662,35 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 [data-density="mission"] .row { padding: 4px 8px; }
 @media (prefers-reduced-motion: reduce) { .lholo, .metric, .bus-ev, .prov { animation: none !important; transition: none !important; } }
 .app-loading { display: grid; gap: 10px; padding: 10px; } .app-loading .skeleton { height: 18px; }
+
+/* ---------------------------------------------------------------- N01–N03 Trust Court · DiffViewer lenses */
+.court { display: grid; gap: 12px; }
+.court-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; }
+@media (max-width: 860px) { .court-grid { grid-template-columns: 1fr; } }
+.court .lholo { position: relative; }
+.scales { width: 100%; max-height: 240px; display: block; }
+.scales .post { fill: rgba(148, 163, 184, .28); } .scales .pivot { fill: #22e1ff; }
+.scales .beam { stroke: #cbd5e1; stroke-width: 5; stroke-linecap: round; } .scales .chain { stroke: rgba(203, 213, 225, .55); stroke-width: 1.5; }
+.scales .pan.for { fill: rgba(46, 229, 157, .35); stroke: #2ee59d; } .scales .pan.against { fill: rgba(255, 77, 94, .32); stroke: #ff4d5e; }
+.scales .pan-l { fill: var(--ink, #e2e8f0); font-size: 12px; font-weight: 700; text-anchor: middle; letter-spacing: .04em; }
+.stamp { position: absolute; top: 46px; right: 18px; padding: 6px 14px; border: 4px double currentColor; border-radius: 8px; font-weight: 900; font-size: 22px; letter-spacing: .12em; pointer-events: none; text-shadow: 0 0 12px currentColor; }
+.stamp.verified { color: #2ee59d; } .stamp.uncertain { color: #ffb020; } .stamp.failed { color: #ff4d5e; }
+.evidence { display: grid; gap: 8px; margin-bottom: 10px; }
+.ev-card { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); font-size: 12.5px; line-height: 1.45; }
+.ev-card.against { border-color: rgba(255, 77, 94, .45); } .ev-card.for { border-color: rgba(46, 229, 157, .45); } .ev-card.context { border-style: dashed; }
+.ev-icon { font-weight: 900; text-align: center; } .ev-card.against .ev-icon { color: #ff4d5e; } .ev-card.for .ev-icon { color: #2ee59d; }
+.ev-w { color: var(--dim); font-size: 11px; }
+.diffview { margin: 0; padding: 8px 0; font-size: 11.5px; line-height: 1.5; overflow-x: auto; background: rgba(0, 0, 0, .22); border-radius: 8px; }
+.diffview > div { padding: 0 10px; white-space: pre; } .diffview .add { background: rgba(46, 229, 157, .14); color: #a7f3d0; }
+.diffview .del { background: rgba(255, 77, 94, .14); color: #fecaca; } .diffview .hunk { color: #22e1ff; }
+.heat-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.heat-bar input[type=range] { vertical-align: middle; margin-left: 8px; width: 160px; }
+.heat-legend { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--dim); } .heat-legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.heat-hunk { border-left: 6px solid var(--heat); border-radius: 8px; margin-bottom: 10px; box-shadow: -6px 0 22px -10px var(--heat); background: linear-gradient(90deg, color-mix(in srgb, var(--heat) 16%, transparent), transparent 60%); transition: opacity .24s, filter .24s; }
+.heat-hunk.skim { opacity: .45; filter: saturate(.3); }
+.heat-h { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; padding: 6px 10px; font-size: 12px; } .heat-why { color: var(--dim); }
+.blens { display: grid; gap: 8px; margin-bottom: 14px; } .blens-svg { width: 100%; max-height: 240px; background: rgba(0, 0, 0, .2); border-radius: 8px; }
+.blens-svg .ax { stroke: rgba(148, 163, 184, .4); } .blens-svg .axl { fill: var(--dim); font-size: 10px; text-anchor: middle; }
+.blens-svg .pt { fill: rgba(148, 163, 184, .7); } .blens-svg .pt.chg { fill: #ff4d5e; } .blens-svg .ripple { fill: none; stroke: rgba(255, 77, 94, .5); }
+.cluster { font-size: 12px; color: #ffb4bc; }
+@media (prefers-reduced-motion: reduce) { .heat-hunk { transition: none; } }

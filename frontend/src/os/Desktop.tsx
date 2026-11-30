@@ -26,6 +26,7 @@ const Library = lazy(() => import("./apps/Library"));
 const RiskGaps = lazy(() => import("./apps/RiskGaps"));
 const Atlas = lazy(() => import("./apps/Atlas"));
 const EvidenceBus = lazy(() => import("./apps/EvidenceBus"));
+const TrustCourt = lazy(() => import("./apps/TrustCourt"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -53,6 +54,7 @@ const APPS: AppDef[] = [
   { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy />, dock: false, group: "Evidence", desc: "Tasks as stars, clusters as nebulae" },
   { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier />, dock: false, group: "Evidence", desc: "Difficulty mountains vs model ability tide" },
   { id: "evallab", title: "Eval Lab", icon: "monitor", w: 1120, h: 680, render: () => <EvalLab />, dock: false, group: "Evidence", desc: "IRT, overfit hunter, ambiguity, multi-bug tasks, local models" },
+  { id: "trust", title: "Trust Court", icon: "shield", w: 1180, h: 760, render: () => <TrustCourt />, dock: true, group: "Evidence", desc: "Should I merge this AI PR? Tests, behaviour diff, planted bugs and ₹ risk into one verdict" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },
