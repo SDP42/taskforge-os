@@ -694,3 +694,21 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .blens-svg .pt { fill: rgba(148, 163, 184, .7); } .blens-svg .pt.chg { fill: #ff4d5e; } .blens-svg .ripple { fill: none; stroke: rgba(255, 77, 94, .5); }
 .cluster { font-size: 12px; color: #ffb4bc; }
 @media (prefers-reduced-motion: reduce) { .heat-hunk { transition: none; } }
+
+/* ---------------------------------------------------------------- N26 Code Tectonics */
+.tect { display: grid; gap: 12px; }
+.tect-stage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); min-height: 300px; }
+.tect-stage .shader-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+.tect-svg { position: relative; display: block; width: 100%; height: auto; }
+.tect-svg .stratum { stroke: rgba(0, 0, 0, .35); stroke-width: .6; }
+.tect-svg .crack { fill: none; stroke: #ffb020; stroke-width: 2; filter: drop-shadow(0 0 4px #ff7a1a); }
+.tect-svg .tect-dir { fill: #f5e6d3; font-size: 10px; text-anchor: middle; font-family: var(--mono, monospace); }
+.tect-svg .fault path, .tect-svg .fault line { fill: none; stroke: #22e1ff; stroke-width: 1.6; stroke-dasharray: 5 4; filter: drop-shadow(0 0 5px #22e1ff); cursor: help; }
+.tect-svg .fault line { stroke-width: 1; opacity: .55; }
+.tect-svg .fault.on path, .tect-svg .fault.on line { stroke: #fff; stroke-width: 2.6; opacity: 1; }
+.tect-scrub { position: relative; display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; padding: 8px 12px; background: rgba(5, 10, 20, .65); }
+.tect-scrub input[type=range] { width: 220px; vertical-align: middle; margin-left: 8px; }
+.tect-row { display: flex; gap: 10px; justify-content: space-between; padding: 5px 6px; border-radius: 6px; font-size: 12px; }
+.tect-row.on { background: rgba(34, 225, 255, .12); }
+.risk-bar { display: inline-block; min-width: 60px; padding: 1px 6px; border-radius: 4px; background: linear-gradient(90deg, rgba(255, 122, 26, .55) var(--w), transparent var(--w)); }
+.tect .opt-table th { white-space: nowrap; word-break: normal; }

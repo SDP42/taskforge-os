@@ -773,6 +773,15 @@ def review_heat(req: TrustReq):
     return {"module": r["module"], "hunks": r["heat"], "total_minutes": round(sum(h["minutes"] for h in r["heat"]), 1)}
 
 
+@router.get("/tectonics")
+def tectonics_view(prefix: str = "", min_support: int = 3, min_conf: float = 0.5):
+    """N26: churn, temporal coupling, fault lines and quakes from this repo's own git history."""
+    from app.factory import tectonics
+    r = tectonics.analyse(prefix=prefix, min_support=max(2, min_support), min_conf=min(1.0, max(0.1, min_conf)))
+    r["fix_tasks"] = tectonics.fix_tasks(r)
+    return r
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
