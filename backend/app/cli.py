@@ -19,7 +19,14 @@ def main() -> None:
     e = sub.add_parser("evaluate"); e.add_argument("--solver", default="oracle"); e.add_argument("--limit", type=int, default=0)
     e.add_argument("--workers", type=int, default=8)
     r = sub.add_parser("repeatability"); r.add_argument("--seed", type=int, default=42); r.add_argument("--limit", type=int, default=60)
+    tr = sub.add_parser("trust"); tr.add_argument("--sample", default="pr-bulk"); tr.add_argument("--markdown", action="store_true")
     a = p.parse_args()
+    if a.cmd == "trust":
+        from app.factory import trustcourt
+        smp = next(x for x in trustcourt.samples() if x["id"] == a.sample)
+        r = trustcourt.evaluate(smp["department"], smp["module"], smp["new_source"])
+        print(r["comment"] if a.markdown else json.dumps({k: r[k] for k in ("verdict", "for", "against", "reasons")}, indent=2))
+        return
     if a.cmd == "generate":
         out = generate(a.seed, a.limit)
         store.save_batch(out["tasks"], {**out["manifest"], "diversity": {k: v for k, v in diversity.report(out["tasks"]).items() if k not in ("clusters", "projection")}})

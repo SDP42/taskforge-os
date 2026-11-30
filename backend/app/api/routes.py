@@ -739,6 +739,40 @@ def behavior_diff(req: BehaviorReq):
         raise HTTPException(422, str(e))
 
 
+class TrustReq(BaseModel):
+    department: str
+    module: str
+    new_source: str
+    old_source: str | None = None
+    seed: int = 42
+
+
+@router.get("/trust/samples")
+def trust_samples():
+    from app.factory import trustcourt
+    return [{k: v for k, v in s.items()} for s in trustcourt.samples()]
+
+
+@router.post("/trust/evaluate")
+def trust_evaluate(req: TrustReq):
+    from app.factory import trustcourt
+    try:
+        return trustcourt.evaluate(req.department, req.module, req.new_source, req.old_source, req.seed)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+@router.post("/review/heat")
+def review_heat(req: TrustReq):
+    """N03 — heat per hunk (runs the same evidence pipeline as Trust Court)."""
+    from app.factory import trustcourt
+    try:
+        r = trustcourt.evaluate(req.department, req.module, req.new_source, req.old_source, req.seed)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"module": r["module"], "hunks": r["heat"], "total_minutes": round(sum(h["minutes"] for h in r["heat"]), 1)}
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
