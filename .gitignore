@@ -27,3 +27,7 @@ frontend/*.tsbuildinfo
 backend/imported/
 backend/seed_codebases/tinybill/
 backend/data/imported_repos.json
+docs/*.mp4
+docs/TaskForge-OS-Demo-chapters.txt
+backend/seed_codebases/demo-repo/
+backend/data/bus.jsonl
