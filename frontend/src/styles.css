@@ -772,3 +772,27 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .gate-q.ok { border-color: rgba(46, 229, 157, .5); } .gate-q.no { border-color: rgba(255, 77, 94, .5); }
 .gate-opts { display: flex; gap: 6px; flex-wrap: wrap; } .gate-opts .btn { font-family: var(--mono, monospace); font-size: 12px; }
 .gate-opts .btn.right { outline: 2px solid #2ee59d; } .gate-opts .btn.bad { background: rgba(255, 77, 94, .25); }
+
+/* ---------------------------------------------------------------- N05 Requirement Web */
+.rweb { display: grid; gap: 12px; }
+.rweb-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 900px) { .rweb-grid { grid-template-columns: 1fr; } }
+.rweb-stage { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 30% 30%, rgba(255, 210, 120, .06), rgba(5, 8, 18, .9) 70%); }
+.rweb-stage svg { width: 100%; height: auto; display: block; }
+.rweb-wire { fill: none; stroke: rgba(148, 163, 184, .25); }
+.rweb-thread { fill: none; stroke: rgba(255, 214, 140, .18); stroke-width: 1; } .rweb-thread.strong { stroke: rgba(255, 214, 140, .35); }
+.rweb-thread.on { stroke: #ffd68c; stroke-width: 2.4; filter: drop-shadow(0 0 5px #ffb020); }
+.bulb circle { stroke: rgba(255, 255, 255, .5); cursor: pointer; }
+.bulb.covered circle { fill: #ffe08a; filter: drop-shadow(0 0 9px #ffc94d); }
+.bulb.weak circle { fill: #ffb020; animation: flicker 1.7s infinite steps(1); }
+.bulb.uncovered circle { fill: #2a1a1f; stroke: #ff4d5e; }
+.bulb.on circle { stroke: #fff; stroke-width: 2.5; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 12% { opacity: .35; } 16% { opacity: .9; } 55% { opacity: .5; } 60% { opacity: 1; } }
+.rweb-al { fill: #e8e2d0; font-size: 10.5px; text-anchor: end; } .rweb-tl { fill: #cbd5e1; font-size: 10.5px; font-family: var(--mono, monospace); }
+.rtest rect { fill: rgba(34, 225, 255, .35); stroke: #22e1ff; cursor: pointer; } .rtest.orphan rect { fill: rgba(255, 77, 94, .3); stroke: #ff4d5e; }
+.rtest.on rect { fill: #22e1ff; }
+.rweb-code { max-height: 520px; overflow: auto; display: grid; gap: 8px; }
+.rline { opacity: .55; } .rline.ran { opacity: .85; background: rgba(255, 214, 140, .06); } .rline.lit { opacity: 1; background: rgba(255, 214, 140, .28); box-shadow: inset 3px 0 #ffb020; }
+.rline .ln { display: inline-block; width: 28px; color: var(--dim); }
+.rdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; } .rdot.covered { background: #ffe08a; } .rdot.weak { background: #ffb020; } .rdot.uncovered { background: #ff4d5e; }
+@media (prefers-reduced-motion: reduce) { .bulb.weak circle { animation: none; opacity: .7; } }

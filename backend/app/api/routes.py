@@ -891,6 +891,24 @@ def gate_score(person: str = "reviewer"):
     return comprehension.score(person)
 
 
+@router.get("/trace/candidates")
+def trace_candidates():
+    from app.factory import traceability
+    return traceability.candidates()
+
+
+@router.get("/trace/{task_id}")
+def trace_task(task_id: str):
+    """N05: acceptance-criteria atoms ↔ tests (embedding similarity) ↔ code lines (per-test coverage.py in the sandbox)."""
+    from app.factory import traceability
+    try:
+        return traceability.trace(task_id)
+    except KeyError as e:
+        raise HTTPException(404, "unknown task") from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
