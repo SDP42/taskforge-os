@@ -138,7 +138,9 @@ def _local_model(task: dict, context: str) -> dict:
             f"TASK:\n{task['requirements']['markdown']}\n\nFILE `{target}`:\n```python\n{src}\n```\nReturn ONLY the full corrected file in one ```python block."}]
     out = llm.chat(msgs)
     m = re.search(r"```(?:python)?\n(.*?)```", out["text"], re.S)
-    return {"solved": _passes(task, target, m.group(1) if m else out["text"]), "steps": 1, "used": ["llm"], "tokens": out["prompt_tokens"] + out["completion_tokens"]}
+    body = m.group(1) if m else out["text"]
+    return {"solved": _passes(task, target, body), "steps": 1, "used": ["llm"], "tokens": out["prompt_tokens"] + out["completion_tokens"],
+            "code_block": bool(m), "lines": len(body.splitlines()), "expected_lines": len(src.splitlines()), "seconds": out["seconds"]}
 
 
 # ---------------------------------------------------------------- experiment
@@ -177,6 +179,8 @@ def experiment(department: str = "sales", n: int = 12, seed: int = 42, mode: str
         for t in tasks:
             r = _local_model(t, text) if mode == "local" else solve(t, text, budget)
             res.append(r)
+            if mode == "local":   # per-call evidence, so a broken run is visible instead of looking like a finding
+                log(f"   {name:13} {t['id']} {'✓' if r['solved'] else '✕'} code_block={r['code_block']} lines {r['lines']}/{r['expected_lines']} · {r['seconds']}s")
         xs = [int(r["solved"]) for r in res]
         tk = tokens(text)
         return {"variant": name, "pass_rate": round(sum(xs) / len(xs), 3), "ci95": bootstrap(xs, seed=seed), "solved": sum(xs), "n": len(xs),
@@ -200,11 +204,17 @@ def experiment(department: str = "sales", n: int = 12, seed: int = 42, mode: str
         ablation.append(r)
         log(f"ablate {sec:12} Δ {r['delta']:+.0%} · saves {r['tokens_saved']} tokens → {r['verdict']}")
     base = next(x for x in out if x["variant"] == "none")
+    stable = True
+    if mode == "local":   # repeat the baseline at the end: if it moved, the model/runtime drifted during the run
+        again = run_variant("none (repeat)", variant(department, "none"))
+        stable = again["per_task"] == base["per_task"]
+        log(f"stability check: none {base['per_task']} vs repeat {again['per_task']} → {'stable' if stable else 'UNSTABLE — do not trust this run'}")
     result = {"department": department, "seed": seed, "mode": mode, "budget": budget, "tasks": [t["id"] for t in tasks], "variants": out,
               "baseline": base["variant"], "ablation": ablation, "texts": {v: variant(department, v) for v in VARIANTS}, "at": int(time.time()),
-              "price_inr_per_1k_tokens": price,
+              "price_inr_per_1k_tokens": price, "stable": stable,
               "note": "offline mode uses a scripted context-reading repair agent (deterministic), not an LLM" if mode == "offline" else "local CPU-only model"}
-    CACHE.write_text(json.dumps(result))
+    if stable:
+        CACHE.write_text(json.dumps(result))   # an unstable local run is returned but never replaces the saved result
     try:
         from app import bus
         best = max(out, key=lambda x: (x["pass_rate"], -x["context_tokens"]))

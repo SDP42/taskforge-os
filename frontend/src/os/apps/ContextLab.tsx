@@ -16,7 +16,7 @@ export default function ContextLab() {
   useEffect(() => { get("/contextlab/last").then((x) => { if (x?.variants) { setR(x); setDept(x.department); } }).catch(() => {}); get("/llm/status").then(setLlm).catch(() => {}); }, []);
   const run = async () => {
     setBusy(true); setErr(""); setLog([]);
-    try { const j = await post("/contextlab/run", { department: dept, n: 12, mode }); const d = await pollJob(j.id, (l) => setLog((x) => [...x, ...l])); if (d.status === "done") setR(d.result); else setErr("Experiment failed — see the log."); }
+    try { const j = await post("/contextlab/run", { department: dept, n: 12, mode }); const d = await pollJob(j.id, (l) => setLog((x) => [...x, ...l])); if (d.status === "done" && d.result.stable === false) setErr("The local model's baseline changed between the start and end of the run, so these numbers are not trustworthy and were not saved. Try again."); else if (d.status === "done") setR(d.result); else setErr("Experiment failed — see the log."); }
     catch { setErr("Experiment failed."); }
     setBusy(false);
   };
