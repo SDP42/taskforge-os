@@ -1137,6 +1137,7 @@ class DuckReq(BaseModel):
     task_id: str
     source: str | None = Field(None, max_length=200_000)
     hints_used: int = Field(0, ge=0, le=5)
+    polish: bool = False
 
 
 @router.get("/mentor/tasks")
@@ -1146,11 +1147,13 @@ def mentor_tasks():
 
 
 @router.get("/mentor/hints/{task_id}")
-def mentor_hints(task_id: str):
-    """N22: five-level hint ladder derived from the reference diff without revealing it."""
+def mentor_hints(task_id: str, polish: bool = False):
+    """N22: five-level hint ladder derived from the reference diff without revealing it (optionally reworded by the
+    local model behind a leak guard)."""
     from app.factory import hints
     try:
-        return hints.ladder(task_id)
+        L = hints.ladder(task_id)
+        return hints.polish_ladder(L) if polish else L
     except KeyError as e:
         raise HTTPException(404, "unknown task") from e
 
@@ -1160,7 +1163,8 @@ def mentor_duck(req: DuckReq):
     """N22: run the learner's file in the sandbox; answer with Socratic questions from the real failures."""
     from app.factory import hints
     try:
-        return hints.duck(req.task_id, req.source, req.hints_used)
+        d = hints.duck(req.task_id, req.source, req.hints_used)
+        return hints.polish_duck(req.task_id, d) if req.polish else d
     except KeyError as e:
         raise HTTPException(404, "unknown task") from e
 

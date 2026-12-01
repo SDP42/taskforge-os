@@ -24,3 +24,18 @@ def test_duck_asks_questions_and_rewards_fix():
 def test_unknown_task():
     with pytest.raises(KeyError):
         hints.ladder("nope")
+
+
+def test_leak_guard_blocks_the_fix_but_allows_safe_text():
+    t = store.load("data-mut-0bea0a54")
+    forb = hints._forbidden(t)
+    assert "+" in forb
+    assert hints.leaks("Try changing it to `+` maybe", forb)
+    assert hints.leaks("the line should read return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)", forb)
+    assert not hints.leaks("Look at line 24 of `analytics/stats.py`.", forb)
+
+
+def test_polish_falls_back_to_templates_when_model_is_off(monkeypatch):
+    monkeypatch.setenv("TASKFORGE_OFFLINE", "1")
+    L = hints.polish_ladder(hints.ladder("data-mut-0bea0a54"))
+    assert L["polish"]["used"] is False and "source" not in L["levels"][0]

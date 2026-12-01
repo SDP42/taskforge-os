@@ -6,8 +6,11 @@ Hint ladder: five levels generated deterministically from the oracle diff WITHOU
 Each level used lowers the task's maximum XP.
 
 Rubber duck: the learner submits their current file; it is run against the task's tests in the sandbox and the duck
-answers with Socratic questions built from the real failure output — never with the fix. Deterministic templates;
-no LLM needed (an optional local model could rephrase later).
+answers with Socratic questions built from the real failure output — never with the fix.
+
+Both work offline from deterministic templates. With `polish=True` the small local model (app/llm.py: OSI-licensed,
+CPU-only) rewrites the wording; a leak guard rejects any rewrite that contains code from the fix that the learner has not
+seen, and that text falls back to the template (each item says which source it came from).
 """
 from __future__ import annotations
 
@@ -155,3 +158,80 @@ def candidates(limit: int = 40) -> list[dict]:
            if t["line"] in ("mutation", "excavation", "merge-conflict", "datapipe", "bharat", "a11y", "pipeline") and len(t["target_files"]) == 1]
     out.sort(key=lambda x: (x["line"] != "mutation", x["id"]))
     return out[:limit]
+
+
+# ---------------------------------------------------------------- optional local-model polish + leak guard
+def _forbidden(t: dict) -> list[str]:
+    """Fragments of the reference fix the learner must not be told: new code on changed lines (≥ 3 chars) and the
+    changed tokens themselves when they are words or multi-char operators."""
+    out = set()
+    for h in _hunks(t):
+        old, new = " ".join(h["minus"]), " ".join(h["plus"])
+        sm = difflib.SequenceMatcher(None, old, new)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            frag = new[j1:j2].strip()
+            if tag in ("replace", "insert") and frag:
+                out.add(frag)          # even a single `+` or `<` is the answer to an operator bug
+        for ln in h["plus"]:
+            s_ = ln.strip()
+            if len(s_) >= 12:
+                out.add(s_)
+    return sorted(out, key=len, reverse=True)
+
+
+def leaks(text: str, forbidden: list[str], allowed: str = "") -> list[str]:
+    hit = []
+    norm = re.sub(r"\s+", " ", text)
+    for f in forbidden:
+        if len(f) >= 12 and f in norm and f not in allowed:
+            hit.append(f)
+        elif len(f) < 12 and re.search(rf"`[^`]*{re.escape(f)}[^`]*`|\b(?:to|with|use|into|becomes?)\s+`?{re.escape(f)}`?", norm) and f not in allowed:
+            hit.append(f)
+    return hit
+
+
+def polish_ladder(L: dict) -> dict:
+    """Rewrite hint wording with the local model; keep the template wherever the guard trips or the model is off."""
+    from app import llm
+    t = store.load(L["task_id"])
+    forb = _forbidden(t)
+    if not llm.available():
+        return {**L, "polish": {"used": False, "reason": llm.status().get("reason")}}
+    prompt = ("Rewrite each of these programming hints so it is friendly and clear for a student. Keep every fact, file name "
+              "and line number, keep it to one or two sentences, and DO NOT add any new information or give the answer.\n"
+              "Return exactly one line per hint, prefixed with its number.\n\n"
+              + "\n".join(f"{lv['level']}. {lv['text']}" for lv in L["levels"]))
+    try:
+        out = llm.chat([{"role": "user", "content": prompt}], temperature=0.2)["text"]
+    except Exception as e:  # noqa: BLE001
+        return {**L, "polish": {"used": False, "reason": str(e)[:120]}}
+    got = {int(m.group(1)): m.group(2).strip() for m in re.finditer(r"^\s*(\d)[.)]\s*(.+)$", out, re.M)}
+    levels, rejected = [], 0
+    for lv in L["levels"]:
+        new = got.get(lv["level"])
+        bad = leaks(new or "", forb, allowed=lv["text"] + lv.get("code", "")) if new else ["missing"]
+        if new and not bad:
+            levels.append({**lv, "text": new, "source": "local model", "template": lv["text"]})
+        else:
+            rejected += bool(new)
+            levels.append({**lv, "source": "template", "guard": "rewrite leaked part of the fix — kept the template" if new else "no rewrite"})
+    return {**L, "levels": levels, "polish": {"used": True, "model": llm.MODEL, "rejected_by_guard": rejected}}
+
+
+def polish_duck(task_id: str, d: dict) -> dict:
+    from app import llm
+    if d.get("status") == "solved" or not llm.available():
+        return {**d, "polish": {"used": False}}
+    t = store.load(task_id)
+    forb = _forbidden(t)
+    prompt = ("You are a rubber duck helping a student debug. Using ONLY the facts below, ask two or three short Socratic "
+              "questions that lead them to find the bug themselves. Never state the fix or write code.\n\n"
+              f"Failing tests: {', '.join(d['failing'][:4])}\nFacts:\n" + "\n".join(f"- {q}" for q in d["questions"]))
+    try:
+        out = llm.chat([{"role": "user", "content": prompt}], temperature=0.3)["text"].strip()
+    except Exception as e:  # noqa: BLE001
+        return {**d, "polish": {"used": False, "reason": str(e)[:120]}}
+    qs = [re.sub(r"^\s*\d+[.)]\s*", "", q).replace("**", "").strip(" -*•") for q in re.split(r"\n+", out) if "?" in q][:3]
+    if not qs or leaks(" ".join(qs), forb, allowed=" ".join(d["questions"])):
+        return {**d, "polish": {"used": True, "kept": "template", "reason": "guard rejected the rewrite" if qs else "no questions returned"}}
+    return {**d, "questions": qs, "template_questions": d["questions"], "polish": {"used": True, "kept": "local model", "model": llm.MODEL}}

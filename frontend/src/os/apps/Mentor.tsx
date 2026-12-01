@@ -25,13 +25,14 @@ export default function Mentor() {
   const [tasks, setTasks] = useState<any[]>([]); const [tid, setTid] = useState(""); const [L, setL] = useState<any>(null);
   const [shown, setShown] = useState(0); const [src, setSrc] = useState(""); const [path, setPath] = useState("");
   const [duck, setDuck] = useState<any>(null); const [busy, setBusy] = useState(false); const [pos, setPos] = useState({ x: 0, y: 0 });
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion(); const [polish, setPolish] = useState(false); const [llm, setLlm] = useState<any>(null); const [pol, setPol] = useState<any>(null);
+  useEffect(() => { get("/llm/status").then(setLlm).catch(() => {}); }, []);
   useEffect(() => { get("/mentor/tasks").then((t) => { setTasks(t); if (t[0]) setTid(t[0].id); }).catch(() => {}); }, []);
   useEffect(() => {
     if (!tid) return; setL(null); setShown(0); setDuck(null);
-    get(`/mentor/hints/${tid}`).then(setL); get(`/mentor/starter/${tid}`).then((s) => { setSrc(s.source); setPath(s.path); });
-  }, [tid]);
-  const ask = async () => { setBusy(true); try { const d = await post("/mentor/duck", { task_id: tid, source: src, hints_used: shown }); setDuck(d); cue(d.status === "solved" ? "verified" : "fail"); } finally { setBusy(false); } };
+    get(`/mentor/hints/${tid}${polish ? "?polish=true" : ""}`).then((x) => { setL(x); setPol(x.polish ?? null); }); get(`/mentor/starter/${tid}`).then((s) => { setSrc(s.source); setPath(s.path); });
+  }, [tid, polish]);
+  const ask = async () => { setBusy(true); try { const d = await post("/mentor/duck", { task_id: tid, source: src, hints_used: shown, polish }); setDuck(d); cue(d.status === "solved" ? "verified" : "fail"); } finally { setBusy(false); } };
   if (!L) return <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /></div>;
   const xpNow = L.xp_after_hints[shown];
   const ledges = L.levels.length; const W = 300, H = 260;
@@ -42,6 +43,8 @@ export default function Mentor() {
       {!reduce && <motion.div className="duck-follow" animate={{ x: pos.x + 18, y: pos.y + 14 }} transition={{ type: "spring", stiffness: 120, damping: 18 }}><Duck mood={duck?.mood ?? "thinking"} /></motion.div>}
       <HoloCard state="ai" title="Mentor · climb only as far as you need" right={
         <select value={tid} onChange={(e) => setTid(e.target.value)} aria-label="task">{tasks.map((t) => <option key={t.id} value={t.id}>{t.line} · {t.title.slice(0, 60)}</option>)}</select>}>
+        <label className="small" title={llm?.available ? `${llm.model}, CPU only` : llm?.reason ?? ""}><input type="checkbox" checked={polish} disabled={!llm?.available} onChange={(e) => setPolish(e.target.checked)} /> ✦ reword hints and duck with the local model {llm?.available ? `(${llm.model}, CPU)` : "(not installed)"}</label>
+        {pol?.used && <div className="small dim">Reworded by {pol.model}; the leak guard rejected {pol.rejected_by_guard} rewrite(s) that revealed part of the fix.</div>}
         <details><summary className="small dim">the task brief</summary><Md text={L.markdown} /></details>
       </HoloCard>
       <div className="mentor-grid">
@@ -60,7 +63,7 @@ export default function Mentor() {
         <HoloCard title="Hints so far">
           {shown === 0 && <div className="small dim">No hints yet — try first. Ask the duck whenever you are stuck: it only asks questions.</div>}
           {L.levels.slice(0, shown).map((lv: any) => <motion.div key={lv.level} className="hint" initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-            <b>{lv.level} · {lv.name}</b> <Md text={lv.text} />{lv.code && <pre className="mono hint-code">{lv.code}</pre>}</motion.div>)}
+            <b>{lv.level} · {lv.name}</b>{lv.source && <span className="sim-tag" style={{ marginLeft: 6 }}>{lv.source}</span>} <Md text={lv.text} />{lv.code && <pre className="mono hint-code">{lv.code}</pre>}</motion.div>)}
         </HoloCard>
       </div>
       <HoloCard title={`Your ${path}`} right={<button className="btn pri" disabled={busy} onClick={ask}>{busy ? "running tests…" : "🦆 Ask the duck"}</button>}>
@@ -71,6 +74,7 @@ export default function Mentor() {
             <div>
               <div className="small">{duck.status === "solved" ? `✓ all tests pass — ${duck.xp} XP earned` : `${duck.passed}/${duck.total} tests pass · failing: ${duck.failing.join(", ")}`}</div>
               {duck.questions.map((q: string) => <div key={q} className="duck-q">🦆 <Md text={q} /></div>)}
+              {duck.polish?.used && <div className="small dim">{duck.polish.kept === "local model" ? `worded by ${duck.polish.model}` : `kept the template: ${duck.polish.reason}`}</div>}
             </div>
           </div>
         )}
