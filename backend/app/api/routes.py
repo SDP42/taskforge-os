@@ -1264,6 +1264,13 @@ def vaccines_vaccinate(task_id: str):
         raise HTTPException(400, str(e)) from e
 
 
+@router.post("/vaccines/vaccinate-all")
+def vaccines_vaccinate_all():
+    """N27: background job — vaccinate every fixed single-function incident that has no antibody yet."""
+    from app.intel import vaccines
+    return jobs.submit("vaccinate-all", lambda log: vaccines.vaccinate_all(log))
+
+
 @router.get("/vaccines/check/{task_id}")
 def vaccines_check(task_id: str):
     """N27: would an existing antibody have caught this incident before it shipped?"""

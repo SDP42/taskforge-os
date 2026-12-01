@@ -637,6 +637,8 @@ class Orchestra:
             try:
                 from app import bus
                 bus.emit("mission.done", f"Mission complete: {m.title}", "success", data={"mission": m.id, "task": m.artifacts.get("task_id")})
+                from app.intel import vaccines   # N27: an approved, completed fix leaves a permanent antibody
+                vaccines.auto_vaccinate(m.artifacts.get("task_id"), source=f"mission {m.id}")
             except Exception:  # noqa: BLE001
                 pass
 

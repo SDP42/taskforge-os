@@ -35,12 +35,47 @@ def _save(items: list[dict]) -> None:
     DB.write_text(json.dumps(items, indent=1))
 
 
-def _render(func: str, module: str, args_src: list[str], outcome: list, name: str) -> str:
+def _render(func: str, module: str, cases: list[tuple[list[str], list]], name: str) -> str:
+    """One test: the witness assertion first, then the boundary assertions (all outputs taken from the FIXED code)."""
     mod = module[:-3].replace("/", ".")
-    call = f"{func}({', '.join(args_src)})"
-    body = (f"    with pytest.raises({outcome[1]}):\n        {call}" if outcome[0] == "raise" else f"    assert {call} == {outcome[1]}")
+    body = []
+    for args_src, outcome in cases:
+        call = f"{func}({', '.join(args_src)})"
+        body.append(f"    with pytest.raises({outcome[1]}):\n        {call}" if outcome[0] == "raise" else f"    assert {call} == {outcome[1]}")
     return (f"import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom {mod} import {func}\n\n\n"
-            f"def {name}():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed.\"\"\"\n{body}\n")
+            f"def {name}():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n"
+            + "\n".join(body) + "\n")
+
+
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def boundary_inputs(fix_src: str, func: str, args: tuple, limit: int = 10) -> list[tuple]:
+    """Inputs just below / at / just above every number the fixed function compares against, at each numeric argument.
+    Derived only from the fixed source — never from mutants — so immunity measured on fresh mutants stays held-out."""
+    import ast
+    fn = next((n for n in ast.walk(ast.parse(fix_src)) if isinstance(n, ast.FunctionDef) and n.name == func), None)
+    if fn is None:
+        return []
+    tree = ast.parse(fix_src)
+    named = {t.id: n.value.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and _num(n.value.value)
+             for t in n.targets if isinstance(t, ast.Name)}
+    consts = sorted({c.value if isinstance(c, ast.Constant) else named[c.id] for n in ast.walk(fn) if isinstance(n, ast.Compare)
+                     for c in [n.left, *n.comparators]
+                     if (isinstance(c, ast.Constant) and _num(c.value)) or (isinstance(c, ast.Name) and c.id in named)})
+    out: list[tuple] = []
+    for i, a in enumerate(args):
+        if not _num(a):
+            continue
+        for c in consts:
+            vals = (c - 1, c, c + 1) if isinstance(a, int) and float(c).is_integer() else (round(c - 0.01, 4), c, round(c + 0.01, 4))
+            for v in vals:
+                v = int(v) if isinstance(a, int) else float(v)
+                cand = args[:i] + (v,) + args[i + 1:]
+                if cand != args and cand not in out:
+                    out.append(cand)
+    return out[:limit]
 
 
 def vaccinate(task_id: str, seed: int = 42) -> dict:
@@ -79,7 +114,14 @@ def vaccinate(task_id: str, seed: int = 42) -> dict:
     aid = hashlib.sha256(f"{task_id}:{args!r}".encode()).hexdigest()[:8]
     name = f"test_antibody_{func}_{aid}"
     path = f"tests/antibodies/test_ab_{aid}.py"
-    src = _render(func, module, [repr(a) for a in args], n, name)
+    cases = [([repr(a) for a in args], n)]
+    probes = boundary_inputs(fix, func, tuple(args))
+    if probes:   # pin the FIXED behaviour at the function's boundaries (outputs from running the fix in the sandbox)
+        pr = run_python(dept, {"_tf_old.py": fix, "_tf_new.py": fix,
+                               "_tf_inputs.json": json.dumps({"func": func, "inputs": [[repr(a) for a in x] for x in probes]})}, behaviordiff.PROBE)
+        if pr.get("ok"):
+            cases += [([repr(a) for a in x], r[1]) for x, r in zip(probes, pr["results"]) if r[1][0] == "ok" or r[1][1].isidentifier()]
+    src = _render(func, module, cases, name)
     on_fix = run_tests(dept, {**t["starter_files"], module: fix, path: src})
     on_bug = run_tests(dept, {**t["starter_files"], path: src})
     nid = f"{path}::{name}"
@@ -87,7 +129,7 @@ def vaccinate(task_id: str, seed: int = 42) -> dict:
         raise ValueError("antibody did not verify (must pass on the fix and fail on the bug)")
     sym = sorted(((t.get("validation") or {}).get("symptoms") or {}).values())
     ab = {"id": aid, "task_id": task_id, "department": dept, "module": module, "function": func, "path": path, "test": src, "test_id": nid,
-          "witness": f"{func}({', '.join(repr(a) for a in args)})", "bug_output": o, "fixed_output": n,
+          "witness": f"{func}({', '.join(repr(a) for a in args)})", "bug_output": o, "fixed_output": n, "boundary_checks": len(cases) - 1,
           "signature": {"function": func, "kind": t["kind"], "symptom": (sym[0].splitlines()[0][:120] if sym else "")}, "created": int(time.time())}
     items = _load() + [ab]
     _save(items)
@@ -164,8 +206,43 @@ def listing() -> dict:
 
 
 def candidates(limit: int = 40) -> list[dict]:
-    have = {a["task_id"] for a in _load()}
+    have = {x for a in _load() for x in [a["task_id"], *a.get("also_from", [])]}
     out = [{"id": t["id"], "title": t["title"], "department": t["department"], "module": t["target_files"][0], "vaccinated": t["id"] in have}
            for t in store.load_all() if t["line"] == "mutation" and t["department"] in DEPARTMENTS and len(t["target_files"]) == 1]
     out.sort(key=lambda x: (x["module"], x["id"]))
     return out[:limit]
+
+
+def auto_vaccinate(task_id: str | None, source: str = "mission") -> None:
+    """Called when a mission finishes after approval: vaccinate its incident in the background (never blocks the mission)."""
+    if not task_id:
+        return
+    import threading
+
+    def run():
+        try:
+            ab = vaccinate(task_id)
+            items = _load()
+            for a in items:
+                if a["id"] == ab["id"]:
+                    a.setdefault("auto", source)
+            _save(items)
+        except (KeyError, ValueError):
+            pass
+    threading.Thread(target=run, daemon=True).start()
+
+
+def vaccinate_all(log=print, limit: int = 60) -> dict:
+    """Bulk: every fixed single-function incident in the store that has no antibody yet."""
+    done, skipped = 0, 0
+    for c in candidates(limit=10_000)[:limit]:
+        if c["vaccinated"]:
+            continue
+        try:
+            ab = vaccinate(c["id"])
+            done += 1
+            log(f"💉 {c['id']} → antibody {ab['id']} ({ab['witness']}, +{ab.get('boundary_checks', 0)} boundary checks)")
+        except ValueError as e:
+            skipped += 1
+            log(f"· {c['id']}: {e}")
+    return {"vaccinated": done, "skipped": skipped, "antibodies": len(_load())}
