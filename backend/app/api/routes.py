@@ -1242,6 +1242,43 @@ def league_bots():
     return jobs.submit("league-bots", lambda log: league.play_bots(log=log))
 
 
+@router.get("/vaccines")
+def vaccines_list():
+    """N27: recorded antibodies and the incidents that can be vaccinated."""
+    from app.intel import vaccines
+    return {**vaccines.listing(), "candidates": vaccines.candidates()}
+
+
+@router.post("/vaccines/vaccinate/{task_id}")
+def vaccines_vaccinate(task_id: str):
+    from app.intel import vaccines
+    try:
+        return vaccines.vaccinate(task_id)
+    except KeyError as e:
+        raise HTTPException(404, "unknown task") from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.get("/vaccines/check/{task_id}")
+def vaccines_check(task_id: str):
+    """N27: would an existing antibody have caught this incident before it shipped?"""
+    from app.intel import vaccines
+    try:
+        return vaccines.check_incident(task_id)
+    except KeyError as e:
+        raise HTTPException(404, "unknown task") from e
+
+
+@router.get("/vaccines/immunity")
+def vaccines_immunity(department: str, module: str, limit: int = 16):
+    from app.intel import vaccines
+    try:
+        return vaccines.immunity(department, module, max(4, min(limit, 40)))
+    except (KeyError, ValueError) as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

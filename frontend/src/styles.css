@@ -973,3 +973,15 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .whisker { position: absolute; left: -8px; width: 3px; background: rgba(255, 255, 255, .5); border-radius: 2px; }
 .pillar-xp { font-size: 11px; color: #ffd23f; font-weight: 700; } .pillar-name { font-size: 11px; text-align: center; line-height: 1.2; } .pillar-badges { font-size: 13px; min-height: 16px; }
 .league-drop { width: 100%; text-align: left; background: none; border: 1px solid var(--line); color: inherit; cursor: pointer; margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- N27 Regression Vaccines */
+.vac { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .vac > * { min-width: 0; }
+.vac-stage { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 50%, rgba(46, 229, 157, .10), rgba(4, 10, 16, .95) 65%); padding: 6px; }
+.vac-stage svg { width: 100%; height: auto; display: block; }
+.cell { fill: rgba(46, 229, 157, .12); stroke: #2ee59d; } .cell-t { fill: #d1fae5; font-size: 10px; text-anchor: middle; font-family: var(--mono, monospace); }
+.imm-before { fill: none; stroke: #7c9cff; stroke-width: 5; stroke-linecap: round; } .imm-after { fill: none; stroke: #2ee59d; stroke-width: 5; stroke-linecap: round; }
+.pathogen.alive { fill: #ff4d5e; filter: drop-shadow(0 0 6px #ff4d5e); } .pathogen.dead { fill: #64748b; }
+.spike { stroke-width: 1.5; } .spike.alive { stroke: #ff6a7a; } .spike.dead { stroke: #64748b; }
+.antibody { stroke: #ffd23f; stroke-width: 2; fill: none; filter: drop-shadow(0 0 4px #ffd23f); }
+.vac-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .vac-stage svg { max-height: 420px; }
+@media (max-width: 1000px) { .vac-grid { grid-template-columns: 1fr; } }

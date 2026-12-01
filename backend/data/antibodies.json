@@ -1,0 +1,86 @@
+[
+ {
+  "id": "3b8302f6",
+  "task_id": "sale-mut-054c8733",
+  "department": "sales",
+  "module": "storefront/pricing.py",
+  "function": "sales_tax",
+  "path": "tests/antibodies/test_ab_3b8302f6.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom storefront.pricing import sales_tax\n\n\ndef test_antibody_sales_tax_3b8302f6():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed.\"\"\"\n    assert sales_tax(200.0, 8.25) == 16.5\n",
+  "test_id": "tests/antibodies/test_ab_3b8302f6.py::test_antibody_sales_tax_3b8302f6",
+  "witness": "sales_tax(200.0, 8.25)",
+  "bug_output": [
+   "ok",
+   "165000.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "16.5"
+  ],
+  "signature": {
+   "function": "sales_tax",
+   "kind": "arith_swap",
+   "symptom": "assert 165000.0 == 16.5"
+  },
+  "created": 1796104740,
+  "also_from": [
+   "sale-mut-099b6425",
+   "sale-mut-2eb6fbb1",
+   "sale-mut-4f208a79",
+   "sale-mut-513489fb"
+  ]
+ },
+ {
+  "id": "f60ce109",
+  "task_id": "sale-mut-28f4a1db",
+  "department": "sales",
+  "module": "storefront/pricing.py",
+  "function": "bulk_unit_price",
+  "path": "tests/antibodies/test_ab_f60ce109.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom storefront.pricing import bulk_unit_price\n\n\ndef test_antibody_bulk_unit_price_f60ce109():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed.\"\"\"\n    assert bulk_unit_price(10.0, 9) == 10.0\n",
+  "test_id": "tests/antibodies/test_ab_f60ce109.py::test_antibody_bulk_unit_price_f60ce109",
+  "witness": "bulk_unit_price(10.0, 9)",
+  "bug_output": [
+   "ok",
+   "9.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "10.0"
+  ],
+  "signature": {
+   "function": "bulk_unit_price",
+   "kind": "bool_negate",
+   "symptom": "assert 9.0 == 10.0"
+  },
+  "created": 1796104741,
+  "also_from": [
+   "sale-mut-614d48bd"
+  ]
+ },
+ {
+  "id": "27b0c42a",
+  "task_id": "sale-mut-304c5aab",
+  "department": "sales",
+  "module": "storefront/pricing.py",
+  "function": "shipping_cost",
+  "path": "tests/antibodies/test_ab_27b0c42a.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom storefront.pricing import shipping_cost\n\n\ndef test_antibody_shipping_cost_27b0c42a():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed.\"\"\"\n    assert shipping_cost(100.99) == 0.0\n",
+  "test_id": "tests/antibodies/test_ab_27b0c42a.py::test_antibody_shipping_cost_27b0c42a",
+  "witness": "shipping_cost(100.99)",
+  "bug_output": [
+   "ok",
+   "1.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "0.0"
+  ],
+  "signature": {
+   "function": "shipping_cost",
+   "kind": "const_shift",
+   "symptom": "assert 1.0 == 0.0"
+  },
+  "created": 1796104742
+ }
+]
