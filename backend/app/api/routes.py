@@ -993,6 +993,13 @@ def supply_ghost_tasks():
     return [{k: t[k] for k in ("id", "title", "department", "ghost", "target_files", "requirements", "tests")} for t in supply.ghost_tasks()]
 
 
+@router.get("/router/plan")
+def router_plan(tasks_per_month: int = 2000, skip_below: float = 0.15):
+    """N13: replay every cheap-first escalation policy over the real run ledger; prices from data/prices.json."""
+    from app.factory import router as cost_router
+    return cost_router.plan(max(1, min(tasks_per_month, 10_000_000)), min(max(skip_below, 0.0), 1.0))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

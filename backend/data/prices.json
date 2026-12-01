@@ -1,0 +1,41 @@
+{
+  "currency": "INR",
+  "note": "Edit freely. Compute tiers are charged per measured CPU-second of the attempt (tests included); the human tier per hour.",
+  "tiers": [
+    {
+      "id": "reverter3",
+      "label": "Tier 1 \u00b7 search repair, 3 tries",
+      "kind": "compute",
+      "inr_per_cpu_second": 0.05
+    },
+    {
+      "id": "reverter10",
+      "label": "Tier 2 \u00b7 search repair, 10 tries",
+      "kind": "compute",
+      "inr_per_cpu_second": 0.05
+    },
+    {
+      "id": "reverter30",
+      "label": "Tier 3 \u00b7 search repair, 30 tries",
+      "kind": "compute",
+      "inr_per_cpu_second": 0.05
+    },
+    {
+      "id": "llm",
+      "label": "Tier 4 \u00b7 hosted LLM",
+      "kind": "api",
+      "inr_per_1k_tokens": 1.2
+    },
+    {
+      "id": "human",
+      "label": "Engineer",
+      "kind": "human",
+      "inr_per_hour": 1500,
+      "minutes": {
+        "easy": 15,
+        "medium": 25,
+        "hard": 40
+      }
+    }
+  ]
+}

@@ -832,3 +832,9 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .slop-core { fill: rgba(34, 225, 255, .14); stroke: #22e1ff; } .slop-ct { fill: #e6f6ff; font-size: 11px; text-anchor: middle; font-family: var(--mono, monospace); }
 .slop-l { fill: #e2e8f0; font-size: 11px; text-anchor: middle; font-family: var(--mono, monospace); } .slop-l.dim { fill: #ff9ee0; }
 .slop-n.verified { filter: drop-shadow(0 0 6px #2ee59d); }
+
+/* ---------------------------------------------------------------- N13 Cost Router */
+.router { display: grid; gap: 12px; }
+.router-ctl { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; } .router-ctl input[type=range] { width: 260px; vertical-align: middle; margin-left: 8px; }
+.router-stage { border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(8, 12, 26, .95), rgba(14, 10, 30, .9)); }
+.router-stage svg { display: block; width: 100%; height: auto; } .sk-l { fill: #e2e8f0; font-size: 11px; }
