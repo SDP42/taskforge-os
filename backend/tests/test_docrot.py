@@ -24,3 +24,11 @@ def test_scan_finds_real_drift_and_trusts_real_refs(tmp_path):
 def test_repo_docs_are_mostly_fresh():
     r = docrot.scan()
     assert r["checked"] > 20 and r["freshness"] > 0.8
+
+
+def test_doctest_examples_are_executed_in_the_sandbox():
+    app_dir = docrot.ROOT / "backend" / "app"
+    good = docrot.run_doctest(">>> from app.factory.supply import distance\n>>> distance('ab', 'ba')\n1\n", app_dir, subdir="app")
+    bad = docrot.run_doctest(">>> 2 * 21\n41\n", app_dir, subdir="app")
+    assert good["ok"] and good["attempted"] == 2
+    assert not bad["ok"] and "expected 41 but got 42" in bad["note"]

@@ -138,6 +138,17 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 - N21: the bumped library versions are hand-written (not produced by AST rewrites); the dependency view is static (AST).
 - Each family ships 2–4 seed tasks (the brief's minimum is 1–2; the 4+ target is met for pipeline, datapipe, a11y, bharat).
 
+### Try it (these examples are executed by Doc Rings in the sandbox)
+
+```python
+>>> from app.factory.supply import distance
+>>> distance("pandsa", "pandas")
+1
+>>> from app.factory.hints import XP_MAX, XP_COST
+>>> XP_MAX - sum(XP_COST[:2])
+85
+```
+
 ### Phase 4 notes (people & health)
 - N22: hints and duck questions are deterministic templates built from the reference diff and real failure output; no
   LLM polish yet. The duck is an original SVG drawing. The “3D mountain” is a 2-D SVG.
@@ -151,5 +162,6 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
   their value is the incident check (4 of 8 later pricing incidents would have been caught).
 - N28: Python folders only; mutation strength is a sample of up to 8 single-token mutants; secret detection is token
   shapes + entropy (values are masked in output). “Send to factory” uses the existing repo importer; not wired from the UI.
-- N29: endpoints, paths, links, CLI commands and Python blocks are checked; `>>>` examples are listed but not executed
-  yet; docstring-vs-signature drift is not checked. It currently flags two files named in `docs/11` that were never built.
+- N29: endpoints, paths, links, CLI commands and Python blocks are checked, and `>>>` examples are executed with doctest
+  in the sandbox (the examples above are run on every scan); docstring-vs-signature drift is not checked. It currently
+  flags two files named in `docs/11` that were never built.

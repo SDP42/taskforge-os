@@ -4,7 +4,8 @@ For README.md and docs/*.md every checkable claim is verified against the real s
   * API endpoints (`GET /api/...`, `/api/...`)  → must exist in the FastAPI router (path params normalised)
   * file paths in backticks or links            → must exist (tried from repo root, backend/, backend/app/, frontend/src/)
   * `python -m app.cli <cmd> --flag`            → subcommand and flags must exist (argparse read with AST, not executed)
-  * ```python blocks                             → must parse (`>>>` examples are listed; executing them is deferred)
+  * ```python blocks                             → must parse; blocks with `>>>` examples are EXECUTED with doctest in the
+                                                   sandbox (a copy of backend/app, stripped env, rlimits, timeout)
 Freshness = verified claims / checkable claims. Rings = the doc's git revisions (oldest at the centre); the outer ring
 shows the current state — cracked when claims are broken.
 """
@@ -94,11 +95,12 @@ def scan_doc(path: Path, routes: list[re.Pattern], cli: dict[str, set[str]]) -> 
             flags = re.findall(r"(?:^|\s)(--?[a-z][a-z\-]*)", rest)
             ok = cmd in cli and all(f in cli[cmd] for f in flags)
             add("cli", m.group(0).strip(), ok, i, "" if ok else (f"unknown command `{cmd}`" if cmd not in cli else f"unknown flag(s) {[f for f in flags if f not in cli[cmd]]}"))
-    for m in re.finditer(r"```python\n(.*?)```", text, re.S):
+    for m in re.finditer(r"```(?:python|pycon)\n(.*?)```", text, re.S):
         ln = text[: m.start()].count("\n") + 1
         code = m.group(1)
         if ">>>" in code:
-            add("doctest", f"example at line {ln}", None, ln, "doctest example found — execution not wired yet (none exist in these docs)")
+            r = run_doctest(code, ROOT / "backend" / "app", subdir="app")
+            add("doctest", f"example at line {ln}", r["ok"], ln, r["note"])
         else:
             try:
                 ast.parse(code)
@@ -123,3 +125,32 @@ def scan() -> dict:
     broken = sum(d["broken"] for d in out)
     return {"docs": out, "checked": total, "broken": broken, "freshness": round(1 - broken / total, 3) if total else None,
             "routes": len(routes), "cli_commands": sorted(cli)}
+
+
+DOCTEST_PROBE = r'''
+import doctest, io, json, os, sys, contextlib
+sys.path.insert(0, os.getcwd())
+src = open("_tf_doc.txt").read()
+test = doctest.DocTestParser().get_doctest(src, {}, "doc", "doc", 0)
+out = io.StringIO()
+runner = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE)
+with contextlib.redirect_stdout(out):
+    runner.run(test, out=out.write)
+fails = [blk for blk in out.getvalue().split("*" * 70) if "Failed example" in blk]
+print(json.dumps({"attempted": len(test.examples), "failed": len(fails), "report": "".join(fails)[-1200:]}))
+'''
+
+
+def run_doctest(code: str, root: Path, subdir: str | None = None, timeout: int = 60) -> dict:
+    """Execute `>>>` examples in the sandbox; ok = every example's output matches."""
+    from app.factory.sandbox import run_python_at
+    r = run_python_at(root, {"_tf_doc.txt": code}, DOCTEST_PROBE, timeout, label="doctest", subdir=subdir)
+    if not r.get("ok"):
+        return {"ok": False, "attempted": 0, "failed": 0, "note": "examples crashed: " + (r.get("error") or "")[-160:]}
+    ok = r["failed"] == 0 and r["attempted"] > 0
+    first = ""
+    if r["failed"]:
+        m = re.search(r"Failed example:\s*\n\s*(.+?)\n.*?Expected:\s*\n\s*(.+?)\n\s*Got:\s*\n\s*(.+?)\n", r["report"], re.S)
+        first = f" — `{m.group(1).strip()}` expected {m.group(2).strip()} but got {m.group(3).strip()}" if m else ""
+    return {"ok": ok, "attempted": r["attempted"], "failed": r["failed"],
+            "note": f"ran {r['attempted']} example(s) in the sandbox, {r['failed']} failed{first}"}

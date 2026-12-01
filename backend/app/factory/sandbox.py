@@ -97,11 +97,17 @@ def run_tests_at(root: Path, overlay: dict[str, str | None] | None = None, timeo
 def run_python(department: str, overlay: dict[str, str | None], script: str, timeout: int = 60) -> dict:
     """Run an arbitrary probe script inside a copy of the department (same limits as run_tests).
     Untrusted code is only ever executed here, never imported into the API process. Returns parsed JSON from stdout."""
+    return run_python_at(DEPARTMENTS[department].root, overlay, script, timeout, label=department)
+
+
+def run_python_at(root: Path, overlay: dict[str, str | None], script: str, timeout: int = 60, label: str = "dir",
+                  subdir: str | None = None) -> dict:
+    """run_python for any folder (`subdir` copies the folder INTO work/<subdir>, e.g. a package)."""
     import json as _json
-    root = DEPARTMENTS[department].root
-    with tempfile.TemporaryDirectory(prefix=f"tf-probe-{department}-") as tmp:
-        work = Path(tmp) / department
-        shutil.copytree(root, work, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    with tempfile.TemporaryDirectory(prefix=f"tf-probe-{label}-") as tmp:
+        work = Path(tmp) / "work"
+        dest = work / subdir if subdir else work
+        shutil.copytree(root, dest, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", ".git", ".venv", "venv", "node_modules", "data"))
         for rel, content in (overlay or {}).items():
             target = work / rel
             if content is None:

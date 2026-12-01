@@ -163,6 +163,12 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
                 for flag in re.findall(r"--[\w-]+", m.group(2)):
                     if flag not in script.read_text(errors="ignore"):
                         f("readme", 1, "README", f"`{m.group(1)}` has no `{flag}` option", "Update the README or add the option")
+        from app.factory.docrot import run_doctest   # README examples are executed in the sandbox, in this folder
+        for m in re.finditer(r"```(?:python|pycon)\n(.*?)```", txt, re.S):
+            if ">>>" in m.group(1):
+                r_ = run_doctest(m.group(1), root)
+                if not r_["ok"]:
+                    f("readme", 2, "README", f"example does not run as documented: {r_['note']}", "Fix the README example or the code it documents")
     else:
         f("readme", 1, "README", "no README", "Write a README with setup and test commands")
     # ---- run the suite and sample mutants (sandbox)
