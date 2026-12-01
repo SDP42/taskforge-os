@@ -1069,6 +1069,19 @@ def contextlab_run(req: ContextReq):
     return jobs.submit("contextlab", lambda log: contextlab.experiment(req.department, req.n, req.seed, req.mode, req.budget, log))
 
 
+@router.get("/families")
+def families_summary():
+    """Phase 3 task families: validated tasks per family, extended batch hash."""
+    from app.factory import families
+    return families.summary()
+
+
+@router.post("/families/build")
+def families_build(seed: int = 42, line: str | None = None):
+    from app.factory import families
+    return jobs.submit("families", lambda log: families.build(seed, [line] if line else None, log))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

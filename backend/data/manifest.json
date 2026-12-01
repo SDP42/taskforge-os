@@ -92,6 +92,17 @@
     ]
   },
   "elapsed_s": 187.18,
+  "extended_batch_hash": "67f6f8ac6896108e748020e9b0e4d3c7d5d464b3d53ef4a2e6a4bc3209eef28c",
+  "families": {
+    "merge-conflict": {
+      "count": 3,
+      "hashes": [
+        "2c9b7a64839f262ef2ec536f95e3e6708f1d4676f2780dcee27f969a4dbd4aea",
+        "398e1f770ad426cebfbb87506e7fd8e3454f11f1b772042c764d604073380753",
+        "bf609a2154aae8207e98d47a8cee16131d6d3229b1d8c6394b012b29e507a77e"
+      ]
+    }
+  },
   "limit": 84,
   "near_duplicates_removed": 1,
   "rejected": 8,

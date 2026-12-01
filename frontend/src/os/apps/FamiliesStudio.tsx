@@ -1,0 +1,97 @@
+/** Phase 3 · Task Families Studio (N14–N21). One window, one tab per family; each family has its signature visual,
+ *  and every task shown here passed the validation gate, the oracle and the null check. */
+import { motion, useReducedMotion } from "framer-motion";
+import { ReactNode, useEffect, useMemo, useState } from "react";
+import { get, pollJob, post } from "../../lib/api";
+import { TextLens } from "../DiffViewer";
+import { HoloCard, Metric } from "../holo";
+import { Md } from "../ui";
+
+export const FAMILY_META: Record<string, { n: string; name: string; blurb: string }> = {
+  "merge-conflict": { n: "N14", name: "Merge-Conflict Dojo", blurb: "Two branches each fixed a bug on neighbouring lines; git stopped with a conflict. Keep both fixes." },
+  flaky: { n: "N15", name: "Flaky Test Doctor", blurb: "A test passes or fails depending on order or luck. Make it deterministic without deleting assertions." },
+  pipeline: { n: "N16", name: "Pipeline Surgeon", blurb: "A broken CI workflow, Dockerfile or compose file. Fix the config so every check passes." },
+  legacy: { n: "N17", name: "Legacy Rosetta", blurb: "Port legacy-style code to modern Python while keeping every recorded output identical." },
+  datapipe: { n: "N18", name: "Data Pipeline Plumber", blurb: "A data transform silently duplicates, drops or shifts rows. Data-contract tests catch it." },
+  a11y: { n: "N19", name: "Accessibility Lens", blurb: "A UI component ships an accessibility defect. Fix it so every rule passes." },
+  bharat: { n: "N20", name: "Bharat Line", blurb: "₹ lakh/crore formatting, IST, GSTIN and Indic text — same task in English, Hindi, Gujarati and Marathi." },
+  upgrade: { n: "N21", name: "Breaking-Change Bounty", blurb: "A vendored library jumped a major version. Update every call site using only the changelog." },
+};
+
+// ---------------------------------------------------------------- N14 zipper
+function Zipper({ task }: { task: any }) {
+  const reduce = useReducedMotion(); const [t, setT] = useState(0);
+  const path = task.target_files[0];
+  const { ours, theirs, before, after, solved } = useMemo(() => {
+    const lines: string[] = (task.starter_patch as string).split("\n").filter((l) => l.startsWith("+") || l.startsWith(" ")).map((l) => l.slice(1));
+    let side: "pre" | "ours" | "theirs" | "post" = "pre"; const o: string[] = [], th: string[] = [], pre: string[] = [], post: string[] = [];
+    for (const l of lines) {
+      if (l.startsWith("<<<<<<<")) { side = "ours"; continue; } if (l.startsWith("=======") && side === "ours") { side = "theirs"; continue; } if (l.startsWith(">>>>>>>")) { side = "post"; continue; }
+      ({ pre, ours: o, theirs: th, post } as any)[side].push(l);
+    }
+    const sol = (task.solution_patch as string).split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++")).map((l) => l.slice(1));
+    return { ours: o, theirs: th, before: pre.slice(-3), after: post.slice(0, 3), solved: sol };
+  }, [task]);
+  return (
+    <div className="zip">
+      <div className="small dim">Conflict in <code>{path}</code> — the left stream is <b>{task.starter_patch.match(/<<<<<<< (\S+)/)?.[1]}</b>, the right is <b>{task.starter_patch.match(/>>>>>>> (\S+)/)?.[1]}</b>. Slide to zip them; the knots untie only when both fixes are kept.</div>
+      <pre className="mono zip-ctx">{before.join("\n")}</pre>
+      <div className="zip-row">
+        <motion.pre className="mono zip-side ours" animate={{ x: reduce ? 0 : `${t * 48}%`, opacity: 1 - t * 0.85 }}>{ours.join("\n")}</motion.pre>
+        <div className="zip-knots" aria-hidden>{ours.map((_, i) => <motion.span key={i} className="knot" animate={{ scale: 1 - t, opacity: 1 - t }} />)}</div>
+        <motion.pre className="mono zip-side theirs" animate={{ x: reduce ? 0 : `${-t * 48}%`, opacity: 1 - t * 0.85 }}>{theirs.join("\n")}</motion.pre>
+      </div>
+      <motion.pre className="mono zip-merged" animate={{ opacity: t, height: t > 0.02 ? "auto" : 0 }}>{solved.length ? solved.join("\n") : "(resolution = both fixes)"}</motion.pre>
+      <pre className="mono zip-ctx">{after.join("\n")}</pre>
+      <label className="small">conflict <input type="range" min={0} max={1} step={0.01} value={t} onChange={(e) => setT(+e.target.value)} aria-label="zip the two branches" /> resolved</label>
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} /> };
+
+export default function FamiliesStudio() {
+  const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");
+  const [busy, setBusy] = useState(false); const [log, setLog] = useState<string[]>([]); const [err, setErr] = useState("");
+  const load = () => get("/families").then(setS).catch(() => setErr("Could not load task families — is the backend running?"));
+  useEffect(() => { load(); }, []);
+  const tasks = (s?.tasks ?? []).filter((t: any) => t.line === fam);
+  const task = tasks.find((t: any) => t.id === sel) ?? tasks[0];
+  const rebuild = async () => {
+    setBusy(true); setLog([]);
+    try { const j = await post(`/families/build?line=${encodeURIComponent(fam)}`); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-40))); await load(); }
+    catch { setErr("Build failed."); }
+    setBusy(false);
+  };
+  const Vis = VISUALS[fam];
+  return (
+    <div className="fam">
+      <div className="fam-tabs" role="tablist">{Object.entries(FAMILY_META).map(([k, m]) => {
+        const c = s?.families?.[k]?.count ?? 0;
+        return <button key={k} role="tab" aria-selected={fam === k} className={`tab ${fam === k ? "on" : ""}`} onClick={() => { setFam(k); setSel(""); }}>{m.n} {m.name} <span className="dim">({c})</span></button>;
+      })}</div>
+      <HoloCard state="ai" title={`${FAMILY_META[fam].n} · ${FAMILY_META[fam].name}`} right={<button className="btn" disabled={busy} onClick={rebuild}>{busy ? "validating…" : "↻ Rebuild & validate"}</button>}>
+        <div className="small dim">{FAMILY_META[fam].blurb}</div>
+        {err && <div className="small" style={{ color: "#ff4d5e" }}>{err}</div>}
+        {busy && <pre className="mono small gaunt-log">{log.slice(-6).join("\n")}</pre>}
+        {tasks.length > 1 && <div className="tabs" style={{ marginTop: 6 }}>{tasks.map((t: any) => <button key={t.id} className={`tab ${task?.id === t.id ? "on" : ""}`} onClick={() => setSel(t.id)}>{t.id}</button>)}</div>}
+      </HoloCard>
+      {!tasks.length && !busy && <HoloCard title="Not built yet"><div className="small dim">This family has no validated tasks yet. Press “Rebuild & validate”.</div></HoloCard>}
+      {task && (
+        <>
+          <div className="grid3">
+            <Metric label="fail → pass tests" value={task.tests.fail_to_pass.length} state="verified" prov={{ endpoint: "GET /api/families", note: "tests the starter fails and the reference solution passes (validation gate)" }} onReproduce={rebuild} />
+            <Metric label="difficulty" value={task.difficulty.bucket} prov={{ endpoint: "factory/difficulty", note: `score ${task.difficulty.score ?? ""}` }} />
+            <Metric label="family check" value={task.validation.family_check ? "passed" : "—"} state={task.validation.family_check ? "verified" : "neutral"} prov={{ endpoint: "families.build", note: task.validation.family_check || "no extra check for this family" }} />
+          </div>
+          {Vis && <HoloCard title="Signature view">{Vis({ task })}</HoloCard>}
+          <div className="grid2">
+            <HoloCard title="What the solver is told"><Md text={task.requirements.markdown} /></HoloCard>
+            <HoloCard title="Reference fix (hidden from solvers)"><TextLens diff={task.solution_patch} /></HoloCard>
+          </div>
+        </>
+      )}
+      {s && <div className="small dim mono">extended batch hash {s.extended_batch_hash?.slice(0, 16)}… · base batch {s.base_batch_hash?.slice(0, 16)}…</div>}
+    </div>
+  );
+}

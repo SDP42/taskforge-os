@@ -33,8 +33,8 @@ BASE_UNITS = {"easy": 3.0, "medium": 5.0, "hard": 8.0}
 STRATEGIES = ("free-for-all", "lock-by-file", "planner")
 
 
-def merge3(ours: str, base: str, theirs: str) -> tuple[str, int]:
-    """Real 3-way merge. Returns (merged text, number of conflicting hunks)."""
+def merge3(ours: str, base: str, theirs: str, labels: tuple[str, str, str] | None = None) -> tuple[str, int]:
+    """Real 3-way merge. Returns (merged text, number of conflicting hunks). `labels` name the conflict markers."""
     if ours == base:
         return theirs, 0
     if theirs == base or ours == theirs:
@@ -43,7 +43,8 @@ def merge3(ours: str, base: str, theirs: str) -> tuple[str, int]:
         p = [Path(d) / n for n in ("ours", "base", "theirs")]
         for f, s in zip(p, (ours, base, theirs)):
             f.write_text(s)
-        r = subprocess.run(["git", "merge-file", "-p", *map(str, p)], capture_output=True, text=True, timeout=20)
+        lab = [x for name in (labels or ()) for x in ("-L", name)]
+        r = subprocess.run(["git", "merge-file", "-p", *lab, *map(str, p)], capture_output=True, text=True, timeout=20)
     if r.returncode < 0 or r.returncode > 127:
         raise RuntimeError("git merge-file failed")
     return r.stdout, r.returncode

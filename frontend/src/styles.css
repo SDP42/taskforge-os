@@ -879,3 +879,17 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .beaker-pct { position: absolute; inset: auto 0 6px 0; text-align: center; font-weight: 800; font-size: 13px; z-index: 2; text-shadow: 0 1px 4px #000; }
 .clab-text { max-height: 300px; overflow: auto; white-space: pre-wrap; font-size: 11px; margin: 0; }
 .clab-text .drain { text-decoration: line-through; }
+
+/* ---------------------------------------------------------------- Phase 3 · Task Families Studio */
+.fam { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .fam > * { min-width: 0; }
+.fam-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+/* N14 zipper */
+.zip { display: grid; gap: 6px; }
+.zip-row { display: grid; grid-template-columns: 1fr 26px 1fr; gap: 6px; align-items: stretch; overflow: hidden; }
+.zip-side { margin: 0; padding: 8px; border-radius: 8px; font-size: 11.5px; white-space: pre-wrap; }
+.zip-side.ours { background: rgba(34, 225, 255, .10); border: 1px solid rgba(34, 225, 255, .45); }
+.zip-side.theirs { background: rgba(255, 106, 213, .10); border: 1px solid rgba(255, 106, 213, .45); }
+.zip-knots { display: grid; align-content: center; gap: 8px; justify-items: center; }
+.knot { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #ffb020, #ff4d5e); box-shadow: 0 0 10px #ff4d5e; }
+.zip-merged { margin: 0; padding: 8px; border-radius: 8px; background: rgba(46, 229, 157, .12); border: 1px solid rgba(46, 229, 157, .5); font-size: 11.5px; overflow: hidden; }
+.zip-ctx { margin: 0; padding: 0 8px; opacity: .55; font-size: 11.5px; }

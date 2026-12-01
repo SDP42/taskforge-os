@@ -50,6 +50,9 @@ def render(c: Candidate, rng: random.Random, symptoms: dict[str, str]) -> dict:
         body = (f"{c.context['symptom']} in `{c.target_symbol}` (`{module}`).\n\n"
                 + ("**Observed**\n" + "\n".join(f"- `{e}`" for e in examples) + "\n\n" if examples else "")
                 + f"**Expected** — behaviour matching the docstring:\n> {c.context.get('docstring') or 'n/a'}")
+    elif "body" in c.context:   # Phase 3 task families supply their own brief
+        acceptance = c.context["acceptance"]
+        body = c.context["body"]
     else:
         acceptance = c.context["acceptance"]
         body = (f"{c.context['story']}\n\nCreate `{module}` exposing `{c.target_symbol}`.")
@@ -64,5 +67,6 @@ def render(c: Candidate, rng: random.Random, symptoms: dict[str, str]) -> dict:
     if related:
         context_md = "\n\n**Related code (retrieved)**\n" + "\n".join(f"- `{r['module']}::{r['name']}`" for r in related)
     md = f"{header}\n\n{body}\n\n**Acceptance criteria**\n" + "\n".join(f"- [ ] {a}" for a in acceptance) + context_md
-    return {"style": style, "markdown": md, "acceptance_criteria": acceptance, "reporter": reporter,
+    out_extra = {"translations": c.context["translations"]} if "translations" in c.context else {}
+    return {**out_extra, "style": style, "markdown": md, "acceptance_criteria": acceptance, "reporter": reporter,
             "related": [{"module": r["module"], "name": r["name"], "score": r["score"]} for r in related]}
