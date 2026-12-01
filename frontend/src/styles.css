@@ -958,3 +958,18 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .muscle.sore { animation: sore 1.6s ease-in-out infinite; } @keyframes sore { 50% { filter: drop-shadow(0 0 10px #ff4d5e) brightness(1.25); } }
 .anat-legend { display: flex; gap: 8px; justify-content: center; align-items: center; color: var(--dim); } .anat-legend i { width: 12px; height: 10px; border-radius: 3px; display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .muscle.sore { animation: none; stroke: #ff4d5e; } }
+
+/* ---------------------------------------------------------------- N24 Campus League */
+.league { position: relative; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .league > * { min-width: 0; }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; } .confetti i { position: absolute; top: 0; width: 7px; height: 11px; border-radius: 2px; }
+.ring-bg { fill: none; stroke: rgba(148, 163, 184, .2); stroke-width: 7; } .ring-fg { fill: none; stroke: #ffd23f; stroke-width: 7; stroke-linecap: round; }
+.ring-t { fill: #e2e8f0; font-size: 12px; text-anchor: middle; font-weight: 700; } .ring-s { fill: var(--dim); font-size: 10px; text-anchor: middle; }
+.league-join { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.stadium { display: flex; gap: 14px; align-items: flex-end; justify-content: center; padding: 18px 12px 10px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10, 14, 30, .95), rgba(20, 40, 30, .6)), repeating-linear-gradient(90deg, rgba(46, 229, 157, .05) 0 30px, transparent 30px 60px); min-height: 240px; }
+.pillar-col { display: grid; justify-items: center; gap: 4px; width: 90px; } .pillar-col.me .pillar { background: linear-gradient(180deg, #ffd23f, #ff8c42); }
+.pillar-wrap { position: relative; width: 46px; height: 160px; display: flex; align-items: flex-end; }
+.pillar { width: 100%; border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, #22e1ff, #1b4fd8); box-shadow: 0 0 18px rgba(34, 225, 255, .35); display: grid; place-items: start center; color: #fff; font-weight: 800; font-size: 12px; padding-top: 4px; }
+.whisker { position: absolute; left: -8px; width: 3px; background: rgba(255, 255, 255, .5); border-radius: 2px; }
+.pillar-xp { font-size: 11px; color: #ffd23f; font-weight: 700; } .pillar-name { font-size: 11px; text-align: center; line-height: 1.2; } .pillar-badges { font-size: 13px; min-height: 16px; }
+.league-drop { width: 100%; text-align: left; background: none; border: 1px solid var(--line); color: inherit; cursor: pointer; margin-bottom: 4px; }

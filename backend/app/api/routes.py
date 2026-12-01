@@ -1190,6 +1190,58 @@ def anatomy_body(subject: str):
         raise HTTPException(400, str(e)) from e
 
 
+class LeagueTeam(BaseModel):
+    handle: str = Field(min_length=2, max_length=40)
+    college: str = Field("", max_length=60)
+
+
+class LeagueSubmit(BaseModel):
+    handle: str
+    task_id: str
+    source: str = Field(max_length=200_000)
+    hints: int = Field(0, ge=0, le=5)
+
+
+@router.get("/league")
+def league_board(handle: str | None = None):
+    """N24: season leaderboard (Wilson 95 % bands, streaks, badges, copy flags) and, for a handle, this week's drop."""
+    from app import league
+    b = league.board()
+    if handle:
+        tm = league.team(handle)
+        b["drop"] = league.drop(b["season"], b["week"], tm["id"])
+        b["me"] = tm["handle"]
+    return b
+
+
+@router.post("/league/team")
+def league_team(req: LeagueTeam):
+    from app import league
+    try:
+        return league.team(req.handle, req.college)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/league/submit")
+def league_submit(req: LeagueSubmit):
+    """N24: score a submission by running the task's tests in the sandbox."""
+    from app import league
+    t = store.load(req.task_id)
+    if not t:
+        raise HTTPException(404, "unknown task")
+    try:
+        return league.submit("Winter 2026", req.handle, req.task_id, {t["target_files"][0]: req.source}, req.hints)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/league/bots")
+def league_bots():
+    from app import league
+    return jobs.submit("league-bots", lambda log: league.play_bots(log=log))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

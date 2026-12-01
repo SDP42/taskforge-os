@@ -21,6 +21,7 @@ const P: Record<string, string> = {
   flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10",
   duck: "M9 7a3 3 0 1 1 6 0c0 1-.5 2-1 2.5l3 .5-3 1M5 13c0 4 3 6 7 6s7-2 7-5-3-4-6-4H8c-2 0-3 1-3 3",
   body: "M12 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M8 8h8l1 6h-2l-1 8h-4l-1-8H7z",
+  trophy: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z",
   shield: "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7m14 0-3 7a3 3 0 0 0 6 0l-3-7",
   missions: "M4 4h16v4H4zM4 10h10v4H4zM4 16h13v4H4z",
   home: "M3 11 12 3l9 8v10h-6v-6H9v6H3V11Z",
