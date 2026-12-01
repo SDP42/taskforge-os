@@ -1279,6 +1279,13 @@ def vaccines_immunity(department: str, module: str, limit: int = 16):
         raise HTTPException(400, str(e)) from e
 
 
+@router.get("/docs/rot")
+def docs_rot():
+    """N29: every checkable claim in README/docs (endpoints, paths, links, CLI commands, code blocks) verified against the code."""
+    from app.factory import docrot
+    return docrot.scan()
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

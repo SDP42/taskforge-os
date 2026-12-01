@@ -985,3 +985,13 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .antibody { stroke: #ffd23f; stroke-width: 2; fill: none; filter: drop-shadow(0 0 4px #ffd23f); }
 .vac-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .vac-stage svg { max-height: 420px; }
 @media (max-width: 1000px) { .vac-grid { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------- N29 Doc Rings */
+.rings { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .rings > * { min-width: 0; }
+.forest { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(20, 14, 8, .55), rgba(6, 10, 18, .9)); }
+.stump { display: grid; justify-items: center; gap: 2px; width: 130px; background: none; border: 1px solid transparent; border-radius: 10px; color: inherit; cursor: pointer; padding: 4px; }
+.stump.on { border-color: rgba(255, 214, 140, .5); background: rgba(255, 214, 140, .06); }
+.ring { fill: none; stroke-width: 2.2; } .ring.old { stroke: #8a6a45; } .ring.fresh { stroke: #3ddc84; } .ring.planned { stroke: #ffb020; } .ring.rot { stroke: #5b3a2a; } .ring.none { stroke: #6b5a48; }
+.bark { fill: none; stroke-width: 5; } .bark.fresh { stroke: #2ee59d; } .bark.planned { stroke: #ffb020; } .bark.rot { stroke: #ff4d5e; } .bark.none { stroke: #4b3b2b; }
+.crackline { fill: none; stroke: #ff4d5e; stroke-width: 1.6; filter: drop-shadow(0 0 3px #ff4d5e); }
+.stump-t { fill: #f5e6d3; font-size: 13px; text-anchor: middle; font-weight: 800; } .stump-n { font-size: 11px; font-family: var(--mono, monospace); text-align: center; word-break: break-all; }
