@@ -14,6 +14,7 @@ const P: Record<string, string> = {
   web: "M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10",
   river: "M2 12h6c2 0 3-4 5-4h9M8 12c2 0 3 4 5 4h9M19 5l3 3-3 3M19 13l3 3-3 3",
   firewall: "M3 5h18v14H3zM3 9.5h18M3 14h18M8 5v4.5M14 5v4.5M11 9.5V14M17 9.5V14M8 14v5M14 14v5",
+  ghost: "M6 20V10a6 6 0 0 1 12 0v10l-2-2-2 2-2-2-2 2-2-2zM9.5 10h.01M14.5 10h.01",
   shield: "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7m14 0-3 7a3 3 0 0 0 6 0l-3-7",
   missions: "M4 4h16v4H4zM4 10h10v4H4zM4 16h13v4H4z",
   home: "M3 11 12 3l9 8v10h-6v-6H9v6H3V11Z",

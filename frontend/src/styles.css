@@ -823,3 +823,12 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .gaunt-q { margin: 0; padding: 6px 10px; border-left: 3px solid #ff4d5e; background: rgba(255, 77, 94, .08); font-family: var(--mono, monospace); font-size: 11.5px; }
 .gaunt-log { max-height: 110px; overflow: auto; margin: 6px 0 0; }
 .gaunt .opt-table th { white-space: nowrap; word-break: normal; }
+
+/* ---------------------------------------------------------------- N08 Slopsquat Shield */
+.slop { display: grid; gap: 12px; }
+.slop-stage { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 50%, rgba(203, 213, 255, .07), rgba(4, 6, 14, .95) 70%); }
+.slop-stage svg { display: block; width: 100%; height: auto; }
+.slop-edge { stroke: rgba(148, 163, 184, .3); } .slop-edge.ghost { stroke-dasharray: 2 5; stroke: rgba(203, 213, 255, .35); } .slop-edge.typosquat { stroke: rgba(255, 106, 213, .5); }
+.slop-core { fill: rgba(34, 225, 255, .14); stroke: #22e1ff; } .slop-ct { fill: #e6f6ff; font-size: 11px; text-anchor: middle; font-family: var(--mono, monospace); }
+.slop-l { fill: #e2e8f0; font-size: 11px; text-anchor: middle; font-family: var(--mono, monospace); } .slop-l.dim { fill: #ff9ee0; }
+.slop-n.verified { filter: drop-shadow(0 0 6px #2ee59d); }

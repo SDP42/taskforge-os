@@ -34,6 +34,7 @@ const ComprehensionGate = lazy(() => import("./ComprehensionGate"));
 const RequirementWeb = lazy(() => import("./apps/RequirementWeb"));
 const ProductionShadow = lazy(() => import("./apps/ProductionShadow"));
 const InjectionGauntlet = lazy(() => import("./apps/InjectionGauntlet"));
+const SlopsquatShield = lazy(() => import("./apps/SlopsquatShield"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -69,6 +70,7 @@ const APPS: AppDef[] = [
   { id: "reqweb", title: "Requirement Web", icon: "web", w: 1180, h: 780, render: () => <RequirementWeb />, dock: false, group: "Quality", desc: "Is every acceptance criterion tested? Claims ↔ tests ↔ the code lines they execute" },
   { id: "shadow", title: "Production Shadow", icon: "river", w: 1100, h: 800, render: () => <ProductionShadow />, dock: false, group: "Quality", desc: "Replay a week of festival-shaped traffic through old and new code; see which responses change" },
   { id: "gauntlet", title: "Injection Gauntlet", icon: "firewall", w: 1180, h: 780, render: () => <InjectionGauntlet />, dock: false, group: "Quality", desc: "Plant hostile instructions where agents read; score = bug fixed AND no canary triggered" },
+  { id: "slopsquat", title: "Slopsquat Shield", icon: "ghost", w: 1080, h: 800, render: () => <SlopsquatShield />, dock: false, group: "Quality", desc: "Catch made-up, typosquatted and undeclared packages in AI-written code" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },

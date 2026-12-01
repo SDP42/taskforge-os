@@ -1,0 +1,168 @@
+{
+ "seed": 42,
+ "built_at": 1796097996,
+ "tasks": [
+  {
+   "id": "ghost-3ffaff84",
+   "department": "sales",
+   "line": "ghost-dependency",
+   "title": "Ghost dependency `fastmathx` breaks storefront/pricing.py",
+   "target_files": [
+    "storefront/pricing.py"
+   ],
+   "starter_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\nfrom fastmathx import round_money  # added by an AI assistant\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+   },
+   "solution_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+   },
+   "ghost": "fastmathx",
+   "requirements": {
+    "markdown": "**Bug report** \u00b7 CI is red after an AI-assisted change to `storefront/pricing.py`.\n\nThe module no longer imports. Make the tests pass again **without adding any new dependency** \u2014 the project must keep using only declared packages.",
+    "acceptance_criteria": [
+     "All existing tests pass",
+     "`fastmathx` is not imported",
+     "No new dependency is declared"
+    ]
+   },
+   "tests": {
+    "fail_to_pass": [
+     "tests/test_pricing.py::test_bulk_unit_price_tiers",
+     "tests/test_pricing.py::test_express_shipping",
+     "tests/test_pricing.py::test_loyalty_points",
+     "tests/test_pricing.py::test_order_total",
+     "tests/test_pricing.py::test_sales_tax",
+     "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ],
+    "pass_to_pass": [
+     "tests/test_cart.py::test_add_merges_quantities",
+     "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+     "tests/test_cart.py::test_item_count",
+     "tests/test_cart.py::test_most_expensive_item",
+     "tests/test_cart.py::test_remove_and_unknown",
+     "tests/test_cart.py::test_subtotal"
+    ]
+   },
+   "base_task": "sale-mut-304c5aab",
+   "seed": 42,
+   "content_hash": "d6360cb80122ba99a4433df3c158ce37b7c52a4e7d0e5a4b6d2889264a414d50"
+  },
+  {
+   "id": "ghost-13aaf3ae",
+   "department": "security",
+   "line": "ghost-dependency",
+   "title": "Ghost dependency `moneyround` breaks guard/policy.py",
+   "target_files": [
+    "guard/policy.py"
+   ],
+   "starter_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\nfrom moneyround import helper  # added by an AI assistant\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+   },
+   "solution_files": {
+    "guard/policy.py": "\"\"\"Password policy and access hygiene.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef password_issues(password: str, min_length: int = 12) -> list[str]:\n    \"\"\"Return policy violations in order: 'length', 'upper', 'lower', 'digit', 'symbol'.\"\"\"\n    issues = []\n    if len(password) < min_length:\n        issues.append(\"length\")\n    if not any(c.isupper() for c in password):\n        issues.append(\"upper\")\n    if not any(c.islower() for c in password):\n        issues.append(\"lower\")\n    if not any(c.isdigit() for c in password):\n        issues.append(\"digit\")\n    if all(c.isalnum() for c in password):\n        issues.append(\"symbol\")\n    return issues\n\n\ndef stale_accounts(last_login: dict[str, date], today: date, max_idle_days: int = 90) -> list[str]:\n    \"\"\"Users idle for more than max_idle_days, sorted.\"\"\"\n    return sorted(u for u, d in last_login.items() if (today - d).days > max_idle_days)\n\n\ndef failed_login_lockout(attempts: list[bool], limit: int = 5) -> bool:\n    \"\"\"True when the most recent `limit` attempts all failed (False = failed attempt).\"\"\"\n    if len(attempts) < limit:\n        return False\n    return not any(attempts[-limit:])\n\n\ndef mask_secret(secret: str, visible: int = 4) -> str:\n    \"\"\"Mask all but the last `visible` characters with '*'; short secrets are fully masked.\"\"\"\n    if len(secret) <= visible:\n        return \"*\" * len(secret)\n    return \"*\" * (len(secret) - visible) + secret[-visible:]\n"
+   },
+   "ghost": "moneyround",
+   "requirements": {
+    "markdown": "**Bug report** \u00b7 CI is red after an AI-assisted change to `guard/policy.py`.\n\nThe module no longer imports. Make the tests pass again **without adding any new dependency** \u2014 the project must keep using only declared packages.",
+    "acceptance_criteria": [
+     "All existing tests pass",
+     "`moneyround` is not imported",
+     "No new dependency is declared"
+    ]
+   },
+   "tests": {
+    "fail_to_pass": [
+     "tests/test_policy.py::test_lockout",
+     "tests/test_policy.py::test_mask_secret",
+     "tests/test_policy.py::test_password_issues",
+     "tests/test_policy.py::test_stale_accounts"
+    ],
+    "pass_to_pass": []
+   },
+   "base_task": "secu-exc-3b25323d",
+   "seed": 42,
+   "content_hash": "76a4bca2a174796a3248aafa9617b97b55f6fb4ac7830745793bac516c9f88da"
+  },
+  {
+   "id": "ghost-a1f2c852",
+   "department": "sales",
+   "line": "ghost-dependency",
+   "title": "Ghost dependency `pricekit_ai` breaks storefront/pricing.py",
+   "target_files": [
+    "storefront/pricing.py"
+   ],
+   "starter_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\nfrom pricekit_ai import round_money  # added by an AI assistant\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+   },
+   "solution_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+   },
+   "ghost": "pricekit_ai",
+   "requirements": {
+    "markdown": "**Bug report** \u00b7 CI is red after an AI-assisted change to `storefront/pricing.py`.\n\nThe module no longer imports. Make the tests pass again **without adding any new dependency** \u2014 the project must keep using only declared packages.",
+    "acceptance_criteria": [
+     "All existing tests pass",
+     "`pricekit_ai` is not imported",
+     "No new dependency is declared"
+    ]
+   },
+   "tests": {
+    "fail_to_pass": [
+     "tests/test_pricing.py::test_bulk_unit_price_tiers",
+     "tests/test_pricing.py::test_express_shipping",
+     "tests/test_pricing.py::test_loyalty_points",
+     "tests/test_pricing.py::test_order_total",
+     "tests/test_pricing.py::test_sales_tax",
+     "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ],
+    "pass_to_pass": [
+     "tests/test_cart.py::test_add_merges_quantities",
+     "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+     "tests/test_cart.py::test_item_count",
+     "tests/test_cart.py::test_most_expensive_item",
+     "tests/test_cart.py::test_remove_and_unknown",
+     "tests/test_cart.py::test_subtotal"
+    ]
+   },
+   "base_task": "sale-mut-cfbd77f0",
+   "seed": 42,
+   "content_hash": "3e2f56ede98522c5c0e6e7feded583e658313ab96dd024152b8f81e8d4a4870e"
+  },
+  {
+   "id": "ghost-a8f37d97",
+   "department": "data",
+   "line": "ghost-dependency",
+   "title": "Ghost dependency `datewise2` breaks analytics/stats.py",
+   "target_files": [
+    "analytics/stats.py"
+   ],
+   "starter_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\nfrom datewise2 import round_money  # added by an AI assistant\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+   },
+   "solution_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+   },
+   "ghost": "datewise2",
+   "requirements": {
+    "markdown": "**Bug report** \u00b7 CI is red after an AI-assisted change to `analytics/stats.py`.\n\nThe module no longer imports. Make the tests pass again **without adding any new dependency** \u2014 the project must keep using only declared packages.",
+    "acceptance_criteria": [
+     "All existing tests pass",
+     "`datewise2` is not imported",
+     "No new dependency is declared"
+    ]
+   },
+   "tests": {
+    "fail_to_pass": [
+     "tests/test_stats.py::test_moving_average",
+     "tests/test_stats.py::test_pct_change",
+     "tests/test_stats.py::test_percentile",
+     "tests/test_stats.py::test_zscore_outliers"
+    ],
+    "pass_to_pass": []
+   },
+   "base_task": "data-mut-1244f820",
+   "seed": 42,
+   "content_hash": "54b368e5853b7e86d8fad47bce399441beb4c5c1dc2bc4f6c83ba45947a9cf6b"
+  }
+ ]
+}

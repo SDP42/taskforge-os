@@ -968,6 +968,31 @@ def injection_run(req: InjectionRun):
     return jobs.submit("injection-run", lambda log: injection.run(req.solvers, req.limit, log))
 
 
+class SupplyReq(BaseModel):
+    text: str = Field(max_length=200_000)
+    filename: str = ""
+    online: bool = False
+
+
+@router.get("/supply/samples")
+def supply_samples():
+    from app.factory import supply
+    return [{"id": k, "filename": f, "text": t} for k, (f, t) in supply.SAMPLES.items()]
+
+
+@router.post("/supply/scan")
+def supply_scan(req: SupplyReq):
+    """N08: classify every dependency in a diff / source / requirements.txt / package.json (offline unless online=true)."""
+    from app.factory import supply
+    return supply.scan(req.text, req.filename, req.online)
+
+
+@router.get("/supply/ghost-tasks")
+def supply_ghost_tasks():
+    from app.factory import supply
+    return [{k: t[k] for k in ("id", "title", "department", "ghost", "target_files", "requirements", "tests")} for t in supply.ghost_tasks()]
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
