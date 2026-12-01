@@ -37,8 +37,20 @@ CLI: `python -m app.cli generate --seed 42 --limit 84` · `python -m app.cli eva
 
 Optional env: `ANTHROPIC_API_KEY` (LLM solver), `NEWSAPI_KEY`, `COMPANY_LAT/LON/CITY`, `TASKFORGE_OFFLINE=1`.
 
+## Track 1 submission (Coding Task Factory)
+
+`python -m track1 run` turns **pallets/click 8.5.1** into six validated Harbor 0.25 feature-development task packages
+(`submission/tasks/`), with F2P/P2P derived by execution, mutation testing and a novelty check against upstream `main`.
+Validation evidence: [`submission/EVIDENCE.md`](submission/EVIDENCE.md) · judge instructions:
+[`submission/README.md`](submission/README.md) · technical explanation:
+[`docs/13-track1-technical.md`](docs/13-track1-technical.md). In the OS, open the **Harbor Factory** app.
+
+```bash
+harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
+```
+
 ## Docs
 [Research](docs/01-problem-research.md) · [Ideation](docs/02-ideation.md) · [Architecture](docs/03-architecture.md) ·
 [Taxonomy](docs/04-task-taxonomy.md) · [Roadmap](docs/05-roadmap.md) · [Decision log](docs/06-decision-log.md) ·
 [Data sources & APIs](docs/07-data-sources-and-apis.md) · [Business & market](docs/08-business-and-market.md) ·
-[Model report](docs/models/intel-models.md)
+[Model report](docs/models/intel-models.md) · [Track 1 technical](docs/13-track1-technical.md)

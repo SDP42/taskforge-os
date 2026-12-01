@@ -26,10 +26,22 @@ keywords are sent; no personal data leaves the system.
 | qrcode | 8.0 | BSD-3-Clause | N25 Skill Passport — SVG QR code linking to the credential |
 | coverage.py | 7.6.9 | Apache-2.0 | N05 Requirement Web — per-test line coverage inside the sandbox |
 | Ollama (optional, already installed) | system | MIT | local model runtime for N07/N12 — used only through `app/llm.py` |
-| qwen2.5-coder:1.5b weights (optional, not pulled) | — | Apache-2.0 | default local model; Llama/Gemma weights are refused as non-OSI |
+| qwen2.5-coder:1.5b weights (optional, pulled) | — | Apache-2.0 | default local model; Llama/Gemma weights are refused as non-OSI |
 | PyPI JSON API / npm registry (optional, opt-in) | — | public API | N08 — only package names are sent, never code |
 | PyYAML (already installed) | 6.0 | MIT | N16 Pipeline Surgeon — offline workflow/compose checks |
 | sqlite3 / html.parser / unicodedata (stdlib) | — | PSF | N18 SQL variant, N19 a11y checker, N20 Indic normalisation |
 | git (CLI, already present) | system | GPL-2.0 (invoked as a separate process, not linked) | N26 Code Tectonics — `git log --numstat` |
 
 No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).
+
+## Tools added for Track 1 (Coding Task Factory), all free and OSI-licensed
+
+| Tool | Version | Licence | Used for |
+|---|---|---|---|
+| Harbor | 0.25.0 | Apache-2.0 | task format, `harbor lint`, `harbor run -a nop/oracle` validation |
+| Colima | 0.10.3 | MIT | local Docker runtime (Linux VM) on macOS |
+| Docker CLI / docker-compose / docker-buildx | 29.10.1 / 5.8.1 / 0.39.1 | Apache-2.0 | client and plugins Harbor drives |
+| uv | system | MIT OR Apache-2.0 | pipeline virtualenvs, Harbor install |
+| pallets/click | 8.5.1 | BSD-3-Clause | starter repository the tasks are generated from |
+| pytest | 9.0.2 (pinned by click's `uv.lock`) | MIT | click's test runner, used by the verifier |
+| python:3.12-slim + git + less (Debian packages) | — | PSF / GPL-2.0 / GPL-3.0 (run as separate programs in the task image) | task environment; `less` is needed by click's own pager tests |
