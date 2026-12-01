@@ -1,0 +1,126 @@
+{
+  "codebase": "ledger",
+  "content_hash": "851848dcb4a980de2189c54a583f65bbe9e31fa74c9ef62a39a2fbdcd5f83722",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 45,
+      "subtlety": 0.1
+    },
+    "score": 0.639
+  },
+  "id": "fina-bha-851848dc",
+  "kind": "ist-offset",
+  "line": "bharat",
+  "params": {
+    "kind": "ist-offset",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "`to_ist` must convert UTC to IST (UTC+05:30, no daylight saving)",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Finance \u00b7 requested by Rahul (Controller)\n\nOrder confirmation emails show times exactly 30 minutes early.\n\nThe helpers live in `ledger/bharat/india.py`; the tests in `tests/families/test_bharat.py` describe the expected behaviour.\n\n**Acceptance criteria**\n- [ ] `to_ist` must convert UTC to IST (UTC+05:30, no daylight saving)\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `ledger/invoices.py::ageing_bucket`\n- `ledger/invoices.py::late_fee`",
+    "related": [
+      {
+        "module": "ledger/invoices.py",
+        "name": "ageing_bucket",
+        "score": 0.0
+      },
+      {
+        "module": "ledger/invoices.py",
+        "name": "late_fee",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Rahul (Controller)",
+    "style": "user-story",
+    "translations": {
+      "en": {
+        "acceptance": [
+          "`to_ist` must convert UTC to IST (UTC+05:30, no daylight saving)",
+          "All existing tests pass"
+        ],
+        "language": "English",
+        "markdown": "Order confirmation emails show times exactly 30 minutes early.\n\nThe helpers live in `ledger/bharat/india.py`; the tests in `tests/families/test_bharat.py` describe the expected behaviour.\n\n- [ ] `to_ist` must convert UTC to IST (UTC+05:30, no daylight saving)\n- [ ] All existing tests pass"
+      },
+      "gu": {
+        "acceptance": [
+          "`to_ist` \u0a8f UTC \u0aa8\u0ac7 IST (UTC+05:30, \u0aa1\u0ac7\u0ab2\u0abe\u0a87\u0a9f \u0ab8\u0ac7\u0ab5\u0abf\u0a82\u0a97 \u0ab5\u0a97\u0ab0) \u0aae\u0abe\u0a82 \u0aab\u0ac7\u0ab0\u0ab5\u0ab5\u0ac1\u0a82 \u0a9c\u0acb\u0a88\u0a8f",
+          "\u0aac\u0aa7\u0abe \u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0a9f\u0ac7\u0ab8\u0acd\u0a9f \u0aaa\u0abe\u0ab8 \u0aa5\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f"
+        ],
+        "language": "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0",
+        "markdown": "\u0a91\u0ab0\u0acd\u0aa1\u0ab0 \u0a95\u0aa8\u0acd\u0aab\u0ab0\u0acd\u0aae\u0ac7\u0ab6\u0aa8 \u0a88\u0aae\u0ac7\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0aae\u0aaf \u0aac\u0ab0\u0abe\u0aac\u0ab0 30 \u0aae\u0abf\u0aa8\u0abf\u0a9f \u0ab5\u0ab9\u0ac7\u0ab2\u0acb \u0aa6\u0ac7\u0a96\u0abe\u0aaf \u0a9b\u0ac7.\n\n\u0ab9\u0ac7\u0ab2\u0acd\u0aaa\u0ab0 \u0aab\u0a82\u0a95\u0acd\u0ab6\u0aa8 `ledger/bharat/india.py` \u0aae\u0abe\u0a82 \u0a9b\u0ac7; \u0a85\u0aaa\u0ac7\u0a95\u0acd\u0ab7\u0abf\u0aa4 \u0ab5\u0ab0\u0acd\u0aa4\u0aa8 `tests/families/test_bharat.py` \u0aa8\u0abe \u0a9f\u0ac7\u0ab8\u0acd\u0a9f\u0aae\u0abe\u0a82 \u0ab2\u0a96\u0ac7\u0ab2\u0ac1\u0a82 \u0a9b\u0ac7.\n\n- [ ] `to_ist` \u0a8f UTC \u0aa8\u0ac7 IST (UTC+05:30, \u0aa1\u0ac7\u0ab2\u0abe\u0a87\u0a9f \u0ab8\u0ac7\u0ab5\u0abf\u0a82\u0a97 \u0ab5\u0a97\u0ab0) \u0aae\u0abe\u0a82 \u0aab\u0ac7\u0ab0\u0ab5\u0ab5\u0ac1\u0a82 \u0a9c\u0acb\u0a88\u0a8f\n- [ ] \u0aac\u0aa7\u0abe \u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0a9f\u0ac7\u0ab8\u0acd\u0a9f \u0aaa\u0abe\u0ab8 \u0aa5\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f"
+      },
+      "hi": {
+        "acceptance": [
+          "`to_ist` \u0915\u094b UTC \u0938\u0947 IST (UTC+05:30, \u092c\u093f\u0928\u093e \u0921\u0947\u0932\u093e\u0907\u091f \u0938\u0947\u0935\u093f\u0902\u0917) \u092e\u0947\u0902 \u092c\u0926\u0932\u0928\u093e \u091a\u093e\u0939\u093f\u090f",
+          "\u0938\u092d\u0940 \u092e\u094c\u091c\u0942\u0926\u093e \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u0939\u094b\u0928\u0947 \u091a\u093e\u0939\u093f\u090f"
+        ],
+        "language": "\u0939\u093f\u0928\u094d\u0926\u0940",
+        "markdown": "\u0911\u0930\u094d\u0921\u0930 \u0915\u0928\u094d\u092b\u093c\u0930\u094d\u092e\u0947\u0936\u0928 \u0908\u092e\u0947\u0932 \u092e\u0947\u0902 \u0938\u092e\u092f \u0920\u0940\u0915 30 \u092e\u093f\u0928\u091f \u092a\u0939\u0932\u0947 \u0915\u093e \u0926\u093f\u0916 \u0930\u0939\u093e \u0939\u0948\u0964\n\n\u0939\u0947\u0932\u094d\u092a\u0930 \u092b\u093c\u0902\u0915\u094d\u0936\u0928 `ledger/bharat/india.py` \u092e\u0947\u0902 \u0939\u0948\u0902; \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0935\u094d\u092f\u0935\u0939\u093e\u0930 `tests/families/test_bharat.py` \u0915\u0947 \u091f\u0947\u0938\u094d\u091f \u092e\u0947\u0902 \u0932\u093f\u0916\u093e \u0939\u0948\u0964\n\n- [ ] `to_ist` \u0915\u094b UTC \u0938\u0947 IST (UTC+05:30, \u092c\u093f\u0928\u093e \u0921\u0947\u0932\u093e\u0907\u091f \u0938\u0947\u0935\u093f\u0902\u0917) \u092e\u0947\u0902 \u092c\u0926\u0932\u0928\u093e \u091a\u093e\u0939\u093f\u090f\n- [ ] \u0938\u092d\u0940 \u092e\u094c\u091c\u0942\u0926\u093e \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u0939\u094b\u0928\u0947 \u091a\u093e\u0939\u093f\u090f"
+      },
+      "mr": {
+        "acceptance": [
+          "`to_ist` \u0928\u0947 UTC \u091a\u0947 IST (UTC+05:30, \u0921\u0947\u0932\u093e\u0907\u091f \u0938\u0947\u0935\u094d\u0939\u093f\u0902\u0917 \u0928\u093e\u0939\u0940) \u092e\u0927\u094d\u092f\u0947 \u0930\u0942\u092a\u093e\u0902\u0924\u0930 \u0915\u0947\u0932\u0947 \u092a\u093e\u0939\u093f\u091c\u0947",
+          "\u0938\u0930\u094d\u0935 \u0935\u093f\u0926\u094d\u092f\u092e\u093e\u0928 \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u091d\u093e\u0932\u094d\u092f\u093e \u092a\u093e\u0939\u093f\u091c\u0947\u0924"
+        ],
+        "language": "\u092e\u0930\u093e\u0920\u0940",
+        "markdown": "\u0911\u0930\u094d\u0921\u0930 \u0915\u0928\u094d\u092b\u0930\u094d\u092e\u0947\u0936\u0928 \u0908\u092e\u0947\u0932\u092e\u0927\u094d\u092f\u0947 \u0935\u0947\u0933 \u092c\u0930\u094b\u092c\u0930 30 \u092e\u093f\u0928\u093f\u091f\u0947 \u0906\u0927\u0940\u091a\u0940 \u0926\u093f\u0938\u0924\u0947.\n\n\u0939\u0947\u0932\u094d\u092a\u0930 \u092b\u0902\u0915\u094d\u0936\u0928 `ledger/bharat/india.py` \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947\u0924; \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0935\u0930\u094d\u0924\u0928 `tests/families/test_bharat.py` \u092e\u0927\u0940\u0932 \u091f\u0947\u0938\u094d\u091f\u092e\u0927\u094d\u092f\u0947 \u0932\u093f\u0939\u093f\u0932\u0947 \u0906\u0939\u0947.\n\n- [ ] `to_ist` \u0928\u0947 UTC \u091a\u0947 IST (UTC+05:30, \u0921\u0947\u0932\u093e\u0907\u091f \u0938\u0947\u0935\u094d\u0939\u093f\u0902\u0917 \u0928\u093e\u0939\u0940) \u092e\u0927\u094d\u092f\u0947 \u0930\u0942\u092a\u093e\u0902\u0924\u0930 \u0915\u0947\u0932\u0947 \u092a\u093e\u0939\u093f\u091c\u0947\n- [ ] \u0938\u0930\u094d\u0935 \u0935\u093f\u0926\u094d\u092f\u092e\u093e\u0928 \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u091d\u093e\u0932\u094d\u092f\u093e \u092a\u093e\u0939\u093f\u091c\u0947\u0924"
+      }
+    }
+  },
+  "seed": 42,
+  "skills": [
+    "i18n",
+    "india",
+    "dates"
+  ],
+  "solution_files": {
+    "ledger/bharat/india.py": "\"\"\"\u20b9 formatting (lakh/crore grouping), IST display, GSTIN format checks and Indic name normalisation.\"\"\"\nfrom __future__ import annotations\n\nimport re\nimport unicodedata\nfrom datetime import datetime, timedelta, timezone\n\nIST = timezone(timedelta(hours=5, minutes=30), \"IST\")\nGSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n\n\ndef format_inr(amount: float) -> str:\n    \"\"\"Indian grouping: last three digits, then pairs \u2014 \u20b912,34,567.89; negatives as -\u20b91,500.00.\"\"\"\n    sign = \"-\" if amount < 0 else \"\"\n    whole, frac = f\"{abs(amount):.2f}\".split(\".\")\n    head, tail = whole[:-3], whole[-3:]\n    groups = []\n    while len(head) > 2:\n        groups.insert(0, head[-2:])\n        head = head[:-2]\n    if head:\n        groups.insert(0, head)\n    return f\"{sign}\u20b9{','.join(groups + [tail])}.{frac}\"\n\n\ndef to_ist(ts_utc: str) -> str:\n    \"\"\"'2026-11-27T19:00:00Z' \u2192 '28 Nov 2026, 12:30 AM IST' (India has no daylight saving).\"\"\"\n    dt = datetime.fromisoformat(ts_utc.replace(\"Z\", \"+00:00\")).astimezone(IST)\n    return dt.strftime(\"%d %b %Y, %I:%M %p IST\")\n\n\ndef valid_gstin(gstin: str) -> bool:\n    \"\"\"Format check only (state code 01\u201338, PAN-like body, entity code, the fixed 'Z', check character).\"\"\"\n    return bool(GSTIN.fullmatch(gstin.strip().upper()))\n\n\ndef dedupe_names(names: list[str]) -> list[str]:\n    \"\"\"Unicode-normalise (NFC) and drop duplicates, keeping first occurrence order.\"\"\"\n    seen, out = set(), []\n    for n in names:\n        k = unicodedata.normalize(\"NFC\", n.strip())\n        if k not in seen:\n            seen.add(k)\n            out.append(k)\n    return out\n"
+  },
+  "solution_patch": "--- a/ledger/bharat/india.py\n+++ b/ledger/bharat/india.py\n@@ -5,7 +5,7 @@\n import unicodedata\n from datetime import datetime, timedelta, timezone\n \n-IST = timezone(timedelta(hours=5), \"IST\")\n+IST = timezone(timedelta(hours=5, minutes=30), \"IST\")\n GSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n \n \n",
+  "starter_files": {
+    "ledger/bharat/india.py": "\"\"\"\u20b9 formatting (lakh/crore grouping), IST display, GSTIN format checks and Indic name normalisation.\"\"\"\nfrom __future__ import annotations\n\nimport re\nimport unicodedata\nfrom datetime import datetime, timedelta, timezone\n\nIST = timezone(timedelta(hours=5), \"IST\")\nGSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n\n\ndef format_inr(amount: float) -> str:\n    \"\"\"Indian grouping: last three digits, then pairs \u2014 \u20b912,34,567.89; negatives as -\u20b91,500.00.\"\"\"\n    sign = \"-\" if amount < 0 else \"\"\n    whole, frac = f\"{abs(amount):.2f}\".split(\".\")\n    head, tail = whole[:-3], whole[-3:]\n    groups = []\n    while len(head) > 2:\n        groups.insert(0, head[-2:])\n        head = head[:-2]\n    if head:\n        groups.insert(0, head)\n    return f\"{sign}\u20b9{','.join(groups + [tail])}.{frac}\"\n\n\ndef to_ist(ts_utc: str) -> str:\n    \"\"\"'2026-11-27T19:00:00Z' \u2192 '28 Nov 2026, 12:30 AM IST' (India has no daylight saving).\"\"\"\n    dt = datetime.fromisoformat(ts_utc.replace(\"Z\", \"+00:00\")).astimezone(IST)\n    return dt.strftime(\"%d %b %Y, %I:%M %p IST\")\n\n\ndef valid_gstin(gstin: str) -> bool:\n    \"\"\"Format check only (state code 01\u201338, PAN-like body, entity code, the fixed 'Z', check character).\"\"\"\n    return bool(GSTIN.fullmatch(gstin.strip().upper()))\n\n\ndef dedupe_names(names: list[str]) -> list[str]:\n    \"\"\"Unicode-normalise (NFC) and drop duplicates, keeping first occurrence order.\"\"\"\n    seen, out = set(), []\n    for n in names:\n        k = unicodedata.normalize(\"NFC\", n.strip())\n        if k not in seen:\n            seen.add(k)\n            out.append(k)\n    return out\n"
+  },
+  "starter_patch": "--- a/ledger/bharat/india.py\n+++ b/ledger/bharat/india.py\n@@ -5,7 +5,7 @@\n import unicodedata\n from datetime import datetime, timedelta, timezone\n \n-IST = timezone(timedelta(hours=5, minutes=30), \"IST\")\n+IST = timezone(timedelta(hours=5), \"IST\")\n GSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n \n \n",
+  "target_files": [
+    "ledger/bharat/india.py"
+  ],
+  "target_symbol": "ist-offset",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_bharat.py::test_ist_display_is_utc_plus_five_thirty"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_bharat.py::test_devanagari_duplicates_are_merged",
+      "tests/families/test_bharat.py::test_gstin_format",
+      "tests/families/test_bharat.py::test_inr_uses_lakh_crore_grouping",
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Bharat: IST shown 30 minutes early",
+  "validation": {
+    "duration_ms": 374,
+    "family_check": "requirements rendered in English, \u0939\u093f\u0928\u094d\u0926\u0940, \u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0, \u092e\u0930\u093e\u0920\u0940",
+    "oracle_passed": 12,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_bharat.py::test_ist_display_is_utc_plus_five_thirty": "AssertionError: assert '28 Nov 2026, 12:00 AM IST' == '28 Nov 2026, 12:30 AM IST'\n  \n  - 28 Nov 2026, 12:30 AM IST\n  ?                 -\n  + 28 Nov 2026, 12:00 AM IST\n  ?                  +"
+    }
+  }
+}

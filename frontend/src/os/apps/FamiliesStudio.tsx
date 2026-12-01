@@ -206,7 +206,22 @@ function A11yLens({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} />, a11y: (p) => <A11yLens {...p} /> };
+// ---------------------------------------------------------------- N20 language ribbon
+function Ribbon({ task }: { task: any }) {
+  const reduce = useReducedMotion();
+  const tr = task.requirements.translations ?? {}; const langs = Object.keys(tr); const [lang, setLang] = useState(langs[0] ?? "en");
+  return (
+    <div>
+      <div className="ribbon" role="tablist" aria-label="task language">{langs.map((l) => <button key={l} role="tab" aria-selected={lang === l} className={`rib ${lang === l ? "on" : ""}`} onClick={() => setLang(l)}>{tr[l].language}</button>)}</div>
+      <motion.div key={lang} className="rib-text" initial={reduce ? false : { opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.24 }} lang={lang}>
+        <Md text={tr[lang]?.markdown ?? ""} />
+      </motion.div>
+      <div className="small dim">Same task, same tests, four languages — so a model's pass rate can be compared per language. No per-language solver runs are recorded yet; translations are fixed templates written without native-speaker review.</div>
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} />, a11y: (p) => <A11yLens {...p} />, bharat: (p) => <Ribbon {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");

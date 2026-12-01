@@ -923,3 +923,8 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .a11y-stage iframe { width: 100%; height: 330px; border: 0; display: block; background: #fff; }
 .a11y-reader { margin: 0; padding: 12px 12px 12px 30px; background: #0b1020; color: #e2e8f0; font-family: var(--mono, monospace); font-size: 12px; min-height: 200px; }
 .a11y-reader li.bad { color: #ff8a96; }
+/* N20 language ribbon */
+.ribbon { display: flex; gap: 0; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); width: fit-content; background: linear-gradient(90deg, rgba(255, 153, 51, .18), rgba(255, 255, 255, .06), rgba(19, 136, 8, .18)); }
+.rib { padding: 6px 14px; background: none; border: none; color: inherit; cursor: pointer; font-size: 13px; }
+.rib.on { background: rgba(255, 255, 255, .16); font-weight: 700; }
+.rib-text { margin: 8px 0; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); font-size: 14px; line-height: 1.6; }

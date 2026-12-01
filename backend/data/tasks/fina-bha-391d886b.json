@@ -1,0 +1,126 @@
+{
+  "codebase": "ledger",
+  "content_hash": "391d886b8801fa6fa4c89aeb49b0b114dd224658a0a3f19bc996a85d65abc090",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.35,
+      "loc": 45,
+      "subtlety": 0.1
+    },
+    "score": 0.639
+  },
+  "id": "fina-bha-391d886b",
+  "kind": "gstin-z",
+  "line": "bharat",
+  "params": {
+    "kind": "gstin-z",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "`valid_gstin` must require the fixed \u2018Z\u2019 as the 14th character",
+      "All existing tests pass"
+    ],
+    "markdown": "**[FINANCE-912]** \u00b7 reported by Rahul (Controller) \u00b7 component `ledger`\n\nThe vendor form accepts GSTINs whose 14th character is not \u2018Z\u2019, and the GST portal later rejects them.\n\nThe helpers live in `ledger/bharat/india.py`; the tests in `tests/families/test_bharat.py` describe the expected behaviour.\n\n**Acceptance criteria**\n- [ ] `valid_gstin` must require the fixed \u2018Z\u2019 as the 14th character\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `ledger/invoices.py::ageing_bucket`\n- `ledger/invoices.py::late_fee`",
+    "related": [
+      {
+        "module": "ledger/invoices.py",
+        "name": "ageing_bucket",
+        "score": 0.0
+      },
+      {
+        "module": "ledger/invoices.py",
+        "name": "late_fee",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Rahul (Controller)",
+    "style": "jira",
+    "translations": {
+      "en": {
+        "acceptance": [
+          "`valid_gstin` must require the fixed \u2018Z\u2019 as the 14th character",
+          "All existing tests pass"
+        ],
+        "language": "English",
+        "markdown": "The vendor form accepts GSTINs whose 14th character is not \u2018Z\u2019, and the GST portal later rejects them.\n\nThe helpers live in `ledger/bharat/india.py`; the tests in `tests/families/test_bharat.py` describe the expected behaviour.\n\n- [ ] `valid_gstin` must require the fixed \u2018Z\u2019 as the 14th character\n- [ ] All existing tests pass"
+      },
+      "gu": {
+        "acceptance": [
+          "`valid_gstin` \u0a8f 14\u0aae\u0abe \u0ab8\u0acd\u0aa5\u0abe\u0aa8\u0ac7 \u0aa8\u0abf\u0ab6\u0acd\u0a9a\u0abf\u0aa4 \u2018Z\u2019 \u0aab\u0ab0\u0a9c\u0abf\u0aaf\u0abe\u0aa4 \u0ab0\u0abe\u0a96\u0ab5\u0acb \u0a9c\u0acb\u0a88\u0a8f",
+          "\u0aac\u0aa7\u0abe \u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0a9f\u0ac7\u0ab8\u0acd\u0a9f \u0aaa\u0abe\u0ab8 \u0aa5\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f"
+        ],
+        "language": "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0",
+        "markdown": "\u0ab5\u0ac7\u0aa8\u0acd\u0aa1\u0ab0 \u0aab\u0acb\u0ab0\u0acd\u0aae \u0a8f\u0ab5\u0abe GSTIN \u0ab8\u0acd\u0ab5\u0ac0\u0a95\u0abe\u0ab0\u0ac0 \u0ab2\u0ac7 \u0a9b\u0ac7 \u0a9c\u0ac7\u0aa8\u0acb 14\u0aae\u0acb \u0a85\u0a95\u0acd\u0ab7\u0ab0 \u2018Z\u2019 \u0aa8\u0aa5\u0ac0, \u0a85\u0aa8\u0ac7 \u0aaa\u0a9b\u0ac0 GST \u0aaa\u0acb\u0ab0\u0acd\u0a9f\u0ab2 \u0aa4\u0ac7\u0aa8\u0ac7 \u0aa8\u0a95\u0abe\u0ab0\u0ac0 \u0aa6\u0ac7 \u0a9b\u0ac7.\n\n\u0ab9\u0ac7\u0ab2\u0acd\u0aaa\u0ab0 \u0aab\u0a82\u0a95\u0acd\u0ab6\u0aa8 `ledger/bharat/india.py` \u0aae\u0abe\u0a82 \u0a9b\u0ac7; \u0a85\u0aaa\u0ac7\u0a95\u0acd\u0ab7\u0abf\u0aa4 \u0ab5\u0ab0\u0acd\u0aa4\u0aa8 `tests/families/test_bharat.py` \u0aa8\u0abe \u0a9f\u0ac7\u0ab8\u0acd\u0a9f\u0aae\u0abe\u0a82 \u0ab2\u0a96\u0ac7\u0ab2\u0ac1\u0a82 \u0a9b\u0ac7.\n\n- [ ] `valid_gstin` \u0a8f 14\u0aae\u0abe \u0ab8\u0acd\u0aa5\u0abe\u0aa8\u0ac7 \u0aa8\u0abf\u0ab6\u0acd\u0a9a\u0abf\u0aa4 \u2018Z\u2019 \u0aab\u0ab0\u0a9c\u0abf\u0aaf\u0abe\u0aa4 \u0ab0\u0abe\u0a96\u0ab5\u0acb \u0a9c\u0acb\u0a88\u0a8f\n- [ ] \u0aac\u0aa7\u0abe \u0ab9\u0abe\u0ab2\u0aa8\u0abe \u0a9f\u0ac7\u0ab8\u0acd\u0a9f \u0aaa\u0abe\u0ab8 \u0aa5\u0ab5\u0abe \u0a9c\u0acb\u0a88\u0a8f"
+      },
+      "hi": {
+        "acceptance": [
+          "`valid_gstin` \u0915\u094b 14\u0935\u0947\u0902 \u0938\u094d\u0925\u093e\u0928 \u092a\u0930 \u0928\u093f\u0936\u094d\u091a\u093f\u0924 \u2018Z\u2019 \u091c\u093c\u0930\u0942\u0930\u0940 \u0915\u0930\u0928\u093e \u091a\u093e\u0939\u093f\u090f",
+          "\u0938\u092d\u0940 \u092e\u094c\u091c\u0942\u0926\u093e \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u0939\u094b\u0928\u0947 \u091a\u093e\u0939\u093f\u090f"
+        ],
+        "language": "\u0939\u093f\u0928\u094d\u0926\u0940",
+        "markdown": "\u0935\u0947\u0902\u0921\u0930 \u092b\u093c\u0949\u0930\u094d\u092e \u0910\u0938\u0947 GSTIN \u0938\u094d\u0935\u0940\u0915\u093e\u0930 \u0915\u0930 \u0932\u0947\u0924\u093e \u0939\u0948 \u091c\u093f\u0928\u0915\u093e 14\u0935\u093e\u0901 \u0905\u0915\u094d\u0937\u0930 \u2018Z\u2019 \u0928\u0939\u0940\u0902 \u0939\u0948, \u0914\u0930 \u092c\u093e\u0926 \u092e\u0947\u0902 GST \u092a\u094b\u0930\u094d\u091f\u0932 \u0909\u0928\u094d\u0939\u0947\u0902 \u0905\u0938\u094d\u0935\u0940\u0915\u093e\u0930 \u0915\u0930 \u0926\u0947\u0924\u093e \u0939\u0948\u0964\n\n\u0939\u0947\u0932\u094d\u092a\u0930 \u092b\u093c\u0902\u0915\u094d\u0936\u0928 `ledger/bharat/india.py` \u092e\u0947\u0902 \u0939\u0948\u0902; \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0935\u094d\u092f\u0935\u0939\u093e\u0930 `tests/families/test_bharat.py` \u0915\u0947 \u091f\u0947\u0938\u094d\u091f \u092e\u0947\u0902 \u0932\u093f\u0916\u093e \u0939\u0948\u0964\n\n- [ ] `valid_gstin` \u0915\u094b 14\u0935\u0947\u0902 \u0938\u094d\u0925\u093e\u0928 \u092a\u0930 \u0928\u093f\u0936\u094d\u091a\u093f\u0924 \u2018Z\u2019 \u091c\u093c\u0930\u0942\u0930\u0940 \u0915\u0930\u0928\u093e \u091a\u093e\u0939\u093f\u090f\n- [ ] \u0938\u092d\u0940 \u092e\u094c\u091c\u0942\u0926\u093e \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u0939\u094b\u0928\u0947 \u091a\u093e\u0939\u093f\u090f"
+      },
+      "mr": {
+        "acceptance": [
+          "`valid_gstin` \u0928\u0947 14 \u0935\u094d\u092f\u093e \u0938\u094d\u0925\u093e\u0928\u0940 \u0928\u093f\u0936\u094d\u091a\u093f\u0924 \u2018Z\u2019 \u0906\u0935\u0936\u094d\u092f\u0915 \u0920\u0947\u0935\u0932\u093e \u092a\u093e\u0939\u093f\u091c\u0947",
+          "\u0938\u0930\u094d\u0935 \u0935\u093f\u0926\u094d\u092f\u092e\u093e\u0928 \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u091d\u093e\u0932\u094d\u092f\u093e \u092a\u093e\u0939\u093f\u091c\u0947\u0924"
+        ],
+        "language": "\u092e\u0930\u093e\u0920\u0940",
+        "markdown": "\u0935\u094d\u0939\u0947\u0902\u0921\u0930 \u092b\u0949\u0930\u094d\u092e \u0905\u0938\u0947 GSTIN \u0938\u094d\u0935\u0940\u0915\u093e\u0930\u0924\u094b \u091c\u094d\u092f\u093e\u0902\u091a\u0947 14 \u0935\u0947 \u0905\u0915\u094d\u0937\u0930 \u2018Z\u2019 \u0928\u093e\u0939\u0940, \u0906\u0923\u093f \u0928\u0902\u0924\u0930 GST \u092a\u094b\u0930\u094d\u091f\u0932 \u0924\u0947 \u0928\u093e\u0915\u093e\u0930\u0924\u0947.\n\n\u0939\u0947\u0932\u094d\u092a\u0930 \u092b\u0902\u0915\u094d\u0936\u0928 `ledger/bharat/india.py` \u092e\u0927\u094d\u092f\u0947 \u0906\u0939\u0947\u0924; \u0905\u092a\u0947\u0915\u094d\u0937\u093f\u0924 \u0935\u0930\u094d\u0924\u0928 `tests/families/test_bharat.py` \u092e\u0927\u0940\u0932 \u091f\u0947\u0938\u094d\u091f\u092e\u0927\u094d\u092f\u0947 \u0932\u093f\u0939\u093f\u0932\u0947 \u0906\u0939\u0947.\n\n- [ ] `valid_gstin` \u0928\u0947 14 \u0935\u094d\u092f\u093e \u0938\u094d\u0925\u093e\u0928\u0940 \u0928\u093f\u0936\u094d\u091a\u093f\u0924 \u2018Z\u2019 \u0906\u0935\u0936\u094d\u092f\u0915 \u0920\u0947\u0935\u0932\u093e \u092a\u093e\u0939\u093f\u091c\u0947\n- [ ] \u0938\u0930\u094d\u0935 \u0935\u093f\u0926\u094d\u092f\u092e\u093e\u0928 \u091f\u0947\u0938\u094d\u091f \u092a\u093e\u0938 \u091d\u093e\u0932\u094d\u092f\u093e \u092a\u093e\u0939\u093f\u091c\u0947\u0924"
+      }
+    }
+  },
+  "seed": 42,
+  "skills": [
+    "i18n",
+    "india",
+    "formatting"
+  ],
+  "solution_files": {
+    "ledger/bharat/india.py": "\"\"\"\u20b9 formatting (lakh/crore grouping), IST display, GSTIN format checks and Indic name normalisation.\"\"\"\nfrom __future__ import annotations\n\nimport re\nimport unicodedata\nfrom datetime import datetime, timedelta, timezone\n\nIST = timezone(timedelta(hours=5, minutes=30), \"IST\")\nGSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n\n\ndef format_inr(amount: float) -> str:\n    \"\"\"Indian grouping: last three digits, then pairs \u2014 \u20b912,34,567.89; negatives as -\u20b91,500.00.\"\"\"\n    sign = \"-\" if amount < 0 else \"\"\n    whole, frac = f\"{abs(amount):.2f}\".split(\".\")\n    head, tail = whole[:-3], whole[-3:]\n    groups = []\n    while len(head) > 2:\n        groups.insert(0, head[-2:])\n        head = head[:-2]\n    if head:\n        groups.insert(0, head)\n    return f\"{sign}\u20b9{','.join(groups + [tail])}.{frac}\"\n\n\ndef to_ist(ts_utc: str) -> str:\n    \"\"\"'2026-11-27T19:00:00Z' \u2192 '28 Nov 2026, 12:30 AM IST' (India has no daylight saving).\"\"\"\n    dt = datetime.fromisoformat(ts_utc.replace(\"Z\", \"+00:00\")).astimezone(IST)\n    return dt.strftime(\"%d %b %Y, %I:%M %p IST\")\n\n\ndef valid_gstin(gstin: str) -> bool:\n    \"\"\"Format check only (state code 01\u201338, PAN-like body, entity code, the fixed 'Z', check character).\"\"\"\n    return bool(GSTIN.fullmatch(gstin.strip().upper()))\n\n\ndef dedupe_names(names: list[str]) -> list[str]:\n    \"\"\"Unicode-normalise (NFC) and drop duplicates, keeping first occurrence order.\"\"\"\n    seen, out = set(), []\n    for n in names:\n        k = unicodedata.normalize(\"NFC\", n.strip())\n        if k not in seen:\n            seen.add(k)\n            out.append(k)\n    return out\n"
+  },
+  "solution_patch": "--- a/ledger/bharat/india.py\n+++ b/ledger/bharat/india.py\n@@ -6,7 +6,7 @@\n from datetime import datetime, timedelta, timezone\n \n IST = timezone(timedelta(hours=5, minutes=30), \"IST\")\n-GSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z][0-9A-Z]{2}\")\n+GSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n \n \n def format_inr(amount: float) -> str:\n",
+  "starter_files": {
+    "ledger/bharat/india.py": "\"\"\"\u20b9 formatting (lakh/crore grouping), IST display, GSTIN format checks and Indic name normalisation.\"\"\"\nfrom __future__ import annotations\n\nimport re\nimport unicodedata\nfrom datetime import datetime, timedelta, timezone\n\nIST = timezone(timedelta(hours=5, minutes=30), \"IST\")\nGSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z][0-9A-Z]{2}\")\n\n\ndef format_inr(amount: float) -> str:\n    \"\"\"Indian grouping: last three digits, then pairs \u2014 \u20b912,34,567.89; negatives as -\u20b91,500.00.\"\"\"\n    sign = \"-\" if amount < 0 else \"\"\n    whole, frac = f\"{abs(amount):.2f}\".split(\".\")\n    head, tail = whole[:-3], whole[-3:]\n    groups = []\n    while len(head) > 2:\n        groups.insert(0, head[-2:])\n        head = head[:-2]\n    if head:\n        groups.insert(0, head)\n    return f\"{sign}\u20b9{','.join(groups + [tail])}.{frac}\"\n\n\ndef to_ist(ts_utc: str) -> str:\n    \"\"\"'2026-11-27T19:00:00Z' \u2192 '28 Nov 2026, 12:30 AM IST' (India has no daylight saving).\"\"\"\n    dt = datetime.fromisoformat(ts_utc.replace(\"Z\", \"+00:00\")).astimezone(IST)\n    return dt.strftime(\"%d %b %Y, %I:%M %p IST\")\n\n\ndef valid_gstin(gstin: str) -> bool:\n    \"\"\"Format check only (state code 01\u201338, PAN-like body, entity code, the fixed 'Z', check character).\"\"\"\n    return bool(GSTIN.fullmatch(gstin.strip().upper()))\n\n\ndef dedupe_names(names: list[str]) -> list[str]:\n    \"\"\"Unicode-normalise (NFC) and drop duplicates, keeping first occurrence order.\"\"\"\n    seen, out = set(), []\n    for n in names:\n        k = unicodedata.normalize(\"NFC\", n.strip())\n        if k not in seen:\n            seen.add(k)\n            out.append(k)\n    return out\n"
+  },
+  "starter_patch": "--- a/ledger/bharat/india.py\n+++ b/ledger/bharat/india.py\n@@ -6,7 +6,7 @@\n from datetime import datetime, timedelta, timezone\n \n IST = timezone(timedelta(hours=5, minutes=30), \"IST\")\n-GSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]\")\n+GSTIN = re.compile(r\"(0[1-9]|[1-2][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z][0-9A-Z]{2}\")\n \n \n def format_inr(amount: float) -> str:\n",
+  "target_files": [
+    "ledger/bharat/india.py"
+  ],
+  "target_symbol": "gstin-z",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_bharat.py::test_gstin_format"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_bharat.py::test_devanagari_duplicates_are_merged",
+      "tests/families/test_bharat.py::test_inr_uses_lakh_crore_grouping",
+      "tests/families/test_bharat.py::test_ist_display_is_utc_plus_five_thirty",
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Bharat: GSTIN check accepts a missing \u2018Z\u2019",
+  "validation": {
+    "duration_ms": 602,
+    "family_check": "requirements rendered in English, \u0939\u093f\u0928\u094d\u0926\u0940, \u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0, \u092e\u0930\u093e\u0920\u0940",
+    "oracle_passed": 12,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_bharat.py::test_gstin_format": "AssertionError: assert not True\n +  where True = valid_gstin('27AAPFU0939F1AV')"
+    }
+  }
+}
