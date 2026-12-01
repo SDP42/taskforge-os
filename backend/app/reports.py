@@ -19,7 +19,7 @@ B = ParagraphStyle("b", parent=_ss["BodyText"], fontSize=10, leading=14)
 def _inline(t: str) -> str:
     t = t.replace("&", "&amp;").replace("<", "&lt;").replace("₹", "Rs ")
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
-    t = re.sub(r"_(.+?)_", r"<i>\1</i>", t)
+    t = re.sub(r"(?<![\w`])_([^_`]+?)_(?![\w`])", r"<i>\1</i>", t)   # not inside snake_case names
     return re.sub(r"`(.+?)`", r"<font face='Courier'>\1</font>", t)
 
 

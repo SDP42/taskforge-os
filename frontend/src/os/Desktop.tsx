@@ -45,6 +45,7 @@ const DevAnatomy = lazy(() => import("./apps/DevAnatomy"));
 const League = lazy(() => import("./apps/League"));
 const Vaccines = lazy(() => import("./apps/Vaccines"));
 const DocRings = lazy(() => import("./apps/DocRings"));
+const Autopsy = lazy(() => import("./apps/Autopsy"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -91,6 +92,7 @@ const APPS: AppDef[] = [
   { id: "league", title: "Campus League", icon: "trophy", w: 1100, h: 820, render: () => <League />, dock: false, group: "People", desc: "Weekly seeded task drops for teams: XP, streaks, badges, fair leaderboard with confidence bands, copy flags" },
   { id: "vaccines", title: "Regression Vaccines", icon: "vaccine", w: 1120, h: 800, render: () => <Vaccines />, dock: false, group: "Quality", desc: "Every fixed incident leaves a verified antibody test; see which new incidents it would have caught" },
   { id: "docrings", title: "Doc Rings", icon: "rings", w: 1100, h: 800, render: () => <DocRings />, dock: false, group: "Quality", desc: "Find docs that no longer match the code: endpoints, paths, links, CLI commands checked live" },
+  { id: "autopsy", title: "Vibe-Code Autopsy", icon: "xray", w: 1120, h: 820, render: () => <Autopsy />, dock: false, group: "Quality", desc: "Health scan of any Python folder: tests, planted-bug strength, secrets, ghost deps, complexity, dead code, README truth" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },

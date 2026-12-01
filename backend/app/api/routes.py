@@ -1286,6 +1286,41 @@ def docs_rot():
     return docrot.scan()
 
 
+@router.get("/autopsy/targets")
+def autopsy_targets():
+    from app.factory import autopsy
+    return autopsy.targets()
+
+
+@router.get("/autopsy/scan")
+def autopsy_scan(target: str = "sample:vibe-shop", mutants: int = 8):
+    """N28: full health scan of a folder (tests, planted-bug strength, secrets, deps, complexity, dead code, README)."""
+    from app.factory import autopsy
+    try:
+        r = autopsy.scan(target, max(0, min(mutants, 20)))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    try:
+        from app import bus
+        bus.emit("autopsy.scan", f"Autopsy of {target}: health {r['health']}/100, {len(r['findings'])} findings", "warn" if r["health"] < 70 else "success")
+    except Exception:  # noqa: BLE001
+        pass
+    return r
+
+
+@router.get("/autopsy/report.pdf")
+def autopsy_pdf(target: str = "sample:vibe-shop"):
+    from fastapi.responses import Response
+    from app.factory import autopsy
+    from app.reports import markdown_pdf
+    try:
+        r = autopsy.scan(target, 6)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return Response(markdown_pdf(autopsy.report_markdown(r)), media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="autopsy.pdf"'})
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

@@ -51,10 +51,14 @@ def _limits() -> None:
 
 def run_tests(department: str, overlay: dict[str, str | None] | None = None, timeout: int = 60) -> TestRun:
     """Run the department test-suite with `overlay` files written over (None deletes a file)."""
-    root = DEPARTMENTS[department].root
-    with tempfile.TemporaryDirectory(prefix=f"tf-{department}-") as tmp:
-        work = Path(tmp) / department
-        shutil.copytree(root, work, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+    return run_tests_at(DEPARTMENTS[department].root, overlay, timeout, label=department)
+
+
+def run_tests_at(root: Path, overlay: dict[str, str | None] | None = None, timeout: int = 60, label: str = "dir") -> TestRun:
+    """Same sandbox (tempdir copy, stripped env, rlimits, timeout) for any folder — used by the Autopsy."""
+    with tempfile.TemporaryDirectory(prefix=f"tf-{label}-") as tmp:
+        work = Path(tmp) / "work"
+        shutil.copytree(root, work, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", ".git", ".venv", "venv", "node_modules"))
         for rel, content in (overlay or {}).items():
             target = work / rel
             if content is None:
