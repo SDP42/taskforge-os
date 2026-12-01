@@ -114,7 +114,7 @@
   },
   "title": "Bharat: GSTIN check accepts a missing \u2018Z\u2019",
   "validation": {
-    "duration_ms": 602,
+    "duration_ms": 348,
     "family_check": "requirements rendered in English, \u0939\u093f\u0928\u094d\u0926\u0940, \u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0, \u092e\u0930\u093e\u0920\u0940",
     "oracle_passed": 12,
     "starter_failed": 1,

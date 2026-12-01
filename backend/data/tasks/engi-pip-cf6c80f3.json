@@ -76,7 +76,7 @@
   },
   "title": "Pipeline: Deploy job depends on a job that does not exist",
   "validation": {
-    "duration_ms": 428,
+    "duration_ms": 366,
     "oracle_passed": 7,
     "starter_failed": 1,
     "status": "validated",

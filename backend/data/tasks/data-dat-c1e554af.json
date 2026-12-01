@@ -83,7 +83,7 @@
   },
   "title": "Data pipeline: The 7-day revenue tile is always slightly higher than the sum of the s",
   "validation": {
-    "duration_ms": 365,
+    "duration_ms": 360,
     "oracle_passed": 14,
     "starter_failed": 1,
     "status": "validated",

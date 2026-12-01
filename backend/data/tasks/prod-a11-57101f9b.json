@@ -78,7 +78,7 @@
   },
   "title": "Accessibility: Upvote control is not keyboard accessible",
   "validation": {
-    "duration_ms": 366,
+    "duration_ms": 347,
     "oracle_passed": 9,
     "starter_failed": 1,
     "status": "validated",

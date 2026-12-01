@@ -76,7 +76,7 @@
   },
   "title": "Pipeline: Python version parsed as 3.1 in CI",
   "validation": {
-    "duration_ms": 426,
+    "duration_ms": 361,
     "oracle_passed": 7,
     "starter_failed": 1,
     "status": "validated",

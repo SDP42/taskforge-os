@@ -1,6 +1,6 @@
 {
   "codebase": "analytics",
-  "content_hash": "2c9b7a64839f262ef2ec536f95e3e6708f1d4676f2780dcee27f969a4dbd4aea",
+  "content_hash": "16b7ef3639d21a31e24460cdb3b6e49951a299dd1c7f9447cf28d2f84b1e5498",
   "department": "data",
   "difficulty": {
     "bucket": "hard",
@@ -14,7 +14,7 @@
     },
     "score": 0.782
   },
-  "id": "data-mer-2c9b7a64",
+  "id": "data-mer-16b7ef36",
   "kind": "textual",
   "line": "merge-conflict",
   "params": {
@@ -73,13 +73,24 @@
       "tests/test_stats.py::test_percentile",
       "tests/test_stats.py::test_zscore_outliers"
     ],
-    "pass_to_pass": []
+    "pass_to_pass": [
+      "tests/families/test_datapipe_contracts.py::test_clean_drops_missing_and_nan_but_never_invents_zero",
+      "tests/families/test_datapipe_contracts.py::test_daily_revenue_uses_ist_business_day",
+      "tests/families/test_datapipe_contracts.py::test_join_keeps_one_row_per_order",
+      "tests/families/test_datapipe_contracts.py::test_rolling_window_is_seven_days_inclusive",
+      "tests/families/test_datapipe_contracts.py::test_sql_rollup_keeps_regions_without_orders",
+      "tests/families/test_rosetta_summary.py::test_kpi_line_matches_recorded_output",
+      "tests/families/test_rosetta_summary.py::test_no_index_based_loops",
+      "tests/families/test_rosetta_summary.py::test_no_percent_string_formatting",
+      "tests/families/test_rosetta_summary.py::test_top_movers_matches_recorded_output",
+      "tests/families/test_rosetta_summary.py::test_weekly_digest_matches_recorded_output"
+    ]
   },
   "title": "Resolve merge conflict in zscore_outliers (analytics/stats.py)",
   "validation": {
-    "duration_ms": 363,
+    "duration_ms": 389,
     "family_check": "taking only one side fails the tests (checked both)",
-    "oracle_passed": 4,
+    "oracle_passed": 14,
     "starter_failed": 4,
     "status": "validated",
     "symptoms": {}

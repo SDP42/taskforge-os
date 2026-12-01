@@ -76,7 +76,7 @@
   },
   "title": "Pipeline: Compose service depends on a missing service",
   "validation": {
-    "duration_ms": 527,
+    "duration_ms": 403,
     "oracle_passed": 7,
     "starter_failed": 1,
     "status": "validated",

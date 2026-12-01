@@ -83,7 +83,7 @@
   },
   "title": "Data pipeline: Late-evening orders are booked on the wrong day in the daily revenue r",
   "validation": {
-    "duration_ms": 439,
+    "duration_ms": 374,
     "oracle_passed": 14,
     "starter_failed": 2,
     "status": "validated",

@@ -1,6 +1,6 @@
 {
   "codebase": "analytics",
-  "content_hash": "89d7f22dfee23845eb3279ae312dc14073d292800fed50a9a7a5065c81e1354d",
+  "content_hash": "4516f983b57d4975ea8c890c7990631849beafdeee239c6d92675dbabd81f443",
   "department": "data",
   "difficulty": {
     "bucket": "hard",
@@ -14,7 +14,7 @@
     },
     "score": 0.909
   },
-  "id": "data-leg-89d7f22d",
+  "id": "data-leg-4516f983",
   "kind": "both",
   "line": "legacy",
   "params": {
@@ -68,6 +68,11 @@
       "tests/families/test_rosetta_summary.py::test_no_percent_string_formatting"
     ],
     "pass_to_pass": [
+      "tests/families/test_datapipe_contracts.py::test_clean_drops_missing_and_nan_but_never_invents_zero",
+      "tests/families/test_datapipe_contracts.py::test_daily_revenue_uses_ist_business_day",
+      "tests/families/test_datapipe_contracts.py::test_join_keeps_one_row_per_order",
+      "tests/families/test_datapipe_contracts.py::test_rolling_window_is_seven_days_inclusive",
+      "tests/families/test_datapipe_contracts.py::test_sql_rollup_keeps_regions_without_orders",
       "tests/families/test_rosetta_summary.py::test_kpi_line_matches_recorded_output",
       "tests/families/test_rosetta_summary.py::test_top_movers_matches_recorded_output",
       "tests/families/test_rosetta_summary.py::test_weekly_digest_matches_recorded_output",
@@ -79,9 +84,9 @@
   },
   "title": "Legacy Rosetta: modernise summary.py (both)",
   "validation": {
-    "duration_ms": 421,
+    "duration_ms": 357,
     "family_check": "legacy starter keeps all golden outputs; only idiom checks fail (2)",
-    "oracle_passed": 9,
+    "oracle_passed": 14,
     "starter_failed": 2,
     "status": "validated",
     "symptoms": {

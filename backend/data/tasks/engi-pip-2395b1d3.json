@@ -76,7 +76,7 @@
   },
   "title": "Pipeline: Dockerfile installs requirements before copying them",
   "validation": {
-    "duration_ms": 454,
+    "duration_ms": 362,
     "oracle_passed": 7,
     "starter_failed": 1,
     "status": "validated",

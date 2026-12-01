@@ -78,7 +78,7 @@
   },
   "title": "Accessibility: Signup email field has no label",
   "validation": {
-    "duration_ms": 377,
+    "duration_ms": 357,
     "oracle_passed": 9,
     "starter_failed": 1,
     "status": "validated",

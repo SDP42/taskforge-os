@@ -18,6 +18,7 @@ from app.factory.scanner import codebase_files
 from app.factory.validator import gate
 
 VOLATILE = {"validation", "generated_at"}
+BASE_LINES = {"mutation", "excavation", "blueprint", "higher-order"}
 Log = Callable[[str], None]
 
 
@@ -63,6 +64,9 @@ def build_task(c: Candidate, seed: int, log: Log) -> dict | None:
     if not g.valid:
         log(f"  ✗ reject {c.department}/{c.line}/{c.target_symbol} ({c.kind}): {g.reason}")
         return None
+    # Phase 3 family tests (tests/families/) are independent of the original lines; keeping them out of those tasks'
+    # pass-to-pass lists keeps the published seed-42 batch byte-identical.
+    p2p = g.pass_to_pass if c.line not in BASE_LINES else [t for t in g.pass_to_pass if "/families/" not in t]
     rng = random.Random(f"{seed}:{c.key}")
     req = render(c, rng, g.symptoms)
     original = codebase_files(c.department)
@@ -77,7 +81,7 @@ def build_task(c: Candidate, seed: int, log: Log) -> dict | None:
         "title": c.title, "target_symbol": c.target_symbol, "target_files": c.target_files, "skills": c.skills,
         "requirements": req, "starter_files": c.starter_files, "solution_files": c.solution_files,
         "starter_patch": _udiff(original, starter_view, files), "solution_patch": _udiff(starter_view, solved_view, files),
-        "tests": {"fail_to_pass": g.fail_to_pass, "pass_to_pass": g.pass_to_pass},
+        "tests": {"fail_to_pass": g.fail_to_pass, "pass_to_pass": p2p},
         "difficulty": difficulty.score(feats), "seed": seed, "params": c.params,
     }
     task["content_hash"] = content_hash(task)

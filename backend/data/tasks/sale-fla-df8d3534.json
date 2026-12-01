@@ -82,7 +82,7 @@
   },
   "title": "Flaky test: test_flaky_bulk_price.py",
   "validation": {
-    "duration_ms": 507,
+    "duration_ms": 404,
     "family_check": "starter passed 38/60 reruns; fix passed 60/60 (seeds 0\u201329, both orders)",
     "oracle_passed": 13,
     "starter_failed": 1,

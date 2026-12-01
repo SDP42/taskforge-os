@@ -92,7 +92,7 @@
     ]
   },
   "elapsed_s": 187.18,
-  "extended_batch_hash": "4a61644b32c895e55622d6e64dacea787817dd06aea2ac58000d13f7d079fe01",
+  "extended_batch_hash": "add833d5d27675487ee8652cf0bc81fc374a45a68d3544fd95fbd8887e4bd447",
   "families": {
     "a11y": {
       "count": 4,
@@ -131,15 +131,15 @@
     "legacy": {
       "count": 3,
       "hashes": [
-        "7b593c19eec6b77a4fafd1f19ad8aba2f10a4a62209fa82becd749ab1c4825ec",
-        "89d7f22dfee23845eb3279ae312dc14073d292800fed50a9a7a5065c81e1354d",
-        "a4c31b255e0a2a0732afd68f90b278d6dc161076dfb4f949eca1d478e1b8393c"
+        "1a553a2a2a48965a690cdf1f701bdc8a6ab8f2f037ebbe9673b532a1128dd4f4",
+        "4516f983b57d4975ea8c890c7990631849beafdeee239c6d92675dbabd81f443",
+        "7aa882011de1b1c33c8f8603cd2141eaebdbe445cd3658f0731bfe8acf3aa1ef"
       ]
     },
     "merge-conflict": {
       "count": 3,
       "hashes": [
-        "2c9b7a64839f262ef2ec536f95e3e6708f1d4676f2780dcee27f969a4dbd4aea",
+        "16b7ef3639d21a31e24460cdb3b6e49951a299dd1c7f9447cf28d2f84b1e5498",
         "398e1f770ad426cebfbb87506e7fd8e3454f11f1b772042c764d604073380753",
         "bf609a2154aae8207e98d47a8cee16131d6d3229b1d8c6394b012b29e507a77e"
       ]

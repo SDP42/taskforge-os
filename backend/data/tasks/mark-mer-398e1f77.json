@@ -84,7 +84,7 @@
   },
   "title": "Resolve merge conflict in ab_test_z_score (campaigns/metrics.py)",
   "validation": {
-    "duration_ms": 371,
+    "duration_ms": 364,
     "family_check": "taking only one side fails the tests (checked both)",
     "oracle_passed": 10,
     "starter_failed": 7,

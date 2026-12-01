@@ -83,7 +83,7 @@
   },
   "title": "Data pipeline: Regions with no sales this week have vanished from the regional rollup",
   "validation": {
-    "duration_ms": 357,
+    "duration_ms": 354,
     "oracle_passed": 14,
     "starter_failed": 1,
     "status": "validated",

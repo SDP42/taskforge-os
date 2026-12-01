@@ -83,7 +83,7 @@
   },
   "title": "Flaky test: test_flaky_cart_state.py",
   "validation": {
-    "duration_ms": 516,
+    "duration_ms": 345,
     "family_check": "starter passed 30/60 reruns; fix passed 60/60 (seeds 0\u201329, both orders)",
     "oracle_passed": 14,
     "starter_failed": 1,
