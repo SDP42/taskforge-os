@@ -946,3 +946,15 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .hint { padding: 8px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 6px; } .hint-code { margin: 6px 0 0; padding: 6px; background: rgba(0, 0, 0, .25); border-radius: 6px; font-size: 11.5px; white-space: pre-wrap; }
 .duck-says { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: start; margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
 .duck-says.solved { border-color: rgba(46, 229, 157, .6); } .duck-q { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- N23 Dev Anatomy */
+.anat { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .anat > * { min-width: 0; }
+.anat-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 12px; } @media (max-width: 860px) { .anat-grid { grid-template-columns: 1fr; } }
+.anat-stage { padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, rgba(34, 225, 255, .10), rgba(4, 8, 18, .95) 70%); perspective: 800px; }
+.anat-svg { width: 100%; max-height: 420px; display: block; }
+.anat-skin { fill: #1c2640; stroke: #3b4a6b; }
+.muscle { stroke: rgba(255, 255, 255, .55); stroke-width: 1; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .15)); transition: filter .24s; }
+.muscle.untrained { stroke-dasharray: 3 2; opacity: .6; } .muscle.sel { stroke: #fff; stroke-width: 2.5; }
+.muscle.sore { animation: sore 1.6s ease-in-out infinite; } @keyframes sore { 50% { filter: drop-shadow(0 0 10px #ff4d5e) brightness(1.25); } }
+.anat-legend { display: flex; gap: 8px; justify-content: center; align-items: center; color: var(--dim); } .anat-legend i { width: 12px; height: 10px; border-radius: 3px; display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .muscle.sore { animation: none; stroke: #ff4d5e; } }

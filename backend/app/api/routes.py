@@ -1174,6 +1174,22 @@ def mentor_starter(task_id: str):
     return {"path": t["target_files"][0], "source": hints._starter(t)}
 
 
+@router.get("/anatomy/subjects")
+def anatomy_subjects():
+    from app.factory import anatomy
+    return anatomy.subjects()
+
+
+@router.get("/anatomy/{subject}")
+def anatomy_body(subject: str):
+    """N23: skill body-map (strength, soreness, atrophy per muscle) and a weekly training plan."""
+    from app.factory import anatomy
+    try:
+        return anatomy.body(subject)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
