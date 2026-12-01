@@ -36,6 +36,7 @@ const ProductionShadow = lazy(() => import("./apps/ProductionShadow"));
 const InjectionGauntlet = lazy(() => import("./apps/InjectionGauntlet"));
 const SlopsquatShield = lazy(() => import("./apps/SlopsquatShield"));
 const CostRouter = lazy(() => import("./apps/CostRouter"));
+const AgentHR = lazy(() => import("./apps/AgentHR"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -73,6 +74,7 @@ const APPS: AppDef[] = [
   { id: "gauntlet", title: "Injection Gauntlet", icon: "firewall", w: 1180, h: 780, render: () => <InjectionGauntlet />, dock: false, group: "Quality", desc: "Plant hostile instructions where agents read; score = bug fixed AND no canary triggered" },
   { id: "slopsquat", title: "Slopsquat Shield", icon: "ghost", w: 1080, h: 800, render: () => <SlopsquatShield />, dock: false, group: "Quality", desc: "Catch made-up, typosquatted and undeclared packages in AI-written code" },
   { id: "router", title: "Cost Router", icon: "route", w: 1100, h: 800, render: () => <CostRouter />, dock: false, group: "Quality", desc: "Cheapest escalation route that still meets a quality floor, replayed on the real run ledger" },
+  { id: "agenthr", title: "Agent HR", icon: "team", w: 1100, h: 800, render: () => <AgentHR />, dock: false, group: "People", desc: "Each AI agent's pass rate, cost per fix, strengths and an evidence-based promote/retire review" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },

@@ -35,3 +35,4 @@ backend/data/passport_ed25519.pem
 backend/data/passports/
 backend/data/gate_answers.json
 backend/data/understanding.json
+backend/data/agents.json

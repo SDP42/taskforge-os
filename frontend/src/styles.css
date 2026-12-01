@@ -838,3 +838,21 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .router-ctl { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; } .router-ctl input[type=range] { width: 260px; vertical-align: middle; margin-left: 8px; }
 .router-stage { border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(8, 12, 26, .95), rgba(14, 10, 30, .9)); }
 .router-stage svg { display: block; width: 100%; height: auto; } .sk-l { fill: #e2e8f0; font-size: 11px; }
+
+/* ---------------------------------------------------------------- N10 Agent HR */
+.hr { display: grid; gap: 12px; }
+.hr-org { display: grid; justify-items: center; gap: 6px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, .12), rgba(5, 8, 18, .9) 70%); }
+.hr-head { display: grid; justify-items: center; gap: 4px; }
+.hr-wires { width: 70%; height: 18px; border: 1px solid rgba(148, 163, 184, .35); border-bottom: none; border-radius: 10px 10px 0 0; }
+.hr-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; } .hr-row.refs { opacity: .75; transform: scale(.9); }
+.hr-slot { perspective: 800px; }
+.hr-card { position: relative; width: 170px; height: 200px; border: none; background: none; padding: 0; cursor: pointer; color: inherit; }
+.hr-face { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: 14px; border: 1px solid var(--line); background: rgba(12, 16, 30, .9); backface-visibility: hidden; padding: 8px; }
+.hr-face.back { transform: rotateY(180deg); }
+.hr-avatar { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: radial-gradient(circle at 35% 30%, #2a3354, #0b1020); border: 2px solid var(--c, #94a3b8);
+  box-shadow: 0 0 var(--halo, 18px) calc(var(--halo, 18px) / 4) color-mix(in srgb, var(--c, #94a3b8) 55%, transparent); animation: hrpulse 2s ease-in-out infinite; }
+.hr-avatar.boss { --c: #b388ff; --halo: 20px; animation: none; }
+@keyframes hrpulse { 50% { box-shadow: 0 0 calc(var(--halo) * 1.4) calc(var(--halo) / 3) color-mix(in srgb, var(--c) 35%, transparent); } }
+.hr-badge { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; padding: 2px 8px; border-radius: 99px; color: #06101e; font-weight: 800; }
+.hr-radar { width: 150px; } .hr-ring { fill: none; stroke: rgba(148, 163, 184, .25); } .hr-area { fill: rgba(34, 225, 255, .25); stroke: #22e1ff; } .hr-ax { fill: var(--dim); font-size: 7px; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) { .hr-avatar { animation: none; } }

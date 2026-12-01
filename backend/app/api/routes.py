@@ -1000,6 +1000,13 @@ def router_plan(tasks_per_month: int = 2000, skip_below: float = 0.15):
     return cost_router.plan(max(1, min(tasks_per_month, 10_000_000)), min(max(skip_below, 0.0), 1.0))
 
 
+@router.get("/agents/hr")
+def agents_hr():
+    """N10: per-agent profiles (ledger, Injection Gauntlet), rule-based review and hire/promote/retire suggestion."""
+    from app.factory import agenthr
+    return agenthr.team()
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
