@@ -28,6 +28,8 @@ keywords are sent; no personal data leaves the system.
 | Ollama (optional, already installed) | system | MIT | local model runtime for N07/N12 — used only through `app/llm.py` |
 | qwen2.5-coder:1.5b weights (optional, not pulled) | — | Apache-2.0 | default local model; Llama/Gemma weights are refused as non-OSI |
 | PyPI JSON API / npm registry (optional, opt-in) | — | public API | N08 — only package names are sent, never code |
+| PyYAML (already installed) | 6.0 | MIT | N16 Pipeline Surgeon — offline workflow/compose checks |
+| sqlite3 / html.parser / unicodedata (stdlib) | — | PSF | N18 SQL variant, N19 a11y checker, N20 Indic normalisation |
 | git (CLI, already present) | system | GPL-2.0 (invoked as a separate process, not linked) | N26 Code Tectonics — `git log --numstat` |
 
 No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).

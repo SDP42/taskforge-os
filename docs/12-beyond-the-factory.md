@@ -46,6 +46,15 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | N11 Multiverse Replay | `GET /api/replay/candidates`, `GET /api/replay/{task_id}`, `POST /api/replay/fork` | `factory/multiverse.py` | Multiverse Replay (`viz/Multiverse.tsx`) |
 | N12 Context Lab | `POST /api/contextlab/run` (job), `GET /api/contextlab/last` | `factory/contextlab.py` | Context Lab app |
 | N13 Cost Router | `GET /api/router/plan?tasks_per_month=` | `factory/router.py` + editable `data/prices.json` | Cost Router app |
+| Phase 3 families | `GET /api/families`, `POST /api/families/build?line=` (job) | `factory/families.py` | Task Families app (one tab per family) |
+| N14 Merge-Conflict Dojo | (families) | `factory/lines/mergeconflict.py` (real `git merge-file`) | zipper |
+| N15 Flaky Test Doctor | `GET /api/families/flaky/{id}/stress?which=&k=` | `factory/lines/flaky.py` + `sales/tests/families/conftest.py` | ECG |
+| N16 Pipeline Surgeon | `GET /api/families/pipeline/{id}/check?which=` | `factory/lines/pipeline_fix.py` + `engineering/devops/pipelines/check.py` | subway map |
+| N17 Legacy Rosetta | (families) | `factory/lines/legacy.py` (AST downgrader) + `data/analytics/reports/` | Rosetta stone |
+| N18 Data Pipeline Plumber | `GET /api/families/datapipe/{id}/flow?which=` | `factory/lines/datapipe.py` + `data/analytics/pipes/` | plumbing |
+| N19 Accessibility Lens | `GET /api/families/a11y/{id}/render?which=` | `factory/lines/a11y.py` + `product/roadmap/ui/` | live lens |
+| N20 Bharat Line | (families; `requirements.translations`) | `factory/lines/bharat.py` + `finance/ledger/bharat/` | language ribbon |
+| N21 Breaking-Change Bounty | `GET /api/families/upgrade/{id}/tree` | `factory/lines/upgrade.py` + `operations/warehouse/vendor/geokit` | dependency cracks |
 
 ## Demo order for Director Mode (3 minutes)
 1. Command Center: Evidence Bus shows live events (10 s)
@@ -61,6 +70,7 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | 0 | Liquid Holo, ShaderBackdrop, motion tokens, FPS overlay, provenance popover, density key, sound cues, Evidence Bus, lazy-loaded apps | WebGPU path |
 | 1 | N02, N01, N03 (shared `DiffViewer`), N26, N25, N09 thin — each with pytest, endpoint, UI, ⌘K/Launchpad entry | see below |
 | 2 | N04, N05, N06, N07, N08, N10, N11, N12, N13 + guarded local-LLM client (`app/llm.py`) | see below |
+| 3 | N14–N21: 26 gate-validated tasks (3+2+4+3+4+4+4+2); oracle solves all, null solves none; base seed-42 batch hash unchanged; `extended_batch_hash` reproducible | see below |
 
 ## Deferred (honest list)
 - WebGPU path for ShaderBackdrop: WebGL2 is used everywhere; WebGPU detection is logged but not used yet.
@@ -102,3 +112,21 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
   harness, not an LLM; the UI says so. With 12 tasks the confidence intervals overlap, which the UI points out.
 - N13: the IRT fit is not used for skipping because it was fitted on the same outcomes; skipping uses leave-one-out solve
   rates per difficulty bucket. No hosted-LLM runs exist in the ledger, so that tier is listed as "not in the ledger".
+
+### Phase 3 notes (task families)
+- **Batch hash.** Family tasks are stored with the rest but recorded separately in the manifest (`families`), and
+  `extended_batch_hash` = sha256(base batch hash + sorted family content hashes). The original seed-42 batch hash is
+  byte-identical: family code lives in sub-packages (the original scanners read top-level modules only) and family tests
+  live in `tests/families/`, which are kept out of the original lines' pass-to-pass lists.
+- **Every family task** passed the normal gate (starter fails ≥1 test, reference passes the full suite) and an
+  oracle/null evaluation (oracle solves, null does not); several have an extra family check (recorded on the task).
+- N14: only the textual-conflict variant; the "clean merge but tests fail" and rename-vs-edit variants are not built.
+- N15: two flakiness kinds (order, unseeded randomness). Timing/race flakiness is not built. Flakiness is made
+  reproducible by a seeded reverse-order harness so the normal gate is deterministic; the 30× stress runs both orders.
+- N16: actionlint / hadolint / terraform are not installed, so the offline PyYAML checker is the verifier. No Terraform.
+- N17: one module, three kinds (format, loops, both); the AST downgrader covers f-strings and index loops only.
+- N18: DuckDB is not used — sqlite3 from the standard library covers the SQL variant. No pandas.
+- N19: a Python subset of axe-core rules (not axe-core itself, not jsdom). The lens filters are approximate.
+- N20: translations are fixed templates written without native-speaker review; no per-language solver runs yet.
+- N21: the bumped library versions are hand-written (not produced by AST rewrites); the dependency view is static (AST).
+- Each family ships 2–4 seed tasks (the brief's minimum is 1–2; the 4+ target is met for pipeline, datapipe, a11y, bharat).
