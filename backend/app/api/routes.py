@@ -1113,6 +1113,16 @@ def datapipe_flow(task_id: str, which: str = "starter"):
     return datapipe.flow(t, which)
 
 
+@router.get("/families/a11y/{task_id}/render")
+def a11y_render(task_id: str, which: str = "starter"):
+    """N19: render the UI components in the sandbox with violations annotated, plus a screen-reader view."""
+    from app.factory.lines import a11y
+    t = store.load(task_id)
+    if not t or t.get("line") != "a11y" or which not in ("starter", "solution"):
+        raise HTTPException(404, "no such accessibility task")
+    return a11y.render(t, which)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

@@ -170,7 +170,43 @@ function Plumbing({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} /> };
+// ---------------------------------------------------------------- N19 accessibility lens
+const LENSES: Record<string, { label: string; filter: string }> = {
+  none: { label: "as designed", filter: "none" }, protan: { label: "protanopia", filter: "url(#tf-protan)" },
+  deutan: { label: "deuteranopia", filter: "url(#tf-deutan)" }, lowvision: { label: "low vision", filter: "blur(1.6px) contrast(0.8)" },
+};
+function A11yLens({ task }: { task: any }) {
+  const [which, setWhich] = useState<"starter" | "solution">("starter"); const [d, setD] = useState<any>(null); const [lens, setLens] = useState("none"); const [reader, setReader] = useState(false);
+  useEffect(() => { setD(null); get(`/families/a11y/${task.id}/render?which=${which}`).then(setD); }, [task.id, which]);
+  if (!d) return <div className="app-loading"><div className="skeleton" /></div>;
+  const comps = Object.entries(d) as [string, any][];
+  const css = `body{font-family:system-ui;margin:10px;color:#111}form,section,nav,article{display:grid;gap:6px;max-width:420px;margin-bottom:12px}nav{display:flex;gap:10px;align-items:center}
+    img{width:120px;height:40px;background:#cbd5e1}.icon-search{display:inline-block;width:14px;height:14px;border:2px solid #333;border-radius:50%}
+    [data-a11y]{outline:3px solid #ff2d55;outline-offset:2px;animation:p 1s infinite}@keyframes p{50%{outline-color:transparent}}
+    @media (prefers-reduced-motion: reduce){[data-a11y]{animation:none}}`;
+  const doc = `<!doctype html><html lang="en"><head><style>${css}</style></head><body>${comps.map(([, v]) => v.html).join("")}</body></html>`;
+  const issues = comps.flatMap(([k, v]) => v.violations.map((x: any) => ({ ...x, comp: k })));
+  return (
+    <div>
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden><filter id="tf-protan"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0" /></filter>
+        <filter id="tf-deutan"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0" /></filter></svg>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <button className={`tab ${which === "starter" ? "on" : ""}`} onClick={() => setWhich("starter")}>shipped component</button>
+        <button className={`tab ${which === "solution" ? "on" : ""}`} onClick={() => setWhich("solution")}>after the fix</button>
+        <span className="dim small">lens:</span>{Object.entries(LENSES).map(([k, l]) => <button key={k} className={`tab ${lens === k && !reader ? "on" : ""}`} onClick={() => { setLens(k); setReader(false); }}>{l.label}</button>)}
+        <button className={`tab ${reader ? "on" : ""}`} onClick={() => setReader(true)}>🔊 screen reader</button>
+      </div>
+      <div className="a11y-stage">
+        {reader ? <ol className="a11y-reader">{comps.flatMap(([k, v]) => v.reader.map((r: string, i: number) => <li key={k + i} className={r.includes("!") ? "bad" : ""}>{r}</li>))}</ol>
+          : <iframe title="component preview" sandbox="" srcDoc={doc} style={{ filter: LENSES[lens].filter }} />}
+      </div>
+      {issues.length ? issues.map((x, i) => <div key={i} className="small" style={{ color: "#ff8a96" }}>✕ <b>{x.rule}</b> in <code>{x.comp}</code>: {x.message}</div>)
+        : <div className="small" style={{ color: "#2ee59d" }}>✓ no violations in any component</div>}
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} />, a11y: (p) => <A11yLens {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");

@@ -918,3 +918,8 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .pipe { stroke: rgba(155, 232, 255, .35); stroke-width: 12; stroke-linecap: round; } .drop { fill: #9be8ff; }
 .valve { fill: #12213a; stroke: #22e1ff; stroke-width: 1.5; } .valve.leak { stroke: #ff4d5e; fill: #3a1220; filter: drop-shadow(0 0 6px #ff4d5e); }
 .spill { fill: #ff6a7a; }
+/* N19 a11y lens */
+.a11y-stage { margin: 6px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.a11y-stage iframe { width: 100%; height: 330px; border: 0; display: block; background: #fff; }
+.a11y-reader { margin: 0; padding: 12px 12px 12px 30px; background: #0b1020; color: #e2e8f0; font-family: var(--mono, monospace); font-size: 12px; min-height: 200px; }
+.a11y-reader li.bad { color: #ff8a96; }
