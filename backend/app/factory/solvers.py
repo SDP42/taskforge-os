@@ -59,19 +59,16 @@ def llm(task: dict) -> dict[str, str | None]:
 # ---------------------------------------------------------------- B40 Local Model Hub (OpenAI-compatible)
 import os  # noqa: E402
 
-LOCAL_BASE = os.getenv("LOCAL_LLM_BASE_URL", "http://localhost:11434/v1")
-LOCAL_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen2.5-coder:7b")
+from app import llm as _llm  # noqa: E402
+
+LOCAL_BASE = _llm.BASE + "/v1"
+LOCAL_MODEL = _llm.MODEL
 
 
 def local_status() -> dict:
-    try:
-        r = httpx.get(LOCAL_BASE.replace("/v1", "") + "/api/tags", timeout=2)
-        models = [m["name"] for m in r.json().get("models", [])]
-        return {"available": True, "base_url": LOCAL_BASE, "models": models, "selected": LOCAL_MODEL}
-    except Exception as exc:  # noqa: BLE001
-        return {"available": False, "base_url": LOCAL_BASE, "selected": LOCAL_MODEL,
-                "hint": "Install Ollama (MIT) and run `ollama pull qwen2.5-coder:7b` (Apache-2.0) to benchmark a local model offline.",
-                "error": str(exc)[:80]}
+    st = _llm.status()
+    return {**st, "base_url": LOCAL_BASE, "models": st.get("installed", []), "selected": LOCAL_MODEL,
+            "hint": f"Run `ollama pull {LOCAL_MODEL}` (Apache-2.0, ~1 GB). It runs on the CPU only and is unloaded after every call, so the machine stays responsive."}
 
 
 def local_llm(task: dict) -> dict[str, str | None]:
@@ -80,14 +77,9 @@ def local_llm(task: dict) -> dict[str, str | None]:
     target = task["target_files"][0]
     prompt = (f"Fix this Python file so the task is solved.\n\nTASK:\n{task['requirements']['markdown']}\n\n"
               f"FILE `{target}`:\n```python\n{files.get(target, '')}\n```\nReturn ONLY the full corrected file in one ```python block.")
-    st = local_status()
-    model = LOCAL_MODEL if LOCAL_MODEL in st.get("models", []) else (st.get("models") or [LOCAL_MODEL])[0]
-    r = httpx.post(f"{LOCAL_BASE}/chat/completions", timeout=300,
-                   json={"model": model, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]})
-    r.raise_for_status()
-    js = r.json(); u = js.get("usage", {})
-    _record_usage(u.get("prompt_tokens", 0), u.get("completion_tokens", 0), 0.0)
-    text = js["choices"][0]["message"]["content"]
+    out = _llm.chat([{"role": "user", "content": prompt}], temperature=0.2)   # CPU-only, guarded, OSI model
+    _record_usage(out["prompt_tokens"], out["completion_tokens"], 0.0)
+    text = out["text"]
     m = re.search(r"```python\n(.*?)```", text, re.S)
     return {target: (m.group(1) if m else text)}
 
@@ -136,17 +128,14 @@ def local_agent(task: dict, max_steps: int = 3) -> dict[str, str | None]:
     """Propose → run tests → read failures → revise. Records a trajectory of every step."""
     files = {**codebase_files(task["department"]), **task["starter_files"]}
     target = task["target_files"][0]
-    st = local_status()
-    model = LOCAL_MODEL if LOCAL_MODEL in st.get("models", []) else (st.get("models") or [LOCAL_MODEL])[0]
     current = files.get(target, "")
     history = [{"role": "user", "content": (f"You are fixing a Python file. TASK:\n{task['requirements']['markdown']}\n\nFILE `{target}`:\n```python\n{current}\n```\n"
                                              "Reply with ONLY the full corrected file in one ```python block.")}]
     traj, tokens = [], [0, 0]
     for step in range(max_steps):
-        r = httpx.post(f"{LOCAL_BASE}/chat/completions", timeout=300, json={"model": model, "temperature": 0.2, "messages": history})
-        r.raise_for_status()
-        js = r.json(); u = js.get("usage", {}); tokens[0] += u.get("prompt_tokens", 0); tokens[1] += u.get("completion_tokens", 0)
-        text = js["choices"][0]["message"]["content"]
+        out = _llm.chat(history, temperature=0.2)
+        tokens[0] += out["prompt_tokens"]; tokens[1] += out["completion_tokens"]
+        text = out["text"]
         m = re.search(r"```python\n(.*?)```", text, re.S)
         cand = m.group(1) if m else text
         run = run_tests(task["department"], {**task["starter_files"], target: cand})
