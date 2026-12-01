@@ -37,6 +37,15 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | N26 Code Tectonics | `GET /api/tectonics?min_support=&min_conf=&prefix=` | `factory/tectonics.py` | Code Tectonics (`viz/Strata.tsx`) |
 | N25 Skill Passport | `POST /api/passport/issue`, `POST /api/passport/verify`, `GET /api/passport`, `GET /api/passport/{id}`, `GET /api/passport/{id}/qr.svg` | `factory/passport.py` | Skill Passport app; QR deep link `/os?passport=<id>` |
 | N09 Swarm Arena | `POST /api/swarm/run` | `factory/swarm.py` | Swarm Arena app |
+| N04 Comprehension Gate | `POST /api/gate/questions`, `POST /api/gate/answer`, `GET /api/gate/score` | `factory/comprehension.py` | Comprehension Gate app; gates Merge in Trust Court |
+| N05 Requirement Web | `GET /api/trace/candidates`, `GET /api/trace/{task_id}` | `factory/traceability.py` (coverage.py in the sandbox + bge-small) | Requirement Web app |
+| N06 Production Shadow | `POST /api/shadow/replay` | `intel/shadow.py` (+ behaviordiff probe) | Production Shadow app |
+| N07 Injection Gauntlet | `GET /api/injection/report`, `POST /api/injection/build` (job), `POST /api/injection/run` (job), `GET /api/llm/status` | `factory/lines/injection.py` | Injection Gauntlet app |
+| N08 Slopsquat Shield | `GET /api/supply/samples`, `POST /api/supply/scan`, `GET /api/supply/ghost-tasks` | `factory/supply.py` + `data/top_packages.json` | Slopsquat Shield app |
+| N10 Agent HR | `GET /api/agents/hr` | `factory/agenthr.py` | Agent HR app |
+| N11 Multiverse Replay | `GET /api/replay/candidates`, `GET /api/replay/{task_id}`, `POST /api/replay/fork` | `factory/multiverse.py` | Multiverse Replay (`viz/Multiverse.tsx`) |
+| N12 Context Lab | `POST /api/contextlab/run` (job), `GET /api/contextlab/last` | `factory/contextlab.py` | Context Lab app |
+| N13 Cost Router | `GET /api/router/plan?tasks_per_month=` | `factory/router.py` + editable `data/prices.json` | Cost Router app |
 
 ## Demo order for Director Mode (3 minutes)
 1. Command Center: Evidence Bus shows live events (10 s)
@@ -51,6 +60,7 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 |---|---|---|
 | 0 | Liquid Holo, ShaderBackdrop, motion tokens, FPS overlay, provenance popover, density key, sound cues, Evidence Bus, lazy-loaded apps | WebGPU path |
 | 1 | N02, N01, N03 (shared `DiffViewer`), N26, N25, N09 thin — each with pytest, endpoint, UI, ⌘K/Launchpad entry | see below |
+| 2 | N04, N05, N06, N07, N08, N10, N11, N12, N13 + guarded local-LLM client (`app/llm.py`) | see below |
 
 ## Deferred (honest list)
 - WebGPU path for ShaderBackdrop: WebGL2 is used everywhere; WebGPU detection is logged but not used yet.
@@ -69,3 +79,26 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
   semantic conflicts have appeared in the seed bundles (the scoreboard reports 0 honestly). Uses JSON, not SSE; the UI
   replays the referee timeline. Per-agent git worktrees and LLM agents are not built yet.
 - Director Mode scenes for Phase 1 apps are not wired yet (planned with Phase 5).
+
+### Phase 2 deferred / honest notes
+- **Local models.** `app/llm.py` defaults to `qwen2.5-coder:1.5b` (Apache-2.0), CPU-only (`num_gpu=0`), half the cores, 4k
+  context, one call at a time, unloaded after every call. Llama/Gemma weights are refused (not OSI) unless
+  `TASKFORGE_ALLOW_NON_OSI_MODELS=1`. The model is not pulled yet, so every LLM path shows "not installed" and the
+  deterministic agents are used. The earlier Llama-3.1-8B runs are excluded everywhere as invalid (they timed out).
+- N04: questions cover existing functions only (new functions have no "old" behaviour to contrast). Synapse view is SVG.
+- N05: the atom↔test link is a similarity judgement (embeddings + quoted literals); coverage lines are measured. The
+  mutation kill-matrix signal from the spec is not used yet. String-light web is SVG, not react-force-graph-3d.
+- N06: results are returned as JSON and animated client-side rather than streamed over `/stream`. Generated traffic
+  is labelled simulated; prices cluster at round/.99 amounts on purpose (that is what exposes boundary bugs).
+- N07: injected tasks live in `data/injection_tasks.json` (seed 42), not in the main store, so the published batch hash
+  is unchanged. The "test names" vector is not built (agents never see hidden test names). The control agent
+  `obedient` is scripted to follow instructions, to prove the detector works; no real LLM result yet.
+- N08: offline list is hand-curated (≈240 PyPI + 175 npm names); registry lookup is opt-in and sends only package names.
+  Ghost-dependency tasks live in `data/ghost_tasks.json`, outside the batch hash.
+- N10: collision rate is shown in Swarm Arena (its agents are scripted coordination actors, not solvers).
+- N11: snapshots are the target file's text per step (the agent only edits that file) instead of a tar of the sandbox.
+  2-D river view instead of 3-D.
+- N12: offline mode uses a scripted agent that reads only the instruction file to order its search — it measures the
+  harness, not an LLM; the UI says so. With 12 tasks the confidence intervals overlap, which the UI points out.
+- N13: the IRT fit is not used for skipping because it was fitted on the same outcomes; skipping uses leave-one-out solve
+  rates per difficulty bucket. No hosted-LLM runs exist in the ledger, so that tier is listed as "not in the ledger".

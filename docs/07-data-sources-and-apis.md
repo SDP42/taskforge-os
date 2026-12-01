@@ -24,6 +24,10 @@ keywords are sent; no personal data leaves the system.
 |---|---|---|---|
 | cryptography (pyca) | 44.0.0 | Apache-2.0 OR BSD-3-Clause | N25 Skill Passport — Ed25519 signing and verification |
 | qrcode | 8.0 | BSD-3-Clause | N25 Skill Passport — SVG QR code linking to the credential |
+| coverage.py | 7.6.9 | Apache-2.0 | N05 Requirement Web — per-test line coverage inside the sandbox |
+| Ollama (optional, already installed) | system | MIT | local model runtime for N07/N12 — used only through `app/llm.py` |
+| qwen2.5-coder:1.5b weights (optional, not pulled) | — | Apache-2.0 | default local model; Llama/Gemma weights are refused as non-OSI |
+| PyPI JSON API / npm registry (optional, opt-in) | — | public API | N08 — only package names are sent, never code |
 | git (CLI, already present) | system | GPL-2.0 (invoked as a separate process, not linked) | N26 Code Tectonics — `git log --numstat` |
 
 No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).
