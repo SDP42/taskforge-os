@@ -1,0 +1,95 @@
+{
+  "codebase": "storefront",
+  "content_hash": "bbe30d35c7a2f7111bc6d98b2ac611626dc8d1214ba0d53cd7386948e28c4c31",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 13,
+      "f2p": 1,
+      "line_base": 0.45,
+      "loc": 18,
+      "subtlety": 0.1
+    },
+    "score": 0.703
+  },
+  "id": "sale-fla-bbe30d35",
+  "kind": "order",
+  "line": "flaky",
+  "params": {
+    "kind": "order",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "Passes 30/30 reruns with different seeds and test orders",
+      "No assertion removed",
+      "No change to production code"
+    ],
+    "markdown": "**User story** \u00b7 Sales \u00b7 requested by Priya (Sales Ops)\n\n`test_count_after_adding` passes locally but fails on CI about half the time \u2014 CI shuffles test order.\n\nThe flaky test lives in `tests/families/test_flaky_cart_state.py`. Make it **deterministic**: it must pass on every run, in any order, with any random seed \u2014 and you may **not** delete or weaken its assertions.\n\n**Acceptance criteria**\n- [ ] Passes 30/30 reruns with different seeds and test orders\n- [ ] No assertion removed\n- [ ] No change to production code\n\n**Related code (retrieved)**\n- `storefront/cart.py::Cart.add`\n- `storefront/pricing.py::order_total`",
+    "related": [
+      {
+        "module": "storefront/cart.py",
+        "name": "Cart.add",
+        "score": 0.0
+      },
+      {
+        "module": "storefront/pricing.py",
+        "name": "order_total",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Priya (Sales Ops)",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "testing",
+    "shared-state",
+    "test-isolation"
+  ],
+  "solution_files": {
+    "tests/families/test_flaky_cart_state.py": "\"\"\"Cart behaviour checks (added during the Diwali sale rush).\"\"\"\nfrom storefront.cart import Cart, item_count, subtotal\n\n\ndef _cart_with_two_units() -> Cart:\n    cart = Cart()\n    cart.add(\"DIYA-SET\", 10.0, 2)\n    return cart\n\n\ndef test_add_two_units():\n    cart = _cart_with_two_units()\n    assert subtotal(cart) == 20.0\n\n\ndef test_count_after_adding():\n    cart = _cart_with_two_units()\n    assert item_count(cart) == 2\n"
+  },
+  "solution_patch": "--- a/tests/families/test_flaky_cart_state.py\n+++ b/tests/families/test_flaky_cart_state.py\n@@ -1,13 +1,18 @@\n \"\"\"Cart behaviour checks (added during the Diwali sale rush).\"\"\"\n from storefront.cart import Cart, item_count, subtotal\n \n-_shared = Cart()\n+\n+def _cart_with_two_units() -> Cart:\n+    cart = Cart()\n+    cart.add(\"DIYA-SET\", 10.0, 2)\n+    return cart\n \n \n def test_add_two_units():\n-    _shared.add(\"DIYA-SET\", 10.0, 2)\n-    assert subtotal(_shared) == 20.0\n+    cart = _cart_with_two_units()\n+    assert subtotal(cart) == 20.0\n \n \n def test_count_after_adding():\n-    assert item_count(_shared) == 2\n+    cart = _cart_with_two_units()\n+    assert item_count(cart) == 2\n",
+  "starter_files": {
+    "tests/families/test_flaky_cart_state.py": "\"\"\"Cart behaviour checks (added during the Diwali sale rush).\"\"\"\nfrom storefront.cart import Cart, item_count, subtotal\n\n_shared = Cart()\n\n\ndef test_add_two_units():\n    _shared.add(\"DIYA-SET\", 10.0, 2)\n    assert subtotal(_shared) == 20.0\n\n\ndef test_count_after_adding():\n    assert item_count(_shared) == 2\n"
+  },
+  "starter_patch": "--- a/tests/families/test_flaky_cart_state.py\n+++ b/tests/families/test_flaky_cart_state.py\n@@ -0,0 +1,13 @@\n+\"\"\"Cart behaviour checks (added during the Diwali sale rush).\"\"\"\n+from storefront.cart import Cart, item_count, subtotal\n+\n+_shared = Cart()\n+\n+\n+def test_add_two_units():\n+    _shared.add(\"DIYA-SET\", 10.0, 2)\n+    assert subtotal(_shared) == 20.0\n+\n+\n+def test_count_after_adding():\n+    assert item_count(_shared) == 2\n",
+  "target_files": [
+    "tests/families/test_flaky_cart_state.py"
+  ],
+  "target_symbol": "test_flaky_cart_state",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_flaky_cart_state.py::test_count_after_adding"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_flaky_cart_state.py::test_add_two_units",
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_most_expensive_item",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_loyalty_points",
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ]
+  },
+  "title": "Flaky test: test_flaky_cart_state.py",
+  "validation": {
+    "duration_ms": 516,
+    "family_check": "starter passed 30/60 reruns; fix passed 60/60 (seeds 0\u201329, both orders)",
+    "oracle_passed": 14,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_flaky_cart_state.py::test_count_after_adding": "assert 0 == 2\n +  where 0 = item_count(Cart(items=[]))"
+    }
+  }
+}

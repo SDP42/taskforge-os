@@ -1082,6 +1082,17 @@ def families_build(seed: int = 42, line: str | None = None):
     return jobs.submit("families", lambda log: families.build(seed, [line] if line else None, log))
 
 
+@router.get("/families/flaky/{task_id}/stress")
+def flaky_stress(task_id: str, which: str = "starter", k: int = 10):
+    """N15: rerun a flaky task's test file k× per order (seeds 0..k-1); returns the pass/fail pattern."""
+    from app.factory.lines import flaky
+    t = store.load(task_id)
+    if not t or t.get("line") != "flaky" or which not in ("starter", "solution"):
+        raise HTTPException(404, "no such flaky task")
+    f = t["target_files"][0]
+    return flaky.stress(t["department"], f, t[f"{which}_files"][f], max(1, min(k, 30)))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

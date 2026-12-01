@@ -1,0 +1,94 @@
+{
+  "codebase": "storefront",
+  "content_hash": "df8d353459c998d5c6f92f3d211d02b6a38c6a7690f47890a27925167431b472",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 6,
+      "f2p": 1,
+      "line_base": 0.45,
+      "loc": 7,
+      "subtlety": 0.1
+    },
+    "score": 0.493
+  },
+  "id": "sale-fla-df8d3534",
+  "kind": "randomness",
+  "line": "flaky",
+  "params": {
+    "kind": "randomness",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "Passes 30/30 reruns with different seeds and test orders",
+      "No assertion removed",
+      "No change to production code"
+    ],
+    "markdown": "**[SALES-587]** \u00b7 reported by Priya (Sales Ops) \u00b7 component `storefront`\n\n`test_small_orders_pay_list_price` fails on some CI runs and passes on re-run. Nobody changed pricing.\n\nThe flaky test lives in `tests/families/test_flaky_bulk_price.py`. Make it **deterministic**: it must pass on every run, in any order, with any random seed \u2014 and you may **not** delete or weaken its assertions.\n\n**Acceptance criteria**\n- [ ] Passes 30/30 reruns with different seeds and test orders\n- [ ] No assertion removed\n- [ ] No change to production code\n\n**Related code (retrieved)**\n- `storefront/cart.py::Cart.add`\n- `storefront/pricing.py::order_total`",
+    "related": [
+      {
+        "module": "storefront/cart.py",
+        "name": "Cart.add",
+        "score": 0.0
+      },
+      {
+        "module": "storefront/pricing.py",
+        "name": "order_total",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Priya (Sales Ops)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "testing",
+    "randomness",
+    "boundary-conditions"
+  ],
+  "solution_files": {
+    "tests/families/test_flaky_bulk_price.py": "\"\"\"Small orders keep the list price.\"\"\"\nfrom storefront.pricing import bulk_unit_price\n\n\ndef test_small_orders_pay_list_price():\n    for quantity in (1, 5, 9):\n        assert bulk_unit_price(10.0, quantity) == 10.0\n"
+  },
+  "solution_patch": "--- a/tests/families/test_flaky_bulk_price.py\n+++ b/tests/families/test_flaky_bulk_price.py\n@@ -1,9 +1,7 @@\n \"\"\"Small orders keep the list price.\"\"\"\n-import random\n-\n from storefront.pricing import bulk_unit_price\n \n \n def test_small_orders_pay_list_price():\n-    quantity = random.randint(1, 14)\n-    assert bulk_unit_price(10.0, quantity) == 10.0\n+    for quantity in (1, 5, 9):\n+        assert bulk_unit_price(10.0, quantity) == 10.0\n",
+  "starter_files": {
+    "tests/families/test_flaky_bulk_price.py": "\"\"\"Small orders keep the list price.\"\"\"\nimport random\n\nfrom storefront.pricing import bulk_unit_price\n\n\ndef test_small_orders_pay_list_price():\n    quantity = random.randint(1, 14)\n    assert bulk_unit_price(10.0, quantity) == 10.0\n"
+  },
+  "starter_patch": "--- a/tests/families/test_flaky_bulk_price.py\n+++ b/tests/families/test_flaky_bulk_price.py\n@@ -0,0 +1,9 @@\n+\"\"\"Small orders keep the list price.\"\"\"\n+import random\n+\n+from storefront.pricing import bulk_unit_price\n+\n+\n+def test_small_orders_pay_list_price():\n+    quantity = random.randint(1, 14)\n+    assert bulk_unit_price(10.0, quantity) == 10.0\n",
+  "target_files": [
+    "tests/families/test_flaky_bulk_price.py"
+  ],
+  "target_symbol": "test_flaky_bulk_price",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_flaky_bulk_price.py::test_small_orders_pay_list_price"
+    ],
+    "pass_to_pass": [
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_most_expensive_item",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_loyalty_points",
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ]
+  },
+  "title": "Flaky test: test_flaky_bulk_price.py",
+  "validation": {
+    "duration_ms": 507,
+    "family_check": "starter passed 38/60 reruns; fix passed 60/60 (seeds 0\u201329, both orders)",
+    "oracle_passed": 13,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_flaky_bulk_price.py::test_small_orders_pay_list_price": "assert 9.5 == 10.0\n +  where 9.5 = bulk_unit_price(10.0, 14)"
+    }
+  }
+}

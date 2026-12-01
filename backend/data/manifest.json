@@ -92,8 +92,15 @@
     ]
   },
   "elapsed_s": 187.18,
-  "extended_batch_hash": "67f6f8ac6896108e748020e9b0e4d3c7d5d464b3d53ef4a2e6a4bc3209eef28c",
+  "extended_batch_hash": "e7e831641d529f8c4ded8c804f19f91a06c8dadd9cf541bf5c2ab1b6d7d0e7a9",
   "families": {
+    "flaky": {
+      "count": 2,
+      "hashes": [
+        "bbe30d35c7a2f7111bc6d98b2ac611626dc8d1214ba0d53cd7386948e28c4c31",
+        "df8d353459c998d5c6f92f3d211d02b6a38c6a7690f47890a27925167431b472"
+      ]
+    },
     "merge-conflict": {
       "count": 3,
       "hashes": [

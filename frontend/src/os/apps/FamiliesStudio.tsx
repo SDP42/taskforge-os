@@ -48,7 +48,33 @@ function Zipper({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} /> };
+// ---------------------------------------------------------------- N15 ECG
+function Ecg({ task }: { task: any }) {
+  const reduce = useReducedMotion();
+  const [which, setWhich] = useState<"starter" | "solution">("starter"); const [d, setD] = useState<any>(null); const [busy, setBusy] = useState(false);
+  const run = (w: "starter" | "solution") => { setWhich(w); setBusy(true); setD(null); get(`/families/flaky/${task.id}/stress?which=${w}&k=10`).then(setD).finally(() => setBusy(false)); };
+  useEffect(() => { run("starter"); }, [task.id]);
+  const W = 640, H = 120, pat: number[] = d?.pattern ?? [];
+  const step = W / Math.max(1, pat.length);
+  const path = pat.map((ok, i) => { const x = i * step; const amp = ok ? 22 : 48; const j = ok ? 0 : ((i * 37) % 11) - 5;
+    return `L${x + step * 0.3},${H / 2} L${x + step * 0.42},${H / 2 - amp + j} L${x + step * 0.52},${H / 2 + amp * 0.6} L${x + step * 0.62},${H / 2} L${x + step},${H / 2}`; }).join(" ");
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <button className={`tab ${which === "starter" ? "on" : ""}`} onClick={() => run("starter")}>before (flaky test)</button>
+        <button className={`tab ${which === "solution" ? "on" : ""}`} onClick={() => run("solution")}>after (fixed test)</button>
+        <span className="small dim">{busy ? "re-running in the sandbox…" : d ? `${d.passes}/${d.runs} runs passed (seeds 0–9, forward + reverse order)` : ""}</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className={`ecg ${d && d.passes === d.runs ? "steady" : "erratic"}`} role="img" aria-label={d ? `${d.passes} of ${d.runs} reruns passed` : "loading"}>
+        <line x1={0} x2={W} y1={H / 2} y2={H / 2} className="ecg-base" />
+        {pat.length > 0 && <path key={which + pat.join("")} d={`M0,${H / 2} ${path}`} pathLength={1} className={`ecg-line ${reduce ? "" : "draw"}`} />}
+        {pat.map((ok, i) => !ok && <circle key={i} cx={i * step + step * 0.42} cy={18} r={3} className="ecg-fail"><title>run {i}: failed</title></circle>)}
+      </svg>
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");
