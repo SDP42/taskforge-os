@@ -856,3 +856,14 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .hr-badge { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; padding: 2px 8px; border-radius: 99px; color: #06101e; font-weight: 800; }
 .hr-radar { width: 150px; } .hr-ring { fill: none; stroke: rgba(148, 163, 184, .25); } .hr-area { fill: rgba(34, 225, 255, .25); stroke: #22e1ff; } .hr-ax { fill: var(--dim); font-size: 7px; text-anchor: middle; }
 @media (prefers-reduced-motion: reduce) { .hr-avatar { animation: none; } }
+
+/* ---------------------------------------------------------------- N11 Multiverse Replay */
+.mv { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .mv > * { min-width: 0; }
+.mv-stage { border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 10% 50%, rgba(34, 225, 255, .08), rgba(4, 6, 16, .95) 70%); overflow-x: auto; }
+.mv-stage svg { display: block; height: auto; }
+.mv-ax { fill: var(--dim); font-size: 10px; } .mv-bl { fill: #cbd5e1; font-size: 11px; }
+.mv-river { stroke: #22e1ff; stroke-linecap: round; filter: drop-shadow(0 0 4px #22e1ff); }
+.mv-fork { fill: none; stroke: #b388ff; stroke-width: 2; stroke-dasharray: 4 3; }
+.mv-node.start { fill: #1e293b; stroke: #94a3b8; } .mv-node.kept { fill: #2ee59d; stroke: #fff; } .mv-node.drop { fill: #0f172a; stroke: #64748b; }
+.mv-light { fill: #fff7d6; filter: drop-shadow(0 0 12px #ffe08a); } .mv-ember { fill: #ff7a1a; filter: drop-shadow(0 0 6px #ff4d1a); }
+.mv-fork-ctl { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }

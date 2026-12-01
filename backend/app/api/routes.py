@@ -1007,6 +1007,45 @@ def agents_hr():
     return agenthr.team()
 
 
+class ForkReq(BaseModel):
+    task_id: str
+    branch: str = "root"
+    step: int = Field(0, ge=0)
+    hint_line: int | None = Field(None, ge=1)
+    action: dict | None = None
+    budget: int = Field(12, ge=1, le=30)
+
+
+@router.get("/replay/candidates")
+def replay_candidates():
+    from app.factory import multiverse
+    return multiverse.candidates()
+
+
+@router.get("/replay/{task_id}")
+def replay_record(task_id: str, budget: int = 12, reset: bool = False):
+    """N11: record (or load) the step-by-step agent trajectory for a task, with a snapshot per step."""
+    from app.factory import multiverse
+    try:
+        return multiverse.record(task_id, min(max(budget, 1), 30), reset)
+    except KeyError as e:
+        raise HTTPException(404, "unknown task") from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/replay/fork")
+def replay_fork(req: ForkReq):
+    """N11: fork a branch at a step from its exact snapshot, with a hint and/or a hand-edited action."""
+    from app.factory import multiverse
+    try:
+        return multiverse.fork(req.task_id, req.branch, req.step, req.hint_line, req.action, req.budget)
+    except KeyError as e:
+        raise HTTPException(404, str(e)) from e
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
