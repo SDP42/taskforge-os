@@ -1,0 +1,43 @@
+{
+ "total": 5,
+ "killed": 5,
+ "killed_by_feature_tests": 5,
+ "score": 1.0,
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 3215,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3211,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3215,
+   "mutation": "== \u2192 !=",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3220,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3063,
+   "mutation": "or \u2192 and",
+   "killed": true,
+   "killed_by": "feature-tests"
+  }
+ ]
+}

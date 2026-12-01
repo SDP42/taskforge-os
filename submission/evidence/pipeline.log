@@ -1,0 +1,27 @@
+[15:06:42] base 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (2026-11-05T22:25:43-08:00); upstream main = 08b803cf32ce; pytest 9.0.2
+[15:06:48] baseline: 2433 passed, 0 failed, 26 skipped
+[15:06:48] generate bytesize-param-type-1024 (new-param-type) variant={'base': 1024, 'label': 'binary (JEDEC)'}
+[15:06:58]   derive bytesize-param-type-1024: F2P 24/24 · P2P 2433 · OK
+[15:07:04]   mutate bytesize-param-type-1024: 15/15 mutants killed (15 by the feature tests, 0 by regression tests)
+[15:07:16]   preflight click-bytesize-param-type-1024: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[15:07:16] generate duration-param-type-seconds (new-param-type) variant={'bare': 'seconds', 'weeks': True}
+[15:07:26]   derive duration-param-type-seconds: F2P 21/21 · P2P 2433 · OK
+[15:07:32]   mutate duration-param-type-seconds: 17/17 mutants killed (17 by the feature tests, 0 by regression tests)
+[15:07:44]   preflight click-duration-param-type-seconds: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[15:07:45] generate choice-suggestions-06 (changed-error-behaviour) variant={'cutoff': 0.6}
+[15:07:55]   derive choice-suggestions-06: F2P 6/6 · P2P 2433 · OK
+[15:08:05]   mutate choice-suggestions-06: 4/5 mutants killed (3 by the feature tests, 1 by regression tests)
+[15:08:22]   preflight click-choice-suggestions-06: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[15:08:22] generate option-conflicts (option-interaction) variant={'word': 'together with'}
+[15:08:32]   derive option-conflicts: F2P 5/5 · P2P 2433 · OK
+[15:08:34]   mutate option-conflicts: 5/5 mutants killed (5 by the feature tests, 0 by regression tests)
+[15:08:46]   preflight click-option-conflicts: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[15:08:46] generate command-examples-prompt (help-output) variant={'prompt': '$ '}
+[15:08:57]   derive command-examples-prompt: F2P 4/4 · P2P 2433 · OK
+[15:08:58]   mutate command-examples-prompt: 5/5 mutants killed (5 by the feature tests, 0 by regression tests)
+[15:09:11]   preflight click-command-examples-prompt: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[15:09:11] generate prompt-max-attempts (interactive-input) variant={'message': 'Too many invalid attempts ({count}).'}
+[15:09:24]   derive prompt-max-attempts: F2P 5/5 · P2P 2433 · OK
+[15:09:28]   mutate prompt-max-attempts: 11/11 mutants killed (11 by the feature tests, 0 by regression tests)
+[15:09:39]   preflight click-prompt-max-attempts: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[15:09:39] done: 6 task(s), 0 skipped, batch 98d6b1f5dbbfb306 in 179.4s

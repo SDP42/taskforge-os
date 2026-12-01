@@ -1,0 +1,43 @@
+{
+ "total": 5,
+ "killed": 4,
+ "killed_by_feature_tests": 3,
+ "score": 0.8,
+ "mutants": [
+  {
+   "file": "src/click/types.py",
+   "line": 509,
+   "mutation": "+ \u2192 -",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 379,
+   "mutation": "False \u2192 True",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 504,
+   "mutation": "1 \u2192 2",
+   "killed": false,
+   "killed_by": null
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 510,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 378,
+   "mutation": "True \u2192 False",
+   "killed": true,
+   "killed_by": "regression-tests"
+  }
+ ]
+}

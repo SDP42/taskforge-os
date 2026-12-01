@@ -1,0 +1,85 @@
+{
+ "total": 11,
+ "killed": 11,
+ "killed_by_feature_tests": 11,
+ "score": 1.0,
+ "mutants": [
+  {
+   "file": "src/click/termui.py",
+   "line": 286,
+   "mutation": ">= \u2192 >",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 257,
+   "mutation": "1 \u2192 2",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 257,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 286,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 260,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 284,
+   "mutation": "1 \u2192 2",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 286,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 257,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 257,
+   "mutation": "< \u2192 <=",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 257,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 286,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  }
+ ]
+}

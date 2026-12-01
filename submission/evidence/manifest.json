@@ -1,0 +1,318 @@
+{
+ "generator": "taskforge-track1/1.0",
+ "seed": 42,
+ "repository": {
+  "repo_url": "https://github.com/pallets/click.git",
+  "ref": "8.5.1",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "commit_date": "2026-11-05T22:25:43-08:00",
+  "upstream_main": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "path": "/Users/swayampanchal/innovdata/.work/track1-pipeline/click",
+  "license": "see repository",
+  "pytest": "9.0.2"
+ },
+ "baseline": {
+  "passed": 2433,
+  "skipped": 26
+ },
+ "tasks": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "slug": "bytesize-param-type-1024",
+   "family": "new-param-type",
+   "title": "ByteSize parameter type (binary (JEDEC) units)",
+   "variant": {
+    "base": 1024,
+    "label": "binary (JEDEC)"
+   },
+   "f2p": 24,
+   "p2p": 2433,
+   "mutation": {
+    "total": 15,
+    "killed": 15,
+    "killed_by_feature_tests": 15,
+    "score": 1.0
+   },
+   "preflight": {
+    "nop": {
+     "reward": 0.0,
+     "feature": "0/24",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=0.0 feature=0/24 regression_failures=0/2433"
+     ]
+    },
+    "oracle": {
+     "reward": 1.0,
+     "feature": "24/24",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=1.0 feature=24/24 regression_failures=0/2433"
+     ]
+    },
+    "expected": {
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "ok": true
+   },
+   "lint": {
+    "ran": true,
+    "ok": true,
+    "output": ""
+   },
+   "harbor": {},
+   "content_hash": "84b7980a36c4f20065e46cbcf2cebe62c7251caec7a1bd0fe3ec2b037fb26a78"
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "slug": "duration-param-type-seconds",
+   "family": "new-param-type",
+   "title": "Duration parameter type (bare numbers are seconds)",
+   "variant": {
+    "bare": "seconds",
+    "weeks": true
+   },
+   "f2p": 21,
+   "p2p": 2433,
+   "mutation": {
+    "total": 17,
+    "killed": 17,
+    "killed_by_feature_tests": 17,
+    "score": 1.0
+   },
+   "preflight": {
+    "nop": {
+     "reward": 0.0,
+     "feature": "0/21",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=0.0 feature=0/21 regression_failures=0/2433"
+     ]
+    },
+    "oracle": {
+     "reward": 1.0,
+     "feature": "21/21",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=1.0 feature=21/21 regression_failures=0/2433"
+     ]
+    },
+    "expected": {
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "ok": true
+   },
+   "lint": {
+    "ran": true,
+    "ok": true,
+    "output": ""
+   },
+   "harbor": {},
+   "content_hash": "8bfddc67f2c09325f96f16be9fe492304477b7dc7893f892cbd59a4cb0f0f565"
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "slug": "choice-suggestions-06",
+   "family": "changed-error-behaviour",
+   "title": "Suggest close matches for invalid Choice values (cutoff 0.6)",
+   "variant": {
+    "cutoff": 0.6
+   },
+   "f2p": 6,
+   "p2p": 2433,
+   "mutation": {
+    "total": 5,
+    "killed": 4,
+    "killed_by_feature_tests": 3,
+    "score": 0.8
+   },
+   "preflight": {
+    "nop": {
+     "reward": 0.0,
+     "feature": "0/6",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=0.0 feature=0/6 regression_failures=0/2433"
+     ]
+    },
+    "oracle": {
+     "reward": 1.0,
+     "feature": "6/6",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=1.0 feature=6/6 regression_failures=0/2433"
+     ]
+    },
+    "expected": {
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "ok": true
+   },
+   "lint": {
+    "ran": true,
+    "ok": true,
+    "output": ""
+   },
+   "harbor": {},
+   "content_hash": "d161e9d7ea9a96cf5af57fc305379181ba34fa4c71a4535bdab58df753c2ab00"
+  },
+  {
+   "task_id": "click-option-conflicts",
+   "slug": "option-conflicts",
+   "family": "option-interaction",
+   "title": "Mutually exclusive options (conflicts_with)",
+   "variant": {
+    "word": "together with"
+   },
+   "f2p": 5,
+   "p2p": 2433,
+   "mutation": {
+    "total": 5,
+    "killed": 5,
+    "killed_by_feature_tests": 5,
+    "score": 1.0
+   },
+   "preflight": {
+    "nop": {
+     "reward": 0.0,
+     "feature": "0/5",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2433"
+     ]
+    },
+    "oracle": {
+     "reward": 1.0,
+     "feature": "5/5",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2433"
+     ]
+    },
+    "expected": {
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "ok": true
+   },
+   "lint": {
+    "ran": true,
+    "ok": true,
+    "output": ""
+   },
+   "harbor": {},
+   "content_hash": "c2581bb359d5533e2d06358c2fa140c7e9f8d2807cb71606c8683d27efcc3905"
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "slug": "command-examples-prompt",
+   "family": "help-output",
+   "title": "Examples section in help (with $ prompt)",
+   "variant": {
+    "prompt": "$ "
+   },
+   "f2p": 4,
+   "p2p": 2433,
+   "mutation": {
+    "total": 5,
+    "killed": 5,
+    "killed_by_feature_tests": 5,
+    "score": 1.0
+   },
+   "preflight": {
+    "nop": {
+     "reward": 0.0,
+     "feature": "0/4",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=0.0 feature=0/4 regression_failures=0/2433"
+     ]
+    },
+    "oracle": {
+     "reward": 1.0,
+     "feature": "4/4",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=1.0 feature=4/4 regression_failures=0/2433"
+     ]
+    },
+    "expected": {
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "ok": true
+   },
+   "lint": {
+    "ran": true,
+    "ok": true,
+    "output": ""
+   },
+   "harbor": {},
+   "content_hash": "c54ad0c9d58e57979e3858ea72eb0b59f87800af7dbb33fa17c614f5ec73375f"
+  },
+  {
+   "task_id": "click-prompt-max-attempts",
+   "slug": "prompt-max-attempts",
+   "family": "interactive-input",
+   "title": "Limit invalid prompt attempts (max_attempts)",
+   "variant": {
+    "message": "Too many invalid attempts ({count})."
+   },
+   "f2p": 5,
+   "p2p": 2433,
+   "mutation": {
+    "total": 11,
+    "killed": 11,
+    "killed_by_feature_tests": 11,
+    "score": 1.0
+   },
+   "preflight": {
+    "nop": {
+     "reward": 0.0,
+     "feature": "0/5",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2433"
+     ]
+    },
+    "oracle": {
+     "reward": 1.0,
+     "feature": "5/5",
+     "regression_failures": 0,
+     "log_tail": [
+      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2433"
+     ]
+    },
+    "expected": {
+     "nop": 0.0,
+     "oracle": 1.0
+    },
+    "ok": true
+   },
+   "lint": {
+    "ran": true,
+    "ok": true,
+    "output": ""
+   },
+   "harbor": {},
+   "content_hash": "d4f2532310eabb48b99e974318b041baa0acc3d78909ba99b14dca31b13f3b40"
+  }
+ ],
+ "skipped": [],
+ "variation": {
+  "families": [
+   "changed-error-behaviour",
+   "help-output",
+   "interactive-input",
+   "new-param-type",
+   "option-interaction"
+  ],
+  "max_instruction_jaccard": 0.398,
+  "distinct": false
+ },
+ "batch_hash": "98d6b1f5dbbfb306c015e893c56ae2c03958d6aafbafff52728e915f40814263",
+ "seconds": 179.4
+}

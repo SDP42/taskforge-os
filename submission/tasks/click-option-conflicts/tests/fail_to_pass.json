@@ -1,0 +1,7 @@
+[
+ "tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option",
+ "tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected",
+ "tests/test_tf_option_conflicts.py::test_defaults_and_environment_values_do_not_conflict",
+ "tests/test_tf_option_conflicts.py::test_each_option_alone_is_fine",
+ "tests/test_tf_option_conflicts.py::test_single_name_and_info_dict"
+]

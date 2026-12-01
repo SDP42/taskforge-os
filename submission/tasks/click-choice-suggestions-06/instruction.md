@@ -1,0 +1,32 @@
+# "Did you mean …?" for invalid `Choice` values
+
+When a user mistypes a choice (`--env stagin`) click lists every valid value, which is hard to scan when
+there are many. Click already suggests close matches for unknown *option names* and *commands*; add the same
+help for invalid **choice values**, as an opt-in.
+
+## Requirements
+
+- `click.Choice` gains a keyword argument `suggest: bool = False`, stored as the attribute `suggest`.
+- When `suggest` is true and a value is not a valid choice, the existing error message is followed by a space
+  and `Did you mean '<choice>'?` naming the single closest valid choice. Use `difflib.get_close_matches` with
+  `n=1` and **`cutoff=0.6`**, comparing *normalized* values (the same normalisation `Choice` already
+  uses, so case-insensitive choices compare case-insensitively).
+- The suggestion shows the choice the way the existing error message shows choices (the normalized form —
+  for a case-insensitive choice `Staging`, the suggestion is `'staging'`).
+- If no choice is close enough, the message is exactly the current one, with nothing appended.
+- With `suggest=False` (the default) behaviour and messages are completely unchanged.
+
+## Examples
+
+```python
+click.Choice(["apple", "banana", "cherry"], suggest=True).convert("bananna", None, None)
+# BadParameter: 'bananna' is not one of 'apple', 'banana', 'cherry'. Did you mean 'banana'?
+```
+
+On the command line, `--env stagin` for `Choice(["dev", "staging", "prod"], suggest=True)` exits with status 2
+and `Error: Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?`
+
+## Constraints
+
+Keep `get_invalid_choice_message` as the place the message is built (subclasses override it). All existing
+tests must keep passing.

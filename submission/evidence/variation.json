@@ -1,0 +1,159 @@
+{
+ "pairs": [
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "duration-param-type-seconds",
+   "instruction_jaccard": 0.398,
+   "same_family": true,
+   "shared_files": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "choice-suggestions-06",
+   "instruction_jaccard": 0.153,
+   "same_family": false,
+   "shared_files": [
+    "src/click/types.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "option-conflicts",
+   "instruction_jaccard": 0.129,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "command-examples-prompt",
+   "instruction_jaccard": 0.118,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "prompt-max-attempts",
+   "instruction_jaccard": 0.16,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "choice-suggestions-06",
+   "instruction_jaccard": 0.158,
+   "same_family": false,
+   "shared_files": [
+    "src/click/types.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "option-conflicts",
+   "instruction_jaccard": 0.139,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "command-examples-prompt",
+   "instruction_jaccard": 0.107,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "prompt-max-attempts",
+   "instruction_jaccard": 0.148,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "choice-suggestions-06",
+   "b": "option-conflicts",
+   "instruction_jaccard": 0.17,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "choice-suggestions-06",
+   "b": "command-examples-prompt",
+   "instruction_jaccard": 0.168,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "choice-suggestions-06",
+   "b": "prompt-max-attempts",
+   "instruction_jaccard": 0.17,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "option-conflicts",
+   "b": "command-examples-prompt",
+   "instruction_jaccard": 0.221,
+   "same_family": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "behaviour_overlap": [
+    "info dict"
+   ],
+   "api_overlap": []
+  },
+  {
+   "a": "option-conflicts",
+   "b": "prompt-max-attempts",
+   "instruction_jaccard": 0.184,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "command-examples-prompt",
+   "b": "prompt-max-attempts",
+   "instruction_jaccard": 0.132,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  }
+ ],
+ "families": [
+  "changed-error-behaviour",
+  "help-output",
+  "interactive-input",
+  "new-param-type",
+  "option-interaction"
+ ],
+ "max_instruction_jaccard": 0.398,
+ "distinct": false
+}

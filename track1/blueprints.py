@@ -1,0 +1,1129 @@
+"""Feature blueprints for pallets/click.
+
+A blueprint is a reusable feature GENERATOR, not a hand-written task: given the analysed repository and a seeded
+variant, it produces (1) the source edits of a reference implementation, anchored on the repository's real code,
+(2) the hidden feature tests, and (3) the instruction.md an AI coding system sees — all from the same parameters, so
+the brief, the reference and the tests always agree. Variants change the rules (units, bases, defaults, cut-offs), not
+just wording. Each blueprint also declares the public symbols it introduces, which the pipeline greps for in upstream
+`main` to prove the feature does not already exist.
+
+Families (each touches a different part of click and a different kind of behaviour):
+  new-param-type (ByteSize, Duration) · changed-error-behaviour (Choice suggestions) · option-interaction (conflicts)
+  · help-output (Examples section) · interactive-input (prompt attempt limit)
+"""
+from __future__ import annotations
+
+import random
+import textwrap
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .edits import AnchorError, class_exists, insert_after, insert_before, insert_method_before, replace_in_region, replace_once
+
+
+@dataclass
+class Feature:
+    slug: str
+    family: str
+    title: str
+    summary: str
+    files: dict[str, str]                 # path → full new content (reference implementation)
+    instruction: str
+    test_name: str                        # tests/<name>.py
+    test_source: str
+    behaviours: list[str]
+    api: list[str]
+    params: dict = field(default_factory=dict)
+    difficulty: str = "medium"
+
+
+def _read(repo: Path, rel: str) -> str:
+    return (repo / rel).read_text()
+
+
+def _dedent(s: str) -> str:
+    return textwrap.dedent(s).lstrip("\n")
+
+
+# =====================================================================================================================
+class ByteSize:
+    slug, family = "bytesize-param-type", "new-param-type"
+    symbols = [r"class ByteSize\b", r"\bByteSize\b"]
+
+    def variants(self):
+        return [{"base": 1000, "label": "decimal (SI)"}, {"base": 1024, "label": "binary (JEDEC)"}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        base = p["base"]
+        types_py, init_py = _read(repo, "src/click/types.py"), _read(repo, "src/click/__init__.py")
+        if class_exists(types_py, "ByteSize"):
+            raise AnchorError("ByteSize already exists")
+        code = _dedent(r'''
+            _BYTE_UNITS = {
+                "": 1,
+                "b": 1,
+                "k": __B__,
+                "kb": __B__,
+                "m": __B__**2,
+                "mb": __B__**2,
+                "g": __B__**3,
+                "gb": __B__**3,
+                "t": __B__**4,
+                "tb": __B__**4,
+                "kib": 1024,
+                "mib": 1024**2,
+                "gib": 1024**3,
+                "tib": 1024**4,
+            }
+
+
+            class ByteSize(ParamType[int]):
+                """Parse a human-readable size such as ``"512"``, ``"10KB"``, ``"1.5MiB"``
+                or ``"2 g"`` into a whole number of bytes.
+
+                ``K``/``KB``, ``M``/``MB``, ``G``/``GB`` and ``T``/``TB`` are powers of
+                __B__. ``KiB``, ``MiB``, ``GiB`` and ``TiB`` are always powers of 1024.
+                Units are case-insensitive and may be separated from the number by
+                spaces. A bare number, or the unit ``B``, is a byte count. Fractional
+                results are rounded down to a whole byte.
+
+                :param min: Smallest accepted size in bytes, inclusive.
+                :param max: Largest accepted size in bytes, inclusive.
+
+                .. versionadded:: 8.6
+                """
+
+                name = "byte size"
+
+                def __init__(self, min: int | None = None, max: int | None = None) -> None:
+                    self.min = min
+                    self.max = max
+
+                def to_info_dict(self) -> dict[str, t.Any]:
+                    info_dict: dict[str, t.Any] = dict(super().to_info_dict())
+                    info_dict.update(min=self.min, max=self.max)
+                    return info_dict
+
+                def convert(
+                    self, value: t.Any, param: Parameter | None, ctx: Context | None
+                ) -> int:
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        size = value
+                    else:
+                        import re
+                        from decimal import Decimal
+
+                        match = re.fullmatch(
+                            r"\s*(\d+(?:\.\d+)?|\.\d+)\s*([A-Za-z]*)\s*", str(value)
+                        )
+
+                        if match is None:
+                            self.fail(
+                                _("{value!r} is not a valid size.").format(value=value),
+                                param,
+                                ctx,
+                            )
+
+                        number, unit = match.groups()
+                        factor = _BYTE_UNITS.get(unit.lower())
+
+                        if factor is None:
+                            self.fail(
+                                _("{unit!r} is not a known size unit.").format(unit=unit),
+                                param,
+                                ctx,
+                            )
+
+                        size = int(Decimal(number) * factor)
+
+                    if self.min is not None and size < self.min:
+                        self.fail(
+                            _("{size} bytes is smaller than the minimum of {min} bytes.").format(
+                                size=size, min=self.min
+                            ),
+                            param,
+                            ctx,
+                        )
+
+                    if self.max is not None and size > self.max:
+                        self.fail(
+                            _("{size} bytes is larger than the maximum of {max} bytes.").format(
+                                size=size, max=self.max
+                            ),
+                            param,
+                            ctx,
+                        )
+
+                    return size
+
+                def __repr__(self) -> str:
+                    return "BYTESIZE"
+
+
+        ''').replace("__B__", str(base))
+        types_new = insert_before(types_py, "class FileInfoDict(ParamTypeInfoDict):", code, "types.py")
+        init_new = insert_after(init_py, "from .types import BOOL as BOOL\n", "from .types import ByteSize as ByteSize\n", "__init__.py")
+        tests = _dedent(r'''
+            from decimal import Decimal
+            import re
+
+            import pytest
+
+            import click
+            from click.testing import CliRunner
+
+            B = __B__
+
+
+            @pytest.mark.parametrize(
+                ("raw", "expected"),
+                [
+                    ("512", 512),
+                    ("0", 0),
+                    ("12B", 12),
+                    ("10KB", 10 * B),
+                    ("10kb", 10 * B),
+                    ("10 K", 10 * B),
+                    (" 2 g ", 2 * B**3),
+                    ("3TB", 3 * B**4),
+                    ("1.5MiB", 1572864),
+                    ("1TiB", 1024**4),
+                    ("2.3KB", int(Decimal("2.3") * B)),
+                    (".5GiB", 512 * 1024**2),
+                ],
+            )
+            def test_parses_sizes(raw, expected):
+                assert click.ByteSize().convert(raw, None, None) == expected
+
+
+            def test_ints_pass_through():
+                assert click.ByteSize().convert(4096, None, None) == 4096
+
+
+            def test_bools_are_not_sizes():
+                with pytest.raises(click.BadParameter, match=re.escape("True is not a valid size.")):
+                    click.ByteSize().convert(True, None, None)
+
+
+            @pytest.mark.parametrize("raw", ["ten", "-1KB", "1..5MB", "KB", "", "1 2MB"])
+            def test_rejects_malformed_sizes(raw):
+                with pytest.raises(click.BadParameter, match=re.escape(f"{raw!r} is not a valid size.")):
+                    click.ByteSize().convert(raw, None, None)
+
+
+            def test_rejects_unknown_units():
+                with pytest.raises(click.BadParameter, match=re.escape("'XB' is not a known size unit.")):
+                    click.ByteSize().convert("5XB", None, None)
+
+
+            def test_bounds_are_inclusive():
+                size = click.ByteSize(min=10, max=B)
+                assert size.convert("1KB", None, None) == B
+                assert size.convert("10", None, None) == 10
+                with pytest.raises(click.BadParameter, match=re.escape(f"{2 * B} bytes is larger than the maximum of {B} bytes.")):
+                    size.convert("2KB", None, None)
+                with pytest.raises(click.BadParameter, match=re.escape("9 bytes is smaller than the minimum of 10 bytes.")):
+                    size.convert("9", None, None)
+
+
+            def test_command_line_integration():
+                @click.command()
+                @click.option("--limit", type=click.ByteSize(max=1024**3))
+                def cli(limit):
+                    click.echo(repr(limit))
+
+                ok = CliRunner().invoke(cli, ["--limit", "1KiB"])
+                assert ok.exit_code == 0 and ok.output.strip() == "1024"
+                bad = CliRunner().invoke(cli, ["--limit", "huge"])
+                assert bad.exit_code == 2
+                assert "Invalid value for '--limit': 'huge' is not a valid size." in bad.output
+
+
+            def test_info_dict_and_export():
+                assert click.ByteSize(min=1, max=5).to_info_dict() == {
+                    "param_type": "ByteSize", "name": "byte size", "min": 1, "max": 5,
+                }
+                from click import ByteSize
+                from click.types import ByteSize as Same
+                assert ByteSize is Same
+        ''').replace("__B__", str(base))
+        unit_rule = ("powers of 1000 (`1KB` = 1,000 bytes)" if base == 1000 else
+                     "powers of 1024, following the JEDEC convention many storage tools use (`1KB` = 1,024 bytes)")
+        instruction = _dedent(f'''
+            # Add a `ByteSize` parameter type
+
+            CLI authors keep re-implementing "parse a human-friendly size" for options such as `--max-upload 10MB` or
+            `--cache 1.5GiB`. Add a built-in parameter type so they can write `type=click.ByteSize()`.
+
+            ## Requirements
+
+            Add a new public class `click.ByteSize` (defined in `src/click/types.py` and exported from `click`) that is a
+            `ParamType` converting a value to an **`int` number of bytes**.
+
+            **Accepted input** (a string; surrounding whitespace is ignored):
+
+            - A non-negative number — an integer (`512`), a decimal (`2.3`) or a leading-dot decimal (`.5`) — optionally
+              followed by spaces and a unit. A bare number, or the unit `B`, is a number of bytes.
+            - Decimal-looking units `K`/`KB`, `M`/`MB`, `G`/`GB`, `T`/`TB` are **{unit_rule}**.
+            - IEC units `KiB`, `MiB`, `GiB`, `TiB` are always powers of 1024.
+            - Units are case-insensitive (`10kb` == `10KB`).
+            - Fractional results are **rounded down** to a whole byte, computed exactly (for example `2.3KB` must be
+              `{int(2.3 * base) if base == 1000 else 2355}` bytes, not a floating-point approximation).
+            - If the value is already an `int`, it is returned unchanged (still subject to the bounds below). A `bool` is
+              **not** a size: `True` is treated like any other malformed value (`True is not a valid size.`).
+
+            **Errors** — use the parameter type's normal failure mechanism (`self.fail(...)`, i.e. `click.BadParameter`),
+            with exactly these messages:
+
+            - Anything that does not match the format above (`"ten"`, `"-1KB"`, `"1..5MB"`, `"KB"`, `""`, `"1 2MB"`):
+              `'<value>' is not a valid size.` (the value is shown with `repr`).
+            - A well-formed number with an unrecognised unit (`"5XB"`): `'XB' is not a known size unit.`
+
+            **Bounds** — `ByteSize(min=None, max=None)` accepts optional inclusive limits in bytes:
+
+            - below `min`: `<size> bytes is smaller than the minimum of <min> bytes.`
+            - above `max`: `<size> bytes is larger than the maximum of <max> bytes.`
+
+            **Introspection**
+
+            - `name` is `"byte size"`.
+            - `to_info_dict()` returns the base information plus `min` and `max`, e.g.
+              `{{"param_type": "ByteSize", "name": "byte size", "min": 1, "max": 5}}`.
+
+            ## Example
+
+            ```python
+            @click.command()
+            @click.option("--limit", type=click.ByteSize(max=1024**3))
+            def cli(limit):
+                click.echo(limit)
+            ```
+
+            `cli --limit 1KiB` prints `1024`; `cli --limit huge` exits with status 2 and
+            `Error: Invalid value for '--limit': 'huge' is not a valid size.`
+
+            ## Constraints
+
+            - Do not change the behaviour of any existing parameter type; all existing tests must keep passing.
+            - Do not add third-party dependencies.
+        ''')
+        return Feature(self.slug + f"-{base}", self.family, f"ByteSize parameter type ({p['label']} units)",
+                       "New ParamType that parses human-readable sizes into bytes", {"src/click/types.py": types_new, "src/click/__init__.py": init_new},
+                       instruction, f"test_tf_bytesize_{base}", tests,
+                       ["unit parsing", f"KB = {base} bytes", "exact decimal rounding", "inclusive bounds", "public export"],
+                       ["click.ByteSize(min=None, max=None)"], p, "medium")
+
+
+# =====================================================================================================================
+class Duration:
+    slug, family = "duration-param-type", "new-param-type"
+    symbols = [r"class Duration\b", r"\bDuration\("]
+
+    def variants(self):
+        return [{"bare": "seconds", "weeks": True}, {"bare": "minutes", "weeks": False}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        types_py, init_py = _read(repo, "src/click/types.py"), _read(repo, "src/click/__init__.py")
+        if class_exists(types_py, "Duration"):
+            raise AnchorError("Duration already exists")
+        bare = 1 if p["bare"] == "seconds" else 60
+        weeks = '    "w": ("w", 604800),\n    "week": ("w", 604800),\n    "weeks": ("w", 604800),\n' if p["weeks"] else ""
+        code = _dedent(r'''
+            _DURATION_UNITS = {
+                "s": ("s", 1),
+                "sec": ("s", 1),
+                "secs": ("s", 1),
+                "second": ("s", 1),
+                "seconds": ("s", 1),
+                "m": ("m", 60),
+                "min": ("m", 60),
+                "mins": ("m", 60),
+                "minute": ("m", 60),
+                "minutes": ("m", 60),
+                "h": ("h", 3600),
+                "hr": ("h", 3600),
+                "hrs": ("h", 3600),
+                "hour": ("h", 3600),
+                "hours": ("h", 3600),
+                "d": ("d", 86400),
+                "day": ("d", 86400),
+                "days": ("d", 86400),
+            __WEEKS__}
+
+
+            class Duration(ParamType[timedelta]):
+                """Parse a duration such as ``"90s"``, ``"1h30m"``, ``"1h 30m"`` or ``"1.5h"``
+                into a :class:`datetime.timedelta`.
+
+                A value is one or more ``<number><unit>`` parts, optionally separated
+                by spaces. Each unit may be used at most once. A bare number is a
+                number of __BARE__.
+
+                :param min: Shortest accepted duration, inclusive.
+                :param max: Longest accepted duration, inclusive.
+
+                .. versionadded:: 8.6
+                """
+
+                name = "duration"
+
+                def __init__(
+                    self, min: timedelta | None = None, max: timedelta | None = None
+                ) -> None:
+                    self.min = min
+                    self.max = max
+
+                def to_info_dict(self) -> dict[str, t.Any]:
+                    info_dict: dict[str, t.Any] = dict(super().to_info_dict())
+                    info_dict.update(min=self.min, max=self.max)
+                    return info_dict
+
+                def convert(
+                    self, value: t.Any, param: Parameter | None, ctx: Context | None
+                ) -> timedelta:
+                    if isinstance(value, timedelta):
+                        result = value
+                    else:
+                        import re
+                        from decimal import Decimal
+
+                        text = str(value).strip().lower()
+                        number = r"(?:\d+(?:\.\d+)?|\.\d+)"
+
+                        if re.fullmatch(number, text):
+                            seconds = Decimal(text) * __BARE_FACTOR__
+                        elif re.fullmatch(rf"(?:{number}\s*[a-z]+\s*)+", text):
+                            seconds = Decimal(0)
+                            seen: set[str] = set()
+
+                            for amount, unit in re.findall(rf"({number})\s*([a-z]+)", text):
+                                known = _DURATION_UNITS.get(unit)
+
+                                if known is None:
+                                    self.fail(
+                                        _("{value!r} is not a valid duration.").format(value=value),
+                                        param,
+                                        ctx,
+                                    )
+
+                                if known[0] in seen:
+                                    self.fail(
+                                        _("{value!r} uses the unit {unit!r} more than once.").format(
+                                            value=value, unit=unit
+                                        ),
+                                        param,
+                                        ctx,
+                                    )
+
+                                seen.add(known[0])
+                                seconds += Decimal(amount) * known[1]
+                        else:
+                            self.fail(
+                                _("{value!r} is not a valid duration.").format(value=value),
+                                param,
+                                ctx,
+                            )
+
+                        result = timedelta(seconds=float(seconds))
+
+                    if self.min is not None and result < self.min:
+                        self.fail(
+                            _("{value} is shorter than the minimum of {min}.").format(
+                                value=result, min=self.min
+                            ),
+                            param,
+                            ctx,
+                        )
+
+                    if self.max is not None and result > self.max:
+                        self.fail(
+                            _("{value} is longer than the maximum of {max}.").format(
+                                value=result, max=self.max
+                            ),
+                            param,
+                            ctx,
+                        )
+
+                    return result
+
+                def __repr__(self) -> str:
+                    return "DURATION"
+
+
+        ''').replace("__WEEKS__", weeks).replace("__BARE__", p["bare"]).replace("__BARE_FACTOR__", str(bare))
+        types_new = replace_once(types_py, "from datetime import datetime\n", "from datetime import datetime\nfrom datetime import timedelta\n", "types.py")
+        types_new = insert_before(types_new, "class FileInfoDict(ParamTypeInfoDict):", code, "types.py")
+        init_new = insert_after(init_py, "from .types import DateTime as DateTime\n", "from .types import Duration as Duration\n", "__init__.py")
+        bare_case = '("90", timedelta(seconds=90))' if bare == 1 else '("90", timedelta(minutes=90))'
+        week_case = ('    ("2w 1d", timedelta(days=15)),\n' if p["weeks"] else '')
+        week_reject = '' if p["weeks"] else '"1w", '
+        tests = _dedent(r'''
+            from datetime import timedelta
+            import re
+
+            import pytest
+
+            import click
+            from click.testing import CliRunner
+
+
+            @pytest.mark.parametrize(
+                ("raw", "expected"),
+                [
+                    __BARE_CASE__,
+                    ("45s", timedelta(seconds=45)),
+                    ("1h30m", timedelta(hours=1, minutes=30)),
+                    ("1h 30m", timedelta(hours=1, minutes=30)),
+                    ("1.5h", timedelta(minutes=90)),
+                    ("2 days 3 hours", timedelta(days=2, hours=3)),
+                    ("10MIN", timedelta(minutes=10)),
+                    ("0s", timedelta(0)),
+                    (".5m", timedelta(seconds=30)),
+            __WEEK_CASE__    ],
+            )
+            def test_parses_durations(raw, expected):
+                assert click.Duration().convert(raw, None, None) == expected
+
+
+            def test_timedelta_passes_through():
+                assert click.Duration().convert(timedelta(hours=2), None, None) == timedelta(hours=2)
+
+
+            @pytest.mark.parametrize("raw", ["soon", "-5m", "1h-30m", "", "h", __WEEK_REJECT__"5 parsecs"])
+            def test_rejects_invalid_values(raw):
+                with pytest.raises(click.BadParameter, match=re.escape(f"{raw!r} is not a valid duration.")):
+                    click.Duration().convert(raw, None, None)
+
+
+            def test_rejects_repeated_units():
+                with pytest.raises(click.BadParameter, match=re.escape("'1h 2hours' uses the unit 'hours' more than once.")):
+                    click.Duration().convert("1h 2hours", None, None)
+
+
+            def test_bounds_are_inclusive():
+                d = click.Duration(min=timedelta(seconds=10), max=timedelta(hours=1))
+                assert d.convert("1h", None, None) == timedelta(hours=1)
+                assert d.convert("10s", None, None) == timedelta(seconds=10)
+                with pytest.raises(click.BadParameter, match=re.escape("1:00:01 is longer than the maximum of 1:00:00.")):
+                    d.convert("1h1s", None, None)
+                with pytest.raises(click.BadParameter, match=re.escape("0:00:05 is shorter than the minimum of 0:00:10.")):
+                    d.convert("5s", None, None)
+
+
+            def test_command_line_integration():
+                @click.command()
+                @click.option("--timeout", type=click.Duration(), default="30s")
+                def cli(timeout):
+                    click.echo(int(timeout.total_seconds()))
+
+                assert CliRunner().invoke(cli, []).output.strip() == "30"
+                assert CliRunner().invoke(cli, ["--timeout", "2m"]).output.strip() == "120"
+                bad = CliRunner().invoke(cli, ["--timeout", "later"])
+                assert bad.exit_code == 2
+                assert "Invalid value for '--timeout': 'later' is not a valid duration." in bad.output
+
+
+            def test_info_dict_and_export():
+                info = click.Duration(max=timedelta(minutes=5)).to_info_dict()
+                assert info == {"param_type": "Duration", "name": "duration", "min": None, "max": timedelta(minutes=5)}
+                from click import Duration
+                assert Duration is click.types.Duration
+        ''').replace("__BARE_CASE__", bare_case).replace("__WEEK_CASE__", week_case).replace("__WEEK_REJECT__", week_reject)
+        units = "seconds (`s`, `sec`, `secs`, `second`, `seconds`), minutes (`m`, `min`, `mins`, `minute`, `minutes`), hours (`h`, `hr`, `hrs`, `hour`, `hours`), days (`d`, `day`, `days`)"
+        if p["weeks"]:
+            units += " and weeks (`w`, `week`, `weeks`)"
+        instruction = _dedent(f'''
+            # Add a `Duration` parameter type
+
+            Options such as `--timeout 1h30m` or `--retry-after 45s` are common, but every CLI parses them differently.
+            Add a built-in parameter type so authors can write `type=click.Duration()` and receive a `datetime.timedelta`.
+
+            ## Requirements
+
+            Add a public class `click.Duration` (defined in `src/click/types.py`, exported from `click`) — a `ParamType`
+            whose converted value is a **`datetime.timedelta`**.
+
+            **Accepted input** (case-insensitive; surrounding whitespace ignored):
+
+            - One or more `<number><unit>` parts, optionally separated by spaces: `45s`, `1h30m`, `1h 30m`,
+              `2 days 3 hours`, `1.5h`, `.5m`. Numbers are non-negative integers or decimals.
+            - Units: {units}. **No other units are accepted.**
+            - A **bare number with no unit is a number of {p["bare"]}** (`"90"` → {"90 seconds" if bare == 1 else "90 minutes"}).
+            - Each unit may appear **at most once**, counting aliases together (`1h 2hours` is an error).
+            - A value that is already a `timedelta` is returned unchanged (still subject to the bounds).
+            - Use exact decimal arithmetic for fractional parts (`1.5h` is exactly 90 minutes).
+
+            **Errors** — via the type's normal failure mechanism (`click.BadParameter`), with exactly these messages:
+
+            - malformed value or unknown unit (`"soon"`, `"-5m"`, `"1h-30m"`, `""`, `"h"`, `"5 parsecs"`{', `"1w"`' if not p["weeks"] else ''}):
+              `'<value>' is not a valid duration.`
+            - repeated unit: `'<value>' uses the unit '<unit as written>' more than once.` — for `"1h 2hours"` the
+              message names `'hours'` (the second, repeated occurrence).
+
+            **Bounds** — `Duration(min=None, max=None)` takes optional inclusive `timedelta` limits. Messages use
+            `str(timedelta)`:
+
+            - `<value> is shorter than the minimum of <min>.` (e.g. `0:00:05 is shorter than the minimum of 0:00:10.`)
+            - `<value> is longer than the maximum of <max>.`
+
+            **Introspection**: `name` is `"duration"`; `to_info_dict()` adds `min` and `max` to the base information.
+
+            ## Example
+
+            ```python
+            @click.command()
+            @click.option("--timeout", type=click.Duration(), default="30s")
+            def cli(timeout):
+                click.echo(int(timeout.total_seconds()))
+            ```
+
+            `cli` prints `30`, `cli --timeout 2m` prints `120`, and `cli --timeout later` exits with status 2 and
+            `Error: Invalid value for '--timeout': 'later' is not a valid duration.`
+
+            ## Constraints
+
+            Existing parameter types and all existing tests must keep working. No new dependencies.
+        ''')
+        return Feature(self.slug + f"-{p['bare']}", self.family, f"Duration parameter type (bare numbers are {p['bare']})",
+                       "New ParamType that parses compound durations into timedelta", {"src/click/types.py": types_new, "src/click/__init__.py": init_new},
+                       instruction, f"test_tf_duration_{p['bare']}", tests,
+                       ["compound unit parsing", f"bare number = {p['bare']}", "unit aliases", "repeated-unit rule", "timedelta bounds"],
+                       ["click.Duration(min=None, max=None)"], p, "medium")
+
+
+# =====================================================================================================================
+class ChoiceSuggestions:
+    slug, family = "choice-suggestions", "changed-error-behaviour"
+    symbols = [r"suggest: bool", r"self\.suggest\b"]
+
+    def variants(self):
+        return [{"cutoff": 0.6}, {"cutoff": 0.75}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        types_py = _read(repo, "src/click/types.py")
+        new = replace_once(types_py,
+                           "    def __init__(\n        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True\n    ) -> None:\n        self.choices = tuple(choices)\n        self.case_sensitive = case_sensitive\n",
+                           "    def __init__(\n        self,\n        choices: cabc.Iterable[_ValueT_co],\n        case_sensitive: bool = True,\n        suggest: bool = False,\n    ) -> None:\n        self.choices = tuple(choices)\n        self.case_sensitive = case_sensitive\n        self.suggest = suggest\n", "Choice.__init__")
+        new = replace_once(new,
+                           '''        return ngettext(
+            "{value!r} is not {choice}.",
+            "{value!r} is not one of {choices}.",
+            len(self.choices),
+        ).format(value=value, choice=choices_str, choices=choices_str)
+''',
+                           '''        message = ngettext(
+            "{value!r} is not {choice}.",
+            "{value!r} is not one of {choices}.",
+            len(self.choices),
+        ).format(value=value, choice=choices_str, choices=choices_str)
+
+        if self.suggest:
+            from difflib import get_close_matches
+
+            mapping = self._normalized_mapping(ctx=ctx)
+            normalized_to_original = {norm: orig for orig, norm in mapping.items()}
+            matches = get_close_matches(
+                self.normalize_choice(choice=value, ctx=ctx),
+                list(normalized_to_original),
+                n=1,
+                cutoff=__CUTOFF__,
+            )
+
+            if matches:
+                message += " " + _("Did you mean {possibility!r}?").format(
+                    possibility=mapping[normalized_to_original[matches[0]]]
+                )
+
+        return message
+'''.replace("__CUTOFF__", str(p["cutoff"])), "Choice.get_invalid_choice_message")
+        tests = _dedent(r'''
+            import pytest
+
+            import click
+            from click.testing import CliRunner
+
+
+            def _fail(choice, value):
+                with pytest.raises(click.BadParameter) as exc:
+                    choice.convert(value, None, None)
+                return exc.value.message
+
+
+            def test_suggests_the_closest_choice():
+                choice = click.Choice(["apple", "banana", "cherry"], suggest=True)
+                assert _fail(choice, "bananna") == "'bananna' is not one of 'apple', 'banana', 'cherry'. Did you mean 'banana'?"
+
+
+            def test_no_suggestion_when_nothing_is_close():
+                choice = click.Choice(["apple", "banana", "cherry"], suggest=True)
+                assert _fail(choice, "zzz") == "'zzz' is not one of 'apple', 'banana', 'cherry'."
+
+
+            def test_suggestions_can_be_turned_off():
+                choice = click.Choice(["apple", "banana"], suggest=False)
+                assert choice.suggest is False
+                assert _fail(choice, "bananna") == "'bananna' is not one of 'apple', 'banana'."
+                assert click.Choice(["apple"]).suggest is False
+
+
+            def test_case_insensitive_choices_suggest_the_original_spelling():
+                choice = click.Choice(["Staging", "Production"], case_sensitive=False, suggest=True)
+                assert _fail(choice, "STAGNG").endswith("Did you mean 'staging'?")
+                assert choice.convert("STAGING", None, None) == "Staging"
+
+
+            def test_cutoff_is___CUTOFF__():
+                choice = click.Choice(["deploy"], suggest=True)
+                assert _fail(choice, "__NEAR__").endswith("Did you mean 'deploy'?")
+                assert "Did you mean" not in _fail(choice, "__FAR__")
+
+
+            def test_command_line_integration():
+                @click.command()
+                @click.option("--env", type=click.Choice(["dev", "staging", "prod"], suggest=True))
+                def cli(env):
+                    click.echo(env)
+
+                result = CliRunner().invoke(cli, ["--env", "stagin"])
+                assert result.exit_code == 2
+                assert "Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
+                assert CliRunner().invoke(cli, ["--env", "prod"]).output.strip() == "prod"
+        ''')
+        # pick probes that sit on the right side of the cut-off for this variant
+        from difflib import SequenceMatcher
+        # difflib.get_close_matches scores SequenceMatcher(None, candidate, word) — same argument order here
+        near = next(w for w in ["deplyo", "deplo", "dploy", "depoly"] if SequenceMatcher(None, "deploy", w).ratio() >= p["cutoff"])
+        far = next(w for w in ["delay", "dplx", "dep", "xyzzy"] if SequenceMatcher(None, "deploy", w).ratio() < p["cutoff"])
+        tests = tests.replace("__CUTOFF__", str(p["cutoff"]).replace(".", "_")).replace("__NEAR__", near).replace("__FAR__", far)
+        instruction = _dedent(f'''
+            # "Did you mean …?" for invalid `Choice` values
+
+            When a user mistypes a choice (`--env stagin`) click lists every valid value, which is hard to scan when
+            there are many. Click already suggests close matches for unknown *option names* and *commands*; add the same
+            help for invalid **choice values**, as an opt-in.
+
+            ## Requirements
+
+            - `click.Choice` gains a keyword argument `suggest: bool = False`, stored as the attribute `suggest`.
+            - When `suggest` is true and a value is not a valid choice, the existing error message is followed by a space
+              and `Did you mean '<choice>'?` naming the single closest valid choice. Use `difflib.get_close_matches` with
+              `n=1` and **`cutoff={p["cutoff"]}`**, comparing *normalized* values (the same normalisation `Choice` already
+              uses, so case-insensitive choices compare case-insensitively).
+            - The suggestion shows the choice the way the existing error message shows choices (the normalized form —
+              for a case-insensitive choice `Staging`, the suggestion is `'staging'`).
+            - If no choice is close enough, the message is exactly the current one, with nothing appended.
+            - With `suggest=False` (the default) behaviour and messages are completely unchanged.
+
+            ## Examples
+
+            ```python
+            click.Choice(["apple", "banana", "cherry"], suggest=True).convert("bananna", None, None)
+            # BadParameter: 'bananna' is not one of 'apple', 'banana', 'cherry'. Did you mean 'banana'?
+            ```
+
+            On the command line, `--env stagin` for `Choice(["dev", "staging", "prod"], suggest=True)` exits with status 2
+            and `Error: Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?`
+
+            ## Constraints
+
+            Keep `get_invalid_choice_message` as the place the message is built (subclasses override it). All existing
+            tests must keep passing.
+        ''')
+        return Feature(self.slug + f"-{str(p['cutoff']).replace('.', '')}", self.family, f"Suggest close matches for invalid Choice values (cutoff {p['cutoff']})",
+                       "Opt-in 'Did you mean …?' for invalid choice values", {"src/click/types.py": new}, instruction,
+                       f"test_tf_choice_suggest", tests,
+                       ["error-message change", "fuzzy matching with a cut-off", "normalisation-aware", "opt-in flag keeps old behaviour"],
+                       ["click.Choice(..., suggest=False)"], p, "easy")
+
+
+# =====================================================================================================================
+class OptionConflicts:
+    slug, family = "option-conflicts", "option-interaction"
+    symbols = [r"conflicts_with"]
+
+    def variants(self):
+        return [{"word": "together with"}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        core = _read(repo, "src/click/core.py")
+        new = replace_once(core, "        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n",
+                           "        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        conflicts_with: cabc.Sequence[str] | str | None = None,\n        **attrs: t.Any,\n    ) -> None:\n", "Option.__init__ signature")
+        new = insert_after(new, "        self.show_envvar = show_envvar\n",
+                           "\n        if isinstance(conflicts_with, str):\n            conflicts_with = (conflicts_with,)\n\n"
+                           "        #: Names of parameters that cannot be given on the command line together\n"
+                           "        #: with this option.\n        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())\n", "Option.__init__ body")
+        new = replace_once(new, "            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict\n",
+                           "            count=self.count,\n            hidden=self.hidden,\n        )\n        if self.conflicts_with:\n            info_dict[\"conflicts_with\"] = list(self.conflicts_with)\n        return info_dict\n", "Option.to_info_dict")
+        method = '''    def handle_parse_result(
+        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]
+    ) -> tuple[t.Any, list[str]]:
+        if self.conflicts_with and self.name in opts:
+            for other in self.conflicts_with:
+                if other in opts:
+                    other_label = next(
+                        (p.opts[0] for p in ctx.command.params if p.name == other),
+                        other,
+                    )
+                    raise UsageError(
+                        _("Option {name!r} cannot be used __WORD__ {other!r}.").format(
+                            name=self.opts[0], other=other_label
+                        ),
+                        ctx=ctx,
+                    )
+
+        return super().handle_parse_result(ctx, opts, args)
+'''.replace("__WORD__", p["word"])
+        new = insert_method_before(new, "Option", "to_info_dict", method)
+        tests = _dedent(r'''
+            import click
+            from click.testing import CliRunner
+
+
+            def make_cli(**extra):
+                @click.command()
+                @click.option("--json", "as_json", is_flag=True, conflicts_with=["as_csv", "fmt"])
+                @click.option("--csv", "as_csv", is_flag=True)
+                @click.option("--format", "fmt", default="text", envvar="APP_FORMAT")
+                def cli(as_json, as_csv, fmt):
+                    click.echo(f"{as_json} {as_csv} {fmt}")
+
+                return cli
+
+
+            def test_each_option_alone_is_fine():
+                runner = CliRunner()
+                assert runner.invoke(make_cli(), ["--json"]).output.strip() == "True False text"
+                assert runner.invoke(make_cli(), ["--csv"]).output.strip() == "False True text"
+                assert runner.invoke(make_cli(), ["--format", "yaml"]).output.strip() == "False False yaml"
+
+
+            def test_conflicting_options_are_rejected():
+                result = CliRunner().invoke(make_cli(), ["--csv", "--json"])
+                assert result.exit_code == 2
+                assert "Error: Option '--json' cannot be used __WORD__ '--csv'." in result.output
+
+
+            def test_conflict_with_a_value_option():
+                result = CliRunner().invoke(make_cli(), ["--json", "--format", "yaml"])
+                assert result.exit_code == 2
+                assert "Option '--json' cannot be used __WORD__ '--format'." in result.output
+
+
+            def test_defaults_and_environment_values_do_not_conflict():
+                result = CliRunner().invoke(make_cli(), ["--json"], env={"APP_FORMAT": "yaml"})
+                assert result.exit_code == 0 and result.output.strip() == "True False yaml"
+
+
+            def test_single_name_and_info_dict():
+                opt = click.Option(["--a"], is_flag=True, conflicts_with="b")
+                assert opt.conflicts_with == ("b",)
+                assert opt.to_info_dict()["conflicts_with"] == ["b"]
+                assert "conflicts_with" not in click.Option(["--c"]).to_info_dict()
+        ''').replace("__WORD__", p["word"])
+        instruction = _dedent(f'''
+            # Mutually exclusive options: `conflicts_with`
+
+            Commands often offer alternative modes — `--json` *or* `--csv`, `--quiet` *or* `--verbose` — and today every
+            author hand-writes the check. Let an option declare which other parameters it cannot be combined with.
+
+            ## Requirements
+
+            - `click.Option` (and therefore `@click.option`) accepts a new keyword argument
+              `conflicts_with: Sequence[str] | str | None = None` — **parameter names** (the Python names, e.g. `"as_csv"`,
+              not `"--csv"`). A single string means one name. Store it on the option as a **tuple** attribute
+              `conflicts_with` (empty tuple when not given).
+            - When this option **and** any listed parameter were both given **on the command line**, invocation fails with a
+              usage error (exit status 2) whose message is exactly:
+              `Option '<this option's first flag>' cannot be used {p["word"]} '<other parameter's first flag>'.`
+            - Only values given on the command line count: defaults and values from environment variables never conflict.
+            - Each option alone keeps working exactly as before.
+            - When `conflicts_with` is set, `Option.to_info_dict()` includes `"conflicts_with"` as a list. When it is not set,
+              the dictionary is exactly as before (no new key), so existing documentation tools keep working.
+
+            ## Example
+
+            ```python
+            @click.command()
+            @click.option("--json", "as_json", is_flag=True, conflicts_with=["as_csv", "fmt"])
+            @click.option("--csv", "as_csv", is_flag=True)
+            @click.option("--format", "fmt", default="text", envvar="APP_FORMAT")
+            def cli(as_json, as_csv, fmt): ...
+            ```
+
+            `cli --csv --json` → `Error: Option '--json' cannot be used {p["word"]} '--csv'.` (exit status 2), while
+            `cli --json` with `APP_FORMAT=yaml` in the environment runs normally.
+
+            ## Constraints
+
+            Do not change how options are parsed otherwise; all existing tests must keep passing.
+        ''')
+        return Feature(self.slug, self.family, "Mutually exclusive options (conflicts_with)", "Options can declare parameters they cannot be combined with",
+                       {"src/click/core.py": new}, instruction, "test_tf_option_conflicts", tests,
+                       ["cross-option validation", "command-line vs default/env sources", "usage error exit 2", "info dict"],
+                       ["click.Option(..., conflicts_with=None)"], p, "medium")
+
+
+# =====================================================================================================================
+class CommandExamples:
+    slug, family = "command-examples", "help-output"
+    symbols = [r"def format_examples", r"self\.examples\b"]
+
+    def variants(self):
+        return [{"prompt": "$ "}, {"prompt": ""}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        core = _read(repo, "src/click/core.py")
+        new = replace_once(core, "        hidden: bool = False,\n        deprecated: bool | str = False,\n    ) -> None:\n        #: the name the command thinks it has.",
+                           "        hidden: bool = False,\n        deprecated: bool | str = False,\n        examples: cabc.Sequence[str | tuple[str, str]] | None = None,\n    ) -> None:\n        #: the name the command thinks it has.", "Command.__init__ signature")
+        new = replace_once(new, "        self.hidden = hidden\n        self.deprecated = deprecated\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+                           "        self.hidden = hidden\n        self.deprecated = deprecated\n        #: Usage examples shown in an \"Examples\" help section. Each item is a\n"
+                           "        #: command line (without the program name) or a\n        #: ``(description, command line)`` tuple.\n"
+                           "        self.examples = list(examples or [])\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:", "Command.__init__ body")
+        new = replace_once(new, '            "epilog": self.epilog,\n', '            "epilog": self.epilog,\n            **(\n                {"examples": [list(e) if isinstance(e, tuple) else e for e in self.examples]}\n                if self.examples\n                else {}\n            ),\n', "Command.to_info_dict")
+        new = replace_once(new, "        self.format_options(ctx, formatter)\n        self.format_epilog(ctx, formatter)\n",
+                           "        self.format_options(ctx, formatter)\n        self.format_examples(ctx, formatter)\n        self.format_epilog(ctx, formatter)\n", "Command.format_help")
+        method = '''    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the usage examples into the formatter if there are any.
+
+        .. versionadded:: 8.6
+        """
+        if not self.examples:
+            return
+
+        with formatter.section(_("Examples")):
+            for example in self.examples:
+                if isinstance(example, tuple):
+                    description, line = example
+                    formatter.write(f"{'':>{formatter.current_indent}}{description}\\n")
+                    with formatter.indentation():
+                        formatter.write(
+                            f"{'':>{formatter.current_indent}}__PROMPT__{ctx.command_path} {line}\\n"
+                        )
+                else:
+                    formatter.write(
+                        f"{'':>{formatter.current_indent}}__PROMPT__{ctx.command_path} {example}\\n"
+                    )
+'''.replace("__PROMPT__", p["prompt"])
+        new = insert_method_before(new, "Command", "format_epilog", method)
+        pr = p["prompt"]
+        tests = _dedent(r'''
+            import click
+            from click.testing import CliRunner
+
+
+            def make_cli():
+                @click.group()
+                def cli():
+                    """Deployment tool."""
+
+                @cli.command(
+                    examples=[
+                        "--env staging",
+                        ("Roll back the last release:", "--rollback --env prod"),
+                    ],
+                    epilog="See the runbook for details.",
+                )
+                @click.option("--env")
+                @click.option("--rollback", is_flag=True)
+                def deploy(env, rollback):
+                    """Deploy the service."""
+
+                return cli
+
+
+            def test_examples_section_is_rendered_after_options_and_before_epilog():
+                out = CliRunner().invoke(make_cli(), ["deploy", "--help"], prog_name="tool").output
+                expected = (
+                    "Examples:\n"
+                    "  __PR__tool deploy --env staging\n"
+                    "  Roll back the last release:\n"
+                    "    __PR__tool deploy --rollback --env prod\n"
+                )
+                assert expected in out
+                assert out.index("Options:") < out.index("Examples:") < out.index("See the runbook")
+
+
+            def test_no_section_without_examples():
+                out = CliRunner().invoke(make_cli(), ["--help"], prog_name="tool").output
+                assert "Examples:" not in out
+
+
+            def test_long_example_lines_are_not_wrapped():
+                @click.command(examples=["--" + "x" * 120])
+                def cmd():
+                    pass
+
+                out = CliRunner().invoke(cmd, ["--help"], prog_name="c").output
+                assert "  __PR__c --" + "x" * 120 + "\n" in out
+
+
+            def test_info_dict_lists_examples():
+                cli = make_cli()
+                with click.Context(cli) as ctx:
+                    info = cli.to_info_dict(ctx)
+                assert info["commands"]["deploy"]["examples"] == ["--env staging", ["Roll back the last release:", "--rollback --env prod"]]
+                assert "examples" not in info
+        ''').replace("__PR__", pr)
+        shown = "`$ ` followed by" if pr else "nothing before"
+        instruction = _dedent(f'''
+            # An "Examples" section in command help
+
+            Users learn CLIs from examples, but click help pages have nowhere structured to put them — authors cram them
+            into the epilog by hand. Let commands declare usage examples that click renders consistently.
+
+            ## Requirements
+
+            - `click.Command` (and so `@click.command`, `@group.command`, `click.Group`) accepts a keyword argument
+              `examples` — a sequence whose items are either a **string** (a command line *without* the program name) or a
+              **`(description, command line)` tuple**. Store it as a list attribute `examples` (empty list by default).
+            - When a command has examples, its help page shows an **`Examples:`** section **after the options and before
+              the epilog**, written through the help formatter (`formatter.section(...)`), so it is indented like the other
+              sections:
+              - a string example is one line: {shown} the full command path (`ctx.command_path`), a space, and the example;
+              - a tuple example is the description on one line, then the command line (same format) indented one
+                further level.
+            - Example lines are **never re-wrapped**, however long they are.
+            - With no examples there is no section and help is byte-for-byte unchanged.
+            - When a command has examples, `Command.to_info_dict()` includes `"examples"` (strings as-is, tuples as two-item
+              lists); without examples the dictionary is unchanged.
+
+            ## Example
+
+            ```python
+            @cli.command(examples=["--env staging", ("Roll back the last release:", "--rollback --env prod")])
+            ```
+
+            For a program named `tool`, `tool deploy --help` contains:
+
+            ```
+            Examples:
+              {pr}tool deploy --env staging
+              Roll back the last release:
+                {pr}tool deploy --rollback --env prod
+            ```
+
+            ## Constraints
+
+            Add the rendering as its own `Command.format_examples(ctx, formatter)` method, called from `format_help`, so
+            subclasses can customise it. All existing tests must keep passing.
+        ''')
+        return Feature(self.slug + ("-prompt" if pr else "-plain"), self.family, f"Examples section in help ({'with $ prompt' if pr else 'no prompt'})",
+                       "Commands can declare usage examples rendered in --help", {"src/click/core.py": new}, instruction,
+                       "test_tf_command_examples", tests,
+                       ["new help section", "section ordering", "no re-wrapping", "string and tuple examples", "info dict"],
+                       ["click.Command(..., examples=None)", "Command.format_examples(ctx, formatter)"], p, "medium")
+
+
+# =====================================================================================================================
+class PromptAttempts:
+    slug, family = "prompt-max-attempts", "interactive-input"
+    symbols = [r"max_attempts"]
+
+    def variants(self):
+        return [{"message": "Too many invalid attempts ({count})."}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        termui = _read(repo, "src/click/termui.py")
+        new = replace_in_region(termui, "def prompt(", "def confirm(", "    err: bool = False,\n", "    err: bool = False,\n    max_attempts: int | None = None,\n", 3, "prompt signatures")
+        new = replace_in_region(new, "def prompt(", "def confirm(", "    if confirmation_prompt:\n        if confirmation_prompt is True:\n",
+                                "    if max_attempts is not None and max_attempts < 1:\n        raise ValueError(\"max_attempts must be at least 1.\")\n\n"
+                                "    attempts = 0\n\n    if confirmation_prompt:\n        if confirmation_prompt is True:\n", 1, "prompt body")
+        new = replace_in_region(new, "def prompt(", "def confirm(",
+                                '            echo(_("Error: {message}").format(message=message), err=err)\n            continue\n',
+                                '            echo(_("Error: {message}").format(message=message), err=err)\n            attempts += 1\n\n'
+                                '            if max_attempts is not None and attempts >= max_attempts:\n'
+                                '                echo(\n                    _("Error: __MSG__").format(count=attempts),\n                    err=err,\n                )\n'
+                                '                raise Abort()\n\n            continue\n'.replace("__MSG__", p["message"]), 1, "prompt retry loop")
+        tests = _dedent(r'''
+            import pytest
+
+            import click
+            from click.testing import CliRunner
+
+
+            def make_cli(**kw):
+                @click.command()
+                def cli():
+                    value = click.prompt("Age", type=int, **kw)
+                    click.echo(f"age={value}")
+
+                return cli
+
+
+            def test_gives_up_after_max_attempts():
+                result = CliRunner().invoke(make_cli(max_attempts=2), input="a\nb\nc\n")
+                assert result.exit_code == 1
+                assert result.output.count("Error: 'a' is not a valid integer.") == 1
+                assert "Error: 'b' is not a valid integer." in result.output
+                assert "Error: __MSGTEST__" in result.output
+                assert "Error: 'c'" not in result.output
+                assert "Aborted!" in result.output
+
+
+            def test_valid_value_before_the_limit():
+                result = CliRunner().invoke(make_cli(max_attempts=3), input="x\n42\n")
+                assert result.exit_code == 0 and "age=42" in result.output
+
+
+            def test_none_means_unlimited():
+                result = CliRunner().invoke(make_cli(max_attempts=None), input="a\nb\nc\nd\n7\n")
+                assert result.exit_code == 0 and "age=7" in result.output
+
+
+            def test_empty_input_with_default_is_not_an_attempt():
+                result = CliRunner().invoke(make_cli(max_attempts=1, default=5), input="\n")
+                assert result.exit_code == 0 and "age=5" in result.output
+
+
+            def test_rejects_non_positive_limit():
+                with pytest.raises(ValueError, match="max_attempts must be at least 1."):
+                    click.prompt("Age", type=int, max_attempts=0)
+        ''').replace("__MSGTEST__", p["message"].format(count=2))
+        instruction = _dedent(f'''
+            # Limit invalid answers in `click.prompt` (`max_attempts`)
+
+            `click.prompt` re-asks forever when the answer does not convert (for example a non-number for `type=int`).
+            In scripts and CI that turns into an infinite loop; interactive tools also want to give up after a few tries.
+
+            ## Requirements
+
+            - `click.prompt` accepts a new keyword argument `max_attempts: int | None = None` (add it to every typed
+              overload as well as the implementation).
+            - `None` keeps today's behaviour: re-ask until the value converts.
+            - Otherwise each answer that fails conversion counts as one attempt. The usual
+              `Error: <conversion message>` line is still printed for it. When the number of failed attempts reaches
+              `max_attempts`, print one more line — `Error: {p["message"].replace("{count}", "<count>")}` (where `<count>` is the
+              number of failed attempts) — on the same stream as the other errors (`err`) and raise `click.Abort`
+              (so a command exits with status 1 and `Aborted!`).
+            - Pressing Enter on an empty answer when a `default` exists uses the default as today and is **not** a failed
+              attempt. Confirmation-prompt mismatches are not counted either.
+            - `max_attempts` lower than 1 raises `ValueError("max_attempts must be at least 1.")` before prompting.
+
+            ## Example
+
+            A command that calls `click.prompt("Age", type=int, max_attempts=2)` and receives the answers `a`, `b`:
+
+            ```
+            Age: a
+            Error: 'a' is not a valid integer.
+            Age: b
+            Error: 'b' is not a valid integer.
+            Error: {p["message"].format(count=2)}
+            Aborted!
+            ```
+
+            ## Constraints
+
+            Do not change any other prompt behaviour; all existing tests must keep passing.
+        ''')
+        return Feature(self.slug, self.family, "Limit invalid prompt attempts (max_attempts)", "click.prompt can give up after N invalid answers",
+                       {"src/click/termui.py": new}, instruction, "test_tf_prompt_attempts", tests,
+                       ["interactive retry loop", "abort semantics", "default handling", "argument validation"],
+                       ["click.prompt(..., max_attempts=None)"], p, "medium")
+
+
+BLUEPRINTS = [ByteSize(), Duration(), ChoiceSuggestions(), OptionConflicts(), CommandExamples(), PromptAttempts()]
+
+
+def choose_variant(bp, seed: int) -> dict:
+    return random.Random(f"{seed}:{bp.slug}").choice(bp.variants())

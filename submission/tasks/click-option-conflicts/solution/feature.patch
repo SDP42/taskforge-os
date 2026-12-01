@@ -1,0 +1,61 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..a11c371 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: cabc.Sequence[str] | str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3054,6 +3055,13 @@ class Option(Parameter):
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
+ 
++        if isinstance(conflicts_with, str):
++            conflicts_with = (conflicts_with,)
++
++        #: Names of parameters that cannot be given on the command line together
++        #: with this option.
++        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())
++
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
+@@ -3197,6 +3205,25 @@ class Option(Parameter):
+             if self.is_flag:
+                 raise TypeError("'count' is not valid with 'is_flag'.")
+ 
++    def handle_parse_result(
++        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]
++    ) -> tuple[t.Any, list[str]]:
++        if self.conflicts_with and self.name in opts:
++            for other in self.conflicts_with:
++                if other in opts:
++                    other_label = next(
++                        (p.opts[0] for p in ctx.command.params if p.name == other),
++                        other,
++                    )
++                    raise UsageError(
++                        _("Option {name!r} cannot be used together with {other!r}.").format(
++                            name=self.opts[0], other=other_label
++                        ),
++                        ctx=ctx,
++                    )
++
++        return super().handle_parse_result(ctx, opts, args)
++
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
+         .. versionchanged:: 8.5.0
+@@ -3217,6 +3244,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.conflicts_with:
++            info_dict["conflicts_with"] = list(self.conflicts_with)
+         return info_dict
+ 
+     def get_default(
