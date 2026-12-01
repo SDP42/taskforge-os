@@ -55,6 +55,12 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | N19 Accessibility Lens | `GET /api/families/a11y/{id}/render?which=` | `factory/lines/a11y.py` + `product/roadmap/ui/` | live lens |
 | N20 Bharat Line | (families; `requirements.translations`) | `factory/lines/bharat.py` + `finance/ledger/bharat/` | language ribbon |
 | N21 Breaking-Change Bounty | `GET /api/families/upgrade/{id}/tree` | `factory/lines/upgrade.py` + `operations/warehouse/vendor/geokit` | dependency cracks |
+| N22 Hint Ladder + Rubber Duck | `GET /api/mentor/tasks`, `GET /api/mentor/hints/{task_id}`, `POST /api/mentor/duck`, `GET /api/mentor/starter/{task_id}` | `backend/app/factory/hints.py` | Mentor app |
+| N23 Dev Anatomy | `GET /api/anatomy/subjects`, `GET /api/anatomy/{subject}` | `backend/app/factory/anatomy.py` | Dev Anatomy app |
+| N24 Campus League | `GET /api/league`, `POST /api/league/team`, `POST /api/league/submit`, `POST /api/league/bots` (job) | `backend/app/league.py` (SQLite) | Campus League app |
+| N27 Regression Vaccines | `GET /api/vaccines`, `POST /api/vaccines/vaccinate/{task_id}`, `GET /api/vaccines/check/{task_id}`, `GET /api/vaccines/immunity` | `backend/app/intel/vaccines.py` + `backend/data/antibodies.json` | Regression Vaccines app |
+| N28 Vibe-Code Autopsy | `GET /api/autopsy/targets`, `GET /api/autopsy/scan`, `GET /api/autopsy/report.pdf` | `backend/app/factory/autopsy.py` + `backend/samples/vibe-shop/` | Vibe-Code Autopsy app |
+| N29 Doc Rings | `GET /api/docs/rot` | `backend/app/factory/docrot.py` | Doc Rings app |
 
 ## Demo order for Director Mode (3 minutes)
 1. Command Center: Evidence Bus shows live events (10 s)
@@ -70,6 +76,7 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | 0 | Liquid Holo, ShaderBackdrop, motion tokens, FPS overlay, provenance popover, density key, sound cues, Evidence Bus, lazy-loaded apps | WebGPU path |
 | 1 | N02, N01, N03 (shared `DiffViewer`), N26, N25, N09 thin — each with pytest, endpoint, UI, ⌘K/Launchpad entry | see below |
 | 2 | N04, N05, N06, N07, N08, N10, N11, N12, N13 + guarded local-LLM client (`app/llm.py`) | see below |
+| 4 | N22, N23, N24, N27, N28, N29 — each with pytest, endpoint(s), app and signature view | see below |
 | 3 | N14–N21: 26 gate-validated tasks (3+2+4+3+4+4+4+2); oracle solves all, null solves none; base seed-42 batch hash unchanged; `extended_batch_hash` reproducible | see below |
 
 ## Deferred (honest list)
@@ -130,3 +137,19 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 - N20: translations are fixed templates written without native-speaker review; no per-language solver runs yet.
 - N21: the bumped library versions are hand-written (not produced by AST rewrites); the dependency view is static (AST).
 - Each family ships 2–4 seed tasks (the brief's minimum is 1–2; the 4+ target is met for pipeline, datapipe, a11y, bharat).
+
+### Phase 4 notes (people & health)
+- N22: hints and duck questions are deterministic templates built from the reference diff and real failure output; no
+  LLM polish yet. The duck is an original SVG drawing. The “3D mountain” is a 2-D SVG.
+- N23: muscles group the shared skill tags (every tag in the store maps to one); strength is a smoothed solve rate on
+  the logit scale, not a full per-skill IRT fit. Colours are relative to the subject (numbers stay absolute). The body is
+  a 2-D procedural figure with a front/back flip rather than an r3f model.
+- N24: storage is SQLite (`backend/data/league.sqlite`, gitignored); the demo season's bot teams (Reverter-3/10/30) are
+  labelled as bots and play real sandboxed runs. Copy detection compares added-line shingles on equivalent slots.
+- N27: antibodies are created on request (or in bulk), not yet automatically on every HITL approval. In the pricing demo
+  the antibodies duplicate what existing tests already catch, so immunity before = after — the view shows that honestly;
+  their value is the incident check (4 of 8 later pricing incidents would have been caught).
+- N28: Python folders only; mutation strength is a sample of up to 8 single-token mutants; secret detection is token
+  shapes + entropy (values are masked in output). “Send to factory” uses the existing repo importer; not wired from the UI.
+- N29: endpoints, paths, links, CLI commands and Python blocks are checked; `>>>` examples are listed but not executed
+  yet; docstring-vs-signature drift is not checked. It currently flags two files named in `docs/11` that were never built.
