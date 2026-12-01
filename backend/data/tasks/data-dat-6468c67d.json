@@ -1,0 +1,95 @@
+{
+  "codebase": "analytics",
+  "content_hash": "6468c67d6a92bd7bd1ecaeace88ebc957cd69c8d890b565d48193527535047d7",
+  "department": "data",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.4,
+      "loc": 57,
+      "subtlety": 0.1
+    },
+    "score": 0.769
+  },
+  "id": "data-dat-6468c67d",
+  "kind": "utc-day",
+  "line": "datapipe",
+  "params": {
+    "kind": "utc-day",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "All data-contract tests pass",
+      "One output row per order",
+      "No values are invented for missing data"
+    ],
+    "markdown": "**[DATA & ANALYTICS-448]** \u00b7 reported by Data & Analytics team \u00b7 component `analytics`\n\nLate-evening orders are booked on the wrong day in the daily revenue report (the business runs on IST).\n\nThe pipeline is `analytics/pipes/transforms.py`. Nothing crashes \u2014 the numbers are just wrong. The data contracts in `tests/families/test_datapipe_contracts.py` describe what correct data looks like.\n\n**Acceptance criteria**\n- [ ] All data-contract tests pass\n- [ ] One output row per order\n- [ ] No values are invented for missing data\n\n**Related code (retrieved)**\n- `analytics/stats.py::moving_average`\n- `analytics/stats.py::percentile`",
+    "related": [
+      {
+        "module": "analytics/stats.py",
+        "name": "moving_average",
+        "score": 0.0
+      },
+      {
+        "module": "analytics/stats.py",
+        "name": "percentile",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Data & Analytics team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "data-quality",
+    "data-transforms",
+    "edge-cases"
+  ],
+  "solution_files": {
+    "analytics/pipes/transforms.py": "\"\"\"Order pipeline: join, clean, aggregate by IST day, rolling windows, and a SQL rollup (sqlite3, stdlib).\"\"\"\nfrom __future__ import annotations\n\nimport math\nimport sqlite3\nfrom datetime import date, datetime, timedelta, timezone\n\nIST = timezone(timedelta(hours=5, minutes=30))\n\n\ndef latest_customers(customers: list[dict]) -> dict[int, dict]:\n    \"\"\"One row per customer_id \u2014 the most recently updated wins.\"\"\"\n    out: dict[int, dict] = {}\n    for c in sorted(customers, key=lambda c: c[\"updated_at\"]):\n        out[c[\"customer_id\"]] = c\n    return out\n\n\ndef orders_with_customers(orders: list[dict], customers: list[dict]) -> list[dict]:\n    \"\"\"Left-join orders to their customer's current segment. Exactly one output row per order.\"\"\"\n    current = latest_customers(customers)\n    return [{**o, \"segment\": current.get(o[\"customer_id\"], {}).get(\"segment\", \"unknown\")} for o in orders]\n\n\ndef clean_amounts(rows: list[dict]) -> list[dict]:\n    \"\"\"Drop rows whose amount is missing or NaN; never invent zeros.\"\"\"\n    return [r for r in rows if r.get(\"amount\") is not None and not (isinstance(r[\"amount\"], float) and math.isnan(r[\"amount\"]))]\n\n\ndef ist_day(ts: str) -> date:\n    \"\"\"Business day in India for an ISO-8601 UTC timestamp like 2026-11-27T20:15:00Z.\"\"\"\n    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\")).astimezone(IST).date()\n\n\ndef daily_revenue_ist(orders: list[dict]) -> dict[str, float]:\n    out: dict[str, float] = {}\n    for o in clean_amounts(orders):\n        d = ist_day(o[\"created_at\"]).isoformat()\n        out[d] = round(out.get(d, 0.0) + o[\"amount\"], 2)\n    return dict(sorted(out.items()))\n\n\ndef rolling_7d(daily: dict[str, float], end: str) -> float:\n    \"\"\"Revenue over the 7 days ending on `end`, inclusive.\"\"\"\n    last = date.fromisoformat(end)\n    first = last - timedelta(days=6)\n    return round(sum(v for k, v in daily.items() if first <= date.fromisoformat(k) <= last), 2)\n\n\ndef revenue_by_region(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    \"\"\"Every region, including those with no orders (0.0), sorted by region name.\"\"\"\n    sql = \"\"\"\n        SELECT r.name, COALESCE(SUM(o.amount), 0.0)\n        FROM regions r LEFT JOIN orders o ON o.region_id = r.id\n        GROUP BY r.name ORDER BY r.name\n    \"\"\"\n    return [(name, round(total, 2)) for name, total in conn.execute(sql).fetchall()]\n"
+  },
+  "solution_patch": "--- a/analytics/pipes/transforms.py\n+++ b/analytics/pipes/transforms.py\n@@ -29,7 +29,7 @@\n \n def ist_day(ts: str) -> date:\n     \"\"\"Business day in India for an ISO-8601 UTC timestamp like 2026-11-27T20:15:00Z.\"\"\"\n-    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\")).date()\n+    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\")).astimezone(IST).date()\n \n \n def daily_revenue_ist(orders: list[dict]) -> dict[str, float]:\n",
+  "starter_files": {
+    "analytics/pipes/transforms.py": "\"\"\"Order pipeline: join, clean, aggregate by IST day, rolling windows, and a SQL rollup (sqlite3, stdlib).\"\"\"\nfrom __future__ import annotations\n\nimport math\nimport sqlite3\nfrom datetime import date, datetime, timedelta, timezone\n\nIST = timezone(timedelta(hours=5, minutes=30))\n\n\ndef latest_customers(customers: list[dict]) -> dict[int, dict]:\n    \"\"\"One row per customer_id \u2014 the most recently updated wins.\"\"\"\n    out: dict[int, dict] = {}\n    for c in sorted(customers, key=lambda c: c[\"updated_at\"]):\n        out[c[\"customer_id\"]] = c\n    return out\n\n\ndef orders_with_customers(orders: list[dict], customers: list[dict]) -> list[dict]:\n    \"\"\"Left-join orders to their customer's current segment. Exactly one output row per order.\"\"\"\n    current = latest_customers(customers)\n    return [{**o, \"segment\": current.get(o[\"customer_id\"], {}).get(\"segment\", \"unknown\")} for o in orders]\n\n\ndef clean_amounts(rows: list[dict]) -> list[dict]:\n    \"\"\"Drop rows whose amount is missing or NaN; never invent zeros.\"\"\"\n    return [r for r in rows if r.get(\"amount\") is not None and not (isinstance(r[\"amount\"], float) and math.isnan(r[\"amount\"]))]\n\n\ndef ist_day(ts: str) -> date:\n    \"\"\"Business day in India for an ISO-8601 UTC timestamp like 2026-11-27T20:15:00Z.\"\"\"\n    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\")).date()\n\n\ndef daily_revenue_ist(orders: list[dict]) -> dict[str, float]:\n    out: dict[str, float] = {}\n    for o in clean_amounts(orders):\n        d = ist_day(o[\"created_at\"]).isoformat()\n        out[d] = round(out.get(d, 0.0) + o[\"amount\"], 2)\n    return dict(sorted(out.items()))\n\n\ndef rolling_7d(daily: dict[str, float], end: str) -> float:\n    \"\"\"Revenue over the 7 days ending on `end`, inclusive.\"\"\"\n    last = date.fromisoformat(end)\n    first = last - timedelta(days=6)\n    return round(sum(v for k, v in daily.items() if first <= date.fromisoformat(k) <= last), 2)\n\n\ndef revenue_by_region(conn: sqlite3.Connection) -> list[tuple[str, float]]:\n    \"\"\"Every region, including those with no orders (0.0), sorted by region name.\"\"\"\n    sql = \"\"\"\n        SELECT r.name, COALESCE(SUM(o.amount), 0.0)\n        FROM regions r LEFT JOIN orders o ON o.region_id = r.id\n        GROUP BY r.name ORDER BY r.name\n    \"\"\"\n    return [(name, round(total, 2)) for name, total in conn.execute(sql).fetchall()]\n"
+  },
+  "starter_patch": "--- a/analytics/pipes/transforms.py\n+++ b/analytics/pipes/transforms.py\n@@ -29,7 +29,7 @@\n \n def ist_day(ts: str) -> date:\n     \"\"\"Business day in India for an ISO-8601 UTC timestamp like 2026-11-27T20:15:00Z.\"\"\"\n-    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\")).astimezone(IST).date()\n+    return datetime.fromisoformat(ts.replace(\"Z\", \"+00:00\")).date()\n \n \n def daily_revenue_ist(orders: list[dict]) -> dict[str, float]:\n",
+  "target_files": [
+    "analytics/pipes/transforms.py"
+  ],
+  "target_symbol": "utc-day",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_datapipe_contracts.py::test_daily_revenue_uses_ist_business_day",
+      "tests/families/test_datapipe_contracts.py::test_rolling_window_is_seven_days_inclusive"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_datapipe_contracts.py::test_clean_drops_missing_and_nan_but_never_invents_zero",
+      "tests/families/test_datapipe_contracts.py::test_join_keeps_one_row_per_order",
+      "tests/families/test_datapipe_contracts.py::test_sql_rollup_keeps_regions_without_orders",
+      "tests/families/test_rosetta_summary.py::test_kpi_line_matches_recorded_output",
+      "tests/families/test_rosetta_summary.py::test_no_index_based_loops",
+      "tests/families/test_rosetta_summary.py::test_no_percent_string_formatting",
+      "tests/families/test_rosetta_summary.py::test_top_movers_matches_recorded_output",
+      "tests/families/test_rosetta_summary.py::test_weekly_digest_matches_recorded_output",
+      "tests/test_stats.py::test_moving_average",
+      "tests/test_stats.py::test_pct_change",
+      "tests/test_stats.py::test_percentile",
+      "tests/test_stats.py::test_zscore_outliers"
+    ]
+  },
+  "title": "Data pipeline: Late-evening orders are booked on the wrong day in the daily revenue r",
+  "validation": {
+    "duration_ms": 439,
+    "oracle_passed": 14,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_datapipe_contracts.py::test_daily_revenue_uses_ist_business_day": "assert 1699.0 == 1200.0",
+      "tests/families/test_datapipe_contracts.py::test_rolling_window_is_seven_days_inclusive": "AssertionError: assert 1999.0 == 1500.0\n +  where 1999.0 = rolling_7d({'2026-11-20': 50.0, '2026-11-21': 300.0, '2026-11-27': 1699.0}, '2026-11-27')"
+    }
+  }
+}

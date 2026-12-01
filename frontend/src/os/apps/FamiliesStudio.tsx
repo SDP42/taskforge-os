@@ -138,7 +138,39 @@ function Rosetta({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} /> };
+// ---------------------------------------------------------------- N18 plumbing
+function Plumbing({ task }: { task: any }) {
+  const reduce = useReducedMotion();
+  const [bad, setBad] = useState<any>(null); const [good, setGood] = useState<any>(null); const [which, setWhich] = useState<"starter" | "solution">("starter");
+  useEffect(() => { setBad(null); setGood(null); get(`/families/datapipe/${task.id}/flow?which=starter`).then(setBad); get(`/families/datapipe/${task.id}/flow?which=solution`).then(setGood); }, [task.id]);
+  if (!bad || !good) return <div className="app-loading"><div className="skeleton" /></div>;
+  const cur = which === "starter" ? bad : good;
+  const fmt = (v: any) => typeof v === "object" ? JSON.stringify(v) : String(v);
+  const stages = [
+    { k: "orders_in", label: "orders in" }, { k: "joined", label: "join customers" }, { k: "clean", label: "clean amounts" },
+    { k: "daily", label: "IST daily revenue" }, { k: "window_28", label: "7-day window" }, { k: "regions", label: "SQL region rollup" },
+  ].map((s) => ({ ...s, v: cur[s.k], leak: fmt(bad[s.k]) !== fmt(good[s.k]) && which === "starter" }));
+  const W = 700, gap = (W - 60) / (stages.length - 1), y = 60;
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8 }}><button className={`tab ${which === "starter" ? "on" : ""}`} onClick={() => setWhich("starter")}>buggy pipeline</button><button className={`tab ${which === "solution" ? "on" : ""}`} onClick={() => setWhich("solution")}>fixed pipeline</button></div>
+      <svg viewBox={`0 0 ${W} 130`} className="pipes" role="img" aria-label="pipeline stages">
+        <path d={`M30,${y} H${W - 30}`} className="pipe" />
+        {!reduce && [0, 1, 2, 3, 4, 5, 6, 7].map((i) => <circle key={i} r={4} className="drop"><animateMotion dur="3.2s" repeatCount="indefinite" begin={`${i * 0.4}s`} path={`M30,${y} H${W - 30}`} /></circle>)}
+        {stages.map((s, i) => (
+          <g key={s.k}>
+            <rect x={30 + i * gap - 16} y={y - 16} width={32} height={32} rx={6} className={`valve ${s.leak ? "leak" : ""}`} />
+            {s.leak && !reduce && [0, 1, 2].map((d) => <circle key={d} cx={30 + i * gap + (d - 1) * 6} r={3} className="spill"><animate attributeName="cy" from={y + 16} to={y + 50} dur={`${0.9 + d * 0.3}s`} repeatCount="indefinite" /><animate attributeName="opacity" from="1" to="0" dur={`${0.9 + d * 0.3}s`} repeatCount="indefinite" /></circle>)}
+            <text x={30 + i * gap} y={y - 24} className="sub-l">{s.label}</text>
+          </g>))}
+      </svg>
+      <table className="opt-table"><thead><tr><th>stage</th><th>{which === "starter" ? "buggy" : "fixed"} output</th></tr></thead>
+        <tbody>{stages.map((s) => <tr key={s.k} style={s.leak ? { color: "#ff8a96" } : undefined}><td>{s.leak ? "💧 " : ""}{s.label}</td><td className="mono">{fmt(s.v)}</td></tr>)}</tbody></table>
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");

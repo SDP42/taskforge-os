@@ -1103,6 +1103,16 @@ def pipeline_check(task_id: str, which: str = "starter"):
     return pipeline_fix.inspect(t, which)
 
 
+@router.get("/families/datapipe/{task_id}/flow")
+def datapipe_flow(task_id: str, which: str = "starter"):
+    """N18: run the pipeline on the contract fixtures in the sandbox; row counts and outputs per stage."""
+    from app.factory.lines import datapipe
+    t = store.load(task_id)
+    if not t or t.get("line") != "datapipe" or which not in ("starter", "solution"):
+        raise HTTPException(404, "no such data pipeline task")
+    return datapipe.flow(t, which)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

@@ -913,3 +913,8 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .glass { background: rgba(34, 225, 255, .06); border: 1px solid rgba(34, 225, 255, .3); border-radius: 0 10px 10px 0; backdrop-filter: blur(6px); }
 .glass .new { color: #9dffd0; background: rgba(46, 229, 157, .12); }
 .ros-threads { width: 60px; height: 100%; } .thread { fill: none; stroke: #94a3b8; stroke-width: 1; } .thread.changed { stroke: #ffb020; stroke-width: 1.6; filter: drop-shadow(0 0 3px #ffb020); }
+/* N18 plumbing */
+.pipes { width: 100%; height: auto; background: #06101c; border-radius: 10px; margin: 6px 0; }
+.pipe { stroke: rgba(155, 232, 255, .35); stroke-width: 12; stroke-linecap: round; } .drop { fill: #9be8ff; }
+.valve { fill: #12213a; stroke: #22e1ff; stroke-width: 1.5; } .valve.leak { stroke: #ff4d5e; fill: #3a1220; filter: drop-shadow(0 0 6px #ff4d5e); }
+.spill { fill: #ff6a7a; }
