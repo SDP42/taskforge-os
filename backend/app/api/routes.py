@@ -1123,6 +1123,16 @@ def a11y_render(task_id: str, which: str = "starter"):
     return a11y.render(t, which)
 
 
+@router.get("/families/upgrade/{task_id}/tree")
+def upgrade_tree(task_id: str):
+    """N21: static (AST) view of which vendored APIs vanished in the bump and which call sites they break."""
+    from app.factory.lines import upgrade
+    t = store.load(task_id)
+    if not t or t.get("line") != "upgrade":
+        raise HTTPException(404, "no such upgrade task")
+    return upgrade.tree(t)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

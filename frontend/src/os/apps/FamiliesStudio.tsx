@@ -221,7 +221,45 @@ function Ribbon({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} />, a11y: (p) => <A11yLens {...p} />, bharat: (p) => <Ribbon {...p} /> };
+// ---------------------------------------------------------------- N21 dependency cracks
+function DepTree({ task }: { task: any }) {
+  const reduce = useReducedMotion();
+  const [d, setD] = useState<any>(null); const [fixed, setFixed] = useState(false);
+  useEffect(() => { setD(null); get(`/families/upgrade/${task.id}/tree`).then(setD); }, [task.id]);
+  if (!d) return <div className="app-loading"><div className="skeleton" /></div>;
+  const W = 660, ax = (i: number, n: number) => 60 + (i + 0.5) * ((W - 120) / n);
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8 }}><button className={`tab ${!fixed ? "on" : ""}`} onClick={() => setFixed(false)}>after the bump</button><button className={`tab ${fixed ? "on" : ""}`} onClick={() => setFixed(true)}>after porting the call sites</button></div>
+      <svg viewBox={`0 0 ${W} 250`} className="deptree" role="img" aria-label={`geokit ${d.version}: ${d.apis.filter((a: any) => a.status === "removed").length} APIs removed`}>
+        <rect x={W / 2 - 70} y={10} width={140} height={34} rx={8} className="dt-lib" /><text x={W / 2} y={32} className="dt-t">geokit {d.version}</text>
+        {d.apis.map((a: any, i: number) => {
+          const x = ax(i, d.apis.length); const gone = a.status === "removed" && !fixed;
+          return (
+            <g key={a.name}>
+              <path d={`M${W / 2},44 L${x},100`} className={`dt-edge ${gone ? "crack" : "ok"}`} />
+              <rect x={x - 62} y={100} width={124} height={30} rx={6} className={`dt-api ${gone ? "gone" : "ok"}`} />
+              <text x={x} y={120} className="dt-t small">{fixed && a.status === "removed" ? "ported ✓" : a.name}</text>
+            </g>);
+        })}
+        {d.functions.map((f: any, j: number) => {
+          const x = ax(j, d.functions.length); const broken = f.broken.length > 0 && !fixed;
+          return (
+            <g key={f.name}>
+              {f.uses.map((u: string) => { const i = d.apis.findIndex((a: any) => a.name === u); const x0 = ax(i, d.apis.length);
+                return <path key={u} d={`M${x0},130 L${x},190`} className={`dt-edge ${broken && f.broken.includes(u) ? "crack" : "ok"}`} />; })}
+              {broken && !reduce && <motion.rect x={x - 70} y={190} width={140} height={32} rx={6} className="dt-pulse" animate={{ opacity: [0.8, 0.1, 0.8] }} transition={{ duration: 1, repeat: Infinity }} />}
+              <rect x={x - 70} y={190} width={140} height={32} rx={6} className={`dt-fn ${broken ? "bad" : "ok"}`} />
+              <text x={x} y={211} className="dt-t small">planner.{f.name}</text>
+            </g>);
+        })}
+      </svg>
+      <div className="small dim">New API surface: {d.new_api.map((n: string) => <code key={n} style={{ marginRight: 6 }}>{n}</code>)} — derived from the bumped library's source with Python's AST (nothing executed).</div>
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} />, datapipe: (p) => <Plumbing {...p} />, a11y: (p) => <A11yLens {...p} />, bharat: (p) => <Ribbon {...p} />, upgrade: (p) => <DepTree {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");

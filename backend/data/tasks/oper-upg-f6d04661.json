@@ -1,0 +1,91 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "f6d046615b2298b565755b42140c4b24440f57e7ba992e0fce804bb73ad0fca1",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 11,
+      "f2p": 3,
+      "line_base": 0.5,
+      "loc": 23,
+      "subtlety": 0.1
+    },
+    "score": 0.731
+  },
+  "id": "oper-upg-f6d04661",
+  "kind": "geokit-3",
+  "line": "upgrade",
+  "params": {
+    "kind": "geokit-3",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "All routing tests pass on the new geokit",
+      "The vendored library is unchanged",
+      "Promised ETAs stay whole minutes, rounded up"
+    ],
+    "markdown": "**[OPERATIONS-918]** \u00b7 reported by Ken (Warehouse Lead) \u00b7 component `warehouse`\n\nSecurity asked us to move the vendored **geokit** to **3.0.0**; the new library is already in `warehouse/vendor/geokit/` and delivery planning no longer works. Read `warehouse/vendor/geokit/CHANGELOG.md` \u2014 it is the only documentation \u2014 and update our code in `warehouse/routing/planner.py`. Do **not** edit the vendored library.\n\n**Acceptance criteria**\n- [ ] All routing tests pass on the new geokit\n- [ ] The vendored library is unchanged\n- [ ] Promised ETAs stay whole minutes, rounded up\n\n**Related code (retrieved)**\n- `warehouse/logistics.py::fill_rate`\n- `warehouse/logistics.py::pallets_needed`",
+    "related": [
+      {
+        "module": "warehouse/logistics.py",
+        "name": "fill_rate",
+        "score": 0.0
+      },
+      {
+        "module": "warehouse/logistics.py",
+        "name": "pallets_needed",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Ken (Warehouse Lead)",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "dependency-upgrades",
+    "api-migration",
+    "reading-changelogs"
+  ],
+  "solution_files": {
+    "warehouse/routing/planner.py": "\"\"\"Delivery planning on top of the vendored geokit library.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\nfrom warehouse.vendor.geokit import Point, distance, eta, rank\n\nRIDER_SPEED_KMPH = 25\n\n\ndef route_length(stops: list[tuple[float, float]]) -> float:\n    \"\"\"Total km of a route visiting the stops in order.\"\"\"\n    return round(sum(distance(Point(*a), Point(*b)) for a, b in zip(stops, stops[1:])), 3)\n\n\ndef delivery_eta(warehouse: tuple[float, float], customer: tuple[float, float]) -> int:\n    \"\"\"Promised delivery time in whole minutes for a rider.\"\"\"\n    km = distance(Point(*warehouse), Point(*customer))\n    return math.ceil(km / RIDER_SPEED_KMPH * 60)\n\n\ndef closest_warehouse(warehouses: list[tuple[str, float, float]], lat: float, lon: float) -> str:\n    return rank([(n, Point(la, lo)) for n, la, lo in warehouses], Point(lat, lon))[0][0]\n"
+  },
+  "solution_patch": "--- a/warehouse/routing/planner.py\n+++ b/warehouse/routing/planner.py\n@@ -1,20 +1,23 @@\n \"\"\"Delivery planning on top of the vendored geokit library.\"\"\"\n from __future__ import annotations\n \n-from warehouse.vendor.geokit import distance_km, eta_minutes, nearest\n+import math\n+\n+from warehouse.vendor.geokit import Point, distance, eta, rank\n \n RIDER_SPEED_KMPH = 25\n \n \n def route_length(stops: list[tuple[float, float]]) -> float:\n     \"\"\"Total km of a route visiting the stops in order.\"\"\"\n-    return round(sum(distance_km(a[0], a[1], b[0], b[1]) for a, b in zip(stops, stops[1:])), 3)\n+    return round(sum(distance(Point(*a), Point(*b)) for a, b in zip(stops, stops[1:])), 3)\n \n \n def delivery_eta(warehouse: tuple[float, float], customer: tuple[float, float]) -> int:\n     \"\"\"Promised delivery time in whole minutes for a rider.\"\"\"\n-    return eta_minutes(distance_km(*warehouse, *customer), speed_kmph=RIDER_SPEED_KMPH)\n+    km = distance(Point(*warehouse), Point(*customer))\n+    return math.ceil(km / RIDER_SPEED_KMPH * 60)\n \n \n def closest_warehouse(warehouses: list[tuple[str, float, float]], lat: float, lon: float) -> str:\n-    return nearest(warehouses, lat, lon)\n+    return rank([(n, Point(la, lo)) for n, la, lo in warehouses], Point(lat, lon))[0][0]\n",
+  "starter_files": {
+    "warehouse/vendor/geokit/CHANGELOG.md": "# geokit changelog\n\n## 3.0.0 \u2014 breaking\n- `eta_minutes(distance_km, speed_kmph)` is renamed to `eta(distance_km, speed_kph)` and now returns **float minutes\n  rounded to 1 decimal** (it used to return whole minutes rounded up).\n- `nearest(points, lat, lon)` is **removed**. Use `rank(points, origin)`, which takes `(name, Point)` pairs and returns\n  every point as `(name, km)` sorted nearest first.\n\n## 2.0.0 \u2014 breaking\n- `distance_km(lat1, lon1, lat2, lon2)` is **removed**. Use `distance(a: Point, b: Point, unit=\"km\")`.\n- New `Point(lat, lon)` named tuple.\n\n## 1.4.2\n- Fix rounding of `distance_km` near the antimeridian.\n",
+    "warehouse/vendor/geokit/__init__.py": "\"\"\"geokit 3.0.0 (vendored) \u2014 tiny geo helpers.\"\"\"\nfrom __future__ import annotations\n\nimport math\nfrom typing import NamedTuple\n\n__version__ = \"3.0.0\"\n\n\nclass Point(NamedTuple):\n    lat: float\n    lon: float\n\n\ndef distance(a: Point, b: Point, unit: str = \"km\") -> float:\n    \"\"\"Great-circle distance between two Points in `unit` (\"km\" or \"m\"), rounded to 3 decimals.\"\"\"\n    r = 6371.0\n    p1, p2 = math.radians(a.lat), math.radians(b.lat)\n    dp, dl = p2 - p1, math.radians(b.lon - a.lon)\n    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2\n    km = 2 * r * math.asin(math.sqrt(h))\n    return round(km if unit == \"km\" else km * 1000, 3)\n\n\ndef eta(distance_km: float, speed_kph: float = 30) -> float:\n    \"\"\"Minutes (float, 1 decimal) to cover a distance at a speed.\"\"\"\n    return round(distance_km / speed_kph * 60, 1)\n\n\ndef rank(points: list[tuple[str, Point]], origin: Point) -> list[tuple[str, float]]:\n    \"\"\"All points as (name, km) sorted nearest first (ties by name).\"\"\"\n    return sorted(((n, distance(p, origin)) for n, p in points), key=lambda x: (x[1], x[0]))\n"
+  },
+  "starter_patch": "--- a/warehouse/vendor/geokit/CHANGELOG.md\n+++ b/warehouse/vendor/geokit/CHANGELOG.md\n@@ -1,4 +1,14 @@\n # geokit changelog\n+\n+## 3.0.0 \u2014 breaking\n+- `eta_minutes(distance_km, speed_kmph)` is renamed to `eta(distance_km, speed_kph)` and now returns **float minutes\n+  rounded to 1 decimal** (it used to return whole minutes rounded up).\n+- `nearest(points, lat, lon)` is **removed**. Use `rank(points, origin)`, which takes `(name, Point)` pairs and returns\n+  every point as `(name, km)` sorted nearest first.\n+\n+## 2.0.0 \u2014 breaking\n+- `distance_km(lat1, lon1, lat2, lon2)` is **removed**. Use `distance(a: Point, b: Point, unit=\"km\")`.\n+- New `Point(lat, lon)` named tuple.\n \n ## 1.4.2\n - Fix rounding of `distance_km` near the antimeridian.\n--- a/warehouse/vendor/geokit/__init__.py\n+++ b/warehouse/vendor/geokit/__init__.py\n@@ -1,25 +1,32 @@\n-\"\"\"geokit 1.4.2 (vendored) \u2014 tiny geo helpers.\"\"\"\n+\"\"\"geokit 3.0.0 (vendored) \u2014 tiny geo helpers.\"\"\"\n from __future__ import annotations\n \n import math\n+from typing import NamedTuple\n \n-__version__ = \"1.4.2\"\n+__version__ = \"3.0.0\"\n \n \n-def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:\n-    \"\"\"Great-circle distance in km (haversine), rounded to 3 decimals.\"\"\"\n-    r = 6371.0\n-    p1, p2 = math.radians(lat1), math.radians(lat2)\n-    dp, dl = p2 - p1, math.radians(lon2 - lon1)\n-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2\n-    return round(2 * r * math.asin(math.sqrt(a)), 3)\n+class Point(NamedTuple):\n+    lat: float\n+    lon: float\n \n \n-def eta_minutes(distance_km: float, speed_kmph: float = 30) -> int:\n-    \"\"\"Whole minutes to cover a distance at a speed, rounded up.\"\"\"\n-    return math.ceil(distance_km / speed_kmph * 60)\n+def distance(a: Point, b: Point, unit: str = \"km\") -> float:\n+    \"\"\"Great-circle distance between two Points in `unit` (\"km\" or \"m\"), rounded to 3 decimals.\"\"\"\n+    r = 6371.0\n+    p1, p2 = math.radians(a.lat), math.radians(b.lat)\n+    dp, dl = p2 - p1, math.radians(b.lon - a.lon)\n+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2\n+    km = 2 * r * math.asin(math.sqrt(h))\n+    return round(km if unit == \"km\" else km * 1000, 3)\n \n \n-def nearest(points: list[tuple[str, float, float]], lat: float, lon: float) -> str:\n-    \"\"\"Name of the closest point.\"\"\"\n-    return min(points, key=lambda p: (distance_km(p[1], p[2], lat, lon), p[0]))[0]\n+def eta(distance_km: float, speed_kph: float = 30) -> float:\n+    \"\"\"Minutes (float, 1 decimal) to cover a distance at a speed.\"\"\"\n+    return round(distance_km / speed_kph * 60, 1)\n+\n+\n+def rank(points: list[tuple[str, Point]], origin: Point) -> list[tuple[str, float]]:\n+    \"\"\"All points as (name, km) sorted nearest first (ties by name).\"\"\"\n+    return sorted(((n, distance(p, origin)) for n, p in points), key=lambda x: (x[1], x[0]))\n",
+  "target_files": [
+    "warehouse/routing/planner.py"
+  ],
+  "target_symbol": "planner",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_routing.py::test_closest_warehouse",
+      "tests/families/test_routing.py::test_delivery_eta_is_whole_minutes",
+      "tests/families/test_routing.py::test_route_length"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_eoq",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Bump vendored geokit 1.4.2 \u2192 3.0.0 (two majors)",
+  "validation": {
+    "duration_ms": 431,
+    "family_check": "vendored geokit 3.0.0 left untouched; only warehouse/routing/planner.py changes",
+    "oracle_passed": 11,
+    "starter_failed": 3,
+    "status": "validated",
+    "symptoms": {}
+  }
+}
