@@ -40,6 +40,7 @@ const AgentHR = lazy(() => import("./apps/AgentHR"));
 const Multiverse = lazy(() => import("./viz/Multiverse"));
 const ContextLab = lazy(() => import("./apps/ContextLab"));
 const FamiliesStudio = lazy(() => import("./apps/FamiliesStudio"));
+const Mentor = lazy(() => import("./apps/Mentor"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
 const Lab = lazy(() => import("./apps/Lab"));
 const Talent = lazy(() => import("./apps/Talent"));
@@ -81,6 +82,7 @@ const APPS: AppDef[] = [
   { id: "multiverse", title: "Multiverse Replay", icon: "branch", w: 1180, h: 800, render: () => <Multiverse />, dock: false, group: "Quality", desc: "Fork an agent's run at any step with a hint or your own edit, and compare the timelines" },
   { id: "contextlab", title: "Context Lab", icon: "flask", w: 1100, h: 800, render: () => <ContextLab />, dock: false, group: "Quality", desc: "A/B-test AGENTS.md variants with confidence intervals; ablation shows which sections never matter" },
   { id: "families", title: "Task Families", icon: "layers", w: 1180, h: 820, render: () => <FamiliesStudio />, dock: true, group: "Factory", desc: "Phase 3 task families: merge conflicts, flaky tests, pipelines, legacy ports, data pipes, a11y, Bharat, upgrades" },
+  { id: "mentor", title: "Mentor", icon: "duck", w: 1100, h: 820, render: () => <Mentor />, dock: false, group: "People", desc: "Five-level hint ladder that never gives the answer, plus a rubber duck that asks questions from your real test failures" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
   { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
   { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },

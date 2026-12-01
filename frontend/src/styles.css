@@ -934,3 +934,15 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .dt-edge { fill: none; stroke-width: 2; } .dt-edge.ok { stroke: rgba(46, 229, 157, .55); } .dt-edge.crack { stroke: #ff4d5e; stroke-dasharray: 3 2 8 2; filter: drop-shadow(0 0 4px #ff4d5e); }
 .dt-api.ok, .dt-fn.ok { fill: rgba(46, 229, 157, .14); stroke: #2ee59d; } .dt-api.gone { fill: rgba(255, 77, 94, .18); stroke: #ff4d5e; stroke-dasharray: 4 3; }
 .dt-fn.bad { fill: rgba(255, 77, 94, .2); stroke: #ff4d5e; } .dt-pulse { fill: rgba(255, 77, 94, .35); }
+
+/* ---------------------------------------------------------------- N22 Mentor */
+.mentor { position: relative; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .mentor > * { min-width: 0; }
+.mentor-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; } @media (max-width: 860px) { .mentor-grid { grid-template-columns: 1fr; } }
+.duck-follow { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: .9; }
+.mountain { width: 100%; height: auto; background: linear-gradient(180deg, #0b1630, #142347); border-radius: 10px; margin-bottom: 8px; }
+.mt-body { fill: #24365e; stroke: #3b5998; } .mt-snow { fill: #e6eefc; }
+.ledge { fill: #3b4a6b; } .ledge.on { fill: #ffd23f; filter: drop-shadow(0 0 4px #ffd23f); } .ledge-l { fill: #cbd5e1; font-size: 9px; text-anchor: middle; }
+.climber { fill: #22e1ff; stroke: #fff; stroke-width: 2; }
+.hint { padding: 8px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 6px; } .hint-code { margin: 6px 0 0; padding: 6px; background: rgba(0, 0, 0, .25); border-radius: 6px; font-size: 11.5px; white-space: pre-wrap; }
+.duck-says { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: start; margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
+.duck-says.solved { border-color: rgba(46, 229, 157, .6); } .duck-q { margin-top: 4px; }

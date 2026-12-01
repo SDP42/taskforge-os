@@ -1133,6 +1133,47 @@ def upgrade_tree(task_id: str):
     return upgrade.tree(t)
 
 
+class DuckReq(BaseModel):
+    task_id: str
+    source: str | None = Field(None, max_length=200_000)
+    hints_used: int = Field(0, ge=0, le=5)
+
+
+@router.get("/mentor/tasks")
+def mentor_tasks():
+    from app.factory import hints
+    return hints.candidates()
+
+
+@router.get("/mentor/hints/{task_id}")
+def mentor_hints(task_id: str):
+    """N22: five-level hint ladder derived from the reference diff without revealing it."""
+    from app.factory import hints
+    try:
+        return hints.ladder(task_id)
+    except KeyError as e:
+        raise HTTPException(404, "unknown task") from e
+
+
+@router.post("/mentor/duck")
+def mentor_duck(req: DuckReq):
+    """N22: run the learner's file in the sandbox; answer with Socratic questions from the real failures."""
+    from app.factory import hints
+    try:
+        return hints.duck(req.task_id, req.source, req.hints_used)
+    except KeyError as e:
+        raise HTTPException(404, "unknown task") from e
+
+
+@router.get("/mentor/starter/{task_id}")
+def mentor_starter(task_id: str):
+    from app.factory import hints
+    t = store.load(task_id)
+    if not t:
+        raise HTTPException(404, "unknown task")
+    return {"path": t["target_files"][0], "source": hints._starter(t)}
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
