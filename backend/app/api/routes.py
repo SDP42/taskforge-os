@@ -1332,6 +1332,61 @@ def autopsy_pdf(target: str = "sample:vibe-shop"):
                     headers={"Content-Disposition": 'attachment; filename="autopsy.pdf"'})
 
 
+def _track1_root():
+    from pathlib import Path
+    return Path(__file__).resolve().parents[3] / "submission"
+
+
+@router.get("/track1")
+def track1_summary():
+    """Track 1 (Innodata): the generated Harbor task packages, validation matrix, mutation and variation evidence."""
+    sub = _track1_root()
+    ev = sub / "evidence"
+    if not (ev / "manifest.json").exists():
+        raise HTTPException(404, "run `python -m track1 run` first")
+    m = json.loads((ev / "manifest.json").read_text())
+    var = json.loads((ev / "variation.json").read_text()) if (ev / "variation.json").exists() else {}
+    harbor = json.loads((ev / "harbor-matrix.json").read_text()) if (ev / "harbor-matrix.json").exists() else {}
+    for t in m["tasks"]:
+        f = ev / f"mutation-{t['task_id']}.json"
+        t["mutants"] = json.loads(f.read_text())["mutants"] if f.exists() else []
+        if t["task_id"] in harbor:
+            t["harbor"] = harbor[t["task_id"]]
+    return {**m, "variation": var}
+
+
+@router.get("/track1/task/{task_id}")
+def track1_task(task_id: str):
+    import re as _re
+    if not _re.fullmatch(r"[a-z0-9-]+", task_id):
+        raise HTTPException(404, "unknown task")
+    root = _track1_root() / "tasks" / task_id
+    if not root.exists():
+        raise HTTPException(404, "unknown task")
+    read = lambda rel: (root / rel).read_text() if (root / rel).exists() else ""  # noqa: E731
+    test = next((p.name for p in (root / "tests").glob("test_tf_*.py")), "")
+    return {"task_id": task_id, "instruction": read("instruction.md"), "task_toml": read("task.toml"), "dockerfile": read("environment/Dockerfile"),
+            "patch": read("solution/feature.patch"), "test_sh": read("tests/test.sh"), "test_file": test, "tests": read(f"tests/{test}"),
+            "fail_to_pass": json.loads(read("tests/fail_to_pass.json") or "[]"), "pass_to_pass_count": len(json.loads(read("tests/pass_to_pass.json") or "[]"))}
+
+
+@router.post("/track1/run")
+def track1_run(harbor: bool = False):
+    """Re-run the whole Track 1 pipeline (clone → validate → package) as a background job."""
+    import subprocess
+    import sys as _sys
+    root = _track1_root().parent
+
+    def go(log):
+        p = subprocess.Popen([_sys.executable, "-m", "track1", "run", *([] if harbor else ["--no-harbor"])], cwd=root,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in p.stdout:
+            log(line.rstrip())
+        p.wait()
+        return {"exit_code": p.returncode}
+    return jobs.submit("track1", go)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
