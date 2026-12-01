@@ -1,0 +1,45 @@
+{
+ "at": "2026-12-01T17:20:45",
+ "run1_batch_hash": "2798681eba749fa344349bc8b643ff2aeee65571add114035cebe880f984ae8b",
+ "run2_batch_hash": "2798681eba749fa344349bc8b643ff2aeee65571add114035cebe880f984ae8b",
+ "identical": true,
+ "tasks": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "run1": "4730f6d8c0ce2c5f059ba33f112c9070f78d05846011414112cf9d35fd1c1fb4",
+   "run2": "4730f6d8c0ce2c5f059ba33f112c9070f78d05846011414112cf9d35fd1c1fb4",
+   "identical": true
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "run1": "46bed15afa91ec0bbdbe6843541be70ab1bc646c5344a5fe62ae96b1e7391d00",
+   "run2": "46bed15afa91ec0bbdbe6843541be70ab1bc646c5344a5fe62ae96b1e7391d00",
+   "identical": true
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "run1": "b019426d0a199f252f569245e777336b5c4a5609898a937707d9c980136b16d7",
+   "run2": "b019426d0a199f252f569245e777336b5c4a5609898a937707d9c980136b16d7",
+   "identical": true
+  },
+  {
+   "task_id": "click-option-conflicts",
+   "run1": "a24f3192ccccd1c3b714624f49016d251fe9fc3e7a38fe22931f15702eee54a8",
+   "run2": "a24f3192ccccd1c3b714624f49016d251fe9fc3e7a38fe22931f15702eee54a8",
+   "identical": true
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "run1": "bb10b429536aaae6534ecb18986608d7997c0239c94df2129177cd0e6f29cf5c",
+   "run2": "bb10b429536aaae6534ecb18986608d7997c0239c94df2129177cd0e6f29cf5c",
+   "identical": true
+  },
+  {
+   "task_id": "click-prompt-max-attempts",
+   "run1": "bf0c137fdda66e7ebf7edbbe8b915ff3eee29242355d2566236076a70b88e8dd",
+   "run2": "bf0c137fdda66e7ebf7edbbe8b915ff3eee29242355d2566236076a70b88e8dd",
+   "identical": true
+  }
+ ],
+ "note": "Both runs started from an empty work folder (fresh clone, fresh virtualenv)."
+}

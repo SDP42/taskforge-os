@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "submission/evidence/harbor/click-duration-param-type-seconds/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "submission/tasks/click-duration-param-type-seconds"
+        }
+    ]
+}

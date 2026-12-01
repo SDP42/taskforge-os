@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "submission/tasks/click-bytesize-param-type-1024"
+    },
+    "trial_name": "click-bytesize-param-type-1024__zarg2mx",
+    "trials_dir": "submission/evidence/harbor/click-bytesize-param-type-1024/oracle/2026-12-01__17-13-32",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "68f5bbc2-ee4f-4a7a-b846-09fe1666972e"
+}

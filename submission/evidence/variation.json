@@ -123,9 +123,7 @@
    "shared_files": [
     "src/click/core.py"
    ],
-   "behaviour_overlap": [
-    "info dict"
-   ],
+   "behaviour_overlap": [],
    "api_overlap": []
   },
   {
@@ -155,5 +153,5 @@
   "option-interaction"
  ],
  "max_instruction_jaccard": 0.398,
- "distinct": false
+ "distinct": true
 }

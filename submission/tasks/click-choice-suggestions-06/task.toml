@@ -13,7 +13,7 @@ repository = "https://github.com/pallets/click.git"
 base_tag = "8.5.1"
 base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 base_commit_date = "2026-11-05T22:25:43-08:00"
-license = "see repository"
+license = "BSD-3-Clause"
 license_note = "Task derived from pallets/click (BSD-3-Clause); generated task files are released under the same licence."
 task_type = "feature-development"
 family = "changed-error-behaviour"
@@ -27,7 +27,7 @@ fail_to_pass = 6
 pass_to_pass = 2433
 mutation_score = 0.8
 generator = "taskforge-track1/1.0"
-content_hash = "d161e9d7ea9a96cf5af57fc305379181ba34fa4c71a4535bdab58df753c2ab00"
+content_hash = "b019426d0a199f252f569245e777336b5c4a5609898a937707d9c980136b16d7"
 
 [verifier]
 timeout_sec = 900.0

@@ -13,7 +13,7 @@ repository = "https://github.com/pallets/click.git"
 base_tag = "8.5.1"
 base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 base_commit_date = "2026-11-05T22:25:43-08:00"
-license = "see repository"
+license = "BSD-3-Clause"
 license_note = "Task derived from pallets/click (BSD-3-Clause); generated task files are released under the same licence."
 task_type = "feature-development"
 family = "interactive-input"
@@ -27,7 +27,7 @@ fail_to_pass = 5
 pass_to_pass = 2433
 mutation_score = 1.0
 generator = "taskforge-track1/1.0"
-content_hash = "d4f2532310eabb48b99e974318b041baa0acc3d78909ba99b14dca31b13f3b40"
+content_hash = "bf0c137fdda66e7ebf7edbbe8b915ff3eee29242355d2566236076a70b88e8dd"
 
 [verifier]
 timeout_sec = 900.0

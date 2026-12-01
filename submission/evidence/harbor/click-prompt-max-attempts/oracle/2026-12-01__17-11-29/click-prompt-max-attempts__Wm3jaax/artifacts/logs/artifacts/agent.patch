@@ -1,0 +1,56 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..917ca7b 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -146,6 +146,7 @@ def prompt(
+     prompt_suffix: str = ": ",
+     show_default: bool | str = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+     show_choices: bool = True,
+ ) -> str: ...
+ 
+@@ -161,6 +162,7 @@ def prompt(
+     prompt_suffix: str = ": ",
+     show_default: bool | str = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+     show_choices: bool = True,
+ ) -> V: ...
+ 
+@@ -175,6 +177,7 @@ def prompt(
+     prompt_suffix: str = ": ",
+     show_default: bool | str = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+     show_choices: bool = True,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+@@ -251,6 +254,11 @@ def prompt(
+         text, prompt_suffix, show_default, default, show_choices, type
+     )
+ 
++    if max_attempts is not None and max_attempts < 1:
++        raise ValueError("max_attempts must be at least 1.")
++
++    attempts = 0
++
+     if confirmation_prompt:
+         if confirmation_prompt is True:
+             confirmation_prompt = _("Repeat for confirmation")
+@@ -273,6 +281,15 @@ def prompt(
+         except UsageError as e:
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
++            attempts += 1
++
++            if max_attempts is not None and attempts >= max_attempts:
++                echo(
++                    _("Error: Too many invalid attempts ({count}).").format(count=attempts),
++                    err=err,
++                )
++                raise Abort()
++
+             continue
+         if not confirmation_prompt:
+             return result

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "submission/tasks/click-choice-suggestions-06"
+    },
+    "trial_name": "click-choice-suggestions-06__UGAzvxM",
+    "trials_dir": "submission/evidence/harbor/click-choice-suggestions-06/nop/2026-12-01__17-04-12",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5e57ab2d-632c-45f4-89f5-29c2f4b9fa71"
+}

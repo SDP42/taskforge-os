@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "submission/evidence/harbor/click-choice-suggestions-06/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "submission/tasks/click-choice-suggestions-06"
+        }
+    ]
+}

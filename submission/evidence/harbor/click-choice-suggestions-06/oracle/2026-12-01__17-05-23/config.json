@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "submission/evidence/harbor/click-choice-suggestions-06/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "submission/tasks/click-choice-suggestions-06"
+        }
+    ]
+}

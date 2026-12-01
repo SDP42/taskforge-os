@@ -8,7 +8,7 @@
   "commit_date": "2026-11-05T22:25:43-08:00",
   "upstream_main": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
   "path": "/Users/swayampanchal/innovdata/.work/track1-pipeline/click",
-  "license": "see repository",
+  "license": "BSD-3-Clause",
   "pytest": "9.0.2"
  },
  "baseline": {
@@ -62,7 +62,7 @@
     "output": ""
    },
    "harbor": {},
-   "content_hash": "84b7980a36c4f20065e46cbcf2cebe62c7251caec7a1bd0fe3ec2b037fb26a78"
+   "content_hash": "4730f6d8c0ce2c5f059ba33f112c9070f78d05846011414112cf9d35fd1c1fb4"
   },
   {
    "task_id": "click-duration-param-type-seconds",
@@ -110,7 +110,7 @@
     "output": ""
    },
    "harbor": {},
-   "content_hash": "8bfddc67f2c09325f96f16be9fe492304477b7dc7893f892cbd59a4cb0f0f565"
+   "content_hash": "46bed15afa91ec0bbdbe6843541be70ab1bc646c5344a5fe62ae96b1e7391d00"
   },
   {
    "task_id": "click-choice-suggestions-06",
@@ -157,7 +157,7 @@
     "output": ""
    },
    "harbor": {},
-   "content_hash": "d161e9d7ea9a96cf5af57fc305379181ba34fa4c71a4535bdab58df753c2ab00"
+   "content_hash": "b019426d0a199f252f569245e777336b5c4a5609898a937707d9c980136b16d7"
   },
   {
    "task_id": "click-option-conflicts",
@@ -204,7 +204,7 @@
     "output": ""
    },
    "harbor": {},
-   "content_hash": "c2581bb359d5533e2d06358c2fa140c7e9f8d2807cb71606c8683d27efcc3905"
+   "content_hash": "a24f3192ccccd1c3b714624f49016d251fe9fc3e7a38fe22931f15702eee54a8"
   },
   {
    "task_id": "click-command-examples-prompt",
@@ -251,7 +251,7 @@
     "output": ""
    },
    "harbor": {},
-   "content_hash": "c54ad0c9d58e57979e3858ea72eb0b59f87800af7dbb33fa17c614f5ec73375f"
+   "content_hash": "bb10b429536aaae6534ecb18986608d7997c0239c94df2129177cd0e6f29cf5c"
   },
   {
    "task_id": "click-prompt-max-attempts",
@@ -298,7 +298,7 @@
     "output": ""
    },
    "harbor": {},
-   "content_hash": "d4f2532310eabb48b99e974318b041baa0acc3d78909ba99b14dca31b13f3b40"
+   "content_hash": "bf0c137fdda66e7ebf7edbbe8b915ff3eee29242355d2566236076a70b88e8dd"
   }
  ],
  "skipped": [],
@@ -311,8 +311,8 @@
    "option-interaction"
   ],
   "max_instruction_jaccard": 0.398,
-  "distinct": false
+  "distinct": true
  },
- "batch_hash": "98d6b1f5dbbfb306c015e893c56ae2c03958d6aafbafff52728e915f40814263",
- "seconds": 179.4
+ "batch_hash": "2798681eba749fa344349bc8b643ff2aeee65571add114035cebe880f984ae8b",
+ "seconds": 183.4
 }

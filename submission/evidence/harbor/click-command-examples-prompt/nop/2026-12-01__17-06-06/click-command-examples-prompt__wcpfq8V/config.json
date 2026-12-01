@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "submission/tasks/click-command-examples-prompt"
+    },
+    "trial_name": "click-command-examples-prompt__wcpfq8V",
+    "trials_dir": "submission/evidence/harbor/click-command-examples-prompt/nop/2026-12-01__17-06-06",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6dc16a32-991d-4786-b52c-5468cb5e76a2"
+}
