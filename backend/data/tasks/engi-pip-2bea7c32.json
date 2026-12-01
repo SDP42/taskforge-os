@@ -1,0 +1,87 @@
+{
+  "codebase": "devops",
+  "content_hash": "2bea7c3263b2de4daee5241cb1bdc1b4b40b2a06e558fb050b2eb1126b94cd37",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.3,
+      "loc": 25,
+      "subtlety": 0.1
+    },
+    "score": 0.465
+  },
+  "id": "engi-pip-2bea7c32",
+  "kind": "unquoted-version",
+  "line": "pipeline",
+  "params": {
+    "kind": "unquoted-version",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "All pipeline checks pass",
+      "Only files under ci/ change",
+      "The checker and its tests are untouched"
+    ],
+    "markdown": "**Product brief** \u00b7 Engineering roadmap \u00b7 owner Engineering team\n\nCI installs Python 3.1 instead of 3.10 and every job fails at setup.\n\nThe pipeline config lives in `ci/` (workflow, Dockerfile, compose). Run the offline checks with `pytest tests/families/test_pipelines.py` and fix the configuration \u2014 do not change the checker or the tests.\n\n**Acceptance criteria**\n- [ ] All pipeline checks pass\n- [ ] Only files under ci/ change\n- [ ] The checker and its tests are untouched\n\n**Related code (retrieved)**\n- `devops/release.py::can_deploy`\n- `devops/release.py::error_budget_remaining`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "can_deploy",
+        "score": 0.0
+      },
+      {
+        "module": "devops/release.py",
+        "name": "error_budget_remaining",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "devops",
+    "ci-cd",
+    "yaml types"
+  ],
+  "solution_files": {
+    "ci/workflow.yml": "name: release\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest -q\n  build:\n    runs-on: ubuntu-24.04\n    needs: [test]\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build -f ci/Dockerfile -t release-svc:${{ github.sha }} .\n  deploy:\n    runs-on: ubuntu-24.04\n    needs: [build]\n    steps:\n      - run: echo \"deploying release-svc\"\n"
+  },
+  "solution_patch": "--- a/ci/workflow.yml\n+++ b/ci/workflow.yml\n@@ -9,7 +9,7 @@\n       - uses: actions/checkout@v4\n       - uses: actions/setup-python@v5\n         with:\n-          python-version: 3.10\n+          python-version: \"3.12\"\n       - run: pip install -r requirements.txt\n       - run: pytest -q\n   build:\n",
+  "starter_files": {
+    "ci/workflow.yml": "name: release\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: 3.10\n      - run: pip install -r requirements.txt\n      - run: pytest -q\n  build:\n    runs-on: ubuntu-24.04\n    needs: [test]\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build -f ci/Dockerfile -t release-svc:${{ github.sha }} .\n  deploy:\n    runs-on: ubuntu-24.04\n    needs: [build]\n    steps:\n      - run: echo \"deploying release-svc\"\n"
+  },
+  "starter_patch": "--- a/ci/workflow.yml\n+++ b/ci/workflow.yml\n@@ -9,7 +9,7 @@\n       - uses: actions/checkout@v4\n       - uses: actions/setup-python@v5\n         with:\n-          python-version: \"3.12\"\n+          python-version: 3.10\n       - run: pip install -r requirements.txt\n       - run: pytest -q\n   build:\n",
+  "target_files": [
+    "ci/workflow.yml"
+  ],
+  "target_symbol": "workflow.yml",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_pipelines.py::test_workflow_is_valid"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_pipelines.py::test_compose_is_valid",
+      "tests/families/test_pipelines.py::test_dockerfile_is_valid",
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_error_budget",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Pipeline: Python version parsed as 3.1 in CI",
+  "validation": {
+    "duration_ms": 426,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_pipelines.py::test_workflow_is_valid": "AssertionError: assert ['job `test` ....1; quote it'] == []\n  \n  Left contains one more item: 'job `test` step 2: `python-version: 3.1` is a number \u2014 YAML turns 3.10 into 3.1; quote it'\n  Use -v to get more diff"
+    }
+  }
+}

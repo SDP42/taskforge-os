@@ -1,0 +1,10 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: ci/Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on: [db]
+  db:
+    image: postgres:16

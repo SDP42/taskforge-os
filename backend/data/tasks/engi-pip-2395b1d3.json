@@ -1,0 +1,87 @@
+{
+  "codebase": "devops",
+  "content_hash": "2395b1d3b35bfdbe7302ce0cbd7100483235b8673797052c5a84a2d11abb3899",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.3,
+      "loc": 7,
+      "subtlety": 0.1
+    },
+    "score": 0.336
+  },
+  "id": "engi-pip-2395b1d3",
+  "kind": "copy-order",
+  "line": "pipeline",
+  "params": {
+    "kind": "copy-order",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "All pipeline checks pass",
+      "Only files under ci/ change",
+      "The checker and its tests are untouched"
+    ],
+    "markdown": "**[ENGINEERING-865]** \u00b7 reported by Engineering team \u00b7 component `devops`\n\n`docker build` fails at the pip step: requirements.txt not found.\n\nThe pipeline config lives in `ci/` (workflow, Dockerfile, compose). Run the offline checks with `pytest tests/families/test_pipelines.py` and fix the configuration \u2014 do not change the checker or the tests.\n\n**Acceptance criteria**\n- [ ] All pipeline checks pass\n- [ ] Only files under ci/ change\n- [ ] The checker and its tests are untouched\n\n**Related code (retrieved)**\n- `devops/release.py::can_deploy`\n- `devops/release.py::error_budget_remaining`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "can_deploy",
+        "score": 0.0
+      },
+      {
+        "module": "devops/release.py",
+        "name": "error_budget_remaining",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "devops",
+    "ci-cd",
+    "dockerfile layering"
+  ],
+  "solution_files": {
+    "ci/Dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY devops ./devops\nEXPOSE 8000\nCMD [\"python\", \"-m\", \"devops.release\"]\n"
+  },
+  "solution_patch": "--- a/ci/Dockerfile\n+++ b/ci/Dockerfile\n@@ -1,7 +1,7 @@\n FROM python:3.12-slim\n WORKDIR /app\n+COPY requirements.txt .\n RUN pip install --no-cache-dir -r requirements.txt\n-COPY requirements.txt .\n COPY devops ./devops\n EXPOSE 8000\n CMD [\"python\", \"-m\", \"devops.release\"]\n",
+  "starter_files": {
+    "ci/Dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY requirements.txt .\nCOPY devops ./devops\nEXPOSE 8000\nCMD [\"python\", \"-m\", \"devops.release\"]\n"
+  },
+  "starter_patch": "--- a/ci/Dockerfile\n+++ b/ci/Dockerfile\n@@ -1,7 +1,7 @@\n FROM python:3.12-slim\n WORKDIR /app\n+RUN pip install --no-cache-dir -r requirements.txt\n COPY requirements.txt .\n-RUN pip install --no-cache-dir -r requirements.txt\n COPY devops ./devops\n EXPOSE 8000\n CMD [\"python\", \"-m\", \"devops.release\"]\n",
+  "target_files": [
+    "ci/Dockerfile"
+  ],
+  "target_symbol": "Dockerfile",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_pipelines.py::test_dockerfile_is_valid"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_pipelines.py::test_compose_is_valid",
+      "tests/families/test_pipelines.py::test_workflow_is_valid",
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_error_budget",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Pipeline: Dockerfile installs requirements before copying them",
+  "validation": {
+    "duration_ms": 454,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_pipelines.py::test_dockerfile_is_valid": "AssertionError: assert ['`RUN ... -r...to the image'] == []\n  \n  Left contains one more item: '`RUN ... -r requirements.txt` runs before `requirements.txt` is copied into the image'\n  Use -v to get more diff"
+    }
+  }
+}

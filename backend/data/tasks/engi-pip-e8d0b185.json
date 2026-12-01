@@ -1,0 +1,87 @@
+{
+  "codebase": "devops",
+  "content_hash": "e8d0b1850326181cbbc579abcf1617a0bf7816cc9e02c8188df6832fb8b6f675",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.3,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.357
+  },
+  "id": "engi-pip-e8d0b185",
+  "kind": "dangling-depends",
+  "line": "pipeline",
+  "params": {
+    "kind": "dangling-depends",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "All pipeline checks pass",
+      "Only files under ci/ change",
+      "The checker and its tests are untouched"
+    ],
+    "markdown": "**[ENGINEERING-362]** \u00b7 reported by Engineering team \u00b7 component `devops`\n\n`docker compose up` refuses to start: a service depends on something that does not exist.\n\nThe pipeline config lives in `ci/` (workflow, Dockerfile, compose). Run the offline checks with `pytest tests/families/test_pipelines.py` and fix the configuration \u2014 do not change the checker or the tests.\n\n**Acceptance criteria**\n- [ ] All pipeline checks pass\n- [ ] Only files under ci/ change\n- [ ] The checker and its tests are untouched\n\n**Related code (retrieved)**\n- `devops/release.py::can_deploy`\n- `devops/release.py::error_budget_remaining`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "can_deploy",
+        "score": 0.0
+      },
+      {
+        "module": "devops/release.py",
+        "name": "error_budget_remaining",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "devops",
+    "ci-cd",
+    "service graph"
+  ],
+  "solution_files": {
+    "ci/docker-compose.yml": "services:\n  api:\n    build:\n      context: ..\n      dockerfile: ci/Dockerfile\n    ports:\n      - \"8000:8000\"\n    depends_on: [db]\n  db:\n    image: postgres:16\n"
+  },
+  "solution_patch": "--- a/ci/docker-compose.yml\n+++ b/ci/docker-compose.yml\n@@ -5,6 +5,6 @@\n       dockerfile: ci/Dockerfile\n     ports:\n       - \"8000:8000\"\n-    depends_on: [database]\n+    depends_on: [db]\n   db:\n     image: postgres:16\n",
+  "starter_files": {
+    "ci/docker-compose.yml": "services:\n  api:\n    build:\n      context: ..\n      dockerfile: ci/Dockerfile\n    ports:\n      - \"8000:8000\"\n    depends_on: [database]\n  db:\n    image: postgres:16\n"
+  },
+  "starter_patch": "--- a/ci/docker-compose.yml\n+++ b/ci/docker-compose.yml\n@@ -5,6 +5,6 @@\n       dockerfile: ci/Dockerfile\n     ports:\n       - \"8000:8000\"\n-    depends_on: [db]\n+    depends_on: [database]\n   db:\n     image: postgres:16\n",
+  "target_files": [
+    "ci/docker-compose.yml"
+  ],
+  "target_symbol": "docker-compose.yml",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_pipelines.py::test_compose_is_valid"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_pipelines.py::test_dockerfile_is_valid",
+      "tests/families/test_pipelines.py::test_workflow_is_valid",
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_error_budget",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Pipeline: Compose service depends on a missing service",
+  "validation": {
+    "duration_ms": 527,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_pipelines.py::test_compose_is_valid": "AssertionError: assert ['service `ap...e `database`'] == []\n  \n  Left contains one more item: 'service `api` depends on unknown service `database`'\n  Use -v to get more diff"
+    }
+  }
+}

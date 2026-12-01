@@ -899,3 +899,8 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .ecg.erratic .ecg-line { stroke: #ff6a7a; filter: drop-shadow(0 0 4px #ff4d5e); } .ecg.steady .ecg-line { stroke: #2ee59d; filter: drop-shadow(0 0 4px #2ee59d); }
 .ecg-fail { fill: #ff4d5e; }
 .ecg-line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ecgdraw 1.2s ease-out forwards; } @keyframes ecgdraw { to { stroke-dashoffset: 0; } }
+/* N16 subway */
+.subway { width: 100%; height: auto; background: #070b16; border-radius: 10px; margin-top: 6px; }
+.sub-line { stroke: #22e1ff; stroke-width: 6; stroke-linecap: round; opacity: .6; } .sub-detour { fill: none; stroke: #ffb020; stroke-width: 3; stroke-dasharray: 6 4; }
+.sub-st { stroke: #fff; stroke-width: 2; } .sub-st.ok { fill: #2ee59d; } .sub-st.bad { fill: #ff4d5e; } .sub-st.blocked { fill: #334155; }
+.sub-flash { fill: rgba(255, 77, 94, .35); } .sub-l { fill: #e2e8f0; font-size: 10.5px; text-anchor: middle; } .sub-f { fill: var(--dim); font-size: 9px; text-anchor: middle; font-family: var(--mono, monospace); }

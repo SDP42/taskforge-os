@@ -1093,6 +1093,16 @@ def flaky_stress(task_id: str, which: str = "starter", k: int = 10):
     return flaky.stress(t["department"], f, t[f"{which}_files"][f], max(1, min(k, 30)))
 
 
+@router.get("/families/pipeline/{task_id}/check")
+def pipeline_check(task_id: str, which: str = "starter"):
+    """N16: run the offline pipeline checker in the sandbox on the broken or the fixed config."""
+    from app.factory.lines import pipeline_fix
+    t = store.load(task_id)
+    if not t or t.get("line") != "pipeline" or which not in ("starter", "solution"):
+        raise HTTPException(404, "no such pipeline task")
+    return pipeline_fix.inspect(t, which)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

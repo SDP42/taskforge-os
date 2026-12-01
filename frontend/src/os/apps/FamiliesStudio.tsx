@@ -74,7 +74,42 @@ function Ecg({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} /> };
+// ---------------------------------------------------------------- N16 subway map
+function Subway({ task }: { task: any }) {
+  const reduce = useReducedMotion();
+  const [which, setWhich] = useState<"starter" | "solution">("starter"); const [d, setD] = useState<any>(null);
+  useEffect(() => { setD(null); get(`/families/pipeline/${task.id}/check?which=${which}`).then(setD).catch(() => {}); }, [task.id, which]);
+  if (!d) return <div className="app-loading"><div className="skeleton" /></div>;
+  const errs: Record<string, string[]> = d.errors ?? {};
+  const bad = (f: string) => (errs[f] ?? []).length > 0;
+  const stations = [
+    ...d.jobs.map((j: any) => ({ id: j.job, label: `job: ${j.job}`, file: "ci/workflow.yml", broken: (errs["ci/workflow.yml"] ?? []).some((e) => e.includes(`\`${j.job}\``)) })),
+    { id: "image", label: "docker build", file: "ci/Dockerfile", broken: bad("ci/Dockerfile") },
+    ...d.services.map((s: any) => ({ id: s.service, label: `svc: ${s.service}`, file: "ci/docker-compose.yml", broken: (errs["ci/docker-compose.yml"] ?? []).some((e) => e.includes(`\`${s.service}\``)) })),
+  ];
+  const W = 680, y = 70, gap = (W - 80) / Math.max(1, stations.length - 1);
+  const firstBad = stations.findIndex((s: any) => s.broken);
+  return (
+    <div>
+      <div style={{ display: "flex", gap: 8 }}><button className={`tab ${which === "starter" ? "on" : ""}`} onClick={() => setWhich("starter")}>broken config</button><button className={`tab ${which === "solution" ? "on" : ""}`} onClick={() => setWhich("solution")}>after the fix</button></div>
+      <svg viewBox={`0 0 ${W} 150`} className="subway" role="img" aria-label={firstBad >= 0 ? `pipeline broken at ${stations[firstBad].label}` : "pipeline route clear"}>
+        <path d={`M40,${y} H${W - 40}`} className="sub-line" />
+        {firstBad >= 0 && <path d={`M${40 + firstBad * gap - gap / 2},${y} q${gap / 2},-46 ${gap},0`} className="sub-detour" />}
+        {stations.map((s: any, i: number) => (
+          <g key={s.id + i}>
+            {s.broken && !reduce && <motion.circle cx={40 + i * gap} cy={y} r={18} className="sub-flash" animate={{ opacity: [0.9, 0.1, 0.9] }} transition={{ duration: 0.8, repeat: Infinity }} />}
+            <circle cx={40 + i * gap} cy={y} r={9} className={`sub-st ${s.broken ? "bad" : firstBad >= 0 && i > firstBad ? "blocked" : "ok"}`} />
+            <text x={40 + i * gap} y={y + 30} className="sub-l">{s.label}</text>
+            <text x={40 + i * gap} y={y + 44} className="sub-f">{s.file.split("/")[1]}</text>
+          </g>))}
+      </svg>
+      {Object.entries(errs).flatMap(([f, es]) => es.map((e) => <div key={f + e} className="small" style={{ color: "#ff8a96" }}>✕ <code>{f}</code>: {e}</div>))}
+      {!Object.values(errs).some((e) => e.length) && <div className="small" style={{ color: "#2ee59d" }}>✓ all offline checks pass — the route is clear</div>}
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");

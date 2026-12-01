@@ -1,0 +1,25 @@
+name: release
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+  build:
+    runs-on: ubuntu-24.04
+    needs: [test]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f ci/Dockerfile -t release-svc:${{ github.sha }} .
+  deploy:
+    runs-on: ubuntu-24.04
+    needs: [build]
+    steps:
+      - run: echo "deploying release-svc"
