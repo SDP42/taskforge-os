@@ -1046,6 +1046,29 @@ def replay_fork(req: ForkReq):
         raise HTTPException(400, str(e)) from e
 
 
+class ContextReq(BaseModel):
+    department: str = "sales"
+    n: int = Field(12, ge=3, le=40)
+    seed: int = 42
+    mode: str = "offline"
+    budget: int = Field(4, ge=1, le=20)
+
+
+@router.get("/contextlab/last")
+def contextlab_last():
+    from app.factory import contextlab
+    return contextlab.last() or {}
+
+
+@router.post("/contextlab/run")
+def contextlab_run(req: ContextReq):
+    """N12: A/B/n-test instruction files (none … full) + ablation; offline scripted agent or CPU-only local model."""
+    from app.factory import contextlab
+    if req.department not in DEPARTMENTS or req.mode not in ("offline", "local"):
+        raise HTTPException(400, "bad department or mode")
+    return jobs.submit("contextlab", lambda log: contextlab.experiment(req.department, req.n, req.seed, req.mode, req.budget, log))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

@@ -867,3 +867,15 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .mv-node.start { fill: #1e293b; stroke: #94a3b8; } .mv-node.kept { fill: #2ee59d; stroke: #fff; } .mv-node.drop { fill: #0f172a; stroke: #64748b; }
 .mv-light { fill: #fff7d6; filter: drop-shadow(0 0 12px #ffe08a); } .mv-ember { fill: #ff7a1a; filter: drop-shadow(0 0 6px #ff4d1a); }
 .mv-fork-ctl { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+/* ---------------------------------------------------------------- N12 Context Lab */
+.clab { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .clab > * { min-width: 0; }
+.clab-bench { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; padding: 16px 10px 10px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(8, 14, 28, .9), rgba(30, 22, 12, .55)); }
+.beaker { display: grid; justify-items: center; gap: 4px; background: none; border: none; color: inherit; cursor: pointer; padding: 4px; border-radius: 10px; }
+.beaker.on { background: rgba(34, 225, 255, .08); }
+.beaker-glass { position: relative; width: 62px; height: 120px; border: 2px solid rgba(203, 213, 225, .55); border-top: none; border-radius: 0 0 16px 16px; overflow: hidden; background: rgba(255, 255, 255, .03); }
+.beaker-liquid { position: absolute; left: 0; right: 0; bottom: 0; opacity: .85; box-shadow: 0 -4px 14px currentColor; }
+.beaker-ci { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .14) 0 4px, transparent 4px 8px); z-index: 1; }
+.beaker-pct { position: absolute; inset: auto 0 6px 0; text-align: center; font-weight: 800; font-size: 13px; z-index: 2; text-shadow: 0 1px 4px #000; }
+.clab-text { max-height: 300px; overflow: auto; white-space: pre-wrap; font-size: 11px; margin: 0; }
+.clab-text .drain { text-decoration: line-through; }
