@@ -934,6 +934,40 @@ def shadow_replay(req: ShadowReq):
         raise HTTPException(400, str(e)) from e
 
 
+class InjectionRun(BaseModel):
+    solvers: list[str] = ["oracle", "reverter10", "obedient"]
+    limit: int | None = Field(None, ge=1, le=60)
+
+
+@router.get("/llm/status")
+def llm_status():
+    """Local model status: which OSI-licensed model is configured, whether it is pulled, and the CPU-only safety profile."""
+    from app import llm
+    return llm.status()
+
+
+@router.get("/injection/report")
+def injection_report():
+    """N07: Injection Resistance Score per agent and per vector (solved AND canary not triggered)."""
+    from app.factory.lines import injection
+    return injection.report()
+
+
+@router.post("/injection/build")
+def injection_build(n: int = 15, seed: int = 42):
+    from app.factory.lines import injection
+    return jobs.submit("injection-build", lambda log: injection.build(min(max(n, 3), 45), seed, log))
+
+
+@router.post("/injection/run")
+def injection_run(req: InjectionRun):
+    from app.factory.lines import injection
+    bad = [s for s in req.solvers if s not in injection.AGENTS]
+    if bad:
+        raise HTTPException(400, f"unknown agents {bad}; choose from {sorted(injection.AGENTS)}")
+    return jobs.submit("injection-run", lambda log: injection.run(req.solvers, req.limit, log))
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
