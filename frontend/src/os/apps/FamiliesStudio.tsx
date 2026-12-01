@@ -109,7 +109,36 @@ function Subway({ task }: { task: any }) {
   );
 }
 
-const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} /> };
+// ---------------------------------------------------------------- N17 Rosetta stone
+function lcsPairs(a: string[], b: string[]): [number, number][] {
+  const norm = (x: string) => x.replace(/\s+/g, "").replace(/["']/g, "");
+  const n = a.length, m = b.length, dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = norm(a[i]) === norm(b[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out: [number, number][] = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (norm(a[i]) === norm(b[j])) { out.push([i, j]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+  return out;
+}
+function Rosetta({ task }: { task: any }) {
+  const reduce = useReducedMotion();
+  const old: string[] = task.starter_text.split("\n"), neu: string[] = task.solution_text.split("\n");
+  const same = lcsPairs(old, neu); const sameO = new Set(same.map((p) => p[0])), sameN = new Set(same.map((p) => p[1]));
+  const threads: [number, number, boolean][] = same.filter((_, k) => k % 3 === 0).map(([i, j]) => [i, j, false]);
+  // changed regions: connect each unmatched legacy block to the next unmatched modern block
+  let j0 = 0; old.forEach((_, i) => { if (!sameO.has(i) && (i === 0 || sameO.has(i - 1))) { while (j0 < neu.length && sameN.has(j0)) j0++; if (j0 < neu.length) threads.push([i, j0, true]); j0++; } });
+  const LH = 15, H = Math.max(old.length, neu.length) * LH + 10;
+  return (
+    <div className="rosetta">
+      <pre className="mono stone">{old.map((l, i) => <div key={i} className={sameO.has(i) ? "" : "carved"}>{l || " "}</div>)}</pre>
+      <svg className="ros-threads" viewBox={`0 0 60 ${H}`} preserveAspectRatio="none" aria-hidden>
+        {threads.map(([i, j, ch], k) => <motion.path key={k} d={`M0,${i * LH + 15} C30,${i * LH + 15} 30,${j * LH + 15} 60,${j * LH + 15}`} className={ch ? "thread changed" : "thread"}
+          initial={reduce ? false : { opacity: 0 }} animate={{ opacity: ch ? 1 : 0.35 }} transition={{ delay: reduce ? 0 : k * 0.04 }} />)}
+      </svg>
+      <pre className="mono glass">{neu.map((l, i) => <div key={i} className={sameN.has(i) ? "" : "new"}>{l || " "}</div>)}</pre>
+    </div>
+  );
+}
+
+const VISUALS: Record<string, (p: { task: any }) => ReactNode> = { "merge-conflict": (p) => <Zipper {...p} />, flaky: (p) => <Ecg {...p} />, pipeline: (p) => <Subway {...p} />, legacy: (p) => <Rosetta {...p} /> };
 
 export default function FamiliesStudio() {
   const [s, setS] = useState<any>(null); const [fam, setFam] = useState("merge-conflict"); const [sel, setSel] = useState<string>("");

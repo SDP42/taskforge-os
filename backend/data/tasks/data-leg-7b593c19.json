@@ -1,0 +1,90 @@
+{
+  "codebase": "analytics",
+  "content_hash": "7b593c19eec6b77a4fafd1f19ad8aba2f10a4a62209fa82becd749ab1c4825ec",
+  "department": "data",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 25,
+      "f2p": 1,
+      "line_base": 0.4,
+      "loc": 27,
+      "subtlety": 0.1
+    },
+    "score": 0.906
+  },
+  "id": "data-leg-7b593c19",
+  "kind": "loops",
+  "line": "legacy",
+  "params": {
+    "kind": "loops",
+    "seed": 42
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "Every golden-master test still passes",
+      "No index-based loops",
+      "Public functions keep their signatures"
+    ],
+    "markdown": "**Product brief** \u00b7 Data & Analytics roadmap \u00b7 owner Data & Analytics team\n\n`analytics/reports/summary.py` came from the 2016 reporting service. Walks lists by index (`for i in range(len(xs))`). Iterate directly instead.\n\n**Behaviour must not change by a single character**: the golden-master tests in `tests/families/test_rosetta_summary.py` record today's exact output for fixed inputs.\n\n**Acceptance criteria**\n- [ ] Every golden-master test still passes\n- [ ] No index-based loops\n- [ ] Public functions keep their signatures\n\n**Related code (retrieved)**\n- `analytics/stats.py::moving_average`\n- `analytics/stats.py::percentile`",
+    "related": [
+      {
+        "module": "analytics/stats.py",
+        "name": "moving_average",
+        "score": 0.0
+      },
+      {
+        "module": "analytics/stats.py",
+        "name": "percentile",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Data & Analytics team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "refactoring",
+    "modern-python",
+    "characterisation-tests"
+  ],
+  "solution_files": {
+    "analytics/reports/summary.py": "\"\"\"Weekly KPI digest lines for the leadership email.\"\"\"\nfrom __future__ import annotations\n\n\ndef kpi_line(name: str, value: float, unit: str = \"\") -> str:\n    \"\"\"One KPI, two decimals, optional unit.\"\"\"\n    return f\"{name}: {value:.2f}{unit}\"\n\n\ndef weekly_digest(rows: list[dict]) -> list[str]:\n    \"\"\"One aligned line per metric: name, this week, direction arrow, absolute change.\"\"\"\n    lines = []\n    for row in rows:\n        change = row[\"this_week\"] - row[\"last_week\"]\n        arrow = \"\u25b2\" if change > 0 else \"\u25bc\" if change < 0 else \"\u25a0\"\n        lines.append(f\"{row['metric']:<12} {row['this_week']:>8.1f} {arrow} {abs(change):.1f}\")\n    return lines\n\n\ndef top_movers(rows: list[dict], n: int = 3) -> list[str]:\n    \"\"\"The n metrics with the largest relative change, as `name (+12%)`.\"\"\"\n    scored = []\n    for row in rows:\n        base = row[\"last_week\"] or 1\n        scored.append(((row[\"this_week\"] - row[\"last_week\"]) / base, row[\"metric\"]))\n    scored.sort(key=lambda s: (-abs(s[0]), s[1]))\n    return [f\"{name} ({pct * 100:+.0f}%)\" for pct, name in scored[:n]]\n"
+  },
+  "solution_patch": "--- a/analytics/reports/summary.py\n+++ b/analytics/reports/summary.py\n@@ -1,26 +1,27 @@\n \"\"\"Weekly KPI digest lines for the leadership email.\"\"\"\n from __future__ import annotations\n \n-def kpi_line(name: str, value: float, unit: str='') -> str:\n+\n+def kpi_line(name: str, value: float, unit: str = \"\") -> str:\n     \"\"\"One KPI, two decimals, optional unit.\"\"\"\n-    return f'{name}: {value:.2f}{unit}'\n+    return f\"{name}: {value:.2f}{unit}\"\n+\n \n def weekly_digest(rows: list[dict]) -> list[str]:\n     \"\"\"One aligned line per metric: name, this week, direction arrow, absolute change.\"\"\"\n     lines = []\n-    for _i in range(len(rows)):\n-        row = rows[_i]\n-        change = row['this_week'] - row['last_week']\n-        arrow = '\u25b2' if change > 0 else '\u25bc' if change < 0 else '\u25a0'\n+    for row in rows:\n+        change = row[\"this_week\"] - row[\"last_week\"]\n+        arrow = \"\u25b2\" if change > 0 else \"\u25bc\" if change < 0 else \"\u25a0\"\n         lines.append(f\"{row['metric']:<12} {row['this_week']:>8.1f} {arrow} {abs(change):.1f}\")\n     return lines\n \n-def top_movers(rows: list[dict], n: int=3) -> list[str]:\n+\n+def top_movers(rows: list[dict], n: int = 3) -> list[str]:\n     \"\"\"The n metrics with the largest relative change, as `name (+12%)`.\"\"\"\n     scored = []\n-    for _i in range(len(rows)):\n-        row = rows[_i]\n-        base = row['last_week'] or 1\n-        scored.append(((row['this_week'] - row['last_week']) / base, row['metric']))\n+    for row in rows:\n+        base = row[\"last_week\"] or 1\n+        scored.append(((row[\"this_week\"] - row[\"last_week\"]) / base, row[\"metric\"]))\n     scored.sort(key=lambda s: (-abs(s[0]), s[1]))\n-    return [f'{name} ({pct * 100:+.0f}%)' for pct, name in scored[:n]]\n+    return [f\"{name} ({pct * 100:+.0f}%)\" for pct, name in scored[:n]]\n",
+  "starter_files": {
+    "analytics/reports/summary.py": "\"\"\"Weekly KPI digest lines for the leadership email.\"\"\"\nfrom __future__ import annotations\n\ndef kpi_line(name: str, value: float, unit: str='') -> str:\n    \"\"\"One KPI, two decimals, optional unit.\"\"\"\n    return f'{name}: {value:.2f}{unit}'\n\ndef weekly_digest(rows: list[dict]) -> list[str]:\n    \"\"\"One aligned line per metric: name, this week, direction arrow, absolute change.\"\"\"\n    lines = []\n    for _i in range(len(rows)):\n        row = rows[_i]\n        change = row['this_week'] - row['last_week']\n        arrow = '\u25b2' if change > 0 else '\u25bc' if change < 0 else '\u25a0'\n        lines.append(f\"{row['metric']:<12} {row['this_week']:>8.1f} {arrow} {abs(change):.1f}\")\n    return lines\n\ndef top_movers(rows: list[dict], n: int=3) -> list[str]:\n    \"\"\"The n metrics with the largest relative change, as `name (+12%)`.\"\"\"\n    scored = []\n    for _i in range(len(rows)):\n        row = rows[_i]\n        base = row['last_week'] or 1\n        scored.append(((row['this_week'] - row['last_week']) / base, row['metric']))\n    scored.sort(key=lambda s: (-abs(s[0]), s[1]))\n    return [f'{name} ({pct * 100:+.0f}%)' for pct, name in scored[:n]]\n"
+  },
+  "starter_patch": "--- a/analytics/reports/summary.py\n+++ b/analytics/reports/summary.py\n@@ -1,27 +1,26 @@\n \"\"\"Weekly KPI digest lines for the leadership email.\"\"\"\n from __future__ import annotations\n \n-\n-def kpi_line(name: str, value: float, unit: str = \"\") -> str:\n+def kpi_line(name: str, value: float, unit: str='') -> str:\n     \"\"\"One KPI, two decimals, optional unit.\"\"\"\n-    return f\"{name}: {value:.2f}{unit}\"\n-\n+    return f'{name}: {value:.2f}{unit}'\n \n def weekly_digest(rows: list[dict]) -> list[str]:\n     \"\"\"One aligned line per metric: name, this week, direction arrow, absolute change.\"\"\"\n     lines = []\n-    for row in rows:\n-        change = row[\"this_week\"] - row[\"last_week\"]\n-        arrow = \"\u25b2\" if change > 0 else \"\u25bc\" if change < 0 else \"\u25a0\"\n+    for _i in range(len(rows)):\n+        row = rows[_i]\n+        change = row['this_week'] - row['last_week']\n+        arrow = '\u25b2' if change > 0 else '\u25bc' if change < 0 else '\u25a0'\n         lines.append(f\"{row['metric']:<12} {row['this_week']:>8.1f} {arrow} {abs(change):.1f}\")\n     return lines\n \n-\n-def top_movers(rows: list[dict], n: int = 3) -> list[str]:\n+def top_movers(rows: list[dict], n: int=3) -> list[str]:\n     \"\"\"The n metrics with the largest relative change, as `name (+12%)`.\"\"\"\n     scored = []\n-    for row in rows:\n-        base = row[\"last_week\"] or 1\n-        scored.append(((row[\"this_week\"] - row[\"last_week\"]) / base, row[\"metric\"]))\n+    for _i in range(len(rows)):\n+        row = rows[_i]\n+        base = row['last_week'] or 1\n+        scored.append(((row['this_week'] - row['last_week']) / base, row['metric']))\n     scored.sort(key=lambda s: (-abs(s[0]), s[1]))\n-    return [f\"{name} ({pct * 100:+.0f}%)\" for pct, name in scored[:n]]\n+    return [f'{name} ({pct * 100:+.0f}%)' for pct, name in scored[:n]]\n",
+  "target_files": [
+    "analytics/reports/summary.py"
+  ],
+  "target_symbol": "summary",
+  "tests": {
+    "fail_to_pass": [
+      "tests/families/test_rosetta_summary.py::test_no_index_based_loops"
+    ],
+    "pass_to_pass": [
+      "tests/families/test_rosetta_summary.py::test_kpi_line_matches_recorded_output",
+      "tests/families/test_rosetta_summary.py::test_no_percent_string_formatting",
+      "tests/families/test_rosetta_summary.py::test_top_movers_matches_recorded_output",
+      "tests/families/test_rosetta_summary.py::test_weekly_digest_matches_recorded_output",
+      "tests/test_stats.py::test_moving_average",
+      "tests/test_stats.py::test_pct_change",
+      "tests/test_stats.py::test_percentile",
+      "tests/test_stats.py::test_zscore_outliers"
+    ]
+  },
+  "title": "Legacy Rosetta: modernise summary.py (loops)",
+  "validation": {
+    "duration_ms": 420,
+    "family_check": "legacy starter keeps all golden outputs; only idiom checks fail (1)",
+    "oracle_passed": 9,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/families/test_rosetta_summary.py::test_no_index_based_loops": "AssertionError: range(len(...)) loops on lines [11, 21] \u2014 iterate directly\nassert [11, 21] == []\n  \n  Left contains 2 more items, first extra item: 11\n  Use -v to get more diff"
+    }
+  }
+}

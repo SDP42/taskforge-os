@@ -904,3 +904,12 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .sub-line { stroke: #22e1ff; stroke-width: 6; stroke-linecap: round; opacity: .6; } .sub-detour { fill: none; stroke: #ffb020; stroke-width: 3; stroke-dasharray: 6 4; }
 .sub-st { stroke: #fff; stroke-width: 2; } .sub-st.ok { fill: #2ee59d; } .sub-st.bad { fill: #ff4d5e; } .sub-st.blocked { fill: #334155; }
 .sub-flash { fill: rgba(255, 77, 94, .35); } .sub-l { fill: #e2e8f0; font-size: 10.5px; text-anchor: middle; } .sub-f { fill: var(--dim); font-size: 9px; text-anchor: middle; font-family: var(--mono, monospace); }
+/* N17 Rosetta */
+.rosetta { display: grid; grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); max-height: 460px; overflow: auto; }
+.rosetta pre { margin: 0; padding: 5px 8px; font-size: 10.5px; line-height: 15px; overflow-x: auto; }
+.rosetta pre > div { white-space: pre; height: 15px; }
+.stone { background: repeating-linear-gradient(115deg, #3a3329 0 6px, #34302a 6px 13px), #3a3329; color: #e8dcc4; border-radius: 10px 0 0 10px; filter: sepia(.25); }
+.stone .carved { color: #ffcf8a; background: rgba(255, 160, 60, .14); }
+.glass { background: rgba(34, 225, 255, .06); border: 1px solid rgba(34, 225, 255, .3); border-radius: 0 10px 10px 0; backdrop-filter: blur(6px); }
+.glass .new { color: #9dffd0; background: rgba(46, 229, 157, .12); }
+.ros-threads { width: 60px; height: 100%; } .thread { fill: none; stroke: #94a3b8; stroke-width: 1; } .thread.changed { stroke: #ffb020; stroke-width: 1.6; filter: drop-shadow(0 0 3px #ffb020); }

@@ -71,4 +71,6 @@ def summary() -> dict:
     man = store.manifest()
     tasks = [t for t in store.load_all() if t["line"] in {m.LINE for m in _mods()}]
     return {"families": man.get("families", {}), "extended_batch_hash": man.get("extended_batch_hash"), "base_batch_hash": man.get("batch_hash"),
-            "tasks": [{k: t[k] for k in ("id", "line", "kind", "title", "department", "target_files", "difficulty", "tests", "requirements", "starter_patch", "solution_patch", "validation")} for t in tasks]}
+            "tasks": [{**{k: t[k] for k in ("id", "line", "kind", "title", "department", "target_files", "difficulty", "tests", "requirements", "starter_patch", "solution_patch", "validation")},
+                       "starter_text": (t["starter_files"].get(t["target_files"][0]) or "")[:6000],
+                       "solution_text": (t["solution_files"].get(t["target_files"][0]) or "")[:6000]} for t in tasks]}
