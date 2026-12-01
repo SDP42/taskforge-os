@@ -25,14 +25,20 @@ def main() -> None:
     r.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
     r.add_argument("--seed", type=int, default=42)
     r.add_argument("--only", nargs="*")
-    r.add_argument("--mutants", type=int, default=20)
+    r.add_argument("--mutants", type=int, default=25)
     r.add_argument("--no-harbor", action="store_true")
+    sub.add_parser("report", help="rebuild submission/EVIDENCE.md from the evidence folder")
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
+    from . import report
+    if a.cmd == "report":
+        print(report.build(pipeline.ROOT / "submission"))
+        return
     if a.cmd == "run":
         m = pipeline.run(a.repo, a.ref, Path(a.out), Path(a.work), a.seed, a.only, a.mutants, not a.no_harbor)
         print(json.dumps({"tasks": [t["task_id"] for t in m["tasks"]], "skipped": m["skipped"], "batch_hash": m["batch_hash"]}, indent=1))
+        print(report.build(Path(a.out).parent))
     else:
         root = Path(a.tasks)
         ev = root.parent / "evidence" / "harbor"
@@ -41,6 +47,7 @@ def main() -> None:
             results[task.name] = {ag: pipeline.harbor_run(task, ag, ev / task.name / ag) for ag in ("nop", "oracle")}
             print(task.name, {k: v.get("reward") for k, v in results[task.name].items()}, flush=True)
         (root.parent / "evidence" / "harbor-matrix.json").write_text(json.dumps(results, indent=1))
+        print(report.build(root.parent))
 
 
 if __name__ == "__main__":

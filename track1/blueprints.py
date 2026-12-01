@@ -859,7 +859,7 @@ class OptionConflicts:
         ''')
         return Feature(self.slug, self.family, "Mutually exclusive options (conflicts_with)", "Options can declare parameters they cannot be combined with",
                        {"src/click/core.py": new}, instruction, "test_tf_option_conflicts", tests,
-                       ["cross-option validation", "command-line vs default/env sources", "usage error exit 2", "info dict"],
+                       ["cross-option validation", "command-line vs default/env sources", "usage error exit 2", "conflicts listed in info dict when set"],
                        ["click.Option(..., conflicts_with=None)"], p, "medium")
 
 
@@ -1010,7 +1010,7 @@ class CommandExamples:
         return Feature(self.slug + ("-prompt" if pr else "-plain"), self.family, f"Examples section in help ({'with $ prompt' if pr else 'no prompt'})",
                        "Commands can declare usage examples rendered in --help", {"src/click/core.py": new}, instruction,
                        "test_tf_command_examples", tests,
-                       ["new help section", "section ordering", "no re-wrapping", "string and tuple examples", "info dict"],
+                       ["new help section", "section ordering", "no re-wrapping", "string and tuple examples", "examples listed in info dict when set"],
                        ["click.Command(..., examples=None)", "Command.format_examples(ctx, formatter)"], p, "medium")
 
 

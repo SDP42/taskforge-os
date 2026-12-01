@@ -76,7 +76,10 @@ def prepare(repo_url: str, ref: str, work: Path, log: Log) -> dict:
     commit = sh(["git", "rev-parse", "HEAD"], cwd=repo).stdout.strip()
     date = sh(["git", "log", "-1", "--format=%cI", commit], cwd=repo).stdout.strip()
     upstream = sh(["git", "rev-parse", "origin/main"], cwd=repo, check=False).stdout.strip()
-    license_name = "BSD-3-Clause" if "BSD" in ((repo / "LICENSE.txt").read_text()[:2000] if (repo / "LICENSE.txt").exists() else "") else "see repository"
+    import tomllib
+    pyproject = tomllib.loads((repo / "pyproject.toml").read_text()) if (repo / "pyproject.toml").exists() else {}
+    lic = pyproject.get("project", {}).get("license")
+    license_name = lic if isinstance(lic, str) else (lic or {}).get("text", "see repository") if isinstance(lic, dict) else "see repository"
     pytest_pin = _pinned(repo, "pytest") or "9.0.2"
     log(f"base {ref} = {commit} ({date}); upstream main = {upstream[:12]}; pytest {pytest_pin}")
     return {"repo_url": repo_url, "ref": ref, "commit": commit, "commit_date": date, "upstream_main": upstream, "path": str(repo),
@@ -293,7 +296,7 @@ def package(info: dict, feat: Feature, d: dict, out: Path, seed: int) -> Path:
     (root / "environment" / "Dockerfile").write_text(
         f"# {info['repo_url']} at {info['ref']} ({info['commit']}) — the unmodified starting state for this task\n"
         "FROM python:3.12-slim\n"
-        "RUN apt-get update \\\n && apt-get install -y --no-install-recommends git \\\n && rm -rf /var/lib/apt/lists/*\n"
+        "RUN apt-get update \\\n && apt-get install -y --no-install-recommends git less \\\n && rm -rf /var/lib/apt/lists/*\n"
         f"RUN git clone --filter=blob:none {info['repo_url']} /app \\\n && cd /app \\\n && git checkout --quiet --detach {info['commit']}\n"
         "WORKDIR /app\n"
         f"RUN pip install --no-cache-dir -e . \"pytest=={info['pytest']}\"\n")
