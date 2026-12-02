@@ -35,6 +35,10 @@ cd frontend && npm install && npm run dev      # http://localhost:5173  (landing
 CLI: `python -m app.cli generate --seed 42 --limit 84` · `python -m app.cli evaluate --solver oracle` ·
 `python -m app.cli repeatability` · `python -m app.intel.train` · `python -m app.ml.evaluate`
 
+Reproduce everything (tests, seed-42 batch hash, oracle/null, feature checks, frontend build) and write
+[`docs/reproduce-report.md`](docs/reproduce-report.md): `./reproduce.sh` (add `--quick` for ~5 min, `--track1` for the Track 1 repeat).
+Director Mode: press **G** in the OS, or open `/os?director=hero` for the 3-minute tour.
+
 Optional env: `ANTHROPIC_API_KEY` (LLM solver), `NEWSAPI_KEY`, `COMPANY_LAT/LON/CITY`, `TASKFORGE_OFFLINE=1`.
 
 ## Track 1 submission (Coding Task Factory)

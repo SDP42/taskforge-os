@@ -63,6 +63,9 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | N29 Doc Rings | `GET /api/docs/rot` | `backend/app/factory/docrot.py` | Doc Rings app |
 | N30 Explain-This-Fix Podcast | `GET /api/podcast/sources`, `GET /api/podcast/{kind}/{sid}` (`?polish=true`), `POST /api/podcast/verdict` | `backend/app/factory/narrate.py` | Explain-This-Fix Podcast app |
 | N31 Private Vault | `GET /api/vault`, `POST /api/vault`, `POST /api/vault/selftest`, `GET /api/vault/export` (`?details=true`), `POST /api/vault/verify`; header `X-TaskForge-Vault` on every response | `backend/app/vault.py` (+ guard in `factory/sandbox.py`, cloud-solver refusal in `factory/solvers.py`) | Private Vault app |
+| Director Mode (U7) | — (frontend; key **G**, View menu, ⌘K, or `/os?director=hero` / `/os?director=all`) | `frontend/src/os/Director.tsx`, `frontend/src/os/directorScenes.ts` | 3-minute tour (8 scenes) · every-app tour (one scene per window) |
+| Landing flywheel | `GET /api/flywheel` | `backend/app/flywheel.py` | `frontend/src/landing/Flywheel.tsx` (landing section “05½ — The flywheel”) |
+| Reproduce everything | CLI `python -m app.cli reproduce [--quick] [--track1]`, `./reproduce.sh` | `backend/app/reproduce.py` | writes `docs/reproduce-report.md` |
 
 ## Demo order for Director Mode (3 minutes)
 1. Command Center: Evidence Bus shows live events (10 s)
@@ -79,7 +82,7 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | 1 | N02, N01, N03 (shared `DiffViewer`), N26, N25, N09 thin — each with pytest, endpoint, UI, ⌘K/Launchpad entry | see below |
 | 2 | N04, N05, N06, N07, N08, N10, N11, N12, N13 + guarded local-LLM client (`app/llm.py`) | see below |
 | 4 | N22, N23, N24, N27, N28, N29 — each with pytest, endpoint(s), app and signature view | see below |
-| 5 | N30, N31 — each with pytest, endpoint(s), app and signature view | Director Mode scenes, landing flywheel (see below) |
+| 5 | N30, N31 — each with pytest, endpoint(s), app and signature view · Director Mode (every app has a scene) · landing flywheel from real counts · reproduce-everything script | see below |
 | 3 | N14–N21: 26 gate-validated tasks (3+2+4+3+4+4+4+2); oracle solves all, null solves none; base seed-42 batch hash unchanged; `extended_batch_hash` reproducible | see below |
 
 ## Deferred (honest list)
@@ -99,7 +102,6 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
   are scripted to leave a note line at the top of files they edit — that is what makes same-file work collide. No
   semantic conflicts have appeared in the seed bundles (the scoreboard reports 0 honestly). Uses JSON, not SSE; the UI
   replays the referee timeline. Per-agent git worktrees and LLM agents are not built yet.
-- Director Mode scenes for Phase 1 apps are not wired yet (planned with Phase 5).
 
 ### Phase 2 deferred / honest notes
 - **Local models.** `app/llm.py` defaults to `qwen2.5-coder:1.5b` (Apache-2.0), CPU-only (`num_gpu=0`), half the cores, 4k
@@ -183,5 +185,21 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
   "0 B egress" is by construction (refused before any bytes are written), not measured at the network interface.
   Exports are signed with the N25 issuer key; the scrubber is regex-based (emails, Indian/international phone numbers,
   PAN/GSTIN-like ids, IPv4, token shapes, secret assignments).
-- Not built yet: Director Mode scenes for every app, the landing-page flywheel diagram, and a reproduce-everything script.
+- Director Mode: the 3-minute tour has hand-written captions and presses each app's own buttons at fixed times
+  (Trust Court picks the wholesale PR and brings it to court, Swarm releases, Gauntlet runs, Slopsquat scans, Passport
+  signs and verifies, Vault seals, self-tests and reopens). The every-app tour gives the other windows a 7-second scene
+  captioned with the app's description and no button presses. The camera is a CSS push-in on the desktop (no 3-D path);
+  reduced-motion turns it off. Timings are fixed, but scenes that call the backend (Trust Court) show results when the
+  run finishes, so the footage is identical only on similar hardware. A hidden browser tab pauses the tour.
+- Flywheel: every stage is counted from files the features write (task store, run ledger, Evidence Bus log, passports,
+  antibodies, Agent HR profiles). Those files are runtime state and gitignored, so a fresh clone shows small numbers.
+  The bus log also contains events written by the test suite.
+- Reproduce: steps are backend tests, seed-42 repeatability (full mode regenerates the batch and compares it with the
+  published `batch_hash`; quick mode generates a small batch twice), oracle 100% / null 0% (full: every validated task;
+  quick: 20), feature checks (Trust Court verdicts, podcast determinism, Vault egress block + signed export, doc
+  freshness, flywheel), frontend build, and optionally `python -m track1 repeat`. It writes nothing into the task store
+  or run ledger.
+- Found while building the reproduce script: the batch hash depends on whether imported repos (Repo Importer) are
+  registered, because the RAG index behind each requirement's “related” field covers every registered department.
+  The script runs repeatability before loading imported repos. Making the index ignore imported repos is not done yet.
 
