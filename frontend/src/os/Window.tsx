@@ -22,7 +22,7 @@ export default function Window({ st, title, icon, children, onFocus, onClose, on
   }
   const style = { ...base, transform, transformOrigin: "center center", filter: spatial && !focused && !overview ? "brightness(.82) saturate(.9)" : undefined };
   return (
-    <div className={`win ${spatial ? "spatial" : ""} ${focused ? "focused" : ""} ${overview ? "overview" : ""}`} style={style}
+    <div data-app={st.id} className={`win ${spatial ? "spatial" : ""} ${focused ? "focused" : ""} ${overview ? "overview" : ""}`} style={style}
       onPointerDown={overview ? (e) => { e.stopPropagation(); onPick?.(); } : onFocus}>
 
       <div className="win-bar"

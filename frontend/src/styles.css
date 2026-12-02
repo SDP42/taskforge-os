@@ -1024,3 +1024,19 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .hf-mut { display: flex; flex-wrap: wrap; gap: 2px; } .hf-mut i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .hf-mut i.kill { background: #2ee59d; } .hf-mut i.reg { background: #22e1ff; } .hf-mut i.live { background: transparent; border: 1.5px solid #ff4d5e; }
 .hf-code { max-height: 420px; overflow: auto; font-size: 11px; margin: 4px 0 8px; padding: 8px; background: rgba(0, 0, 0, .25); border-radius: 8px; white-space: pre; }
+
+/* Director Mode (U7) — chrome hidden, captions bar, scripted camera on .desktop */
+body.tf-director .menubar2, body.tf-director .dock, body.tf-director .desk-icons2, body.tf-director .widgets, body.tf-director .toast { display: none !important; }
+body.tf-director .win { top: 10px !important; height: calc(100vh - 128px) !important; transition: none; }
+body.tf-director .desktop { transition: transform 120ms linear; }
+.director-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(1100px, calc(100vw - 32px)); z-index: 99999;
+  padding: 10px 16px 8px; border-radius: 16px; background: rgba(8, 12, 24, .82); backdrop-filter: blur(14px); border: 1px solid rgba(34, 225, 255, .35);
+  color: #e2e8f0; box-shadow: 0 10px 40px rgba(0, 0, 0, .45); font-size: 13px; }
+.director-top { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.director-badge { color: #ff4d5e; font-weight: 700; }
+.director-cap { font-size: 18px; line-height: 1.45; margin: 6px 0 8px; min-height: 52px; animation: dirIn 480ms cubic-bezier(.45, 0, .15, 1); }
+@keyframes dirIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .director-cap { animation: none; } body.tf-director .desktop { transition: none; } }
+.director-prog { display: flex; gap: 3px; height: 4px; } .director-prog i { background: rgba(148, 163, 184, .25); border-radius: 2px; overflow: hidden; display: block; }
+.director-prog b { display: block; height: 100%; background: #22e1ff; }
+.director-keys { font-size: 10px; margin-top: 5px; text-align: right; }

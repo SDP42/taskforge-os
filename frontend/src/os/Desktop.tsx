@@ -12,6 +12,8 @@ import MenuBar, { Menu } from "./MenuBar";
 import Widgets from "./Widgets";
 import LockScreen from "./LockScreen";
 import Window, { WinState } from "./Window";
+import Director from "./Director";
+import { HERO, sceneFor } from "./directorScenes";
 
 const Arena = lazy(() => import("./apps/Arena"));
 const Explorer = lazy(() => import("./apps/Explorer"));
@@ -130,10 +132,11 @@ export default function Desktop() {
   useDensityKey();
   const [spatial, setSpatial] = useState(() => { try { return localStorage.getItem("tf-spatial") !== "0"; } catch { return true; } });
   const [overview, setOverview] = useState(false);
+  const [director, setDirector] = useState<null | "hero" | "all">(() => { const d = new URLSearchParams(location.search).get("director"); return d === "hero" || d === "all" ? d : null; });
   const [par, setPar] = useState({ x: 0, y: 0 });
   const kp = useRef({ x: 0, y: 0 });
   const [missionsLib, setMissionsLib] = useState<any[]>([]);
-  const [locked, setLocked] = useState(() => { try { return sessionStorage.getItem("tf-unlocked") !== "1"; } catch { return true; } });
+  const [locked, setLocked] = useState(() => { if (new URLSearchParams(location.search).get("director")) return false; try { return sessionStorage.getItem("tf-unlocked") !== "1"; } catch { return true; } });
   const [switcher, setSwitcher] = useState<number | null>(null);
   const [dockHover, setDockHover] = useState<number | null>(null);
   const [selIcon, setSelIcon] = useState<string | null>(null);
@@ -150,6 +153,7 @@ export default function Desktop() {
     return [...ws, { id, x: Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8)), y: 64 + (n % 3) * 18, w, h, z: z.current }];
   });
   const openMission = (id: string) => { setMissionId(id); open("missions"); };
+  const showOnly = (id: string) => { z.current += 1; const zz = z.current; setWins([{ id, x: 8, y: 40, w: innerWidth - 16, h: innerHeight - 150, z: zz, max: true }]); setOverview(false); setLaunch(false); setPalette(false); };
   const commitSwitch = useRef<(i: number) => void>(() => {});
   const snap = (id: string, cx: number, cy: number) => {
     const W = innerWidth, H = innerHeight - 150;
@@ -170,14 +174,16 @@ export default function Desktop() {
       if (hot) { setToast(hot); setTimeout(() => setToast(null), 6000); }
     };
     get("/sim/library").then(setMissionsLib).catch(() => {});
-    setTimeout(() => open("command"), 50);
+    if (!new URLSearchParams(location.search).get("director")) setTimeout(() => open("command"), 50);
     if (new URLSearchParams(location.search).get("passport")) setTimeout(() => open("passport"), 120);   // QR deep link (N25)
     const mm = (e: PointerEvent) => { kp.current = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; };
     addEventListener("pointermove", mm);
     let raf = 0; const loop = () => { setPar((p) => ({ x: p.x + (kp.current.x - p.x) * 0.08, y: p.y + (kp.current.y - p.y) * 0.08 })); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     const key = (e: KeyboardEvent) => { if (e.key === "F3" || ((e.metaKey || e.ctrlKey) && e.key === "ArrowUp")) { e.preventDefault(); setOverview((o) => !o); } if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setPalette((p) => !p); } if (e.key === "Escape") { setLaunch(false); setBell(false); setOverview(false); setSwitcher(null); }
-      if (e.ctrlKey && e.key === "`") { e.preventDefault(); setSwitcher((s) => (s === null ? 1 : s + 1)); } };
+      if (e.ctrlKey && e.key === "`") { e.preventDefault(); setSwitcher((s) => (s === null ? 1 : s + 1)); }
+      const tag = (e.target as HTMLElement)?.tagName;
+      if ((e.key === "g" || e.key === "G") && !e.metaKey && !e.ctrlKey && !e.altKey && !["INPUT", "TEXTAREA", "SELECT"].includes(tag) && !(e.target as HTMLElement)?.isContentEditable) setDirector((d) => (d ? null : "hero")); };
     const keyUp = (e: KeyboardEvent) => { if (e.key === "Control") setSwitcher((s) => { if (s !== null) commitSwitch.current(s); return null; }); };
     addEventListener("keyup", keyUp);
     addEventListener("keydown", key);
@@ -207,14 +213,16 @@ export default function Desktop() {
       { label: "Overview", hint: "F3", checked: overview, run: () => setOverview((o) => !o) },
       { label: "Spatial 3D windows", checked: spatial, run: () => { const v = !spatial; setSpatial(v); try { localStorage.setItem("tf-spatial", v ? "1" : "0"); } catch { /* */ } } },
       { label: theme === "holo" ? "Switch to Aurora (light)" : "Switch to Holo (dark)", run: toggleTheme }, { sep: true, label: "" },
-      { label: "All apps", run: () => setLaunch(true) }, { label: "Search…", hint: "⌘K", run: () => setPalette(true) }] },
+      { label: "All apps", run: () => setLaunch(true) }, { label: "Search…", hint: "⌘K", run: () => setPalette(true) }, { sep: true, label: "" },
+      { label: "Director Mode · 3-minute tour", hint: "G", checked: director === "hero", run: () => setDirector("hero") },
+      { label: "Director Mode · every app", checked: director === "all", run: () => setDirector("all") }] },
     { label: "Go", items: [
       { label: "Command Center", run: () => open("command") }, { label: "Digital Twin (full screen)", run: () => navigate("/twin") },
       { label: "Mission Theatre", run: () => open("theatre") }, { label: "Theatre Wall (4 live)", run: () => open("wall") }, { label: "Eval Lab", run: () => open("evallab") }, { label: "Ask JARVIS", run: () => open("jarvis") }] },
     { label: "Window", items: [
       ...wins.map((w) => ({ label: APPS.find((a) => a.id === w.id)!.title, checked: w.z === topZ, run: () => open(w.id) })),
       { sep: true, label: "" }, { label: "App switcher", hint: "Ctrl+`", run: () => setSwitcher(1) }, { label: "Close all windows", run: () => setWins([]) }] },
-    { label: "Help", items: [{ label: "Feature Atlas", run: () => open("atlas") }, { label: "Keyboard: ⌘K search · F3 overview · Ctrl+` switch · drag to edge = snap", run: () => {} }] },
+    { label: "Help", items: [{ label: "Feature Atlas", run: () => open("atlas") }, { label: "Keyboard: ⌘K search · F3 overview · G director · Ctrl+` switch · drag to edge = snap", run: () => {} }] },
   ];
   const order = [...wins].sort((a, b) => b.z - a.z);
   commitSwitch.current = (i: number) => { const w = order[i % Math.max(order.length, 1)]; if (w) open(w.id); };
@@ -271,6 +279,8 @@ export default function Desktop() {
       {bell && <Notifications onOpenMission={(id) => { openMission(id); setBell(false); }} onClose={() => setBell(false)} />}
       {palette && <Palette onClose={() => setPalette(false)} cmds={[
         ...APPS.map((a): Cmd => ({ id: "app:" + a.id, label: a.title, hint: "open app", run: () => open(a.id) })),
+        { id: "director:hero", label: "Director Mode: 3-minute tour", hint: "G", run: () => setDirector("hero") },
+        { id: "director:all", label: "Director Mode: every app", hint: `${APPS.length} scenes`, run: () => setDirector("all") },
         { id: "nav:twin", label: "Full-screen Digital Twin", hint: "page", run: () => navigate("/twin") },
         { id: "nav:home", label: "Landing page", hint: "page", run: () => navigate("/") },
         ...missionsLib.map((m): Cmd => ({ id: "m:" + m.key, label: `Run mission: ${m.title}`, hint: `${m.lead} · ${m.risk} risk`, run: () => { fetch("/api/sim/missions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ template: m.key }) }).then((r) => r.json()).then((x) => openMission(x.id)); } })),
@@ -282,6 +292,8 @@ export default function Desktop() {
         <div className="switcher">{order.map((w, i) => { const a = APPS.find((x) => x.id === w.id)!; return (
           <div key={w.id} className={`sw-item ${i === switcher % order.length ? "on" : ""}`}><Icon name={a.icon} size={30} /><span>{a.title}</span></div>); })}</div>
       )}
+      {director && <Director key={director} label={director === "hero" ? "3-minute tour" : "every app"} scenes={director === "hero" ? HERO : APPS.map(sceneFor)}
+        show={showOnly} onExit={() => setDirector(null)} />}
       <FpsOverlay />
       {locked && <LockScreen onUnlock={() => { setLocked(false); try { sessionStorage.setItem("tf-unlocked", "1"); } catch { /* */ } }} />}
       {toast && <div className="toast" onClick={() => openMission(toast.mission)}>🛂 <b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="dim small">{toast.mission_title} · click to review</div></div>}
