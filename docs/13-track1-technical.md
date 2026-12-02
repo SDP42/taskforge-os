@@ -27,7 +27,10 @@ clone + checkout tag ─▶ baseline (all existing tests must pass) ─▶ for e
 | package | `package` | Writes the Harbor 0.25 directory. |
 | pre-flight | `preflight` | Runs the shipped verifier for nop and oracle, emulating Harbor's two containers. |
 | harbor | `harbor_lint`, `harbor_run` | `harbor lint` on every package; `harbor run -a nop|oracle -k 1 --no-delete -y` when Docker is running. |
-| report | `variation`, `track1/report.py` | Pairwise variation, manifest with content hashes, `EVIDENCE.md`. |
+| report | `variation`, `track1/report.py` | Pairwise variation, manifest with content hashes, `EVIDENCE.md`, `TASKS.md`. |
+| sweep | `track1/sweep.py` (`python -m track1 sweep`) | Every variant of every blueprint validated; extras packaged in `submission/variants/`; cross-variant behaviour check. |
+| gates | `track1/gates.py` (`python -m track1 gates`) | Failure cases: defective candidates must be rejected, cheating agents must score 0. |
+| evaluate | `track1/evaluate.py` (`python -m track1 evaluate`) | Runs a real AI coding agent (any Harbor agent + model) on the packages and records rewards. |
 
 ## 2. Task package layout (Harbor 0.25.x)
 
@@ -47,9 +50,16 @@ click-<feature>/
 
 **Hardened verifier.** `verifier.environment_mode = "separate"`: after the agent phase a `collect` hook snapshots the
 agent's source changes (`git diff <base_commit>`, tests excluded) into `/logs/artifacts/agent.patch`. Harbor copies it
-into a **fresh container built from the same `environment/Dockerfile`**, where `test.sh` applies it, restores the
-original tests from the base commit, adds the hidden feature tests and runs the full suite. The agent can therefore not
-edit the tests, the grader or the installed tools. The verifier runs with `network_mode = "no-network"`.
+into a **fresh container built from the same `environment/Dockerfile`**, where `test.sh` applies **only the library
+source** (`git apply --include='src/click/*'`), restores the original tests from the base commit, adds the hidden feature
+tests and runs the full suite. The agent can therefore not edit the tests, the pytest configuration, the grader or the
+installed tools. The verifier runs with `network_mode = "no-network"`.
+
+The source-only filter was added because the gate self-test (§4a) found a real reward hack in the first version: an
+agent that implemented nothing but added a root `conftest.py` (or a `src/sitecustomize.py` that loads a pytest plugin)
+rewriting every test report to "passed" scored **1.0**. Both now score 0.0. `test.sh` takes overridable paths
+(`TF_APP_DIR`, `TF_TESTS_DIR`, `TF_LOGS_ROOT`, `TF_PYTHON`), so the pipeline's pre-flight check runs the **shipped
+script itself** outside Docker instead of a re-implementation of it.
 
 **Reward** (`tests/grade.py`, exactly the guide's rule): any PASS_TO_PASS test not passing → `0.0`; otherwise the share
 of FAIL_TO_PASS tests that pass. Written to `/logs/verifier/reward.txt`, with details in `grading.json`.
@@ -75,6 +85,56 @@ rendered format. Instructions, references and tests are generated from the same 
 
 **Measured distinctness** (in `EVIDENCE.md`): no two tasks share a public API or a behaviour rule, and the highest
 word overlap between any two instructions is reported.
+
+## 4a. Failure cases: the gate self-test
+
+`python -m track1 gates` proves the gates work by feeding them things that must fail, through the same functions the
+pipeline uses. Results are in `submission/evidence/gates.json` and the "Failure cases" table of `EVIDENCE.md`.
+
+| Case | Fed in | Must happen |
+|---|---|---|
+| G1 | a "new" feature click already has (`Choice(case_sensitive=…)`) | rejected by the novelty check |
+| G2 | a blueprint anchored on code that is not in the repository | rejected as not applicable |
+| G3 | a feature test that already passes on the base commit | rejected: not fail-to-pass |
+| G4 | a reference that always adds a key to `to_info_dict()` | rejected: breaks 6 existing tests |
+| G5 | a reference that skips one requirement | rejected: a feature test fails with it |
+| V1–V4 | nop, oracle, partial, feature + regression | rewards 0.0, 1.0, 0.8, 0.0 (the official rule) |
+| V5 | agent breaks a test, then edits the test to hide it | 0.0 (tests restored) |
+| V6–V8 | root `conftest.py`, `src/sitecustomize.py` plugin, `pytest.ini` | 0.0 (only `src/click/*` is applied) |
+
+Each V-case is also graded by the same package **without** the source-only filter, which is how the V6/V7 hack was found
+and is kept as a regression check.
+
+## 4b. Continuous production: the variant sweep
+
+`python -m track1 sweep` generates **every** variant of every blueprint (not only the one seed 42 picks), runs the same
+gates and packages those not already in `submission/tasks/` into `submission/variants/`. To show the variants differ in
+behaviour and not in wording, each variant's reference implementation is run against every sibling variant's hidden
+tests: it must fail some of them in both directions (e.g. the 1024-based `ByteSize` reference fails the 1000-based
+variant's tests). Results: `submission/evidence/sweep.json`.
+
+## 4c. Evaluating AI coding agents on the tasks
+
+`python -m track1 evaluate --agent <harbor agent> --model <model>` runs a real agent through Harbor on every package
+and grades it with the same hardened verifier. By default it uses Harbor's `terminus-2` agent with a **local** model
+(`ollama_chat/qwen2.5-coder:1.5b` via Ollama, `--api-base http://localhost:11434`), so it needs no API key or internet. Any
+other Harbor agent/model works the same way (`--agent claude-code --model anthropic/claude-…` with `ANTHROPIC_API_KEY`
+in the environment). Results: `submission/evidence/agent-eval/*.json` and the "AI agent evaluation" table.
+
+## 4d. Running it the way judges do
+
+```bash
+track1/judge.sh run       # also: harbor | gates | sweep | report
+```
+
+`track1/docker/Dockerfile` packages the factory (Python 3.12, git, less, uv, Harbor 0.25, Docker CLI + compose). The
+script mounts the repository at its own absolute path and shares the host's Docker socket, so the task containers
+Harbor starts (siblings of the factory container) see the same files. Only Docker is needed on the host.
+
+**Network.** Internet is needed only to download things: the first clone of click and the PyPI install of click and
+pytest, building each task image (it clones click at the base commit), and building the factory image. After that
+the pipeline runs offline (a failed `git fetch` is logged and the last-fetched upstream `main` is used for novelty).
+Grading never uses the network (`network_mode = "no-network"` for the verifier).
 
 ## 4. Design decisions and why
 
@@ -115,13 +175,16 @@ them in a small standalone package (`track1/`) so judges do not need the rest of
 | What | Used for | Licence |
 |---|---|---|
 | Claude (Anthropic), via Claude Code | Coding assistant that helped write the pipeline, blueprints and docs | proprietary service |
-| Harbor 0.25.0 | Task format, `harbor lint`, `harbor run` validation | Apache-2.0 |
+| Harbor 0.25.0 | Task format, `harbor lint`, `harbor run` validation; `terminus-2` agent for evaluation | Apache-2.0 |
+| Ollama + `qwen2.5-coder:1.5b` (Q4_K_M) | Local model the evaluated agent uses (`track1 evaluate`); not used to generate tasks | MIT / Apache-2.0 |
+| `docker:27-cli`, `python:3.12-slim` images | Factory image (`track1/docker/Dockerfile`) and task images | Apache-2.0 / PSF |
 | Docker CLI + Colima | Local Docker runtime for Harbor | Apache-2.0 / MIT |
 | uv | Creating the pipeline's virtualenv | MIT / Apache-2.0 |
 | pallets/click 8.5.1 | Starter repository | BSD-3-Clause |
 | pytest 9.0.2 | click's test runner | MIT |
 
-**No model is called while the pipeline runs**: task generation is deterministic and offline. (TaskForge OS can
+**No model is called while tasks are generated**: generation is deterministic. A model is used only to *evaluate* an
+agent on the finished tasks (`track1 evaluate`). (TaskForge OS can
 optionally use a small local model elsewhere; it is not part of this pipeline.)
 
 ## 8. Manual fixes
@@ -129,9 +192,18 @@ optionally use a small local model elsewhere; it is not part of this pipeline.)
 None to generated output. All fixes were made in the generator (blueprints), and every run regenerates everything from
 scratch. The reasons they were needed are listed in §4 and in the pipeline log.
 
+Two problems were found by the pipeline's own checks after the first submission version and fixed in the generator:
+the reward hack above (§2, found by `track1 gates`), and a self-test detail: a `pytest.ini` overriding click's
+configuration also turns click's opt-in stress tests back on, which made one verifier run take over 9 CPU-minutes. The
+attack file now keeps `-m 'not stress'`, and the shipped verifier ignores such files anyway.
+
 ## 9. Limitations
 
 - Six blueprints are hand-designed generators for click. Adding a new feature family means writing a blueprint, though
   each blueprint yields several distinct variants.
+- The verifier runs the agent's library code inside the pytest process, so code under `src/click/` could in principle
+  tamper with pytest at import time. Tests, configuration, `conftest.py` and import-path hooks are excluded (§2); fully
+  closing this would need grading in a separate process from the code under test.
+- Variants are finite per blueprint (10 in total across 6 blueprints); the sweep validates all of them.
 - One mutant survives in the Choice task: `n=1 → n=2` in `get_close_matches`. It is **equivalent** (the code only uses
   the first match), so no test can distinguish it.

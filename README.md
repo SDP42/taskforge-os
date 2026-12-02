@@ -39,11 +39,16 @@ Optional env: `ANTHROPIC_API_KEY` (LLM solver), `NEWSAPI_KEY`, `COMPANY_LAT/LON/
 
 ## Track 1 submission (Coding Task Factory)
 
-`python -m track1 run` turns **pallets/click 8.5.1** into six validated Harbor 0.25 feature-development task packages
-(`submission/tasks/`), with F2P/P2P derived by execution, mutation testing and a novelty check against upstream `main`.
-Validation evidence: [`submission/EVIDENCE.md`](submission/EVIDENCE.md) · judge instructions:
-[`submission/README.md`](submission/README.md) · technical explanation:
-[`docs/13-track1-technical.md`](docs/13-track1-technical.md). In the OS, open the **Harbor Factory** app.
+`python -m track1 run` turns **pallets/click 8.5.1** into validated Harbor 0.25 feature-development task packages
+(`submission/tasks/`): F2P/P2P derived by execution, mutation testing, novelty check against upstream `main`, official
+nop/oracle matrix in Docker. Also: `sweep` (every variant validated, cross-variant behaviour check), `gates` (failure
+cases: defective candidates rejected, cheating agents score 0), `evaluate` (AI coding agents on the tasks through Harbor).
+Judges need only Docker: `track1/judge.sh run`.
+
+Start here: [`submission/README.md`](submission/README.md) · evidence [`submission/EVIDENCE.md`](submission/EVIDENCE.md) ·
+catalogue [`submission/TASKS.md`](submission/TASKS.md) · technical explanation
+[`docs/13-track1-technical.md`](docs/13-track1-technical.md) · demo [`submission/DEMO.md`](submission/DEMO.md).
+In the OS, open the **Harbor Factory** app.
 
 ```bash
 harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y

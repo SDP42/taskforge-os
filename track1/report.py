@@ -101,4 +101,36 @@ def build(sub: Path) -> Path:
           "- `evidence/variation.json` — pairwise variation analysis", "- `evidence/harbor/<task>/<agent>/` — Harbor job output (when Docker ran)"]
     out = sub / "EVIDENCE.md"
     out.write_text("\n".join(L) + "\n")
+    catalogue(sub)
+    return out
+
+
+def _meta(toml_text: str) -> dict:
+    import tomllib
+    return tomllib.loads(toml_text)
+
+
+def catalogue(sub: Path) -> Path:
+    """submission/TASKS.md — every package with the starting commit it is tagged to (read from each task.toml)."""
+    L = ["# Task catalogue", "", "Generated from each package's `task.toml` (never hand-edited). Every task starts from the unmodified "
+         "starting commit recorded under `base_commit`; `instruction.md` is the only file the agent sees.", ""]
+    for folder, heading in (("tasks", "Submitted tasks (seed 42)"), ("variants", "Additional validated variants (`python -m track1 sweep`)")):
+        roots = sorted(p for p in (sub / folder).iterdir() if (p / "task.toml").exists()) if (sub / folder).exists() else []
+        if not roots:
+            continue
+        L += [f"## {heading}", "", "| Task | Family | Starting commit | F2P | P2P | Mutation score | Difficulty |", "|---|---|---|---|---|---|---|"]
+        for r in roots:
+            m = _meta((r / "task.toml").read_text())["metadata"]
+            L.append(f"| [`{r.name}`]({folder}/{r.name}/instruction.md) | {m['family']} | `{m['base_tag']}` `{m['base_commit']}` | {m['fail_to_pass']} | "
+                     f"{m['pass_to_pass']} | {m['mutation_score'] if m['mutation_score'] != -1 else 'n/a'} | {m['difficulty']} |")
+        L.append("")
+        for r in roots:
+            t = _meta((r / "task.toml").read_text())
+            m = t["metadata"]
+            first = next((ln[2:] for ln in (r / "instruction.md").read_text().splitlines() if ln.startswith("# ")), m["title"])
+            L += [f"### `{r.name}` — {first}", "", f"- {t['task']['description']}", f"- Variant: `{m['variant']}`",
+                  f"- Public API: {', '.join('`' + a + '`' for a in m['public_api'])}", f"- Behaviours tested: {'; '.join(m['behaviours'])}",
+                  f"- Validate: `harbor run -p submission/{folder}/{r.name} -a oracle -k 1 -o out/oracle --no-delete -y`", ""]
+    out = sub / "TASKS.md"
+    out.write_text("\n".join(L) + "\n")
     return out
