@@ -1486,3 +1486,11 @@ def podcast_script(kind: str, sid: str, polish: bool = False):
         raise HTTPException(404, f"no {kind} {sid}") from e
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+
+
+# ---------------------------------------------------------------- Phase 5 platform loop
+@router.get("/flywheel")
+def flywheel():
+    """Phase 5: Find → Factory → Arena/Swarm → Trust Court → Passport → Agent HR, each with counts from the features' own files."""
+    from app import flywheel as fw
+    return fw.counts()

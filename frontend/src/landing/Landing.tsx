@@ -9,6 +9,7 @@ import BootSequence from "./BootSequence";
 import Cursor from "./Cursor";
 import { useTheme } from "../lib/theme";
 import { JarvisHUD, LiveTicket, PytestTerminal, CodeCard } from "./Realistic";
+import Flywheel from "./Flywheel";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -230,6 +231,16 @@ export default function Landing() {
             <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.depts} /></div><div>department codebases</div></div>
           </div>
           <div className="hash mono" data-reveal="up">batch sha256 {hash}… <span className="ok">identical across runs</span></div>
+        </div>
+      </section>
+
+      <section id="flywheel" className="panel center" data-scene>
+        <div className="stack">
+          <div className="eyebrow mono" data-reveal="up">05½ — The flywheel</div>
+          <h3 className="h-big narrow center-t"><Split text="Every feature feeds the next one." /></h3>
+          <p className="sub" data-reveal="up">Health scans find problems, the factory turns them into validated tasks, agents attempt them, Trust Court judges
+            the changes, people earn signed credentials and agents get evidence-based reviews. The numbers are live counts.</p>
+          <div data-reveal="up"><Flywheel /></div>
         </div>
       </section>
 
