@@ -1352,7 +1352,10 @@ def track1_summary():
         t["mutants"] = json.loads(f.read_text())["mutants"] if f.exists() else []
         if t["task_id"] in harbor:
             t["harbor"] = harbor[t["task_id"]]
-    return {**m, "variation": var}
+    load = lambda f: json.loads((ev / f).read_text()) if (ev / f).exists() else None  # noqa: E731
+    evals = [json.loads(f.read_text()) for f in sorted((ev / "agent-eval").glob("*.json"))] if (ev / "agent-eval").exists() else []
+    return {**m, "variation": var, "gates": load("gates.json"), "sweep": load("sweep.json"),
+            "variants_harbor": load("harbor-matrix-variants.json") or {}, "agent_eval": evals}
 
 
 @router.get("/track1/task/{task_id}")
@@ -1361,6 +1364,8 @@ def track1_task(task_id: str):
     if not _re.fullmatch(r"[a-z0-9-]+", task_id):
         raise HTTPException(404, "unknown task")
     root = _track1_root() / "tasks" / task_id
+    if not root.exists():
+        root = _track1_root() / "variants" / task_id
     if not root.exists():
         raise HTTPException(404, "unknown task")
     read = lambda rel: (root / rel).read_text() if (root / rel).exists() else ""  # noqa: E731

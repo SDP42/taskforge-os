@@ -67,7 +67,33 @@ export default function HarborFactory() {
       )}
       <HoloCard title="Variation — are the tasks really different?" state={d.variation?.distinct ? "verified" : "uncertain"}>
         <div className="small">{(d.variation?.families ?? []).length} families · no shared public API or behaviour rule between any two tasks: <b>{d.variation?.distinct ? "yes" : "no"}</b> · highest instruction word overlap {d.variation?.max_instruction_jaccard}</div>
+        {d.sweep && <>
+          <div className="small" style={{ marginTop: 8 }}>Variant sweep: <b>{d.sweep.valid}/{d.sweep.total}</b> variants valid · cross-variant check (each variant's reference vs its siblings' hidden tests): <b>{d.sweep.behaviourally_distinct ? "all behaviourally distinct" : "not all distinct"}</b></div>
+          <div className="hf-matrix" style={{ marginTop: 6 }}>
+            <div className="hf-row head hf-row5"><span>variant task</span><span>blueprint</span><span>pre nop / oracle</span><span>harbor nop / oracle</span><span>packaged in</span></div>
+            {d.sweep.variants.map((v: any) => { const h = d.variants_harbor[v.task_id] ?? d.tasks.find((x: any) => x.task_id === v.task_id)?.harbor; return (
+              <button key={`${v.blueprint}-${v.variant_index}`} className={`hf-row hf-row5 ${sel === v.task_id ? "on" : ""}`} onClick={() => v.task_id && setSel(v.task_id)}>
+                <span className="mono">{(v.task_id ?? v.blueprint).replace("click-", "")}</span><span>{v.blueprint}</span>
+                <span><Cell value={v.preflight?.nop} expected={0} label="pre nop" /><Cell value={v.preflight?.oracle} expected={1} label="pre oracle" /></span>
+                <span><Cell value={h?.nop?.ran ? h.nop.reward : null} expected={0} label="harbor nop" /><Cell value={h?.oracle?.ran ? h.oracle.reward : null} expected={1} label="harbor oracle" /></span>
+                <span className="small dim">{v.packaged_in ?? v.reason}</span></button>); })}
+          </div></>}
       </HoloCard>
+      {d.gates && <HoloCard title="Failure cases — gate self-test (python -m track1 gates)" state={d.gates.all_ok ? "verified" : "failed"}>
+        <div className="small dim">Defective candidates must be rejected; simulated (and cheating) agents must get the reward the official rule gives. The verifier only applies <code>{d.gates.agent_scope}</code> from the agent — the last column is the same attack against a verifier without that filter.</div>
+        <div className="hf-matrix" style={{ marginTop: 6 }}>
+          <div className="hf-row head hf-row5"><span>case</span><span>what was fed in</span><span>expected</span><span>outcome</span><span>unfiltered</span></div>
+          {d.gates.cases.map((c: any) => <div key={c.id} className="hf-row hf-row5"><span className="mono">{c.ok ? "✓" : "✗"} {c.id} · {c.gate}</span><span className="small">{c.case}</span><span className="small">{c.expected}</span><span className="small">{c.outcome}</span>
+            <span>{c.detail?.without_scope_filter ? <Cell value={c.detail.without_scope_filter.reward} expected={c.detail.shipped.reward} label="without scope filter" /> : "—"}</span></div>)}
+        </div>
+      </HoloCard>}
+      {d.agent_eval?.length > 0 && <HoloCard title="AI agent evaluation — real coding agents on the tasks (python -m track1 evaluate)" state="ai">
+        {d.agent_eval.map((r: any) => <div key={`${r.agent}-${r.model}`} style={{ marginBottom: 8 }}>
+          <div className="small"><b>{r.agent}</b> · <code>{r.model}</code> · mean reward <b>{r.mean_reward ?? "—"}</b> · solved {r.solved}/{r.tasks.length}</div>
+          <div className="hf-matrix"><div className="hf-row head hf-row5"><span>task</span><span>reward</span><span>feature tests</span><span>regressions</span><span>seconds</span></div>
+            {r.tasks.map((x: any) => <div key={x.task_id} className="hf-row hf-row5"><span className="mono">{x.task_id.replace("click-", "")}</span><span>{x.reward ?? "error"}</span>
+              <span>{x.feature_total ? `${x.feature_passed}/${x.feature_total}` : "—"}</span><span>{x.regression_failures ?? "—"}</span><span>{x.seconds}</span></div>)}</div></div>)}
+      </HoloCard>}
     </div>
   );
 }
