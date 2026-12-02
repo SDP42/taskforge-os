@@ -74,12 +74,13 @@ def main() -> None:
         print(report.build(Path(a.out).parent))
     else:
         root = Path(a.tasks)
-        ev = root.parent / "evidence" / "harbor"
+        suffix = "" if root.name == "tasks" else f"-{root.name}"     # submission/variants → harbor-matrix-variants.json
+        ev = root.parent / "evidence" / f"harbor{suffix}"
         results = {}
         for task in sorted(p for p in root.iterdir() if (p / "task.toml").exists()):
             results[task.name] = {ag: pipeline.harbor_run(task, ag, ev / task.name / ag) for ag in ("nop", "oracle")}
             print(task.name, {k: v.get("reward") for k, v in results[task.name].items()}, flush=True)
-        (root.parent / "evidence" / "harbor-matrix.json").write_text(json.dumps(results, indent=1))
+        (root.parent / "evidence" / f"harbor-matrix{suffix}.json").write_text(json.dumps(results, indent=1))
         print(report.build(root.parent))
 
 

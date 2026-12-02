@@ -450,6 +450,7 @@ def harbor_run(root: Path, agent: str, out: Path, extra: list[str] | None = None
     hb = harbor_bin()
     if not hb or not docker_ok():
         return {"ran": False, "reason": "Docker is not running" if hb else "harbor not installed"}
+    shutil.rmtree(out, ignore_errors=True)   # evidence shows only the latest job for this package
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     p = sh([hb, "run", "-p", str(root), "-a", agent, "-k", "1", "-o", str(out), "--no-delete", "-y", *(extra or [])], check=False, timeout=timeout)

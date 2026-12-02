@@ -72,11 +72,14 @@ def build(sub: Path) -> Path:
         L += ["", "## Variant sweep: the factory keeps producing (`python -m track1 sweep`)", "",
               f"Every variant of every blueprint generated and validated: **{w['valid']}/{w['total']} valid** (pre-flight nop 0.0 / oracle 1.0). "
               "Variants not in `tasks/` are packaged in `variants/`.", "",
-              "| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Packaged in |", "|---|---|---|---|---|---|---|"]
+              "| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |", "|---|---|---|---|---|---|---|---|"]
+        hv = json.loads((ev / "harbor-matrix-variants.json").read_text()) if (ev / "harbor-matrix-variants.json").exists() else {}
         for r in w["variants"]:
             pf = r.get("preflight") or {}
+            h = hv.get(r.get("task_id")) or harbor.get(r.get("task_id")) or {}
+            hs = f"{h['nop'].get('reward')} / {h['oracle'].get('reward')}" if h.get("nop", {}).get("ran") and h.get("oracle", {}).get("ran") else "—"
             L.append(f"| {r['blueprint']} | `{json.dumps(r['params'], ensure_ascii=False)}` | `{r.get('task_id', '—')}` | {r['status']} | {r.get('f2p', '—')} | "
-                     f"{pf.get('nop', '—')} / {pf.get('oracle', '—')} | {r.get('packaged_in', r.get('reason', '—'))} |")
+                     f"{pf.get('nop', '—')} / {pf.get('oracle', '—')} | {hs} | {r.get('packaged_in', r.get('reason', '—'))} |")
         L += ["", "**Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another "
               "variant's tests would mean the variants are rewordings; every pair must fail some tests: "
               f"**{'all pairs behaviourally distinct' if w['behaviourally_distinct'] else 'NOT all distinct'}**.", "",
