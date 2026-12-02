@@ -38,7 +38,8 @@ track1/judge.sh run
 
 This builds `track1/docker/Dockerfile` (Python 3.12, git, less, uv, Harbor 0.25, Docker CLI) and runs the pipeline
 inside it, with the host's Docker socket shared so Harbor can start the task containers. Other commands:
-`track1/judge.sh harbor | gates | sweep | report`.
+`track1/judge.sh harbor | gates | sweep | repeat | report`. The submitted packages were
+generated this way (Linux, like Harbor's task containers), so `track1/judge.sh repeat` reproduces their batch hash.
 
 ## 3 · Run the factory on the host
 
@@ -50,7 +51,7 @@ Needs Python ≥ 3.11, git, [uv](https://github.com/astral-sh/uv) (recommended),
 | `python -m track1 sweep` | every variant of every blueprint validated; extras into `variants/`; cross-variant behaviour check | ~6 min |
 | `python -m track1 gates` | failure cases: 5 defective candidates must be rejected, 8 simulated agents (incl. 3 cheating ones) must get the right reward | ~12 min |
 | `python -m track1 evaluate` | run an AI coding agent on every task through Harbor (default: `terminus-2` + local Ollama `qwen2.5-coder:1.5b`) | model-dependent |
-| `bash track1/repeat.sh` | the pipeline twice from an empty work folder; batch hashes must match | ~8 min |
+| `python -m track1 repeat` | the pipeline twice from an empty work folder; batch hashes must match | ~8 min |
 | `python -m track1 report` | rebuild `EVIDENCE.md` and `TASKS.md` from `evidence/` | seconds |
 
 \*on an 8-core laptop with Colima. Same commit + seed ⇒ byte-identical packages (batch hash in `EVIDENCE.md`).

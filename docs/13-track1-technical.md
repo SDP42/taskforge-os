@@ -140,6 +140,13 @@ track1/judge.sh run       # also: harbor | gates | sweep | report
 script mounts the repository at its own absolute path and shares the host's Docker socket, so the task containers
 Harbor starts (siblings of the factory container) see the same files. Only Docker is needed on the host.
 
+**Generated in Linux, like the grader.** The submitted packages are generated inside this container. Click's suite is
+not identical across platforms: on macOS `tests/test_types/test_Path.py::test_path_surrogates` is skipped (APFS
+rejects surrogate file names), on Linux it runs. Generating on the host would give a PASS_TO_PASS list one test
+shorter, and a different batch hash, than judges reproduce in Docker. Generating in the Linux container gives the same
+list Harbor's Linux task container grades against, and judges reproduce the hash exactly with `track1/judge.sh repeat`.
+This was found by the first end-to-end run of `judge.sh` (2434 passed / 25 skipped versus 2433 / 26 on the host).
+
 **Network.** Internet is needed only to download things: the first clone of click and the PyPI install of click and
 pytest, building each task image (it clones click at the base commit), and building the factory image. After that
 the pipeline runs offline (a failed `git fetch` is logged and the last-fetched upstream `main` is used for novelty).
