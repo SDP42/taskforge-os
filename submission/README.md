@@ -10,7 +10,7 @@ and Harbor.
 | Sample outputs, tagged to the starting commit | [`tasks/`](tasks/) (6 submitted), [`variants/`](variants/) (extra validated variants), catalogue [`TASKS.md`](TASKS.md) |
 | Validation evidence | [`EVIDENCE.md`](EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases (gate self-test), variant sweep, repeatability, AI agent evaluation; raw logs in [`evidence/`](evidence/) |
 | Technical explanation | [`../docs/13-track1-technical.md`](../docs/13-track1-technical.md) (design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations) |
-| Walkthrough demo | [`DEMO.md`](DEMO.md) (script and commands), [`../track1/demo.sh`](../track1/demo.sh) (runs it end to end) |
+| Walkthrough demo | **[`TaskForge-Track1-Walkthrough.mp4`](TaskForge-Track1-Walkthrough.mp4)** (3½ min, narrated), script [`DEMO.md`](DEMO.md), [`../track1/demo.sh`](../track1/demo.sh) runs it end to end |
 
 ## 1 · Validate the shipped packages (what the judges run)
 

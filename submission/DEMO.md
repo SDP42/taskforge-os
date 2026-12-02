@@ -16,7 +16,21 @@ steps 1–7 in order (output goes to `.work/demo`; the submitted packages are un
 | 8 | Repeatability + judge container | `track1/judge.sh harbor`, EVIDENCE → Repeatability | "Two runs from scratch give the same batch hash. Judges need only Docker." |
 | 9 | Harbor Factory app (optional) | TaskForge OS → Harbor Factory | "The same matrix, mutants and packages, browsable in the UI." |
 
-## Recording
+## The video
+
+[`TaskForge-Track1-Walkthrough.mp4`](TaskForge-Track1-Walkthrough.mp4) (about 3½ minutes, 12 scenes, narrated) is built
+from a real run: the captured output of `track1/demo.sh` and the files in `evidence/`. No terminal line is typed by
+hand. Rebuild it after a new run:
+
+```bash
+DEMO_PAUSE=0 track1/demo.sh > .work/demo-run.log 2>&1
+```
+
+```bash
+python3 docs/tools/build_track1_video.py
+```
+
+## Recording a live version
 
 ```bash
 DEMO_PAUSE=3 track1/demo.sh
