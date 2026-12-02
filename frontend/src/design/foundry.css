@@ -1,0 +1,124 @@
+/* Foundry primitives (docs/16 §4, §6). Everything reads the --f-* tokens; no blur (plates are solid). */
+.f-root { font-family: var(--f-ui); font-size: var(--f-t13); color: var(--f-ink-1); font-variant-numeric: tabular-nums; }
+.f-label { font-family: var(--f-ui); font-size: var(--f-t11); letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); font-weight: 500; }
+.f-display { font-family: var(--f-display); font-weight: 400; letter-spacing: -.01em; line-height: 1.05; }
+.f-mono { font-family: var(--f-mono); font-size: .92em; }
+.f-dim { color: var(--f-ink-2); }
+.f-focus:focus-visible, .f-root :focus-visible { outline: 2px solid var(--f-steel); outline-offset: 2px; border-radius: var(--f-r-1); }
+
+/* Plate: solid translucent graphite, 1px inner top highlight, long soft shadow; alloy hairline on top */
+.f-plate { position: relative; background: var(--f-plate); border: 1px solid var(--f-line-1); border-radius: var(--f-r-2);
+  box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-1); }
+.f-plate[data-alloy]::before { content: ""; position: absolute; left: 10px; right: 10px; top: -1px; height: 2px; border-radius: 2px; background: var(--alloy); opacity: .9; }
+.f-plate-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--f-s-3); padding: var(--f-s-3) var(--f-s-4) 0; }
+.f-plate-title { font-size: var(--f-t14); font-weight: 600; }
+.f-plate-purpose { font-size: var(--f-t12); color: var(--f-ink-2); margin-top: 2px; }
+.f-plate-body { padding: var(--f-s-3) var(--f-s-4) var(--f-s-4); }
+/* materials on plates: a left edge + subtle state wash */
+.f-plate[data-material="molten"] { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-molten), 0 0 0 1px color-mix(in srgb, var(--f-molten) 30%, transparent), var(--f-shadow-1); }
+.f-plate[data-material="steel"] { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-steel), var(--f-shadow-1); }
+.f-plate[data-material="cracked"] { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-crack), var(--f-shadow-1); }
+.f-plate[data-material="etched"] { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 2px 0 0 var(--f-etch), var(--f-shadow-1); }
+.f-plate[data-material="stamped"] { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-stamp), var(--f-shadow-1); }
+
+/* MaterialBadge */
+.f-mat { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: var(--f-t11); font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; position: relative; overflow: hidden; white-space: nowrap; }
+.f-mat i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.f-mat[data-m="raw"] { color: var(--f-ore); } .f-mat[data-m="raw"] i { background: transparent; border: 1.5px dotted currentColor; }
+.f-mat[data-m="molten"] { color: var(--f-molten); } .f-mat[data-m="molten"] i { background: radial-gradient(circle, var(--f-molten-2), var(--f-molten)); animation: f-breathe 1.6s var(--f-ease-io) infinite; }
+.f-mat[data-m="steel"] { color: var(--f-steel); }
+.f-mat[data-m="cracked"] { color: var(--f-crack); } .f-mat[data-m="cracked"] i { background: none; width: 10px; height: 10px; border-radius: 0;
+  clip-path: polygon(40% 0, 60% 0, 52% 38%, 80% 45%, 45% 100%, 50% 58%, 20% 52%); background: currentColor; }
+.f-mat[data-m="etched"] { color: var(--f-etch); } .f-mat[data-m="etched"] i { background: none; width: auto; height: auto; } .f-mat[data-m="etched"] i::before { content: "✦"; font-style: normal; }
+.f-mat[data-m="stamped"] { color: var(--f-stamp); } .f-mat[data-m="stamped"] i { background: none; border: 2px solid currentColor; animation: f-breathe 2.4s var(--f-ease-io) infinite; }
+@keyframes f-breathe { 50% { opacity: .55; transform: scale(.85); } }
+/* Quench (→ verified): a 400ms cool-white sweep; Crack (→ failed): a 250ms fracture draw */
+.f-quench::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--f-steel-2) 70%, transparent) 50%, transparent 80%);
+  transform: translateX(-120%); animation: f-quench 400ms var(--f-ease-out) 1 forwards; pointer-events: none; }
+@keyframes f-quench { to { transform: translateX(120%); } }
+.f-crackline { stroke: var(--f-crack); stroke-width: 1.2; fill: none; stroke-dasharray: 60; stroke-dashoffset: 60; animation: f-crack 250ms ease-out forwards; }
+@keyframes f-crack { to { stroke-dashoffset: 0; } }
+
+/* AppBadge (die-cast) */
+.f-badge { flex: none; display: inline-grid; place-items: center; border-radius: 26%; color: #1b1612;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--alloy) 55%, #fff) 0%, var(--alloy) 45%, color-mix(in srgb, var(--alloy) 60%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(0, 0, 0, .25), 0 1px 2px rgba(0, 0, 0, .4); }
+.f-badge svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .45)); }
+
+/* Metric + provenance */
+.f-metric { display: grid; gap: 2px; min-width: 0; }
+.f-metric-v { font-family: var(--f-display); font-size: var(--f-t28); line-height: 1; color: var(--f-ink-1); display: flex; align-items: baseline; gap: 6px; }
+.f-metric-v small { font-family: var(--f-ui); font-size: var(--f-t12); color: var(--f-ink-2); }
+.f-metric[data-material="molten"] .f-metric-v { color: var(--f-molten); } .f-metric[data-material="steel"] .f-metric-v { color: var(--f-steel); }
+.f-metric[data-material="cracked"] .f-metric-v { color: var(--f-crack); } .f-metric[data-material="stamped"] .f-metric-v { color: var(--f-stamp); }
+.f-prov-btn { border: 0; background: none; color: var(--f-ink-3); cursor: pointer; font-size: var(--f-t11); padding: 0 2px; }
+.f-prov { position: absolute; z-index: 30; min-width: 240px; max-width: 340px; padding: var(--f-s-3); border-radius: var(--f-r-2); background: var(--f-bg-3); color: var(--f-ink-1);
+  border: 1px solid var(--f-line-2); box-shadow: var(--f-shadow-2); font-size: var(--f-t12); display: grid; gap: 4px; }
+.f-sim { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--f-stamp); border: 1px dashed currentColor; border-radius: 4px; padding: 0 4px; }
+
+/* Stat, Kbd, Tooltip, Chip */
+.f-stat { display: flex; justify-content: space-between; gap: var(--f-s-3); padding: 6px 0; border-bottom: 1px solid var(--f-line-1); }
+.f-kbd { font-family: var(--f-mono); font-size: var(--f-t11); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--f-line-2); border-bottom-width: 2px; background: var(--f-bg-2); color: var(--f-ink-1); }
+.f-tip { position: relative; display: inline-flex; }
+.f-tip [role="tooltip"] { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 4px 8px; border-radius: 6px;
+  background: var(--f-bg-3); color: var(--f-ink-1); border: 1px solid var(--f-line-2); font-size: var(--f-t12); opacity: 0; pointer-events: none; transition: opacity var(--f-d1); z-index: 40; }
+.f-tip:hover [role="tooltip"], .f-tip:focus-within [role="tooltip"] { opacity: 1; }
+.f-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 999px; border: 1px solid var(--f-line-2); background: var(--f-bg-2);
+  color: var(--f-ink-1); font-size: var(--f-t12); cursor: grab; max-width: 100%; }
+.f-chip:active { cursor: grabbing; } .f-chip .f-mono { color: var(--f-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-chip-type { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 5px; border-radius: 999px; background: var(--f-bg-3); color: var(--f-ink-2); }
+
+/* Buttons */
+.f-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--f-r-1); border: 1px solid var(--f-line-2); background: var(--f-bg-2);
+  color: var(--f-ink-1); font: 500 var(--f-t13) var(--f-ui); cursor: pointer; box-shadow: inset 0 1px 0 var(--f-plate-hi); }
+.f-btn:hover { border-color: var(--f-ink-3); } .f-btn:disabled { opacity: .5; cursor: not-allowed; }
+.f-btn.primary { background: var(--f-molten); border-color: var(--f-molten); color: var(--f-on-accent); font-weight: 600; }
+.f-stampbtn { position: relative; padding: 8px 16px; border-radius: var(--f-r-1); border: 2px solid var(--f-stamp); color: var(--f-stamp); background: transparent;
+  font: 700 var(--f-t12) var(--f-ui); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.f-stampbtn.reject { border-color: var(--f-crack); color: var(--f-crack); }
+.f-stampbtn[data-stamped] { animation: f-stamp 320ms var(--f-ease-out) 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+@keyframes f-stamp { 0% { transform: scale(1.25) rotate(-4deg); opacity: .4; } 60% { transform: scale(.96) rotate(-2deg); opacity: 1; } 100% { transform: rotate(-2deg); } }
+
+/* Tabs, Split */
+.f-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--f-line-1); }
+.f-tab { border: 0; background: none; color: var(--f-ink-2); padding: 8px 12px; font: 500 var(--f-t13) var(--f-ui); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.f-tab[aria-selected="true"] { color: var(--f-ink-1); border-bottom-color: var(--f-molten); }
+.f-split { display: grid; gap: var(--f-s-4); min-height: 0; grid-template-columns: var(--ratio, 1fr 1fr); }
+@media (max-width: 1100px) { .f-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* States: Empty, Skeleton, ErrorPlate, Toast */
+.f-empty { display: grid; place-items: center; text-align: center; gap: 6px; padding: var(--f-s-6) var(--f-s-4); color: var(--f-ink-2); }
+.f-empty b { color: var(--f-ink-1); font-family: var(--f-display); font-size: var(--f-t20); font-weight: 400; }
+.f-skel { display: grid; gap: 8px; } .f-skel i { display: block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--f-bg-2), var(--f-bg-3), var(--f-bg-2)); background-size: 200% 100%; animation: f-shimmer 1.4s linear infinite; }
+@keyframes f-shimmer { to { background-position: -200% 0; } }
+.f-error { display: flex; gap: var(--f-s-3); align-items: center; justify-content: space-between; padding: var(--f-s-3) var(--f-s-4); border-radius: var(--f-r-2);
+  border: 1px solid color-mix(in srgb, var(--f-crack) 50%, transparent); background: color-mix(in srgb, var(--f-crack) 8%, var(--f-plate)); color: var(--f-ink-1); }
+.f-toast { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: var(--f-r-2); background: var(--f-bg-3); color: var(--f-ink-1); border: 1px solid var(--f-line-2); box-shadow: var(--f-shadow-2); }
+
+/* Sparkline, PipelineRail, ContributionCard, DataTable, CodeView */
+.f-spark polyline { fill: none; stroke: var(--f-steel); stroke-width: 1.5; } .f-spark[data-material="molten"] polyline { stroke: var(--f-molten); }
+.f-rail { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 6px 0; }
+.f-rail-st { display: grid; justify-items: center; gap: 4px; min-width: 76px; font-size: var(--f-t11); color: var(--f-ink-2); text-align: center; }
+.f-rail-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--f-ore); background: var(--f-bg-1); }
+.f-rail-st[data-m="molten"] .f-rail-dot { border-color: var(--f-molten); background: radial-gradient(circle, var(--f-molten-2), var(--f-molten)); box-shadow: 0 0 10px var(--f-molten); }
+.f-rail-st[data-m="steel"] .f-rail-dot { border-color: var(--f-steel); background: var(--f-steel); }
+.f-rail-st[data-m="cracked"] .f-rail-dot { border-color: var(--f-crack); background: var(--f-crack); }
+.f-rail-st[data-m="steel"], .f-rail-st[data-m="molten"] { color: var(--f-ink-1); }
+.f-rail-bar { flex: 1; min-width: 14px; height: 2px; background: var(--f-line-2); margin-bottom: 18px; } .f-rail-bar[data-done] { background: var(--f-steel); }
+.f-contrib { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; }
+.f-contrib-what { font-size: var(--f-t13); font-weight: 600; } .f-contrib-ev { font-size: var(--f-t12); color: var(--f-ink-2); }
+.f-table { border: 1px solid var(--f-line-1); border-radius: var(--f-r-2); overflow: hidden; }
+.f-table-head, .f-table-row { display: grid; align-items: center; padding: 0 12px; gap: 12px; }
+.f-table-head { height: 32px; background: var(--f-bg-2); font-size: var(--f-t11); letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); }
+.f-table-head button { all: unset; cursor: pointer; } .f-table-head button:focus-visible { outline: 2px solid var(--f-steel); }
+.f-table-body { overflow: auto; position: relative; }
+.f-table-row { position: absolute; left: 0; right: 0; border-top: 1px solid var(--f-line-1); font-size: var(--f-t13); }
+.f-code { font-family: var(--f-mono); font-size: var(--f-t12); line-height: 1.6; background: var(--f-bg-0); border: 1px solid var(--f-line-1); border-radius: var(--f-r-2); overflow: auto; max-height: 360px; }
+.f-code div { white-space: pre; padding: 0 12px 0 0; display: flex; } .f-code .ln { width: 40px; flex: none; text-align: right; padding-right: 12px; color: var(--f-ink-3); user-select: none; }
+.f-code .add { background: color-mix(in srgb, var(--f-steel) 14%, transparent); } .f-code .del { background: color-mix(in srgb, var(--f-crack) 14%, transparent); }
+.f-code .hl { background: color-mix(in srgb, var(--f-molten) 16%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .f-mat i, .f-skel i { animation: none !important; } .f-quench::after { display: none; } .f-crackline { animation: none; stroke-dashoffset: 0; } .f-stampbtn[data-stamped] { animation: none; }
+}

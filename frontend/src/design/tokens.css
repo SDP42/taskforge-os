@@ -1,0 +1,74 @@
+/* The Foundry design tokens (docs/16 §4). Every Foundry primitive reads only these variables, so a skin is a set of
+ * values: Foundry (dark, default), Blueprint (light, cyanotype — projectors), Boardroom (presenter: Blueprint, larger
+ * type, higher contrast, no particles). Scope a skin with data-skin="…" on any element (the shell sets it on <html> in
+ * Phase B). Prefixed --f-* so the Holo-era styles keep working until they are restyled.
+ * Contrast: text tokens are checked ≥ 4.5:1 against every surface in src/design/__tests__/tokens.test.ts. */
+
+:root, [data-skin="foundry"] {
+  color-scheme: dark;
+  /* surfaces: warm graphite, never pure black, never navy */
+  --f-bg-0: #121110; --f-bg-1: #1b1917; --f-bg-2: #24211e; --f-bg-3: #2e2a26;
+  --f-ink-1: #ede7dd; --f-ink-2: #c2b9ac; --f-ink-3: #a1988b;
+  --f-line-1: rgba(237, 231, 221, .10); --f-line-2: rgba(237, 231, 221, .18);
+  /* materials (states) */
+  --f-ore: #8a8379;                                  /* raw / incoming */
+  --f-molten: #ff7a1a; --f-molten-2: #ffb547;        /* in progress */
+  --f-steel: #9cc3e6; --f-steel-2: #dcebf7;          /* verified */
+  --f-crack: #ea5257;                                /* failed (spec #E5484D is 4.48:1 on bg-1 — lifted to pass AA) */
+  --f-etch: #a78bfa;                                 /* AI-generated */
+  --f-stamp: #f5b83d;                                /* human decision needed */
+  --f-on-accent: #121110;                            /* text on molten/steel/stamp fills */
+  /* plate: solid translucent graphite + 1px inner top highlight + long soft shadow (no blur) */
+  --f-plate: rgba(36, 33, 30, .94); --f-plate-hi: rgba(255, 248, 236, .07);
+  --f-shadow-1: 0 1px 0 rgba(0, 0, 0, .35), 0 4px 10px rgba(0, 0, 0, .25);
+  --f-shadow-2: 0 2px 0 rgba(0, 0, 0, .35), 0 14px 32px rgba(0, 0, 0, .38);
+  --f-shadow-3: 0 3px 0 rgba(0, 0, 0, .4), 0 28px 70px rgba(0, 0, 0, .5);
+  --f-texture-opacity: .05; --f-particles: 1;
+}
+
+[data-skin="blueprint"], [data-skin="boardroom"] {
+  color-scheme: light;
+  --f-bg-0: #f4f1ea; --f-bg-1: #fbf9f4; --f-bg-2: #ece7dc; --f-bg-3: #e2dccf;
+  --f-ink-1: #123a63; --f-ink-2: #2a4d76; --f-ink-3: #3f5f86;
+  --f-line-1: rgba(47, 109, 181, .18); --f-line-2: rgba(47, 109, 181, .34);
+  --f-ore: #7d7a72;
+  --f-molten: #c2410c; --f-molten-2: #ea580c;        /* red-orange pencil highlight */
+  --f-steel: #123a63; --f-steel-2: #2f6db5;          /* verified = ink-filled */
+  --f-crack: #b91c1c; --f-etch: #5b3cc4; --f-stamp: #8a5a00;
+  --f-on-accent: #fbf9f4;
+  --f-plate: rgba(251, 249, 244, .96); --f-plate-hi: rgba(255, 255, 255, .9);
+  --f-shadow-1: 0 1px 0 rgba(18, 58, 99, .10), 0 3px 8px rgba(18, 58, 99, .08);
+  --f-shadow-2: 0 1px 0 rgba(18, 58, 99, .12), 0 10px 24px rgba(18, 58, 99, .12);
+  --f-shadow-3: 0 2px 0 rgba(18, 58, 99, .14), 0 22px 56px rgba(18, 58, 99, .16);
+  --f-texture-opacity: .35; --f-particles: 1;
+}
+[data-skin="boardroom"] {
+  --f-bg-0: #ffffff; --f-bg-1: #ffffff; --f-bg-2: #f1efe9;
+  --f-ink-1: #0b2545; --f-ink-2: #173b63; --f-ink-3: #24496f;
+  --f-line-2: rgba(11, 37, 69, .45);
+  --f-scale: 1.2; --f-particles: 0; --f-texture-opacity: 0;
+}
+
+:root {
+  /* Space alloys — rail plate, window top edge and tile accents only */
+  --f-alloy-gold-leaf: #e6c46a; --f-alloy-copper: #c8794a; --f-alloy-bronze: #a97142; --f-alloy-steel: #9cb3c9;
+  --f-alloy-brass: #c9a34e; --f-alloy-iron: #8a8f98; --f-alloy-titanium: #b8c4cc; --f-alloy-silver: #c9cdd3; --f-alloy-gold: #d4a84a;
+  /* type */
+  --f-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --f-ui: "Geist Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "Geist Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --f-scale: 1;
+  --f-t11: calc(11px * var(--f-scale)); --f-t12: calc(12px * var(--f-scale)); --f-t13: calc(13px * var(--f-scale));
+  --f-t14: calc(14px * var(--f-scale)); --f-t16: calc(16px * var(--f-scale)); --f-t20: calc(20px * var(--f-scale));
+  --f-t28: calc(28px * var(--f-scale)); --f-t40: calc(40px * var(--f-scale)); --f-t64: calc(64px * var(--f-scale)); --f-t96: calc(96px * var(--f-scale));
+  /* shape: crafted, not bubbly */
+  --f-r-1: 6px; --f-r-2: 10px; --f-r-3: 14px;
+  --f-s-1: 4px; --f-s-2: 8px; --f-s-3: 12px; --f-s-4: 16px; --f-s-5: 24px; --f-s-6: 32px;
+  /* motion (docs/16 §4.5) */
+  --f-d1: 120ms; --f-d2: 240ms; --f-d3: 480ms; --f-d4: 900ms;
+  --f-ease-out: cubic-bezier(.2, .8, .2, 1); --f-ease-io: cubic-bezier(.45, 0, .15, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --f-d1: 0ms; --f-d2: 1ms; --f-d3: 1ms; --f-d4: 1ms; --f-particles: 0; }
+}
