@@ -426,11 +426,24 @@ def preflight(info: dict, py: Path, root: Path, work: Path) -> dict:
     return res
 
 
+_HARBOR: list = []
+
+
 def harbor_bin() -> str | None:
-    for c in (ROOT / ".venv-harbor" / "bin" / "harbor", shutil.which("harbor")):
-        if c and Path(c).exists():
-            return str(c)
-    return None
+    """The Harbor CLI on PATH, else the repository's .venv-harbor — whichever actually runs here (a macOS venv mounted
+    into the Linux judge container exists but cannot execute)."""
+    if not _HARBOR:
+        found = None
+        for c in (shutil.which("harbor"), ROOT / ".venv-harbor" / "bin" / "harbor"):
+            if c and Path(c).exists():
+                try:
+                    if subprocess.run([str(c), "--version"], capture_output=True, timeout=60).returncode == 0:
+                        found = str(c)
+                        break
+                except OSError:
+                    continue
+        _HARBOR.append(found)
+    return _HARBOR[0]
 
 
 def docker_ok() -> bool:

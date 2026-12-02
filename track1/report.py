@@ -50,7 +50,7 @@ def build(sub: Path) -> Path:
     if rp.exists():
         r = json.loads(rp.read_text())
         L += ["", "## Repeatability", "",
-              f"Two complete runs from an empty work folder (fresh clone, fresh virtualenv): batch hash run 1 `{r['run1_batch_hash'][:16]}…`, "
+              f"Two complete runs from an empty work folder (fresh clone, fresh virtualenv){' on ' + r['platform'] if r.get('platform') else ''}: batch hash run 1 `{r['run1_batch_hash'][:16]}…`, "
               f"run 2 `{r['run2_batch_hash'][:16]}…` → **{'identical' if r['identical'] else 'DIFFERENT'}** "
               f"({sum(t['identical'] for t in r['tasks'])}/{len(r['tasks'])} task content hashes identical)."]
     evals = sorted((ev / "agent-eval").glob("*.json")) if (ev / "agent-eval").exists() else []

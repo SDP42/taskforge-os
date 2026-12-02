@@ -31,6 +31,10 @@ def main() -> None:
     r.add_argument("--mutants", type=int, default=25)
     r.add_argument("--no-harbor", action="store_true")
     sub.add_parser("report", help="rebuild submission/EVIDENCE.md from the evidence folder")
+    rp = sub.add_parser("repeat", help="repeatability: the whole pipeline twice from an empty work folder; hashes must match")
+    rp.add_argument("--repo", default="https://github.com/pallets/click.git")
+    rp.add_argument("--ref", default="8.5.1")
+    rp.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
     w = sub.add_parser("sweep", help="every variant of every blueprint: validate, package extras into submission/variants")
     w.add_argument("--repo", default="https://github.com/pallets/click.git")
     w.add_argument("--ref", default="8.5.1")
@@ -53,6 +57,25 @@ def main() -> None:
     if a.cmd == "report":
         print(report.build(pipeline.ROOT / "submission"))
         return
+    if a.cmd == "repeat":
+        import platform
+        import shutil
+        import time
+        sub_dir = pipeline.ROOT / "submission"
+        runs = []
+        for _ in range(2):
+            shutil.rmtree(a.work, ignore_errors=True)   # fresh clone, fresh virtualenv
+            runs.append(pipeline.run(a.repo, a.ref, sub_dir / "tasks", Path(a.work), 42, None, 25, False))
+        r1, r2 = runs
+        res = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "platform": f"{platform.system()} {platform.machine()} · Python {platform.python_version()}",
+               "run1_batch_hash": r1["batch_hash"], "run2_batch_hash": r2["batch_hash"], "identical": r1["batch_hash"] == r2["batch_hash"],
+               "tasks": [{"task_id": x["task_id"], "run1": x["content_hash"], "run2": y["content_hash"], "identical": x["content_hash"] == y["content_hash"]}
+                         for x, y in zip(r1["tasks"], r2["tasks"])],
+               "note": "Both runs started from an empty work folder (fresh clone, fresh virtualenv)."}
+        (sub_dir / "evidence" / "repeatability.json").write_text(json.dumps(res, indent=1))
+        print("repeatability:", "IDENTICAL" if res["identical"] else "DIFFERENT", r1["batch_hash"][:16], r2["batch_hash"][:16])
+        print(report.build(sub_dir))
+        raise SystemExit(0 if res["identical"] else 1)
     if a.cmd == "sweep":
         from . import sweep
         r = sweep.run(a.repo, a.ref, Path(a.work), pipeline.ROOT / "submission")
