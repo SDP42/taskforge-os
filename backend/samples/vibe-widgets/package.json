@@ -1,0 +1,7 @@
+{
+  "name": "vibe-widgets",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "react": "^18.3.1", "lodahs": "^4.17.21", "super-ai-form-validator": "^1.0.0" }
+}
