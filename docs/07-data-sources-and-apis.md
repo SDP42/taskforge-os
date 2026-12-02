@@ -36,6 +36,8 @@ keywords are sent; no personal data leaves the system.
 | zustand (frontend) | 4.5.5 | MIT | Phase 0: shared SSE store and Quality Governor state (selector subscriptions) |
 | @tanstack/react-query (frontend) | 5.59.0 | MIT | Phase 0: one deduped, visibility-gated cache for request/response endpoints |
 | playwright-core (dev tool, not bundled; already in `.work/video`) | 1.x | Apache-2.0 | `frontend/scripts/perf.mjs` performance probe |
+| vitest (frontend dev) | 2.1.9 | MIT | registry coverage + token contrast tests (`npx vitest run`) |
+| @fontsource/instrument-serif, geist-sans, geist-mono, jetbrains-mono, space-grotesk, chakra-petch, ibm-plex-sans | 5.3.0 | OFL-1.1 (fonts) / MIT (packaging) | self-hosted fonts — Foundry type + the Holo-era faces, no Google Fonts request |
 
 No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).
 

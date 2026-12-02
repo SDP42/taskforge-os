@@ -1,0 +1,54 @@
+{
+  "label": "phase-A",
+  "tier": "auto",
+  "at": "2026-12-02T19:04:15.410Z",
+  "url": "http://localhost:4173",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "viewport": "1600×900 @2x",
+  "load": {
+    "desktop_paint_ms": 239,
+    "all_js_gz_kb_after_8s": 402,
+    "first_paint_js_gz_kb": 99,
+    "first_paint_js_files": 10,
+    "largest": [
+      "/assets/react-JeBt1Oi3.js 53 KB gz",
+      "/assets/kernel-DxenbxdC.js 13 KB gz",
+      "/assets/Desktop-CKSz___a.js 12 KB gz",
+      "/assets/registry-DwY3sUoV.js 10 KB gz"
+    ]
+  },
+  "open_to_ready_ms": {
+    "harbor": 84,
+    "city": 32,
+    "trust": 36,
+    "bus": 74
+  },
+  "idle_4_windows": {
+    "fps": 58.7,
+    "worst_frame_ms": 33.4,
+    "commits_per_s": 2.8,
+    "long_tasks": 0,
+    "long_tasks_over_50ms": 0,
+    "longest_task_ms": 0,
+    "attribution": {
+      "commits": 7,
+      "after_data": {
+        "/api/sim/state": 4,
+        "sse": 1
+      },
+      "not_after_data": 2,
+      "data_events": 7
+    },
+    "webgl_canvases": 1
+  },
+  "drag_6x_throttle": {
+    "fps": 59.9,
+    "worst_frame_ms": 33.3,
+    "commits_per_s": 6.7,
+    "long_tasks": 0,
+    "long_tasks_over_50ms": 0,
+    "longest_task_ms": 0,
+    "tier_before_throttle": "high",
+    "tier_during_drag": "high"
+  }
+}

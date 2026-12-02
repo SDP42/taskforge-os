@@ -87,3 +87,9 @@ cd frontend && npm run build && npx vite preview        # backend on :8077
 ```bash
 node scripts/perf.mjs after                            # → docs/perf/after.json (+ --trace / --profile / --tier performance)
 ```
+
+## After v2 Phase A (registry, tokens, fonts, kit)
+Same probe, [`perf/phase-A.json`](perf/phase-A.json): first-paint JS **99 KB** gz (+10 KB registry), idle **58.7 fps**
+(commits 2.8/s, 5 of 7 right after new simulation data), drag at 6× throttle **59.9 fps, 0 long tasks**, app
+open-to-ready **32–84 ms** (Command Center is now lazy like every other app). Main CSS 24.8 KB gz with self-hosted
+fonts (Latin subsets, separate files).
