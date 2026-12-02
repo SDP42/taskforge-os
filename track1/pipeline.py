@@ -96,7 +96,9 @@ def prepare(repo_url: str, ref: str, work: Path, log: Log) -> dict:
     if not (repo / ".git").exists():
         log(f"clone {repo_url}")
         sh(["git", "clone", "--quiet", repo_url, str(repo)], timeout=900)
-    sh(["git", "fetch", "--quiet", "--tags", "origin"], cwd=repo, timeout=900)
+    # Offline is fine once cloned: a failed fetch only means the novelty check uses the last-fetched upstream main.
+    if sh(["git", "fetch", "--quiet", "--tags", "origin"], cwd=repo, timeout=900, check=False).returncode != 0:
+        log("fetch failed (offline?) — using the existing clone and its last-fetched origin/main")
     sh(["git", "fetch", "--quiet", "origin", "main"], cwd=repo, timeout=900, check=False)
     sh(["git", "checkout", "--quiet", "--detach", ref], cwd=repo)
     sh(["git", "reset", "--quiet", "--hard"], cwd=repo)
