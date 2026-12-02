@@ -53,6 +53,19 @@ def build(sub: Path) -> Path:
               f"Two complete runs from an empty work folder (fresh clone, fresh virtualenv): batch hash run 1 `{r['run1_batch_hash'][:16]}…`, "
               f"run 2 `{r['run2_batch_hash'][:16]}…` → **{'identical' if r['identical'] else 'DIFFERENT'}** "
               f"({sum(t['identical'] for t in r['tasks'])}/{len(r['tasks'])} task content hashes identical)."]
+    evals = sorted((ev / "agent-eval").glob("*.json")) if (ev / "agent-eval").exists() else []
+    if evals:
+        L += ["", "## AI agent evaluation (`python -m track1 evaluate`)", "",
+              "Real coding agents run on the packages through Harbor, graded by the same hardened verifier. Reward: 0.0 if any "
+              "regression test fails, otherwise the share of hidden feature tests passed.", "",
+              "| Agent | Model | Task | Reward | Feature tests | Regressions | Seconds |", "|---|---|---|---|---|---|---|"]
+        for f in evals:
+            r = json.loads(f.read_text())
+            for t in r["tasks"]:
+                ft = f"{t['feature_passed']}/{t['feature_total']}" if t.get("feature_total") else "—"
+                L.append(f"| {r['agent']} | `{r['model']}` | `{t['task_id']}` | {t['reward'] if t['reward'] is not None else 'error'} | {ft} | "
+                         f"{t['regression_failures'] if t['regression_failures'] is not None else '—'} | {t['seconds']} |")
+            L.append(f"| **{r['agent']}** | `{r['model']}` | **mean** | **{r['mean_reward']}** | solved {r['solved']}/{len(r['tasks'])} | | |")
     sp = ev / "sweep.json"
     if sp.exists():
         w = json.loads(sp.read_text())

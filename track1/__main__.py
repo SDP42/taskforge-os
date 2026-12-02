@@ -6,6 +6,7 @@ Examples
   python -m track1 run --no-harbor                  # skip `harbor run` (pre-flight + lint still run)
   python -m track1 harbor submission/tasks          # official validation matrix for existing packages (needs Docker)
   python -m track1 sweep                            # every variant validated; cross-variant behaviour check
+  python -m track1 evaluate --agent terminus-2 --model ollama_chat/qwen2.5-coder:1.5b --api-base http://localhost:11434
   python -m track1 gates                            # failure cases: bad candidates rejected, cheating agents score 0
 """
 from __future__ import annotations
@@ -34,6 +35,13 @@ def main() -> None:
     w.add_argument("--repo", default="https://github.com/pallets/click.git")
     w.add_argument("--ref", default="8.5.1")
     w.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
+    e = sub.add_parser("evaluate", help="run an AI coding agent (any Harbor agent/model) on the task packages")
+    e.add_argument("--agent", default="terminus-2")
+    e.add_argument("--model", default="ollama_chat/qwen2.5-coder:1.5b")
+    e.add_argument("--api-base", default=None, help="e.g. http://localhost:11434 for Ollama")
+    e.add_argument("--timeout-multiplier", type=float, default=0.5)
+    e.add_argument("--tasks", default=str(pipeline.ROOT / "submission" / "tasks"))
+    e.add_argument("--only", nargs="*")
     g = sub.add_parser("gates", help="self-test: defective candidates and cheating agents must be rejected / scored 0")
     g.add_argument("--repo", default="https://github.com/pallets/click.git")
     g.add_argument("--ref", default="8.5.1")
@@ -50,6 +58,11 @@ def main() -> None:
         r = sweep.run(a.repo, a.ref, Path(a.work), pipeline.ROOT / "submission")
         print(report.build(pipeline.ROOT / "submission"))
         raise SystemExit(0 if r["valid"] == r["total"] and r["behaviourally_distinct"] else 1)
+    if a.cmd == "evaluate":
+        from . import evaluate
+        evaluate.run(Path(a.tasks), a.agent, a.model, a.api_base, a.timeout_multiplier, a.only)
+        print(report.build(Path(a.tasks).parent))
+        return
     if a.cmd == "gates":
         from . import gates
         r = gates.run(a.repo, a.ref, Path(a.work), pipeline.ROOT / "submission" / "evidence")

@@ -446,13 +446,13 @@ def harbor_lint(root: Path) -> dict:
     return {"ran": True, "ok": p.returncode == 0, "output": (p.stdout + p.stderr)[-1500:]}
 
 
-def harbor_run(root: Path, agent: str, out: Path) -> dict:
+def harbor_run(root: Path, agent: str, out: Path, extra: list[str] | None = None, timeout: int = 3600) -> dict:
     hb = harbor_bin()
     if not hb or not docker_ok():
         return {"ran": False, "reason": "Docker is not running" if hb else "harbor not installed"}
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    p = sh([hb, "run", "-p", str(root), "-a", agent, "-k", "1", "-o", str(out), "--no-delete", "-y"], check=False, timeout=3600)
+    p = sh([hb, "run", "-p", str(root), "-a", agent, "-k", "1", "-o", str(out), "--no-delete", "-y", *(extra or [])], check=False, timeout=timeout)
     rewards = []
     for f in out.rglob("reward.txt"):
         try:
