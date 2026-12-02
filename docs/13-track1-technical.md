@@ -53,7 +53,16 @@ agent's source changes (`git diff <base_commit>`, tests excluded) into `/logs/ar
 into a **fresh container built from the same `environment/Dockerfile`**, where `test.sh` applies **only the library
 source** (`git apply --include='src/click/*'`), restores the original tests from the base commit, adds the hidden feature
 tests and runs the full suite. The agent can therefore not edit the tests, the pytest configuration, the grader or the
-installed tools. The verifier runs with `network_mode = "no-network"`.
+installed tools. The hidden tests need no network (the guide's security scope rules out tests that do).
+
+**Why the verifier does not set `network_mode = "no-network"`.** We shipped it at first. Harbor's Docker backend can
+enforce it only when a 30-second probe container confirms the host kernel supports nftables egress control
+(`CONFIG_NFT_FIB_INET`); on our machine the probe's `alpine` image was not cached, the pull hit the timeout and egress
+control was silently disabled. So it depends on the judge's host and even its image cache. Without it,
+nop and oracle still pass, but a **real agent's trial crashes in the verifier** ("cannot change network policy after
+start"), and declaring an offline verifier environment is rejected outright. That is a null reward, the guide's
+"environmental crash". Found by running `terminus-2` on the packages, not by nop/oracle. The tests are offline by
+construction, so the setting was removed: grading now works on every Docker host.
 
 The source-only filter was added because the gate self-test (§4a) found a real reward hack in the first version: an
 agent that implemented nothing but added a root `conftest.py` (or a `src/sitecustomize.py` that loads a pytest plugin)
@@ -134,7 +143,7 @@ Harbor starts (siblings of the factory container) see the same files. Only Docke
 **Network.** Internet is needed only to download things: the first clone of click and the PyPI install of click and
 pytest, building each task image (it clones click at the base commit), and building the factory image. After that
 the pipeline runs offline (a failed `git fetch` is logged and the last-fetched upstream `main` is used for novelty).
-Grading never uses the network (`network_mode = "no-network"` for the verifier).
+The hidden tests never use the network.
 
 ## 4. Design decisions and why
 

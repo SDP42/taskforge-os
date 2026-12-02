@@ -354,7 +354,6 @@ content_hash = {_toml_str(content_hash)}
 [verifier]
 timeout_sec = 900.0
 environment_mode = "separate"
-network_mode = "no-network"
 collect = [{{ command = {_toml_str(COLLECT.format(commit=info["commit"]))}, timeout_sec = 120.0 }}]
 
 [verifier.env]

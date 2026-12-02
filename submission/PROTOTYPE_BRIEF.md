@@ -24,7 +24,7 @@ in `task.toml`.
 - Two runs from scratch produce an identical batch hash.
 
 **Trustworthy grading:**
-- The verifier runs in a separate, offline container.
+- The verifier runs in a separate, clean container, and the hidden tests need no network.
 - It applies only the agent's library source.
 - It restores the original tests.
 

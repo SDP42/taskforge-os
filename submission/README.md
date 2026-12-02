@@ -65,5 +65,5 @@ ANTHROPIC_API_KEY=… python -m track1 evaluate --agent claude-code --model anth
 ## Network
 
 Internet is needed only to download: the first clone of click and the PyPI install, building each task image, and
-building the factory image. After that the pipeline runs offline. Grading never uses the network (the verifier runs
-with `network_mode = "no-network"`).
+building the factory image. After that the pipeline runs offline. The hidden tests never use the network (the guide's
+security rule); grading runs in a separate clean container.

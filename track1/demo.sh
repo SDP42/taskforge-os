@@ -18,8 +18,8 @@ find "$OUT/tasks/click-option-conflicts" -type f | sed "s#$OUT/tasks/##" | sort
 step "3/7  instruction.md — the only file the coding agent sees"
 sed -n 1,30p "$OUT/tasks/click-option-conflicts/instruction.md"
 
-step "4/7  task.toml — tagged to the starting commit; verifier isolated and offline"
-grep -E '^(base_commit|base_tag|repository|license|family|fail_to_pass|pass_to_pass|mutation_score|environment_mode|network_mode) ' \
+step "4/7  task.toml — tagged to the starting commit; verifier in a separate clean container"
+grep -E '^(base_commit|base_tag|repository|license|family|fail_to_pass|pass_to_pass|mutation_score|environment_mode) ' \
   "$OUT/tasks/click-option-conflicts/task.toml"
 
 HB=$(python3 -c 'from track1.pipeline import harbor_bin; print(harbor_bin() or "")')
