@@ -20,7 +20,14 @@ def main() -> None:
     e.add_argument("--workers", type=int, default=8)
     r = sub.add_parser("repeatability"); r.add_argument("--seed", type=int, default=42); r.add_argument("--limit", type=int, default=60)
     tr = sub.add_parser("trust"); tr.add_argument("--sample", default="pr-bulk"); tr.add_argument("--markdown", action="store_true")
+    rp = sub.add_parser("reproduce", help="re-run every claim and write docs/reproduce-report.md")
+    rp.add_argument("--quick", action="store_true"); rp.add_argument("--no-tests", action="store_true")
+    rp.add_argument("--no-frontend", action="store_true"); rp.add_argument("--track1", action="store_true")
     a = p.parse_args()
+    if a.cmd == "reproduce":
+        from app import reproduce
+        rep = reproduce.run(quick=a.quick, tests=not a.no_tests, frontend=not a.no_frontend, track1=a.track1)
+        raise SystemExit(0 if rep["ok"] else 1)
     if a.cmd == "trust":
         from app.factory import trustcourt
         smp = next(x for x in trustcourt.samples() if x["id"] == a.sample)
