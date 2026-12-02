@@ -11,7 +11,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="${TASKFORGE_IMAGE:-taskforge-track1}"
-docker build -q -f "$ROOT/track1/docker/Dockerfile" -t "$IMAGE" "$ROOT" >/dev/null
+# The pipeline code is mounted live, so the image only needs building once (or after a Dockerfile change:
+# TASKFORGE_REBUILD=1). Not rebuilding every call also means no registry round-trip, so it works offline.
+if [ -n "${TASKFORGE_REBUILD:-}" ] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  docker build -q -f "$ROOT/track1/docker/Dockerfile" -t "$IMAGE" "$ROOT" >/dev/null
+fi
 # The bind source is resolved by the Docker daemon, so this is the daemon-side socket path. It is the same on Linux,
 # Docker Desktop and Colima, even when the client talks to a different socket on the host.
 SOCK="${DOCKER_SOCK:-/var/run/docker.sock}"

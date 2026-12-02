@@ -35,7 +35,7 @@ def test_case_insensitive_choices_suggest_the_original_spelling():
 
 def test_cutoff_is_0_6():
     choice = click.Choice(["deploy"], suggest=True)
-    assert _fail(choice, "deplyo").endswith("Did you mean 'deploy'?")
+    assert _fail(choice, "dplx").endswith("Did you mean 'deploy'?")
     assert "Did you mean" not in _fail(choice, "xyzzy")
 
 

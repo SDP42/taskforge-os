@@ -1,0 +1,50 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/click-duration-param-type-minutes"
+version = "1.0.0"
+description = "New ParamType that parses compound durations into timedelta"
+authors = [{ name = "TaskForge Track 1 pipeline" }]
+keywords = ["click", "python", "feature-development", "new-param-type"]
+
+[metadata]
+repository = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_commit_date = "2026-11-05T22:25:43-08:00"
+license = "BSD-3-Clause"
+license_note = "Task derived from pallets/click (BSD-3-Clause); generated task files are released under the same licence."
+task_type = "feature-development"
+family = "new-param-type"
+title = "Duration parameter type (bare numbers are minutes)"
+variant = "{\"bare\": \"minutes\", \"weeks\": false}"
+seed = 1
+difficulty = "medium"
+behaviours = ["compound unit parsing", "bare number = minutes", "unit aliases", "repeated-unit rule", "timedelta bounds"]
+public_api = ["click.Duration(min=None, max=None)"]
+fail_to_pass = 21
+pass_to_pass = 2434
+mutation_score = -1
+generator = "taskforge-track1/1.0"
+content_hash = "2cab415472bfd320f6fa769c53faf9aed90dd730040dfefdc5593999c07a750d"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = [{ command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 -- . ':(exclude)tests' > /logs/artifacts/agent.patch", timeout_sec = 120.0 }]
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

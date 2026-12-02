@@ -61,3 +61,44 @@ Generated from each package's `task.toml` (never hand-edited). Every task starts
 - Behaviours tested: interactive retry loop; abort semantics; default handling; argument validation
 - Validate: `harbor run -p submission/tasks/click-prompt-max-attempts -a oracle -k 1 -o out/oracle --no-delete -y`
 
+## Additional validated variants (`python -m track1 sweep`)
+
+| Task | Family | Starting commit | F2P | P2P | Mutation score | Difficulty |
+|---|---|---|---|---|---|---|
+| [`click-bytesize-param-type-1000`](variants/click-bytesize-param-type-1000/instruction.md) | new-param-type | `8.5.1` `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | 24 | 2434 | n/a | medium |
+| [`click-choice-suggestions-075`](variants/click-choice-suggestions-075/instruction.md) | changed-error-behaviour | `8.5.1` `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | 6 | 2434 | n/a | easy |
+| [`click-command-examples-plain`](variants/click-command-examples-plain/instruction.md) | help-output | `8.5.1` `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | 4 | 2434 | n/a | medium |
+| [`click-duration-param-type-minutes`](variants/click-duration-param-type-minutes/instruction.md) | new-param-type | `8.5.1` `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` | 21 | 2434 | n/a | medium |
+
+### `click-bytesize-param-type-1000` — Add a `ByteSize` parameter type
+
+- New ParamType that parses human-readable sizes into bytes
+- Variant: `{"base": 1000, "label": "decimal (SI)"}`
+- Public API: `click.ByteSize(min=None, max=None)`
+- Behaviours tested: unit parsing; KB = 1000 bytes; exact decimal rounding; inclusive bounds; public export
+- Validate: `harbor run -p submission/variants/click-bytesize-param-type-1000 -a oracle -k 1 -o out/oracle --no-delete -y`
+
+### `click-choice-suggestions-075` — "Did you mean …?" for invalid `Choice` values
+
+- Opt-in 'Did you mean …?' for invalid choice values
+- Variant: `{"cutoff": 0.75}`
+- Public API: `click.Choice(..., suggest=False)`
+- Behaviours tested: error-message change; fuzzy matching with a cut-off; normalisation-aware; opt-in flag keeps old behaviour
+- Validate: `harbor run -p submission/variants/click-choice-suggestions-075 -a oracle -k 1 -o out/oracle --no-delete -y`
+
+### `click-command-examples-plain` — An "Examples" section in command help
+
+- Commands can declare usage examples rendered in --help
+- Variant: `{"prompt": ""}`
+- Public API: `click.Command(..., examples=None)`, `Command.format_examples(ctx, formatter)`
+- Behaviours tested: new help section; section ordering; no re-wrapping; string and tuple examples; examples listed in info dict when set
+- Validate: `harbor run -p submission/variants/click-command-examples-plain -a oracle -k 1 -o out/oracle --no-delete -y`
+
+### `click-duration-param-type-minutes` — Add a `Duration` parameter type
+
+- New ParamType that parses compound durations into timedelta
+- Variant: `{"bare": "minutes", "weeks": false}`
+- Public API: `click.Duration(min=None, max=None)`
+- Behaviours tested: compound unit parsing; bare number = minutes; unit aliases; repeated-unit rule; timedelta bounds
+- Validate: `harbor run -p submission/variants/click-duration-param-type-minutes -a oracle -k 1 -o out/oracle --no-delete -y`
+

@@ -1,0 +1,21 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 3.44,
+  "fail_to_pass": {
+    "total": 4,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_command_examples.py::test_examples_section_is_rendered_after_options_and_before_epilog",
+      "tests/test_tf_command_examples.py::test_info_dict_lists_examples",
+      "tests/test_tf_command_examples.py::test_long_example_lines_are_not_wrapped",
+      "tests/test_tf_command_examples.py::test_no_section_without_examples"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "passed": 2434,
+    "failing": []
+  },
+  "collection_errors": []
+}

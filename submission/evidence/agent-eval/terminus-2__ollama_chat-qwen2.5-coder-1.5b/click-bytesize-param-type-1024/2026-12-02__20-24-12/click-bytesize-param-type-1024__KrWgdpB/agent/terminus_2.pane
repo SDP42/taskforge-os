@@ -1,0 +1,382 @@
+[?2004hroot@369f6f09316d:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@369f6f09316d:/app# clear
+[?2004l[H[J[3J[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# pip install click
+[?2004lpython3 -c 'import click; print(click.ByteSize.__doc__)'
+Requirement already satisfied: click in /usr/local/lib/python3.12/site-packages (8.5.1)
+[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.[0m[33m
+[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m A new release of pip is available: [0m[31;49m25.0.1[0m[39;49m -> [0m[32;49m26.3[0m
+[1m[[0m[34;49mnotice[0m[1;39;49m][0m[39;49m To update, run: [0m[32;49mpip install --upgrade pip[0m
+[?2004hroot@369f6f09316d:/app# python3 -c 'import click; print(click.ByteSize.__doc__)'
+[?2004lTraceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/click/__init__.py", line 144, in __getattr__
+    raise AttributeError(name)
+AttributeError: ByteSize
+[?2004hroot@369f6f09316d:/app# 

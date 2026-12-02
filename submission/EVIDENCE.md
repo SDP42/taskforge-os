@@ -3,7 +3,7 @@
 - Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (2026-11-05T22:25:43-08:00), licence BSD-3-Clause
 - Upstream `main` checked for novelty: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
 - Baseline at the base commit: **2434 tests passed, 0 failed** (25 skipped by the repository's own markers)
-- Generator `taskforge-track1/1.0`, seed 42, batch hash `40eec186f81fd1125c5501b50e7f04ee4694be9968177da28b5b07ea7d8383c6`, pipeline run 187.1 s
+- Generator `taskforge-track1/1.0`, seed 42, batch hash `61330c55e6c774358d61f05bfabb56dd50f46d1355d1ceac91a232be502506f1`, pipeline run 168.0 s
 
 ## Validation matrix
 
@@ -59,7 +59,37 @@ Single-token mutants are planted only in the lines the reference solution adds (
 
 ## Repeatability
 
-Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `40eec186f81fd112…`, run 2 `40eec186f81fd112…` → **identical** (6/6 task content hashes identical).
+Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `61330c55e6c77435…`, run 2 `61330c55e6c77435…` → **identical** (6/6 task content hashes identical).
+
+## Variant sweep: the factory keeps producing (`python -m track1 sweep`)
+
+Every variant of every blueprint generated and validated: **10/10 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
+
+| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |
+|---|---|---|---|---|---|---|---|
+| bytesize-param-type | `{"base": 1000, "label": "decimal (SI)"}` | `click-bytesize-param-type-1000` | valid | 24 | 0.0 / 1.0 | — | submission/variants |
+| bytesize-param-type | `{"base": 1024, "label": "binary (JEDEC)"}` | `click-bytesize-param-type-1024` | valid | 24 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| duration-param-type | `{"bare": "seconds", "weeks": true}` | `click-duration-param-type-seconds` | valid | 21 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| duration-param-type | `{"bare": "minutes", "weeks": false}` | `click-duration-param-type-minutes` | valid | 21 | 0.0 / 1.0 | — | submission/variants |
+| choice-suggestions | `{"cutoff": 0.6}` | `click-choice-suggestions-06` | valid | 6 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| choice-suggestions | `{"cutoff": 0.75}` | `click-choice-suggestions-075` | valid | 6 | 0.0 / 1.0 | — | submission/variants |
+| option-conflicts | `{"word": "together with"}` | `click-option-conflicts` | valid | 5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| command-examples | `{"prompt": "$ "}` | `click-command-examples-prompt` | valid | 4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| command-examples | `{"prompt": ""}` | `click-command-examples-plain` | valid | 4 | 0.0 / 1.0 | — | submission/variants |
+| prompt-max-attempts | `{"message": "Too many invalid attempts ({count})."}` | `click-prompt-max-attempts` | valid | 5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+
+**Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another variant's tests would mean the variants are rewordings; every pair must fail some tests: **all pairs behaviourally distinct**.
+
+| Reference of | Tests of | Failing | Passing |
+|---|---|---|---|
+| `bytesize-param-type-1000` | `bytesize-param-type-1024` | 7 | 17 |
+| `bytesize-param-type-1024` | `bytesize-param-type-1000` | 7 | 17 |
+| `duration-param-type-seconds` | `duration-param-type-minutes` | 2 | 19 |
+| `duration-param-type-minutes` | `duration-param-type-seconds` | 2 | 19 |
+| `choice-suggestions-06` | `choice-suggestions-075` | 1 | 5 |
+| `choice-suggestions-075` | `choice-suggestions-06` | 1 | 5 |
+| `command-examples-prompt` | `command-examples-plain` | 2 | 2 |
+| `command-examples-plain` | `command-examples-prompt` | 2 | 2 |
 
 ## Failure cases: gate self-test (`python -m track1 gates`)
 

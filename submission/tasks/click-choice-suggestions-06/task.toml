@@ -27,7 +27,7 @@ fail_to_pass = 6
 pass_to_pass = 2434
 mutation_score = 0.8
 generator = "taskforge-track1/1.0"
-content_hash = "90b1e29efd7312833dee17521e88c4f1889a20c2c41ceaf5e69ce1f7084c4c30"
+content_hash = "11ca4f4a31f4a0aa10a81100c854d78e977557ba7d12b859712607b2b6c04fa3"
 
 [verifier]
 timeout_sec = 900.0

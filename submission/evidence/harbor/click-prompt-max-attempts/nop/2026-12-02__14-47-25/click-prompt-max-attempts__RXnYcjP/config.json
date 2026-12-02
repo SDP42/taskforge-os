@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-prompt-max-attempts"
+    },
+    "trial_name": "click-prompt-max-attempts__RXnYcjP",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attempts/nop/2026-12-02__14-47-25",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "24135c2e-62f3-4d00-9fd3-a9bd18f91df1"
+}

@@ -1,0 +1,22 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 3.46,
+  "fail_to_pass": {
+    "total": 5,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option",
+      "tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected",
+      "tests/test_tf_option_conflicts.py::test_defaults_and_environment_values_do_not_conflict",
+      "tests/test_tf_option_conflicts.py::test_each_option_alone_is_fine",
+      "tests/test_tf_option_conflicts.py::test_single_name_and_info_dict"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "passed": 2434,
+    "failing": []
+  },
+  "collection_errors": []
+}

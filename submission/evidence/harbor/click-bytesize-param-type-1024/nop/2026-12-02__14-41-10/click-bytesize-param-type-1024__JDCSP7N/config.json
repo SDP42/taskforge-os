@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-bytesize-param-type-1024"
+    },
+    "trial_name": "click-bytesize-param-type-1024__JDCSP7N",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-type-1024/nop/2026-12-02__14-41-10",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "31c95064-4008-44e2-9836-8f51ad413285"
+}
