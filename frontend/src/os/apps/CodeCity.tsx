@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTheme } from "../../lib/theme";
 import { deptColor, get } from "../../lib/api";
-import { usePoll, useWindowVis } from "../kernel/query";
+import { usePoll, useWindowVis } from "../../kernel/query";
 import { useQuality } from "../perf/quality";
 import { use3D } from "../perf/use3D";
 

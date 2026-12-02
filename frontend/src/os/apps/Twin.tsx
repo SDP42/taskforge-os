@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ForceGraph3D from "react-force-graph-3d";
 import { get } from "../../lib/api";
-import { useWindowVis } from "../kernel/query";
+import { useWindowVis } from "../../kernel/query";
 
 const SIZE: Record<string, number> = { kernel: 26, department: 10, module: 4, function: 2, task: 1.4 };
 

@@ -4,7 +4,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { get, post } from "../../lib/api";
-import { useVisibleInterval } from "../kernel/query";
+import { useVisibleInterval } from "../../kernel/query";
 import { cue, HoloCard, Metric } from "../holo";
 
 function Door({ sealed }: { sealed: boolean }) {

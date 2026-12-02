@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { get } from "../../lib/api";
-import { useVisibleInterval } from "../kernel/query";
+import { useVisibleInterval } from "../../kernel/query";
 import { HoloCard, Metric } from "../holo";
 import ShaderBackdrop from "../ShaderBackdrop";
 

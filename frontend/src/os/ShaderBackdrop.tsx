@@ -4,7 +4,7 @@
  * pauses when the tab is hidden or `paused` is set, and falls back to a static gradient if WebGL2 is missing.
  */
 import { useEffect, useRef, useState } from "react";
-import { useWindowVis } from "./kernel/query";
+import { useWindowVis } from "../kernel/query";
 
 export type Preset = "aurora" | "plasma-grid" | "rain" | "strata" | "nebula";
 

@@ -1,4 +1,4 @@
-import { usePoll } from "./kernel/query";
+import { usePoll } from "../kernel/query";
 
 export default function Notifications({ onOpenMission, onClose }: { onOpenMission: (id: string) => void; onClose: () => void }) {
   const n: any[] = usePoll<any[]>("/x/notifications", 5000).data ?? [];

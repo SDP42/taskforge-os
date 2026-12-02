@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
-import { useVisibleInterval } from "../kernel/query";
+import { useVisibleInterval } from "../../kernel/query";
 import { Panel } from "../ui";
 import { Listener, listen, micLevel, speak, stopSpeaking, voices } from "../../voice/voice";
 import DecisionCard from "../DecisionCard";

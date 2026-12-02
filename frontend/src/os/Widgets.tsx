@@ -1,4 +1,4 @@
-import { usePoll } from "./kernel/query";
+import { usePoll } from "../kernel/query";
 import Clock from "./Clock";
 import { Spark } from "./ui";
 

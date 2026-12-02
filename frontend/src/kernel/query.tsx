@@ -4,7 +4,7 @@
  *  /sim/state cost one request per interval, and zero when all of them are hidden. */
 import { QueryClient, useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useId } from "react";
-import { get } from "../../lib/api";
+import { get } from "../lib/api";
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 1500, gcTime: 5 * 60_000, retry: 1, refetchOnWindowFocus: false, refetchIntervalInBackground: false } },

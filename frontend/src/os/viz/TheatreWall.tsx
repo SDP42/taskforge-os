@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
-import { usePoll, useVisibleInterval } from "../kernel/query";
+import { usePoll, useVisibleInterval } from "../../kernel/query";
 
 const colorOf = (k: string) => ({ jarvis: "#22e1ff", calendar: "#ff5fa2", human: "#ffb020" } as any)[k] ?? deptColor(k);
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { deptColor, get } from "../../lib/api";
-import { useVisibleInterval } from "../kernel/query";
+import { useVisibleInterval } from "../../kernel/query";
 import { Panel, Spark } from "../ui";
 
 export default function Signals() {

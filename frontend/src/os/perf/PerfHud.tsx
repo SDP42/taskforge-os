@@ -1,7 +1,7 @@
 /** Perf HUD (Shift+P; Shift+F still works): fps, frame time, React commits/s, live WebGL contexts, active queries,
  *  JS heap, quality tier and why. Replaces the old FpsOverlay. Costs nothing while hidden. */
 import { useEffect, useRef, useState } from "react";
-import { queryClient } from "../kernel/query";
+import { queryClient } from "../../kernel/query";
 import { useQuality } from "./quality";
 
 export default function PerfHud() {

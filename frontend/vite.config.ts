@@ -1,3 +1,4 @@
+/// <reference types="vitest" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -25,5 +26,7 @@ export default defineConfig({
   plugins: [react()],
   server: { port: 5173, proxy: api },
   preview: { port: 4173, proxy: api },
-  build: { rollupOptions: { output: { manualChunks } }, chunkSizeWarningLimit: 900 },
+  // fonts stay separate files (inlining small subsets as base64 tripled the main CSS)
+  build: { rollupOptions: { output: { manualChunks } }, chunkSizeWarningLimit: 900, assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
+  test: { include: ["src/**/__tests__/**/*.test.ts"], environment: "node" },
 });

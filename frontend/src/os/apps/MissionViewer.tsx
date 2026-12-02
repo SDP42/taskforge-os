@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
-import { useVisibleInterval } from "../kernel/query";
+import { useVisibleInterval } from "../../kernel/query";
 import { Md } from "../ui";
 import DecisionCard from "../DecisionCard";
 

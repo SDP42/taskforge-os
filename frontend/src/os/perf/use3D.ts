@@ -4,7 +4,7 @@
  *  - unfocused  → frameloop "demand": the last frame stays on screen, the GPU idles until something changes
  *  - DPR, shadows and postprocessing follow the quality tier; postprocessing only on the focused window.
  *  Outside a window (e.g. the full-screen /twin page) the context says visible + focused. */
-import { useWindowVis } from "../kernel/query";
+import { useWindowVis } from "../../kernel/query";
 import { useQuality } from "./quality";
 
 export function use3D() {

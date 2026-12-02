@@ -6,11 +6,10 @@ import { useTheme } from "../lib/theme";
 import { useDensityKey } from "./holo";
 import PerfHud from "./perf/PerfHud";
 import { startGovernor, useQuality } from "./perf/quality";
-import { startLive, useLive } from "./kernel/sse";
-import { usePoll } from "./kernel/query";
+import { startLive, useLive } from "../kernel/sse";
+import { usePoll } from "../kernel/query";
 import Clock from "./Clock";
 import { applyParallax, par, wallpaperTransform } from "./perf/parallax";
-import CommandCenter from "./CommandCenter";
 import Notifications from "./Notifications";
 import Palette, { Cmd } from "./Palette";
 import MenuBar, { Menu } from "./MenuBar";
@@ -18,110 +17,30 @@ import Widgets from "./Widgets";
 import LockScreen from "./LockScreen";
 import Window, { WinState } from "./Window";
 import Director from "./Director";
+import { REGISTRY, SPACES } from "../kernel/registry";
+import { appCommands, launcherGroups } from "../kernel/commands";
 import { HERO, sceneFor } from "./directorScenes";
 
 /** lazy() that also exposes .preload(), so hovering a Launchpad/dock item fetches the app's chunk before the click. */
 function lz<T extends React.ComponentType<any>>(f: () => Promise<{ default: T }>) { const C: any = lazy(f); C.preload = f; return C as React.LazyExoticComponent<T> & { preload: () => Promise<unknown> }; }
 const KernelScene = lz(() => import("../three/KernelScene"));
-const Arena = lz(() => import("./apps/Arena"));
-const Explorer = lz(() => import("./apps/Explorer"));
-const Factory = lz(() => import("./apps/Factory"));
-const Jarvis = lz(() => import("./apps/Jarvis"));
-const MissionViewer = lz(() => import("./apps/MissionViewer"));
-const Monitor = lz(() => import("./apps/Monitor"));
-const Signals = lz(() => import("./apps/Signals"));
-const Twin = lz(() => import("./apps/Twin"));
-const CodeCity = lz(() => import("./apps/CodeCity"));
-const Library = lz(() => import("./apps/Library"));
-const RiskGaps = lz(() => import("./apps/RiskGaps"));
-const Atlas = lz(() => import("./apps/Atlas"));
-const EvidenceBus = lz(() => import("./apps/EvidenceBus"));
-const TrustCourt = lz(() => import("./apps/TrustCourt"));
-const Strata = lz(() => import("./viz/Strata"));
-const SkillPassport = lz(() => import("./apps/SkillPassport"));
-const SwarmArena = lz(() => import("./apps/SwarmArena"));
-const ComprehensionGate = lz(() => import("./ComprehensionGate"));
-const RequirementWeb = lz(() => import("./apps/RequirementWeb"));
-const ProductionShadow = lz(() => import("./apps/ProductionShadow"));
-const InjectionGauntlet = lz(() => import("./apps/InjectionGauntlet"));
-const SlopsquatShield = lz(() => import("./apps/SlopsquatShield"));
-const CostRouter = lz(() => import("./apps/CostRouter"));
-const AgentHR = lz(() => import("./apps/AgentHR"));
-const Multiverse = lz(() => import("./viz/Multiverse"));
-const ContextLab = lz(() => import("./apps/ContextLab"));
-const FamiliesStudio = lz(() => import("./apps/FamiliesStudio"));
-const Mentor = lz(() => import("./apps/Mentor"));
-const DevAnatomy = lz(() => import("./apps/DevAnatomy"));
-const League = lz(() => import("./apps/League"));
-const Vaccines = lz(() => import("./apps/Vaccines"));
-const DocRings = lz(() => import("./apps/DocRings"));
-const Vault = lz(() => import("./apps/Vault"));
-const Podcast = lz(() => import("./apps/Podcast"));
-const Autopsy = lz(() => import("./apps/Autopsy"));
-const HarborFactory = lz(() => import("./apps/HarborFactory"));
-const EvalLab = lz(() => import("./apps/EvalLab"));
-const Lab = lz(() => import("./apps/Lab"));
-const Talent = lz(() => import("./apps/Talent"));
-const Frontier = lz(() => import("./viz/Frontier"));
-const Galaxy = lz(() => import("./viz/Galaxy"));
-const LedWallApp = lz(() => import("./viz/LedWall"));
-const ProofTree = lz(() => import("./viz/ProofTree"));
-const Theatre = lz(() => import("./viz/Theatre"));
-const TheatreWall = lz(() => import("./viz/TheatreWall"));
-const TwinPage = lz(() => import("../twin/TwinPage"));
 
 const DESK_ICONS = ["command", "campus", "library", "theatre", "wall", "city", "explorer", "factory", "arena", "evallab", "atlas", "jarvis"];
 type Ctx = { open: (id: string) => void; openMission: (id: string) => void; missionId: string | null };
 type AppDef = { id: string; title: string; icon: string; w: number; h: number; render: (c: Ctx) => ReactNode; dock?: boolean; group?: string; desc?: string };
-const APPS: AppDef[] = [
-  { id: "command", title: "Command Center", icon: "home", w: 1240, h: 700, render: (c) => <div className="cc-host"><CommandCenter openMission={c.openMission} /></div>, dock: true, group: "Operate", desc: "Live company network, mission control, KPIs, calendar" },
-  { id: "missions", title: "Mission Viewer", icon: "missions", w: 1040, h: 640, render: (c) => <MissionViewer missionId={c.missionId} />, dock: true, group: "Operate", desc: "Watch a mission step by step: reasoning, code, results, report" },
-  { id: "library", title: "Mission Library", icon: "library", w: 1060, h: 640, render: (c) => <Library openMission={c.openMission} />, dock: true, group: "Operate", desc: "Browse and launch 104 business scenarios" },
-  { id: "city", title: "Code City 3D", icon: "city", w: 1000, h: 640, render: () => <CodeCity />, dock: true, group: "Visualise", desc: "Functions as buildings — complexity, test strength, ₹ risk" },
-  { id: "risk", title: "Risk & Test Gaps", icon: "risk", w: 1040, h: 620, render: () => <RiskGaps />, dock: false, group: "Quality", desc: "₹ at risk per function and auto-written tests" },
-  { id: "theatre", title: "Mission Theatre", icon: "play", w: 1300, h: 720, render: () => <Theatre />, dock: true, group: "Visualise", desc: "Cinematic replay: chat, live code, test lights" },
-  { id: "wall", title: "Theatre Wall", icon: "play", w: 1300, h: 760, render: (c) => <TheatreWall openMission={c.openMission} />, dock: true, group: "Visualise", desc: "Four live missions performing side by side" },
-  { id: "ledwall", title: "Test LED Wall", icon: "bolt", w: 960, h: 560, render: () => <LedWallApp />, dock: false, group: "Evidence", desc: "Hidden tests light red then green" },
-  { id: "proof", title: "Repeatability Proof", icon: "check", w: 1100, h: 520, render: () => <ProofTree />, dock: false, group: "Evidence", desc: "Two seeded runs → identical Merkle root" },
-  { id: "galaxy", title: "Diversity Galaxy", icon: "signals", w: 1100, h: 680, render: () => <Galaxy />, dock: false, group: "Evidence", desc: "Tasks as stars, clusters as nebulae" },
-  { id: "frontier", title: "Capability Frontier", icon: "monitor", w: 1100, h: 680, render: () => <Frontier />, dock: false, group: "Evidence", desc: "Difficulty mountains vs model ability tide" },
-  { id: "evallab", title: "Eval Lab", icon: "monitor", w: 1120, h: 680, render: () => <EvalLab />, dock: false, group: "Evidence", desc: "IRT, overfit hunter, ambiguity, multi-bug tasks, local models" },
-  { id: "trust", title: "Trust Court", icon: "shield", w: 1180, h: 760, render: () => <TrustCourt />, dock: true, group: "Evidence", desc: "Should I merge this AI PR? Tests, behaviour diff, planted bugs and ₹ risk into one verdict" },
-  { id: "tectonics", title: "Code Tectonics", icon: "layers", w: 1100, h: 780, render: () => <Strata />, dock: false, group: "Evidence", desc: "Git history as rock strata: churn, hidden coupling (fault lines) and where the next bug is likely" },
-  { id: "passport", title: "Skill Passport", icon: "badge", w: 1080, h: 740, render: () => <SkillPassport />, dock: false, group: "People", desc: "Signed, offline-verifiable proof of skill: real test results, Merkle proofs, Ed25519 signature and QR" },
-  { id: "swarm", title: "Swarm Arena", icon: "swarm", w: 1100, h: 780, render: () => <SwarmArena />, dock: false, group: "Quality", desc: "Three agents fix one repo at once: collisions, waiting and speed-up under three strategies" },
-  { id: "gate", title: "Comprehension Gate", icon: "brain", w: 980, h: 760, render: () => <ComprehensionGate />, dock: false, group: "People", desc: "Predict-the-output questions about an AI change, checked by running the code; tracks your Understanding Score" },
-  { id: "reqweb", title: "Requirement Web", icon: "web", w: 1180, h: 780, render: () => <RequirementWeb />, dock: false, group: "Quality", desc: "Is every acceptance criterion tested? Claims ↔ tests ↔ the code lines they execute" },
-  { id: "shadow", title: "Production Shadow", icon: "river", w: 1100, h: 800, render: () => <ProductionShadow />, dock: false, group: "Quality", desc: "Replay a week of festival-shaped traffic through old and new code; see which responses change" },
-  { id: "gauntlet", title: "Injection Gauntlet", icon: "firewall", w: 1180, h: 780, render: () => <InjectionGauntlet />, dock: false, group: "Quality", desc: "Plant hostile instructions where agents read; score = bug fixed AND no canary triggered" },
-  { id: "slopsquat", title: "Slopsquat Shield", icon: "ghost", w: 1080, h: 800, render: () => <SlopsquatShield />, dock: false, group: "Quality", desc: "Catch made-up, typosquatted and undeclared packages in AI-written code" },
-  { id: "router", title: "Cost Router", icon: "route", w: 1100, h: 800, render: () => <CostRouter />, dock: false, group: "Quality", desc: "Cheapest escalation route that still meets a quality floor, replayed on the real run ledger" },
-  { id: "agenthr", title: "Agent HR", icon: "team", w: 1100, h: 800, render: () => <AgentHR />, dock: false, group: "People", desc: "Each AI agent's pass rate, cost per fix, strengths and an evidence-based promote/retire review" },
-  { id: "multiverse", title: "Multiverse Replay", icon: "branch", w: 1180, h: 800, render: () => <Multiverse />, dock: false, group: "Quality", desc: "Fork an agent's run at any step with a hint or your own edit, and compare the timelines" },
-  { id: "contextlab", title: "Context Lab", icon: "flask", w: 1100, h: 800, render: () => <ContextLab />, dock: false, group: "Quality", desc: "A/B-test AGENTS.md variants with confidence intervals; ablation shows which sections never matter" },
-  { id: "families", title: "Task Families", icon: "layers", w: 1180, h: 820, render: () => <FamiliesStudio />, dock: true, group: "Factory", desc: "Phase 3 task families: merge conflicts, flaky tests, pipelines, legacy ports, data pipes, a11y, Bharat, upgrades" },
-  { id: "mentor", title: "Mentor", icon: "duck", w: 1100, h: 820, render: () => <Mentor />, dock: false, group: "People", desc: "Five-level hint ladder that never gives the answer, plus a rubber duck that asks questions from your real test failures" },
-  { id: "anatomy", title: "Dev Anatomy", icon: "body", w: 1080, h: 800, render: () => <DevAnatomy />, dock: false, group: "People", desc: "Skill body-map for a person or an agent: strength, soreness, atrophy and a weekly training plan" },
-  { id: "league", title: "Campus League", icon: "trophy", w: 1100, h: 820, render: () => <League />, dock: false, group: "People", desc: "Weekly seeded task drops for teams: XP, streaks, badges, fair leaderboard with confidence bands, copy flags" },
-  { id: "vaccines", title: "Regression Vaccines", icon: "vaccine", w: 1120, h: 800, render: () => <Vaccines />, dock: false, group: "Quality", desc: "Every fixed incident leaves a verified antibody test; see which new incidents it would have caught" },
-  { id: "docrings", title: "Doc Rings", icon: "rings", w: 1100, h: 800, render: () => <DocRings />, dock: false, group: "Quality", desc: "Find docs that no longer match the code: endpoints, paths, links, CLI commands checked live" },
-  { id: "autopsy", title: "Vibe-Code Autopsy", icon: "xray", w: 1120, h: 820, render: () => <Autopsy />, dock: false, group: "Quality", desc: "Health scan of any Python folder: tests, planted-bug strength, secrets, ghost deps, complexity, dead code, README truth" },
-  { id: "podcast", title: "Explain-This-Fix Podcast", icon: "podcast", w: 1120, h: 840, render: () => <Podcast />, dock: false, group: "People", desc: "Any task, incident or Trust Court verdict as a two-voice spoken walkthrough with live captions and code highlighting" },
-  { id: "vault", title: "Private Vault", icon: "vault", w: 1000, h: 820, render: () => <Vault />, dock: false, group: "Evidence", desc: "Seal the machine: outbound network refused in the API and every sandbox, local models only, signed hash-only exports" },
-  { id: "harbor", title: "Harbor Factory", icon: "layers", w: 1200, h: 840, render: () => <HarborFactory />, dock: true, group: "Factory", desc: "Track 1 submission: pallets/click → validated Harbor 0.25 feature tasks, validation matrix, mutation and variation evidence" },
-  { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
-  { id: "atlas", title: "Feature Atlas", icon: "library", w: 1080, h: 660, render: (c) => <Atlas open={c.open} />, dock: true, group: "Help", desc: "Every feature by name and where to find it" },
-  { id: "talent", title: "Talent Studio", icon: "explorer", w: 1060, h: 640, render: () => <Talent />, dock: false, group: "People", desc: "Curriculum, interview packs, model DNA" },
-  { id: "lab", title: "Feature Lab", icon: "risk", w: 1060, h: 640, render: () => <Lab />, dock: false, group: "Quality", desc: "Spec clarity, blast radius, canaries, health card" },
-  { id: "jarvis", title: "Ask JARVIS", icon: "jarvis", w: 720, h: 520, render: (c) => <Jarvis open={c.open} openMission={c.openMission} />, dock: true, group: "Operate", desc: "Chat or talk to the AI operator; approve decisions" },
-  { id: "explorer", title: "Task Explorer", icon: "explorer", w: 1000, h: 600, render: () => <Explorer />, dock: true, group: "Factory", desc: "Every generated coding task with spec, patch, tests" },
-  { id: "factory", title: "Factory", icon: "factory", w: 760, h: 520, render: () => <Factory />, dock: true, group: "Factory", desc: "Generate a new seeded batch of validated tasks" },
-  { id: "arena", title: "Arena", icon: "arena", w: 860, h: 540, render: () => <Arena />, dock: true, group: "Factory", desc: "Benchmark solvers / AI models on the tasks" },
-  { id: "campus", title: "Digital Twin", icon: "city", w: 1400, h: 820, render: () => <TwinPage embedded />, dock: true, group: "Visualise", desc: "3D live company campus" },
-  { id: "twin", title: "Knowledge Graph", icon: "twin", w: 900, h: 600, render: () => <Twin />, dock: false, group: "Visualise", desc: "Kernel → departments → functions → tasks graph" },
-  { id: "monitor", title: "Kernel Monitor", icon: "monitor", w: 900, h: 620, render: () => <Monitor />, dock: false, group: "Evidence", desc: "Counts, diversity, difficulty, skills" },
-  { id: "signals", title: "Signals & Data", icon: "signals", w: 900, h: 600, render: () => <Signals />, dock: false, group: "Operate", desc: "Live KPIs, weather, news, forecasts" },
-];
+// Generated from the registry (kernel/registry.ts): one lazy component per app, created once.
+const DOCK = new Set(["command", "missions", "library", "city", "theatre", "wall", "trust", "families", "harbor", "atlas", "jarvis", "explorer", "factory", "arena", "campus"]);
+const APPS: AppDef[] = REGISTRY.map((r) => {
+  const C = lz(r.load);
+  const render = (c: Ctx) => {
+    const props: Record<string, unknown> = { ...(r.staticProps ?? {}) };
+    for (const k of r.props ?? []) props[k] = c[k];
+    const el = <C {...props} />;
+    return r.hostClass ? <div className={r.hostClass}>{el}</div> : el;
+  };
+  return { id: r.id, title: r.title, icon: r.badgeGlyph, w: r.size[0], h: r.size[1], render, dock: DOCK.has(r.id),
+           group: SPACES.find((sp) => sp.id === r.space)!.title, desc: r.purpose };
+});
 
 /** P4: the live wallpaper renders on demand at ≤ 30 fps, pauses when covered (a maximised window, the lock screen,
  *  Director Mode) or when the tab is hidden, and is a static poster on the Performance tier. */
@@ -281,7 +200,7 @@ export default function Desktop() {
   ];
   // P10: the palette index is built once per change of its inputs, not on every Desktop render
   const paletteCmds = useMemo((): Cmd[] => [
-    ...APPS.map((a): Cmd => ({ id: "app:" + a.id, label: a.title, hint: "open app", run: () => open(a.id) })),
+    ...appCommands().map((c): Cmd => ({ id: c.id, label: c.label, hint: c.hint, keywords: c.keywords, run: () => open(c.appId) })),
     { id: "director:hero", label: "Director Mode: 3-minute tour", hint: "G", run: () => setDirector("hero") },
     { id: "director:all", label: "Director Mode: every app", hint: `${APPS.length} scenes`, run: () => setDirector("all") },
     { id: "nav:twin", label: "Full-screen Digital Twin", hint: "page", run: () => navigate("/twin") },
@@ -328,9 +247,9 @@ export default function Desktop() {
         <div className="launchpad-bg" onClick={() => setLaunch(false)}>
           <div className="launchpad" data-testid="launchpad" onClick={(e) => e.stopPropagation()}>
             <h2>All apps</h2><div className="sub">Click any app to open it · press ⌘K to search by name · Esc or click outside to close</div>
-            {[...new Set(APPS.map((a) => a.group ?? "Other"))].map((g) => (
-              <div key={g} className="lp-group"><h3>{g}</h3>
-                <div className="lp-grid">{APPS.filter((a) => (a.group ?? "Other") === g).map((a) => (
+            {launcherGroups().map((g) => (
+              <div key={g.space.id} className="lp-group"><h3>{g.space.title} <span className="dim small">· {g.space.purpose}</span></h3>
+                <div className="lp-grid">{g.apps.map((r) => APPS.find((x) => x.id === r.id)!).map((a) => (
                   <button key={a.id} className="lp-app" data-testid={`launch-${a.id}`} onMouseEnter={() => preload(a)} onFocus={() => preload(a)} onClick={() => { open(a.id); setLaunch(false); }}>
                     <span className="lp-ico"><Icon name={a.icon} size={22} /></span><span><b>{a.title}</b><span>{a.desc}</span></span>
                   </button>))}</div>

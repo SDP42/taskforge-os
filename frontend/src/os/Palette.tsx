@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export type Cmd = { id: string; label: string; hint: string; run: () => void };
+export type Cmd = { id: string; label: string; hint: string; keywords?: string; run: () => void };
 
 export default function Palette({ cmds, onClose }: { cmds: Cmd[]; onClose: () => void }) {
   const [q, setQ] = useState(""); const [i, setI] = useState(0); const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { ref.current?.focus(); }, []);
-  const shown = useMemo(() => cmds.filter((c) => (c.label + c.hint).toLowerCase().includes(q.toLowerCase())).slice(0, 12), [q, cmds]);
+  const shown = useMemo(() => cmds.filter((c) => (c.label + " " + c.hint + " " + (c.keywords ?? "")).toLowerCase().includes(q.toLowerCase())).slice(0, 12), [q, cmds]);
   return (
     <div className="palette-bg" onClick={onClose}>
       <div className="palette" onClick={(e) => e.stopPropagation()}>

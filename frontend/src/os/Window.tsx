@@ -1,5 +1,5 @@
 import { ReactNode, useMemo, useRef } from "react";
-import { WindowCtx } from "./kernel/query";
+import { WindowCtx } from "../kernel/query";
 import { spatialTransform } from "./perf/parallax";
 
 export type WinState = { id: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; max?: boolean; minAt?: number; evicted?: boolean };

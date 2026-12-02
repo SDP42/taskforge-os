@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { get } from "../lib/api";
-import { useVisibleInterval } from "../os/kernel/query";
+import { useVisibleInterval } from "../kernel/query";
 import Campus, { TwinState } from "./Campus";
 
 export default function TwinPage({ embedded = false }: { embedded?: boolean }) {

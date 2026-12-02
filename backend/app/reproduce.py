@@ -132,6 +132,14 @@ def frontend_build() -> dict:
     return {"summary": "built" if code == 0 else tail.splitlines()[-1] if tail else "failed", "_status": "ok" if code == 0 else "failed"}
 
 
+def frontend_tests() -> dict:
+    if not shutil.which("npx") or not (ROOT / "frontend" / "node_modules").exists():
+        return {"reason": "npx or frontend/node_modules missing (run npm install in frontend/)", "_status": "skipped"}
+    code, tail = _run(["npx", "vitest", "run"], ROOT / "frontend", 600)
+    summary = next((ln.strip() for ln in reversed(tail.splitlines()) if "Tests" in ln), tail.splitlines()[-1] if tail else "")
+    return {"summary": summary, "_status": "ok" if code == 0 else "failed"}
+
+
 def track1_repeat() -> dict:
     code, tail = _run([sys.executable, "-m", "track1", "repeat"], ROOT, 3600)
     return {"summary": (tail.strip().splitlines() or [""])[-1][:200], "_status": "ok" if code == 0 else "failed"}
@@ -148,6 +156,7 @@ def run(quick: bool = False, tests: bool = True, frontend: bool = True, track1: 
     steps.append(_step("feature checks", features, log))
     if frontend:
         steps.append(_step("frontend build (tsc + vite)", frontend_build, log))
+        steps.append(_step("frontend tests (vitest: app registry coverage)", frontend_tests, log))
     if track1:
         steps.append(_step("Track 1 repeatability (python -m track1 repeat)", track1_repeat, log))
     ok = all(s["status"] != "failed" for s in steps)

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deptColor } from "../lib/api";
-import { usePoll } from "./kernel/query";
+import { usePoll } from "../kernel/query";
 import Icon from "../lib/Icon";
 import { Spark } from "./ui";
 import DecisionCard from "./DecisionCard";
