@@ -161,6 +161,8 @@ def evaluate(task: dict, solver: str) -> dict:
     _traj.v = None
     t0 = time.perf_counter()
     try:
+        from app import vault
+        vault.check_solver(solver)   # N31: cloud solvers are refused in Private Vault mode
         patch = SOLVERS[solver](task)
     except Exception as exc:  # noqa: BLE001
         return {"task_id": task["id"], "solver": solver, "solved": False, "error": str(exc)[:300],

@@ -1415,3 +1415,45 @@ async def stream(request: Request):
             yield f"data: {json.dumps(payload)}\n\n"
             await asyncio.sleep(2)
     return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+# ---------------------------------------------------------------- N31 Private Vault Mode
+class VaultReq(BaseModel):
+    on: bool
+
+
+@router.get("/vault")
+def vault_status():
+    """N31: is the vault sealed, how many egress attempts were refused, and the rules being enforced."""
+    from app import vault
+    return vault.status()
+
+
+@router.post("/vault")
+def vault_set(req: VaultReq):
+    from app import vault
+    try:
+        return vault.set_enabled(req.on)
+    except PermissionError as e:
+        raise HTTPException(409, str(e)) from e
+
+
+@router.post("/vault/selftest")
+def vault_selftest():
+    """N31: actively try TCP + DNS egress from the API process and from a sandboxed child; all must be refused."""
+    from app import vault
+    return vault.selftest()
+
+
+@router.get("/vault/export")
+def vault_export(details: bool = False):
+    """N31: signed export of the task bank — hashes + aggregate scores; scrubbed task text only with ?details=true."""
+    from app import vault
+    return vault.export(include_details=details)
+
+
+@router.post("/vault/verify")
+def vault_verify(bundle: dict):
+    from app import vault
+    return vault.verify_export(bundle)
+

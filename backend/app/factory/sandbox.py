@@ -68,8 +68,10 @@ def run_tests_at(root: Path, overlay: dict[str, str | None] | None = None, timeo
             target.write_text(content)
         report = Path(tmp) / "report.xml"
         start = time.perf_counter()
+        from app import vault   # N31: in Private Vault mode the child gets the no-egress guard as a pytest plugin
         proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--continue-on-collection-errors", f"--junitxml={report}"],
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *vault.sandbox_pytest_args(work),
+             "--continue-on-collection-errors", f"--junitxml={report}"],
             cwd=work, capture_output=True, text=True, timeout=timeout, preexec_fn=_limits,
             env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"},
         )
@@ -116,7 +118,11 @@ def run_python_at(root: Path, overlay: dict[str, str | None], script: str, timeo
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
         (work / "_tf_probe.py").write_text(script)
-        proc = subprocess.run([sys.executable, "-I", "_tf_probe.py"], cwd=work, capture_output=True, text=True, timeout=timeout,
+        from app import vault   # N31: wrap the probe so the no-egress guard is installed first
+        wrapper = vault.sandbox_probe_wrapper("_tf_probe.py")
+        if wrapper:
+            (work / "_tf_vault_run.py").write_text(wrapper)
+        proc = subprocess.run([sys.executable, "-I", "_tf_vault_run.py" if wrapper else "_tf_probe.py"], cwd=work, capture_output=True, text=True, timeout=timeout,
                               env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin", "PYTHONPATH": str(work)},
                               preexec_fn=_limits)
         if proc.returncode != 0:

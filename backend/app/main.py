@@ -8,6 +8,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import vault  # noqa: F401  (N31: installs the egress guard; sealed when TASKFORGE_VAULT=1)
 from app.api.routes import router
 from app.intel import orchestra
 from app.intel.jarvis import get as jarvis
@@ -48,4 +49,13 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="TaskForge OS", version="0.1.0", lifespan=lifespan,
               description="Coding Task Factory + autonomous company intelligence (JARVIS).")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def _vault_header(request, call_next):
+    """N31: every response says whether the Private Vault is sealed."""
+    from app import vault
+    response = await call_next(request)
+    response.headers["X-TaskForge-Vault"] = "sealed" if vault.enabled() else "open"
+    return response
 app.include_router(router)
