@@ -1,4 +1,5 @@
 # TaskForge OS — Master Prompt v2 for Claude Code
+<!-- doc-rings: spec -->
 ### New OS design ("The Foundry") · every app visible · Business Integration as a real backend + frontend product · Story Mode
 
 > **How to run this**

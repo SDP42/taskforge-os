@@ -1,4 +1,5 @@
 # TaskForge OS — Master Prompt for Claude Code
+<!-- doc-rings: spec -->
 ### Frontend re-architecture · OS design system · 3D & motion · performance · business integration layer
 
 > **How to use this file**

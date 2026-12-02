@@ -32,3 +32,14 @@ def test_doctest_examples_are_executed_in_the_sandbox():
     bad = docrot.run_doctest(">>> 2 * 21\n41\n", app_dir, subdir="app")
     assert good["ok"] and good["attempted"] == 2
     assert not bad["ok"] and "expected 41 but got 42" in bad["note"]
+
+
+def test_spec_docs_count_unbuilt_claims_as_planned(tmp_path):
+    routes, cli = docrot._routes(), docrot._cli()
+    body = "Build `POST /api/biz/github/webhook` and `GET /api/trust/samples`.\n"
+    plain, spec = tmp_path / "plain.md", tmp_path / "spec.md"
+    plain.write_text(body)
+    spec.write_text(docrot.SPEC_MARKER + "\n" + body)
+    a, b = docrot.scan_doc(plain, routes, cli), docrot.scan_doc(spec, routes, cli)
+    assert a["broken"] == 1 and a["planned"] == 0
+    assert b["broken"] == 0 and b["planned"] == 1          # the real endpoint still checks out in both

@@ -19,6 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 BASES = [ROOT, ROOT / "backend", ROOT / "backend" / "app", ROOT / "frontend" / "src", ROOT / "frontend"]
 FUTURE = re.compile(r"\b(planned|deferred|future|todo|roadmap|backlog|idea|proposal|would|could|will)\b", re.I)
+# A spec/brief describes planned work from top to bottom: its unresolved claims are "planned", not stale docs.
+SPEC_MARKER = "<!-- doc-rings: spec -->"
 
 
 def _routes() -> list[re.Pattern]:
@@ -78,9 +80,11 @@ def scan_doc(path: Path, routes: list[re.Pattern], cli: dict[str, set[str]]) -> 
     claims = []
     lines = text.splitlines()
 
+    spec = SPEC_MARKER in text
+
     def add(kind, ref, ok, ln, note=""):
         ctx = lines[ln - 1] if 0 < ln <= len(lines) else ""
-        claims.append({"kind": kind, "ref": ref, "ok": ok, "line": ln, "note": note, "future": bool(FUTURE.search(ctx)) and not ok})
+        claims.append({"kind": kind, "ref": ref, "ok": ok, "line": ln, "note": note, "future": (spec or bool(FUTURE.search(ctx))) and not ok})
     for i, line in enumerate(lines, 1):
         for m in re.finditer(r"(?:(GET|POST|PUT|DELETE|PATCH)\s+)?`?(?<![\w./])(/api/[A-Za-z0-9_\-/{}.]+)", line):
             ep = m.group(2).rstrip(".,)`").split("?")[0]
