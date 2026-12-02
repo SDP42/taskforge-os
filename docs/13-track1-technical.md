@@ -213,6 +213,13 @@ the reward hack above (§2, found by `track1 gates`), and a self-test detail: a 
 configuration also turns click's opt-in stress tests back on, which made one verifier run take over 9 CPU-minutes. The
 attack file now keeps `-m 'not stress'`, and the shipped verifier ignores such files anyway.
 
+The variant sweep's cross-variant check found a third: the Choice-suggestion variant with cut-off 0.75 passed **every**
+test of the 0.6 variant, because the blueprint probed the cut-off with the first word on each side rather than the
+closest. The 0.6 task never tested the band between 0.6 and 0.75, which is the only thing that makes it a different task.
+The blueprint now picks the probes tightest around the variant's own cut-off (`dplx` at exactly 0.6 must be suggested;
+`depot` at 0.727 must not be suggested at 0.75). Both directions now fail, and the submitted Choice package was
+regenerated and re-validated.
+
 ## 9. Limitations
 
 - Six blueprints are hand-designed generators for click. Adding a new feature family means writing a blueprint, though
