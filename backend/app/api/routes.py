@@ -1457,3 +1457,32 @@ def vault_verify(bundle: dict):
     from app import vault
     return vault.verify_export(bundle)
 
+
+# ---------------------------------------------------------------- N30 Explain-This-Fix Podcast
+@router.get("/podcast/sources")
+def podcast_sources():
+    """N30: tasks, incidents (antibodies) and Trust Court sample PRs that can be turned into an episode."""
+    from app.factory import narrate
+    return narrate.sources()
+
+
+@router.post("/podcast/verdict")
+def podcast_verdict(verdict: dict, polish: bool = False):
+    """N30: narrate a Trust Court result the client already has (the JSON returned by POST /api/trust/evaluate)."""
+    from app.factory import narrate
+    try:
+        return narrate.verdict_script(verdict, polish=polish)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@router.get("/podcast/{kind}/{sid}")
+def podcast_script(kind: str, sid: str, polish: bool = False):
+    """N30: two-voice script (Host + Engineer) built from executed evidence; ?polish=true rewrites lines with a local model behind a fact guard."""
+    from app.factory import narrate
+    try:
+        return narrate.script(kind, sid, polish=polish)
+    except KeyError as e:
+        raise HTTPException(404, f"no {kind} {sid}") from e
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e

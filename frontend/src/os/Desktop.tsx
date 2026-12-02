@@ -46,6 +46,7 @@ const League = lazy(() => import("./apps/League"));
 const Vaccines = lazy(() => import("./apps/Vaccines"));
 const DocRings = lazy(() => import("./apps/DocRings"));
 const Vault = lazy(() => import("./apps/Vault"));
+const Podcast = lazy(() => import("./apps/Podcast"));
 const Autopsy = lazy(() => import("./apps/Autopsy"));
 const HarborFactory = lazy(() => import("./apps/HarborFactory"));
 const EvalLab = lazy(() => import("./apps/EvalLab"));
@@ -95,6 +96,7 @@ const APPS: AppDef[] = [
   { id: "vaccines", title: "Regression Vaccines", icon: "vaccine", w: 1120, h: 800, render: () => <Vaccines />, dock: false, group: "Quality", desc: "Every fixed incident leaves a verified antibody test; see which new incidents it would have caught" },
   { id: "docrings", title: "Doc Rings", icon: "rings", w: 1100, h: 800, render: () => <DocRings />, dock: false, group: "Quality", desc: "Find docs that no longer match the code: endpoints, paths, links, CLI commands checked live" },
   { id: "autopsy", title: "Vibe-Code Autopsy", icon: "xray", w: 1120, h: 820, render: () => <Autopsy />, dock: false, group: "Quality", desc: "Health scan of any Python folder: tests, planted-bug strength, secrets, ghost deps, complexity, dead code, README truth" },
+  { id: "podcast", title: "Explain-This-Fix Podcast", icon: "podcast", w: 1120, h: 840, render: () => <Podcast />, dock: false, group: "People", desc: "Any task, incident or Trust Court verdict as a two-voice spoken walkthrough with live captions and code highlighting" },
   { id: "vault", title: "Private Vault", icon: "vault", w: 1000, h: 820, render: () => <Vault />, dock: false, group: "Evidence", desc: "Seal the machine: outbound network refused in the API and every sandbox, local models only, signed hash-only exports" },
   { id: "harbor", title: "Harbor Factory", icon: "layers", w: 1200, h: 840, render: () => <HarborFactory />, dock: true, group: "Factory", desc: "Track 1 submission: pallets/click → validated Harbor 0.25 feature tasks, validation matrix, mutation and variation evidence" },
   { id: "bus", title: "Evidence Bus", icon: "signals", w: 980, h: 640, render: () => <EvidenceBus />, dock: false, group: "Evidence", desc: "One timeline of typed events from every feature" },
