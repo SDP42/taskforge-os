@@ -1,0 +1,45 @@
+{
+  "label": "after",
+  "tier": "auto",
+  "at": "2026-12-02T18:28:19.345Z",
+  "url": "http://localhost:4173",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "viewport": "1600×900 @2x",
+  "load": {
+    "desktop_paint_ms": 590,
+    "all_js_gz_kb_after_8s": 400,
+    "first_paint_js_gz_kb": 93,
+    "first_paint_js_files": 5,
+    "largest": [
+      "/assets/react-JeBt1Oi3.js 53 KB gz",
+      "/assets/Desktop-BrnkqaV-.js 24 KB gz",
+      "/assets/kernel-DxenbxdC.js 13 KB gz",
+      "/assets/index-BI5oxL6B.js 2 KB gz"
+    ]
+  },
+  "open_to_ready_ms": {
+    "harbor": 110,
+    "city": 33,
+    "trust": 394,
+    "bus": 766
+  },
+  "idle_4_windows": {
+    "fps": 60.2,
+    "worst_frame_ms": 16.8,
+    "commits_per_s": 3.6,
+    "long_tasks": 0,
+    "long_tasks_over_50ms": 0,
+    "longest_task_ms": 0,
+    "webgl_canvases": 1
+  },
+  "drag_6x_throttle": {
+    "fps": 59.6,
+    "worst_frame_ms": 33.3,
+    "commits_per_s": 5.3,
+    "long_tasks": 0,
+    "long_tasks_over_50ms": 0,
+    "longest_task_ms": 0,
+    "tier_before_throttle": "balanced",
+    "tier_during_drag": "balanced"
+  }
+}

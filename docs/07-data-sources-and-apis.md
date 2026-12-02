@@ -33,6 +33,9 @@ keywords are sent; no personal data leaves the system.
 | git (CLI, already present) | system | GPL-2.0 (invoked as a separate process, not linked) | N26 Code Tectonics — `git log --numstat` |
 | Web Speech API (browser built-in) | — | browser feature | N30 Podcast voices — offline-capable, no audio files |
 | socket / ipaddress / re (stdlib) + `cryptography` (already installed) | — | PSF / Apache-2.0 or BSD | N31 Private Vault guard, scrubber and signed exports |
+| zustand (frontend) | 4.5.5 | MIT | Phase 0: shared SSE store and Quality Governor state (selector subscriptions) |
+| @tanstack/react-query (frontend) | 5.59.0 | MIT | Phase 0: one deduped, visibility-gated cache for request/response endpoints |
+| playwright-core (dev tool, not bundled; already in `.work/video`) | 1.x | Apache-2.0 | `frontend/scripts/perf.mjs` performance probe |
 
 No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).
 

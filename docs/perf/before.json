@@ -1,0 +1,37 @@
+{
+  "label": "before",
+  "at": "2026-12-02T18:04:55.306Z",
+  "url": "http://localhost:4173",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "viewport": "1600×900 @2x",
+  "load": {
+    "first_paint_js_gz_kb": 379,
+    "first_paint_js_files": 1,
+    "largest": [
+      "/assets/index-BrNt5gb2.js 379 KB gz"
+    ]
+  },
+  "open_to_ready_ms": {
+    "harbor": 194,
+    "city": 276,
+    "trust": 110,
+    "bus": 536
+  },
+  "idle_4_windows": {
+    "fps": 20.7,
+    "worst_frame_ms": 83.4,
+    "commits_per_s": 46.2,
+    "long_tasks": 0,
+    "long_tasks_over_50ms": 0,
+    "longest_task_ms": 0,
+    "webgl_canvases": 1
+  },
+  "drag_6x_throttle": {
+    "fps": 15.9,
+    "worst_frame_ms": 266.7,
+    "commits_per_s": 30.2,
+    "long_tasks": 2,
+    "long_tasks_over_50ms": 2,
+    "longest_task_ms": 225
+  }
+}
