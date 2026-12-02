@@ -1,0 +1,78 @@
+{
+ "at": "2026-12-02T20:56:49",
+ "agent": "terminus-2",
+ "model": "ollama_chat/qwen2.5-coder:1.5b",
+ "api_base": "http://localhost:11434",
+ "timeout_multiplier": 0.1,
+ "tasks": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 81.5,
+   "feature_passed": 0,
+   "feature_total": 24,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 64.1,
+   "feature_passed": 0,
+   "feature_total": 6,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 63.6,
+   "feature_passed": 0,
+   "feature_total": 4,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 65.2,
+   "feature_passed": 0,
+   "feature_total": 21,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-option-conflicts",
+   "reward": null,
+   "ran": true,
+   "seconds": 227.4,
+   "feature_passed": null,
+   "feature_total": null,
+   "regression_failures": null,
+   "agent_patch_bytes": 0,
+   "note": "agent ran out of time; Harbor does not grade a timed-out trial",
+   "error": "AgentTimeoutError"
+  },
+  {
+   "task_id": "click-prompt-max-attempts",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 307.3,
+   "feature_passed": 0,
+   "feature_total": 5,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  }
+ ],
+ "mean_reward": 0.0,
+ "solved": 0,
+ "graded": 5,
+ "errors": {
+  "click-option-conflicts": "AgentTimeoutError"
+ },
+ "seconds": 309.2
+}

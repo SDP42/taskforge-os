@@ -1,0 +1,11 @@
+{"version": 2, "width": 160, "height": 40, "timestamp": 1796224380, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.001925, "o", "\u001b[?2004hroot@29fff58fbddd:/app# "]
+[1.003385, "i", "clear\r"]
+[1.003599, "o", "clear\r\n\u001b[?2004l\r"]
+[1.004204, "o", "\u001b[H\u001b[J\u001b[3J"]
+[1.004469, "o", "\u001b[?2004hroot@29fff58fbddd:/app# "]
+[7.250284, "i", "echo 'Current Terminal Screen:'\n"]
+[7.251642, "o", "echo 'Current Terminal Screen:'\r\n\u001b[?2004l\rCurrent Terminal Screen:\r\n\u001b[?2004hroot@29fff58fbddd:/app# "]
+[7.328439, "i", "echo root@29fff58fbddd:/app#\n"]
+[7.328704, "o", "echo root@29fff58fbddd:/app#\r\n\u001b[?2004l\r"]
+[7.328728, "o", "root@29fff58fbddd:/app#\r\n\u001b[?2004hroot@29fff58fbddd:/app# "]

@@ -1,0 +1,20 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-option-conflicts"
+    },
+    "trial_name": "click-option-conflicts__2Kdpuf7",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/agent-eval/terminus-2__ollama_chat-qwen2.5-coder-1.5b/click-option-conflicts/2026-12-02__20-45-52",
+    "agent_timeout_multiplier": 0.1,
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "ollama_chat/qwen2.5-coder:1.5b",
+        "kwargs": {
+            "api_base": "http://localhost:11434"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "141f45a7-a7e8-495a-a400-11874629f09f"
+}

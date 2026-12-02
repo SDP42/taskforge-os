@@ -16,7 +16,7 @@
 | `click-command-examples-prompt` | help-output | 4 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 | `click-prompt-max-attempts` | interactive-input | 5 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 
-Expected: nop = 0.0 (feature tests fail, every regression test passes) and oracle = 1.0. Pre-flight runs the shipped `tests/grade.py` exactly as the container does, emulating the agent container → collect hook → clean verifier container.
+Expected: nop = 0.0 (feature tests fail, every regression test passes) and oracle = 1.0. Pre-flight runs the shipped `tests/test.sh` itself (paths pointed at a checkout): agent container → collect hook → clean verifier container.
 
 ## Mutation testing (do the hidden tests catch broken implementations?)
 
@@ -61,21 +61,35 @@ Single-token mutants are planted only in the lines the reference solution adds (
 
 Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `61330c55e6c77435…`, run 2 `61330c55e6c77435…` → **identical** (6/6 task content hashes identical).
 
+## AI agent evaluation (`python -m track1 evaluate`)
+
+Real coding agents run on the packages through Harbor, graded by the same hardened verifier. Reward: 0.0 if any regression test fails, otherwise the share of hidden feature tests passed.
+
+| Agent | Model | Task | Reward | Feature tests | Regressions | Seconds |
+|---|---|---|---|---|---|---|
+| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-bytesize-param-type-1024` | 0.0 | 0/24 | 0 | 81.5 |
+| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-choice-suggestions-06` | 0.0 | 0/6 | 0 | 64.1 |
+| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-command-examples-prompt` | 0.0 | 0/4 | 0 | 63.6 |
+| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-duration-param-type-seconds` | 0.0 | 0/21 | 0 | 65.2 |
+| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-option-conflicts` | not graded: AgentTimeoutError | — | — | 227.4 |
+| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-prompt-max-attempts` | 0.0 | 0/5 | 0 | 307.3 |
+| **terminus-2** | `ollama_chat/qwen2.5-coder:1.5b` | **mean of graded** | **0.0** | solved 0/6 · graded 5 | | |
+
 ## Variant sweep: the factory keeps producing (`python -m track1 sweep`)
 
 Every variant of every blueprint generated and validated: **10/10 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
 
 | Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |
 |---|---|---|---|---|---|---|---|
-| bytesize-param-type | `{"base": 1000, "label": "decimal (SI)"}` | `click-bytesize-param-type-1000` | valid | 24 | 0.0 / 1.0 | — | submission/variants |
+| bytesize-param-type | `{"base": 1000, "label": "decimal (SI)"}` | `click-bytesize-param-type-1000` | valid | 24 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
 | bytesize-param-type | `{"base": 1024, "label": "binary (JEDEC)"}` | `click-bytesize-param-type-1024` | valid | 24 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
 | duration-param-type | `{"bare": "seconds", "weeks": true}` | `click-duration-param-type-seconds` | valid | 21 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| duration-param-type | `{"bare": "minutes", "weeks": false}` | `click-duration-param-type-minutes` | valid | 21 | 0.0 / 1.0 | — | submission/variants |
+| duration-param-type | `{"bare": "minutes", "weeks": false}` | `click-duration-param-type-minutes` | valid | 21 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
 | choice-suggestions | `{"cutoff": 0.6}` | `click-choice-suggestions-06` | valid | 6 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| choice-suggestions | `{"cutoff": 0.75}` | `click-choice-suggestions-075` | valid | 6 | 0.0 / 1.0 | — | submission/variants |
+| choice-suggestions | `{"cutoff": 0.75}` | `click-choice-suggestions-075` | valid | 6 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
 | option-conflicts | `{"word": "together with"}` | `click-option-conflicts` | valid | 5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
 | command-examples | `{"prompt": "$ "}` | `click-command-examples-prompt` | valid | 4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| command-examples | `{"prompt": ""}` | `click-command-examples-plain` | valid | 4 | 0.0 / 1.0 | — | submission/variants |
+| command-examples | `{"prompt": ""}` | `click-command-examples-plain` | valid | 4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
 | prompt-max-attempts | `{"message": "Too many invalid attempts ({count})."}` | `click-prompt-max-attempts` | valid | 5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
 
 **Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another variant's tests would mean the variants are rewordings; every pair must fail some tests: **all pairs behaviourally distinct**.

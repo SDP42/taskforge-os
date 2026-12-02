@@ -26,7 +26,7 @@ def build(sub: Path) -> Path:
         L.append(f"| `{t['task_id']}` | {t['family']} | {t['f2p']} | {t['p2p']} | {t['preflight']['nop']['reward']} | {t['preflight']['oracle']['reward']} | "
                  f"{'ok' if t['lint'].get('ok') else 'see log'} | {hn} | {ho} |")
     L += ["", "Expected: nop = 0.0 (feature tests fail, every regression test passes) and oracle = 1.0. Pre-flight runs the shipped "
-          "`tests/grade.py` exactly as the container does, emulating the agent container → collect hook → clean verifier container.", "",
+          "`tests/test.sh` itself (paths pointed at a checkout): agent container → collect hook → clean verifier container.", "",
           "## Mutation testing (do the hidden tests catch broken implementations?)", "",
           "Single-token mutants are planted only in the lines the reference solution adds (docstrings excluded). A mutant counts as killed "
           "when the feature tests fail, or — if they pass — when the repository's own suite fails.", "",
@@ -63,9 +63,9 @@ def build(sub: Path) -> Path:
             r = json.loads(f.read_text())
             for t in r["tasks"]:
                 ft = f"{t['feature_passed']}/{t['feature_total']}" if t.get("feature_total") else "—"
-                L.append(f"| {r['agent']} | `{r['model']}` | `{t['task_id']}` | {t['reward'] if t['reward'] is not None else 'error'} | {ft} | "
+                L.append(f"| {r['agent']} | `{r['model']}` | `{t['task_id']}` | {t['reward'] if t['reward'] is not None else 'not graded: ' + str(t.get('error', 'error'))} | {ft} | "
                          f"{t['regression_failures'] if t['regression_failures'] is not None else '—'} | {t['seconds']} |")
-            L.append(f"| **{r['agent']}** | `{r['model']}` | **mean** | **{r['mean_reward']}** | solved {r['solved']}/{len(r['tasks'])} | | |")
+            L.append(f"| **{r['agent']}** | `{r['model']}` | **mean of graded** | **{r['mean_reward']}** | solved {r['solved']}/{len(r['tasks'])} · graded {r.get('graded', len(r['tasks']))} | | |")
     sp = ev / "sweep.json"
     if sp.exists():
         w = json.loads(sp.read_text())

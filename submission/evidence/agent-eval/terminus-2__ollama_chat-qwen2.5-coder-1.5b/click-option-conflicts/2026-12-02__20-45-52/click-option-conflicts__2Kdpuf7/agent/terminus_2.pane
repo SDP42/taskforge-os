@@ -1,0 +1,337 @@
+[?2004hroot@1e2328e6aa35:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@1e2328e6aa35:/app# clear
+[?2004l[H[J[3J[?2004hroot@1e2328e6aa35:/app# pwd
+[?2004l/app
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# ls -la
+[?2004ltotal 396
+drwxr-xr-x  9 root root   4096 Dec  2 14:23 .
+drwxr-xr-x  1 root root   4096 Dec  2 15:16 ..
+drwxr-xr-x  2 root root   4096 Dec  2 14:23 .devcontainer
+-rw-r--r--  1 root root    233 Dec  2 14:23 .editorconfig
+drwxr-xr-x  8 root root   4096 Dec  2 14:23 .git
+drwxr-xr-x  4 root root   4096 Dec  2 14:23 .github
+-rw-r--r--  1 root root     81 Dec  2 14:23 .gitignore
+-rw-r--r--  1 root root    925 Dec  2 14:23 .pre-commit-config.yaml
+-rw-r--r--  1 root root    504 Dec  2 14:23 .readthedocs.yaml
+-rw-r--r--  1 root root  72227 Dec  2 14:23 CHANGES.md
+-rw-r--r--  1 root root   1475 Dec  2 14:23 LICENSE.txt
+-rw-r--r--  1 root root   1778 Dec  2 14:23 README.md
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 docs
+drwxr-xr-x 12 root root   4096 Dec  2 14:23 examples
+-rw-r--r--  1 root root   5320 Dec  2 14:23 pyproject.toml
+drwxr-xr-x  3 root root   4096 Dec  2 14:23 src
+drwxr-xr-x  6 root root   4096 Dec  2 14:23 tests
+-rw-r--r--  1 root root 258435 Dec  2 14:23 uv.lock
+[?2004hroot@1e2328e6aa35:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@1e2328e6aa35:/app# 

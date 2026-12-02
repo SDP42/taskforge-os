@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-bytesize-param-type-1000/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/variants/click-bytesize-param-type-1000"
+        }
+    ]
+}

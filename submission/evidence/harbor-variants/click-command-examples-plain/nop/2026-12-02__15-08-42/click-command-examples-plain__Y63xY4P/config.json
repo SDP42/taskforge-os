@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-command-examples-plain"
+    },
+    "trial_name": "click-command-examples-plain__Y63xY4P",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-command-examples-plain/nop/2026-12-02__15-08-42",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b49ce2cc-d160-4836-b706-4be23598d0d9"
+}
