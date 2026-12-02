@@ -1040,3 +1040,40 @@ body.tf-director .desktop { transition: transform 120ms linear; }
 .director-prog { display: flex; gap: 3px; height: 4px; } .director-prog i { background: rgba(148, 163, 184, .25); border-radius: 2px; overflow: hidden; display: block; }
 .director-prog b { display: block; height: 100%; background: #22e1ff; }
 .director-keys { font-size: 10px; margin-top: 5px; text-align: right; }
+
+/* ---------------------------------------------------------------- Phase 0 performance (docs/14 §3) */
+/* P9: live backdrop blur on at most 3 persistent surfaces — menu bar, dock, focused window. Cards, widgets and
+   unfocused windows use their translucent fill without a blur (stacked blurs over the WebGL wallpaper were the most
+   expensive thing to composite). Transient overlays (palette, launchpad, menus, lock) keep theirs while open. */
+.cc-card, .wdg, .lholo, .glass, .twin-hud.legend, .twin-hud.panel, .topbar, .win { backdrop-filter: none !important; }
+.win.focused { backdrop-filter: blur(20px) saturate(160%) !important; }
+[data-theme="holo"] .wdg, [data-theme="holo"] .lholo { background-color: rgba(8, 14, 28, .82); }
+/* unfocused windows: a cheap tint instead of filter: brightness() */
+.win { will-change: auto; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+.desktop.is-spatial .win.unfocused::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 50; background: rgba(3, 6, 14, .16); }
+[data-theme="aurora"] .desktop.is-spatial .win.unfocused::after { background: rgba(255, 255, 255, .18); }
+/* P7: will-change only while dragging; `translate` (not transform) carries the drag so it never transitions */
+.win.dragging { will-change: translate; transition: none; cursor: grabbing; }
+/* P11: minimised windows stay mounted, hidden */
+.win.is-min { animation: none !important; }
+/* window lights are buttons now (keyboard reachable) */
+.lights .l { border: 0; padding: 0; appearance: none; display: inline-block; }
+.lights .l:focus-visible { outline: 2px solid var(--st-neutral, #22e1ff); outline-offset: 2px; }
+/* P3: clocks are spans */
+.w-time, .w-date, .lock-time, .lock-date { display: block; }
+/* P1: wallpaper parallax transform is written by the desktop's rAF loop (perf/parallax.ts) */
+/* P4: static wallpaper (Performance tier / loading) — a poster, no WebGL */
+.wallpaper-static { position: absolute; inset: 0; background:
+  radial-gradient(circle at 50% 46%, rgba(124, 58, 237, .55) 0, rgba(79, 70, 229, .25) 9%, transparent 24%),
+  radial-gradient(circle at 50% 46%, transparent 30%, rgba(8, 145, 178, .14) 31%, transparent 33%),
+  radial-gradient(circle at 50% 46%, transparent 46%, rgba(219, 39, 119, .08) 47%, transparent 49%),
+  radial-gradient(ellipse at 50% 120%, rgba(34, 225, 255, .08), transparent 60%), #03040a; }
+/* P10: Mission Viewer code reveal and trace are CSS-driven */
+.editor pre .typein { opacity: 0; animation: typein 120ms linear forwards; animation-delay: calc(var(--i, 0) * 22ms); }
+@keyframes typein { to { opacity: 1; } }
+.trace .tracing::before { animation: tracerun var(--s, 200ms) step-end var(--d, 0ms) 1; }
+@keyframes tracerun { 0% { content: "◐ "; color: var(--amber); } 100% { content: "● "; color: var(--indigo); } }
+@media (prefers-reduced-motion: reduce) { .editor pre .typein { animation: none; opacity: 1; } }
+.perf-hud { max-width: min(980px, calc(100vw - 32px)); }
+.packet-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.win.dragging { backdrop-filter: none !important; }

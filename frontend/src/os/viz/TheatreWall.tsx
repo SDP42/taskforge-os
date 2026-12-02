@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
+import { usePoll, useVisibleInterval } from "../kernel/query";
 
 const colorOf = (k: string) => ({ jarvis: "#22e1ff", calendar: "#ff5fa2", human: "#ffb020" } as any)[k] ?? deptColor(k);
 
 function Stage({ m, onOpen }: { m: any; onOpen: (id: string) => void }) {
   const [d, setD] = useState<any>(null);
-  useEffect(() => { const l = () => get(`/sim/missions/${m.id}`).then(setD).catch(() => {}); l(); const t = setInterval(l, 2000); return () => clearInterval(t); }, [m.id]);
+  useVisibleInterval(() => { get(`/sim/missions/${m.id}`).then(setD).catch(() => {}); }, 2000, [m.id]);
   const msgs = d?.messages ?? []; const last = msgs[msgs.length - 1];
   const waiting = d?.status === "waiting";
   return (
@@ -30,10 +31,10 @@ function Stage({ m, onOpen }: { m: any; onOpen: (id: string) => void }) {
 
 /** Theatre Wall — four live missions performing side by side. */
 export default function TheatreWall({ openMission }: { openMission: (id: string) => void }) {
-  const [ms, setMs] = useState<any[]>([]); const [lib, setLib] = useState<any[]>([]);
-  useEffect(() => { const l = () => get("/sim/state").then((s) => {
-    const sorted = [...s.missions].sort((a: any, b: any) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0) || b.started - a.started);
-    setMs(sorted.slice(0, 4)); }); l(); get("/sim/library").then(setLib); const t = setInterval(l, 3000); return () => clearInterval(t); }, []);
+  const [lib, setLib] = useState<any[]>([]);
+  const sim = usePoll<any>("/sim/state", 3000).data;
+  const ms: any[] = sim ? [...sim.missions].sort((a: any, b: any) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0) || b.started - a.started).slice(0, 4) : [];
+  useEffect(() => { get("/sim/library").then(setLib).catch(() => {}); }, []);
   const launch4 = async () => {
     const pick = [...lib].sort(() => Math.random() - 0.5).slice(0, 4);
     for (const p of pick) await post("/sim/missions", { template: p.key });

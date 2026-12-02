@@ -220,6 +220,7 @@ function FlyTo({ target }: { target: THREE.Vector3 | null }) {
 }
 
 export default function Campus({ state, selected, onSelect, rain }: { state: TwinState | null; selected: string | null; onSelect: (k: string | null) => void; rain: boolean }) {
+  const g3 = use3D();
   const hour = new Date().getHours() + new Date().getMinutes() / 60;
   const night = hour < 6.3 || hour > 18.6;
   const sunA = ((hour - 6) / 12) * Math.PI;
@@ -244,7 +245,7 @@ export default function Campus({ state, selected, onSelect, rain }: { state: Twi
   const incidentDept = state?.incident ? "sales" : null;
   const target = selected ? (() => { const i = depts.findIndex((d) => d.key === selected); return i >= 0 ? deptPos(i, depts.length) : null; })() : null;
   return (
-    <Canvas shadows camera={{ position: [0, 44, 62], fov: 42 }} dpr={[1, 1.6]} onPointerMissed={() => onSelect(null)}>
+    !g3.mounted ? <div className="app-loading small dim" style={{ padding: 16 }}>3D paused while minimised</div> : <Canvas shadows={g3.shadows} camera={{ position: [0, 44, 62], fov: 42 }} frameloop={g3.frameloop} dpr={[1, Math.min(1.6, g3.dpr[1])]} onPointerMissed={() => onSelect(null)}>
       <Sky sunPosition={sun} turbidity={night ? 12 : 6} rayleigh={night ? 0.2 : 1.4} mieCoefficient={0.006} />
       <fog attach="fog" args={[night ? "#1e1b4b" : "#dbe7ff", 90, 200]} />
       <hemisphereLight args={[night ? "#334155" : "#dbeafe", "#a3a3a3", night ? 0.35 : 0.8]} />
@@ -260,10 +261,11 @@ export default function Campus({ state, selected, onSelect, rain }: { state: Twi
       <ContactShadows position={[0, 0.06, 0]} opacity={0.25} scale={120} blur={2.5} far={20} />
       <FlyTo target={target} />
       <OrbitControls makeDefault maxPolarAngle={1.42} minDistance={18} maxDistance={140} autoRotate={!selected} autoRotateSpeed={0.25} />
-      <EffectComposer><Bloom intensity={night ? 0.9 : 0.35} luminanceThreshold={0.75} mipmapBlur /><Vignette offset={0.3} darkness={0.35} /></EffectComposer>
+      {g3.post && <EffectComposer><Bloom intensity={night ? 0.9 : 0.35} luminanceThreshold={0.75} mipmapBlur /><Vignette offset={0.3} darkness={0.35} /></EffectComposer>}
     </Canvas>
   );
 }
 
 import { useState } from "react";
+import { use3D } from "../os/perf/use3D";
 function useCouriers() { return useState<Courier[]>([]); }

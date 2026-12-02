@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
-import { get } from "../lib/api";
+import { usePoll } from "./kernel/query";
 
 export default function Notifications({ onOpenMission, onClose }: { onOpenMission: (id: string) => void; onClose: () => void }) {
-  const [n, setN] = useState<any[]>([]);
-  useEffect(() => { const l = () => get("/x/notifications").then(setN); l(); const t = setInterval(l, 4000); return () => clearInterval(t); }, []);
+  const n: any[] = usePoll<any[]>("/x/notifications", 5000).data ?? [];
   return (
-    <div className="notif">
+    <div className="notif" data-testid="notifications">
       <div className="notif-head"><b>Notification Centre</b><button className="btn" onClick={onClose}>✕</button></div>
       {n.map((x, i) => (
         <div key={i} className={`notif-item ${x.level}`} onClick={() => x.ref && onOpenMission(x.ref)}>

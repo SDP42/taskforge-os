@@ -4,6 +4,7 @@
  * pauses when the tab is hidden or `paused` is set, and falls back to a static gradient if WebGL2 is missing.
  */
 import { useEffect, useRef, useState } from "react";
+import { useWindowVis } from "./kernel/query";
 
 export type Preset = "aurora" | "plasma-grid" | "rain" | "strata" | "nebula";
 
@@ -43,6 +44,10 @@ const FALLBACK: Record<Preset, string> = {
 export default function ShaderBackdrop({ preset = "aurora", paused = false, className = "" }: { preset?: Preset; paused?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
+  // P5: animate only while the window is focused (and not paused); minimised windows don't mount the canvas
+  const { visible, focused } = useWindowVis();
+  const stop = paused || !focused; const stopRef = useRef(stop); const kick = useRef<() => void>(() => {});
+  useEffect(() => { stopRef.current = stop; if (!stop) kick.current(); }, [stop]);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     const gl = cv.getContext("webgl2", { antialias: false, powerPreference: "low-power" });
@@ -62,12 +67,17 @@ export default function ShaderBackdrop({ preset = "aurora", paused = false, clas
     let raf = 0; const t0 = performance.now();
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const draw = () => {
-      if (!document.hidden && !paused) { gl.uniform1f(uT, still ? 12 : (performance.now() - t0) / 1000); gl.uniform2f(uR, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      if (!still) raf = requestAnimationFrame(draw);
+      raf = 0;
+      if (!document.hidden) { gl.uniform1f(uT, still ? 12 : (performance.now() - t0) / 1000); gl.uniform2f(uR, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      if (!still && !stopRef.current && !document.hidden) raf = requestAnimationFrame(draw);
     };
+    kick.current = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const onVis = () => { if (!document.hidden && !stopRef.current) kick.current(); };
+    document.addEventListener("visibilitychange", onVis);
     draw();
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); gl.deleteBuffer(buf); gl.deleteProgram(prog); };
-  }, [preset, paused]);
+    return () => { cancelAnimationFrame(raf); kick.current = () => {}; document.removeEventListener("visibilitychange", onVis); ro.disconnect(); gl.deleteBuffer(buf); gl.deleteProgram(prog); };
+  }, [preset, visible]);
+  if (!visible) return <div className={`shader-bg ${className}`} style={{ background: FALLBACK[preset] }} aria-hidden />;
   if (failed) return <div className={`shader-bg ${className}`} style={{ background: FALLBACK[preset] }} aria-hidden />;
   return <canvas ref={ref} className={`shader-bg ${className}`} aria-hidden />;
 }

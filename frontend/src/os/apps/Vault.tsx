@@ -4,6 +4,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { get, post } from "../../lib/api";
+import { useVisibleInterval } from "../kernel/query";
 import { cue, HoloCard, Metric } from "../holo";
 
 function Door({ sealed }: { sealed: boolean }) {
@@ -29,7 +30,7 @@ export default function Vault() {
   const [s, setS] = useState<any>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState("");
   const [test, setTest] = useState<any>(null); const [exp, setExp] = useState<any>(null);
   const load = () => get("/vault").then(setS).catch(() => setErr("Could not reach the backend."));
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, []);
+  useVisibleInterval(load, 3000);
   const toggle = async () => {
     setBusy("toggle"); setErr("");
     try { const r = await post("/vault", { on: !s.enabled }); setS(r); setTest(null); cue(r.enabled ? "verified" : "fail"); }

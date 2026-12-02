@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
+import { useVisibleInterval } from "../kernel/query";
 import { Panel } from "../ui";
 import { Listener, listen, micLevel, speak, stopSpeaking, voices } from "../../voice/voice";
 import DecisionCard from "../DecisionCard";
@@ -13,7 +14,7 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
   const [thinking, setThinking] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const load = () => get("/jarvis/state").then((s) => { setSt(s); setMsgs((m) => m.length ? m : [{ who: "j", text: s.briefing }]); });
-  useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, []);
+  useVisibleInterval(load, 4000);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
   const [mode, setMode] = useState<"off" | "talk" | "wake">("off");

@@ -11,6 +11,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      /* Perf HUD counters (Phase 0): React commits via the standard DevTools hook, live WebGL contexts. */
+      (function () {
+        window.__tfCommits = 0; window.__tfGL = new Set();
+        var h = window.__REACT_DEVTOOLS_GLOBAL_HOOK__;
+        if (h && h.onCommitFiberRoot) { var o = h.onCommitFiberRoot.bind(h); h.onCommitFiberRoot = function () { window.__tfCommits++; return o.apply(null, arguments); }; }
+        else window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, renderers: new Map(), inject: function () { return 1; }, onScheduleFiberRoot: function () {},
+          onCommitFiberRoot: function () { window.__tfCommits++; }, onCommitFiberUnmount: function () {}, onPostCommitFiberRoot: function () {}, checkDCE: function () {} };
+        var g = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (t) { var c = g.apply(this, arguments); if (c && /webgl/.test(t)) window.__tfGL.add(this); return c; };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

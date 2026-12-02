@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { deptColor, get, post } from "../lib/api";
+import { deptColor } from "../lib/api";
+import { usePoll } from "./kernel/query";
 import Icon from "../lib/Icon";
 import { Spark } from "./ui";
 import DecisionCard from "./DecisionCard";
@@ -15,36 +16,28 @@ const short = (k: string, name: string) => (k === "jarvis" ? "JARVIS" : name.rep
 type Packet = { id: string; from: string; to: string; born: number };
 
 export default function CommandCenter({ openMission }: { openMission: (id: string) => void }) {
-  const [sim, setSim] = useState<any>(null);
-  const [kpis, setKpis] = useState<any[]>([]);
-  const [bus, setBus] = useState<any[]>([]);
-  const [packets, setPackets] = useState<Packet[]>([]);
+  // P6: one shared, visibility-gated query per endpoint (the same /sim/state cache serves Widgets and Code City)
+  const sim = usePoll<any>("/sim/state", 2000).data ?? null;
+  const kpis: any[] = usePoll<any[]>("/intel/kpis", 15000).data ?? [];
+  const bus: any[] = usePoll<any[]>("/bus?limit=4", 6000).data ?? [];
   const seen = useRef<Set<string>>(new Set());
+  const layer = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 520 });
-  const [, force] = useState(0);
 
+  const newPackets = useRef<Packet[]>([]);
   useEffect(() => {
-    const load = async () => {
-      const s = await get("/sim/state");
-      setSim(s);
-      const fresh = s.feed.filter((m: any) => !seen.current.has(m.id));
-      fresh.forEach((m: any) => seen.current.add(m.id));
-      if (seen.current.size > fresh.length || fresh.length < 6)
-        setPackets((p) => [...p.filter((x) => Date.now() - x.born < 1600), ...fresh.slice(0, 4).map((m: any) => ({ id: m.id, from: m.from, to: m.to, born: Date.now() }))]);
-    };
-    const k = () => { get("/intel/kpis").then(setKpis); get("/bus?limit=4").then(setBus).catch(() => {}); };
-    load(); k();
-    const t1 = setInterval(load, 1500), t2 = setInterval(k, 5000);
-    let raf = 0; const anim = () => { force((x) => x + 1); raf = requestAnimationFrame(anim); }; raf = requestAnimationFrame(anim);
-    return () => { clearInterval(t1); clearInterval(t2); cancelAnimationFrame(raf); };
-  }, []);
+    if (!sim) return;
+    const fresh = sim.feed.filter((m: any) => !seen.current.has(m.id));
+    fresh.forEach((m: any) => seen.current.add(m.id));
+    if (seen.current.size > fresh.length || fresh.length < 6)
+      newPackets.current = fresh.slice(0, 4).map((m: any) => ({ id: m.id, from: m.from, to: m.to, born: Date.now() }));
+  }, [sim]);
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     if (box.current) ro.observe(box.current);
     return () => ro.disconnect();
   }, []);
-
   const agents: any[] = sim?.agents ?? [];
   const pos = useMemo(() => {
     const p: Record<string, { x: number; y: number }> = {};
@@ -59,6 +52,33 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
     });
     return p;
   }, [agents.length, size.w, size.h]);
+
+  // P2: packets are created, moved and removed imperatively (DOM nodes in one layer, one rAF loop that runs only while
+  // packets are in flight). React never renders for them — a data tick is one commit.
+  useEffect(() => {
+    const host = layer.current; const batch = newPackets.current; newPackets.current = [];
+    if (!host || !batch.length) return;
+    const live = batch.flatMap((pk) => {
+      const a = pos[pk.from], b = pos[pk.to]; if (!a || !b) return [];
+      const el = document.createElement("div"); el.className = "packet"; el.style.left = "0"; el.style.top = "0";
+      el.style.setProperty("--c", colorOf(pk.from)); el.style.transform = `translate(${a.x}px, ${a.y}px)`; host.appendChild(el);
+      return [{ el, a, b, born: pk.born }];
+    });
+    let raf = 0;
+    const anim = () => {
+      let alive = false;
+      for (const p of live) {
+        const t = Math.min((Date.now() - p.born) / 1400, 1);
+        if (t >= 1) { p.el.remove(); continue; }
+        alive = true;
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        p.el.style.transform = `translate(${p.a.x + (p.b.x - p.a.x) * e}px, ${p.a.y + (p.b.y - p.a.y) * e}px)`; p.el.style.opacity = String(1 - t * 0.3);
+      }
+      raf = alive ? requestAnimationFrame(anim) : 0;
+    };
+    raf = requestAnimationFrame(anim);
+    return () => { cancelAnimationFrame(raf); live.forEach((p) => p.el.remove()); };
+  }, [sim, pos]);
 
   const hotEdges = new Set((sim?.feed ?? []).slice(0, 3).map((m: any) => `${m.from}>${m.to}`));
   const running = (sim?.missions ?? []).filter((m: any) => m.status !== "done" && m.status !== "cancelled");
@@ -83,12 +103,7 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
               return <line key={e as string} className="edge hot" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
             })}
           </svg>
-          {packets.map((pk) => {
-            const a = pos[pk.from], b = pos[pk.to]; if (!a || !b) return null;
-            const t = Math.min((Date.now() - pk.born) / 1400, 1);
-            const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-            return <div key={pk.id} className="packet" style={{ left: a.x + (b.x - a.x) * e, top: a.y + (b.y - a.y) * e, ["--c" as any]: colorOf(pk.from), opacity: 1 - t * 0.3 }} />;
-          })}
+          <div ref={layer} className="packet-layer" aria-hidden />
           {agents.map((a) => {
             const p = pos[a.key]; if (!p) return null;
             return (

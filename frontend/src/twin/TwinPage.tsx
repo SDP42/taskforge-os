@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { get } from "../lib/api";
+import { useVisibleInterval } from "../os/kernel/query";
 import Campus, { TwinState } from "./Campus";
 
 export default function TwinPage({ embedded = false }: { embedded?: boolean }) {
   const [state, setState] = useState<TwinState | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const navigate = useNavigate();
-  useEffect(() => { const l = () => get("/twin/state").then(setState).catch(() => {}); l(); const t = setInterval(l, 2500); return () => clearInterval(t); }, []);
+  useVisibleInterval(() => { get("/twin/state").then(setState).catch(() => {}); }, 2500);
   const d = state?.departments.find((x) => x.key === sel);
   const w = state?.weather ?? {};
   const rain = (w.precipitation ?? 0) > 0 || (state as any)?.live_events?.includes?.("Monsoon season");

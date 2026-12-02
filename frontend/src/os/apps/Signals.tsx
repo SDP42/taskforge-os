@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { deptColor, get } from "../../lib/api";
+import { useVisibleInterval } from "../kernel/query";
 import { Panel, Spark } from "../ui";
 
 export default function Signals() {
   const [kpis, setKpis] = useState<any[]>([]); const [sig, setSig] = useState<any>(null);
   const [sel, setSel] = useState<string>("tickets_per_hour"); const [series, setSeries] = useState<any>(null);
-  useEffect(() => { const l = () => get("/intel/kpis").then(setKpis); l(); const t = setInterval(l, 5000); get("/intel/signals").then(setSig); return () => clearInterval(t); }, []);
+  useVisibleInterval(() => { get("/intel/kpis").then(setKpis).catch(() => {}); }, 5000);
+  useEffect(() => { get("/intel/signals").then(setSig).catch(() => {}); }, []);
   useEffect(() => { get(`/intel/series/${sel}?hours=168`).then(setSeries); }, [sel, kpis.length]);
   const w = sig?.weather?.current;
   const all = series ? [...series.values, ...(series.forecast?.values ?? [])] : [];

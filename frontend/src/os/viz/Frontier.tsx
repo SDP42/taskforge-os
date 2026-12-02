@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTheme } from "../../lib/theme";
 import { deptColor, get } from "../../lib/api";
+import { use3D } from "../perf/use3D";
 
 const SPAN = 22, HS = 4.5;
 
@@ -30,6 +31,7 @@ function Water({ level }: { level: number }) {
 
 /** F1 Capability Frontier Terrain — height = task difficulty (IRT b); water level = model ability θ; islands = tasks the model is predicted to fail. */
 export default function Frontier() {
+  const g3 = use3D();
   const [theme] = useTheme(); const holo = theme === "holo";
   const [f, setF] = useState<any>(null); const [theta, setTheta] = useState(0); const [hover, setHover] = useState<any>(null);
   useEffect(() => { get("/viz/frontier").then((d) => { setF(d); setTheta(0); }); }, []);
@@ -37,7 +39,7 @@ export default function Frontier() {
   const fails = (f?.tasks ?? []).filter((t: any) => p(t.b) < 0.5).length;
   return (
     <div style={{ position: "relative", height: "100%", margin: -14 }}>
-      <Canvas shadows camera={{ position: [0, 34, 46], fov: 45 }}>
+      {!g3.mounted ? <div className="app-loading small dim" style={{ padding: 16 }}>3D paused while minimised</div> : <Canvas shadows={g3.shadows} camera={{ position: [0, 34, 46], fov: 45 }} frameloop={g3.frameloop} dpr={g3.dpr}>
         <color attach="background" args={[holo ? "#050a14" : "#e0f2fe"]} />
         <hemisphereLight args={["#ffffff", "#7c3aed", 0.8]} />
         <directionalLight position={[20, 40, 10]} intensity={1.6} castShadow />
@@ -54,7 +56,7 @@ export default function Frontier() {
         {hover && <Html position={[hover.x * SPAN / 2.5, hover.b * HS + 2.4, hover.y * SPAN / 2.5]} center style={{ pointerEvents: "none" }}>
           <div className="bsign" style={{ ["--c" as any]: deptColor(hover.department) }}><div className="bname">{hover.title}</div><div className="bkpi">difficulty b={hover.b} · P(solve)={p(hover.b).toFixed(2)}</div></div></Html>}
         <OrbitControls maxPolarAngle={1.35} autoRotate autoRotateSpeed={0.3} />
-      </Canvas>
+      </Canvas>}
       <div className="galaxy-hud light">
         <b>Capability Frontier</b>
         <div>mountain height = task difficulty (Rasch b) · water level = model ability θ</div>

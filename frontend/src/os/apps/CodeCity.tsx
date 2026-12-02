@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTheme } from "../../lib/theme";
 import { deptColor, get } from "../../lib/api";
+import { usePoll, useWindowVis } from "../kernel/query";
+import { useQuality } from "../perf/quality";
+import { use3D } from "../perf/use3D";
 
 type Bldg = { key: string; dept: string; fn: string; x: number; z: number; h: number; score: number; loss: number; tasks: number; burning: boolean; r: any };
 
@@ -44,19 +47,19 @@ function Building({ b, onHover }: { b: Bldg; onHover: (b: Bldg | null) => void }
 }
 
 export default function CodeCity() {
+  const g3 = use3D();
   const [theme] = useTheme(); const holo = theme === "holo";
   const [risk, setRisk] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
   const [incident, setIncident] = useState<string | null>(null);
   const [hover, setHover] = useState<Bldg | null>(null);
+  const sim = usePoll<any>("/sim/state", 2500).data;
+  useEffect(() => { get("/intel/risk").then(setRisk).catch(() => {}); get("/tasks").then(setTasks).catch(() => {}); }, []);
   useEffect(() => {
-    get("/intel/risk").then(setRisk); get("/tasks").then(setTasks);
-    const t = setInterval(() => get("/sim/state").then((s) => {
-      const live = s.missions.find((m: any) => m.template === "code_incident" && m.status !== "done" && m.artifacts?.incident);
-      setIncident(live ? `${"sales"}:${live.artifacts.incident.function}` : null);
-    }), 2500);
-    return () => clearInterval(t);
-  }, []);
+    if (!sim) return;
+    const live = sim.missions.find((m: any) => m.template === "code_incident" && m.status !== "done" && m.artifacts?.incident);
+    setIncident(live ? `${"sales"}:${live.artifacts.incident.function}` : null);
+  }, [sim]);
   const buildings = useMemo(() => {
     const depts = [...new Set(risk.map((r) => r.department))];
     const cols = 4, gap = 6.2;
@@ -77,7 +80,7 @@ export default function CodeCity() {
   const districts = useMemo(() => [...new Set(risk.map((r) => r.department))], [risk]);
   return (
     <div style={{ position: "relative", height: "100%", margin: -14 }}>
-      <Canvas shadows camera={{ position: [16, 17, 20], fov: 45 }}>
+      {!g3.mounted ? <div className="app-loading small dim" style={{ padding: 16 }}>3D paused while minimised</div> : <Canvas shadows={g3.shadows} camera={{ position: [16, 17, 20], fov: 45 }} frameloop={g3.frameloop} dpr={g3.dpr}>
         <color attach="background" args={[holo ? "#050a14" : "#efeaff"]} />
         <fog attach="fog" args={[holo ? "#050a14" : "#efeaff", 60, 140]} />
         <ambientLight intensity={0.7} />
@@ -94,7 +97,7 @@ export default function CodeCity() {
         })}
         {buildings.map((b) => <Building key={b.key} b={b} onHover={setHover} />)}
         <OrbitControls autoRotate autoRotateSpeed={0.5} maxPolarAngle={1.35} />
-      </Canvas>
+      </Canvas>}
       <div className="city-legend">
         <b>Code City</b>
         <div>height = complexity · colour = test strength</div>

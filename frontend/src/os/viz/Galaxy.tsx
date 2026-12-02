@@ -4,6 +4,7 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { deptColor, get } from "../../lib/api";
+import { use3D } from "../perf/use3D";
 
 const S = 9;
 
@@ -21,6 +22,7 @@ function Star({ s, onHover }: { s: any; onHover: (s: any) => void }) {
 
 /** F14 Diversity Galaxy — task embeddings (bge-small → PCA 3D) as stars; clusters as nebulae; near-duplicates as binaries. */
 export default function Galaxy() {
+  const g3 = use3D();
   const [g, setG] = useState<any>(null); const [hover, setHover] = useState<any>(null);
   useEffect(() => { get("/viz/galaxy").then(setG); }, []);
   const byId = useMemo(() => Object.fromEntries((g?.stars ?? []).map((s: any) => [s.id, s])), [g]);
@@ -37,9 +39,9 @@ export default function Galaxy() {
   }, [g]);
   return (
     <div style={{ position: "relative", height: "100%", margin: -14, background: "#070418" }}>
-      <Canvas camera={{ position: [0, 6, 30], fov: 50 }}>
+      {!g3.mounted ? <div className="app-loading small dim" style={{ padding: 16 }}>3D paused while minimised</div> : <Canvas camera={{ position: [0, 6, 30], fov: 50 }} frameloop={g3.frameloop} dpr={g3.dpr}>
         <color attach="background" args={["#070418"]} />
-        <Stars radius={120} depth={60} count={4000} factor={3} fade speed={0.4} />
+        <Stars radius={120} depth={60} count={Math.round(4000 * g3.particles)} factor={3} fade speed={0.4} />
         {nebulae.map((n) => (
           <mesh key={n.c} position={[n.m[0] * S, n.m[1] * S, n.m[2] * S]}>
             <sphereGeometry args={[n.r, 24, 24]} /><meshBasicMaterial color={deptColor(n.dept)} transparent opacity={0.06} depthWrite={false} />
@@ -55,8 +57,8 @@ export default function Galaxy() {
         {hover && <Html position={[hover.pos[0] * S, hover.pos[1] * S + 1, hover.pos[2] * S]} center style={{ pointerEvents: "none" }}>
           <div className="bsign" style={{ ["--c" as any]: deptColor(hover.department) }}><div className="bname">{hover.title}</div><div className="bkpi">{hover.department} · {hover.line} · {hover.bucket} · cluster {hover.cluster}</div></div></Html>}
         <OrbitControls autoRotate autoRotateSpeed={0.4} />
-        <EffectComposer><Bloom intensity={1.4} luminanceThreshold={0.1} mipmapBlur /></EffectComposer>
-      </Canvas>
+        {g3.post && <EffectComposer><Bloom intensity={1.4} luminanceThreshold={0.1} mipmapBlur /></EffectComposer>}
+      </Canvas>}
       <div className="galaxy-hud">
         <b>Diversity Galaxy</b>
         <div>{g?.stars.length} tasks · embedded with {g?.method}</div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { get } from "../../lib/api";
+import { useVisibleInterval } from "../kernel/query";
 import { HoloCard, Metric } from "../holo";
 import ShaderBackdrop from "../ShaderBackdrop";
 
@@ -7,7 +8,7 @@ import ShaderBackdrop from "../ShaderBackdrop";
 export default function EvidenceBus() {
   const [evs, setEvs] = useState<any[]>([]); const [type, setType] = useState("");
   const load = () => get(`/bus?limit=80${type ? `&type=${type}` : ""}`).then(setEvs).catch(() => setEvs([]));
-  useEffect(() => { load(); const t = setInterval(load, 3000); return () => clearInterval(t); }, [type]);
+  useVisibleInterval(load, 3000, [type]);
   const types = [...new Set(evs.map((e) => e.type))];
   const count = (sev: string) => evs.filter((e) => e.severity === sev).length;
   return (

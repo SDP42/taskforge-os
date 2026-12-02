@@ -1,8 +1,7 @@
 import { Html, MeshDistortMaterial, Sparkles, Stars } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
-import { MutableRefObject, useMemo, useRef } from "react";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { MutableRefObject, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { DEPTS } from "../lib/api";
 
@@ -23,24 +22,25 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 function CameraRig({ progress }: { progress: MutableRefObject<number> }) {
   const { camera, pointer } = useThree();
   const look = useRef(new THREE.Vector3());
+  const target = useMemo(() => new THREE.Vector3(), []); const lt = useMemo(() => new THREE.Vector3(), []);   // reused: no per-frame allocation
   useFrame(() => {
     const p = Math.min(Math.max(progress.current, 0), 0.9999) * (KEYS.length - 1);
     const i = Math.floor(p);
     const f = smooth(p - i);
     const [pa, la] = KEYS[i];
     const [pb, lb] = KEYS[Math.min(i + 1, KEYS.length - 1)];
-    const target = new THREE.Vector3(...pa.map((v, k) => v + (pb[k] - v) * f));
+    target.set(pa[0] + (pb[0] - pa[0]) * f, pa[1] + (pb[1] - pa[1]) * f, pa[2] + (pb[2] - pa[2]) * f);
     target.x += pointer.x * 0.8;
     target.y += pointer.y * 0.5;
     camera.position.lerp(target, 0.06);
-    const lt = new THREE.Vector3(...la.map((v, k) => v + (lb[k] - v) * f));
+    lt.set(la[0] + (lb[0] - la[0]) * f, la[1] + (lb[1] - la[1]) * f, la[2] + (lb[2] - la[2]) * f);
     look.current.lerp(lt, 0.08);
     camera.lookAt(look.current);
   });
   return null;
 }
 
-function Core({ pulse }: { pulse: MutableRefObject<number> }) {
+function Core({ pulse, detail = 12 }: { pulse: MutableRefObject<number>; detail?: number }) {
   const shellA = useRef<THREE.Mesh>(null!);
   const shellB = useRef<THREE.Mesh>(null!);
   const core = useRef<THREE.Mesh>(null!);
@@ -56,7 +56,7 @@ function Core({ pulse }: { pulse: MutableRefObject<number> }) {
   return (
     <group>
       <mesh ref={core}>
-        <icosahedronGeometry args={[1.15, 12]} />
+        <icosahedronGeometry args={[1.15, detail]} />
         <MeshDistortMaterial color="#4f46e5" emissive="#7c3aed" emissiveIntensity={0.9} roughness={0.15} metalness={0.9} distort={0.38} speed={2.4} />
       </mesh>
       <mesh ref={shellA}>
@@ -72,22 +72,22 @@ function Core({ pulse }: { pulse: MutableRefObject<number> }) {
   );
 }
 
-function nodePosition(i: number, t: number) {
+function nodePosition(i: number, t: number, out = new THREE.Vector3()) {
   const ring = i % 2;
   const n = DEPTS.length / 2;
   const a = (Math.floor(i / 2) / n) * Math.PI * 2 + t * (ring ? 0.05 : -0.035);
   const r = ring ? 6.2 : 4.4;
   const tilt = ring ? 0.35 : -0.25;
-  return new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r * Math.sin(tilt), Math.sin(a) * r * Math.cos(tilt));
+  return out.set(Math.cos(a) * r, Math.sin(a) * r * Math.sin(tilt), Math.sin(a) * r * Math.cos(tilt));
 }
 
-function Departments({ labels }: { labels: boolean }) {
+function Departments({ labels, packets = 260 }: { labels: boolean; packets?: number }) {
   const group = useRef<THREE.Group>(null!);
   const nodes = useRef<THREE.Mesh[]>([]);
   const lineGeo = useMemo(() => new THREE.BufferGeometry(), []);
   const linePos = useMemo(() => new Float32Array(DEPTS.length * 6), []);
   // packets flowing from every department into the kernel ("mining tasks")
-  const PACKETS = 260;
+  const PACKETS = packets;
   const packetGeo = useMemo(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(PACKETS * 3), 3));
@@ -100,23 +100,24 @@ function Departments({ labels }: { labels: boolean }) {
     return g;
   }, []);
   const offsets = useMemo(() => Array.from({ length: PACKETS }, () => Math.random()), []);
+  const tmp = useMemo(() => ({ v: new THREE.Vector3(), from: new THREE.Vector3(), ctrl: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(0, 1.6, 0) }), []);
   lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
 
   useFrame((s) => {
     const t = s.clock.elapsedTime;
     const pos = packetGeo.attributes.position as THREE.BufferAttribute;
     DEPTS.forEach((_, i) => {
-      const v = nodePosition(i, t);
+      const v = nodePosition(i, t, tmp.v);
       nodes.current[i]?.position.copy(v);
       linePos.set([v.x, v.y, v.z, 0, 0, 0], i * 6);
     });
     for (let p = 0; p < PACKETS; p++) {
       const i = p % DEPTS.length;
-      const from = nodePosition(i, t);
+      const from = nodePosition(i, t, tmp.from);
       const k = (offsets[p] + t * 0.18) % 1;
-      const ctrl = from.clone().multiplyScalar(0.5).add(new THREE.Vector3(0, 1.6, 0));
-      const a = from.clone().lerp(ctrl, k);
-      const b = ctrl.clone().lerp(new THREE.Vector3(), k);
+      const ctrl = tmp.ctrl.copy(from).multiplyScalar(0.5).add(tmp.up);
+      const a = tmp.a.copy(from).lerp(ctrl, k);
+      const b = tmp.b.copy(ctrl).multiplyScalar(1 - k);   // ctrl → origin
       const q = a.lerp(b, k);
       pos.setXYZ(p, q.x, q.y, q.z);
     }
@@ -185,28 +186,48 @@ function ValidationGate() {
   );
 }
 
-export default function KernelScene({ progress, pulse, labels = true, light = true }: {
+/** Drives a frameloop="demand" canvas at ≤ fps while not paused; rAF stops with a hidden tab, so does rendering. */
+function Throttle({ fps, paused }: { fps: number; paused: boolean }) {
+  const { invalidate } = useThree();
+  useEffect(() => {
+    if (paused) return;
+    let raf = 0, last = 0; const gap = 1000 / fps - 1;
+    // while a window is being dragged the wallpaper holds its last frame, so the drag gets the whole main thread
+    const loop = (t: number) => { if (t - last >= gap && document.documentElement.dataset.dragging !== "1") { last = t; invalidate(); } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+  }, [paused, fps, invalidate]);
+  return null;
+}
+
+/** Landing hero (scroll-driven, always rendering) and OS wallpaper (`wallpaper`: on demand at ≤ 30 fps, `paused` when
+ *  covered, lower geometry detail, particles scaled by the quality tier, bloom only when `post`). Chromatic aberration
+ *  and film noise were removed (Phase 0 P4): they cost a full-screen pass each for an effect nobody could see. */
+export default function KernelScene({ progress, pulse, labels = true, light = true, wallpaper = false, paused = false, post = true, maxDpr = 1.5, particles = 1 }: {
   progress: MutableRefObject<number>; pulse: MutableRefObject<number>; labels?: boolean; light?: boolean;
+  wallpaper?: boolean; paused?: boolean; post?: boolean; maxDpr?: number; particles?: number;
 }) {
   const bg = light ? "#eef1fa" : "#03040a";
+  const n = (x: number) => Math.max(1, Math.round(x * particles));
   return (
-    <Canvas camera={{ position: [0, 1.2, 15], fov: 55 }} dpr={[1, 1.5]} gl={{ antialias: true }}>
+    <Canvas camera={{ position: [0, 1.2, 15], fov: 55 }} dpr={[1, maxDpr]} gl={{ antialias: !wallpaper, powerPreference: wallpaper ? "low-power" : "high-performance" }}
+      frameloop={wallpaper ? "demand" : "always"}>
+      {wallpaper && <Throttle fps={30} paused={paused} />}
       <color attach="background" args={[bg]} />
       <fog attach="fog" args={[bg, 16, 44]} />
       <ambientLight intensity={light ? 0.9 : 0.25} />
       <directionalLight position={[5, 8, 6]} intensity={light ? 1.2 : 0.3} />
-      {!light && <Stars radius={80} depth={40} count={2500} factor={2.4} fade speed={0.6} />}
-      <Sparkles count={90} scale={[22, 12, 22]} size={light ? 3 : 2.2} speed={0.35} color={light ? "#6366f1" : "#a78bfa"} />
-      <Core pulse={pulse} />
-      <Departments labels={labels} />
+      {!light && <Stars radius={80} depth={40} count={n(2500)} factor={2.4} fade speed={0.6} />}
+      <Sparkles count={n(90)} scale={[22, 12, 22]} size={light ? 3 : 2.2} speed={0.35} color={light ? "#6366f1" : "#a78bfa"} />
+      <Core pulse={pulse} detail={wallpaper ? 5 : 12} />
+      <Departments labels={labels} packets={n(260)} />
       <ValidationGate />
       <CameraRig progress={progress} />
-      <EffectComposer>
-        <Bloom intensity={light ? 0.45 : 0.85} luminanceThreshold={light ? 0.85 : 0.25} luminanceSmoothing={0.85} mipmapBlur />
-        <ChromaticAberration offset={new THREE.Vector2(0.0009, 0.0012)} blendFunction={BlendFunction.NORMAL} radialModulation={false} modulationOffset={0} />
-        <Noise opacity={0.03} />
-        <Vignette eskil={false} offset={0.25} darkness={light ? 0.25 : 0.85} />
-      </EffectComposer>
+      {post && (
+        <EffectComposer>
+          <Bloom intensity={light ? 0.45 : 0.85} luminanceThreshold={light ? 0.85 : 0.25} luminanceSmoothing={0.85} mipmapBlur />
+          <Vignette eskil={false} offset={0.25} darkness={light ? 0.25 : 0.85} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }

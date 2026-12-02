@@ -1,26 +1,23 @@
-import { useEffect, useState } from "react";
-import { get } from "../lib/api";
+import { usePoll } from "./kernel/query";
+import Clock from "./Clock";
 import { Spark } from "./ui";
 
+/** Desktop widgets. P3: the clock owns its timer. P6: shared, deduped queries (same cache as Command Center). */
 export default function Widgets({ openMission, open }: { openMission: (id: string) => void; open: (id: string) => void }) {
-  const [now, setNow] = useState(new Date()); const [sig, setSig] = useState<any>(null); const [sim, setSim] = useState<any>(null);
-  const [js, setJs] = useState<any>(null); const [kpis, setKpis] = useState<any[]>([]);
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    const l = () => { get("/sim/state").then(setSim).catch(() => {}); get("/jarvis/state").then(setJs).catch(() => {}); get("/intel/kpis").then(setKpis).catch(() => {}); };
-    l(); get("/intel/signals").then(setSig).catch(() => {}); const t2 = setInterval(l, 4000);
-    return () => { clearInterval(t); clearInterval(t2); };
-  }, []);
+  const sim = usePoll<any>("/sim/state", 4000).data;
+  const js = usePoll<any>("/jarvis/state", 8000).data;
+  const kpis: any[] = usePoll<any[]>("/intel/kpis", 15000).data ?? [];
+  const sig = usePoll<any>("/intel/signals", 0).data;
   const mission = (sim?.missions ?? []).find((m: any) => m.status === "running" || m.status === "waiting");
   const next = (sim?.calendar ?? []).find((e: any) => e.phase !== "past");
   const pend = js?.pending ?? [];
   const w = sig?.weather?.current; const aq = sig?.air?.current;
   const k = (name: string) => kpis.find((x) => x.metric === name);
   return (
-    <div className="widgets">
+    <div className="widgets" data-testid="widgets">
       <div className="wdg clock">
-        <div className="w-time">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
-        <div className="w-date">{now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</div>
+        <Clock className="w-time" format={(d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} />
+        <Clock className="w-date" format={(d) => d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })} />
         {(js?.live_events ?? []).map((e: string) => <div key={e} className="w-live">● {e} is live</div>)}
       </div>
       <div className="wdg">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { deptColor, get, post } from "../../lib/api";
+import { useVisibleInterval } from "../kernel/query";
 import { Md } from "../ui";
 import DecisionCard from "../DecisionCard";
 
@@ -7,14 +8,16 @@ const colorOf = (k: string) => ({ jarvis: "#4f46e5", calendar: "#db2777", human:
 
 function LiveCode({ art }: { art: any }) {
   const lines: string[] = (art.patch || "").split("\n");
-  const [n, setN] = useState(0);
   const [tab, setTab] = useState<"patch" | "tests">("patch");
-  useEffect(() => { setN(0); const t = setInterval(() => setN((x) => (x >= lines.length ? x : x + 2)), 45); return () => clearInterval(t); }, [art.task_id]);
-  const done = n >= lines.length;
+  // P10: the "typing" is a CSS stagger (each line fades in at --i × 22 ms); the only state change is `done`, once.
+  const typeMs = Math.max(1, lines.length) * 22;
+  const [done, setDone] = useState(false);
+  useEffect(() => { setDone(false); const t = setTimeout(() => setDone(true), typeMs); return () => clearTimeout(t); }, [art.task_id, typeMs]);
+  const slice = typeMs / Math.max(1, (art.trace ?? []).length);
   return (
     <div>
       <div className="trace">
-        {(art.trace ?? []).map((s: string, i: number) => <div key={i} className={!done && i === Math.min(Math.floor((n / Math.max(lines.length, 1)) * art.trace.length), art.trace.length - 1) ? "run" : ""}>{s}</div>)}
+        {(art.trace ?? []).map((s: string, i: number) => <div key={`${art.task_id}-${i}`} className={done ? "" : "tracing"} style={{ ["--d" as any]: `${i * slice}ms`, ["--s" as any]: `${slice}ms` }}>{s}</div>)}
       </div>
       <div className="editor">
         <div className="tabs2">
@@ -24,7 +27,7 @@ function LiveCode({ art }: { art: any }) {
         </div>
         <pre className="mono">
           {tab === "patch"
-            ? lines.slice(0, n).map((l, i) => <div key={i} className={l.startsWith("+") && !l.startsWith("+++") ? "add" : l.startsWith("-") && !l.startsWith("---") ? "del" : ""}>{l || " "}</div>)
+            ? lines.map((l, i) => <div key={`${art.task_id}-${i}`} style={{ ["--i" as any]: i }} className={`typein ${l.startsWith("+") && !l.startsWith("+++") ? "add" : l.startsWith("-") && !l.startsWith("---") ? "del" : ""}`}>{l || " "}</div>)
             : (art.tests || "").split("\n").map((l: string, i: number) => <div key={i}>{l || " "}</div>)}
         </pre>
       </div>
@@ -57,7 +60,7 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
   const [tab, setTab] = useState<"live" | "report">("live");
   const [rep, setRep] = useState<any>(null);
   useEffect(() => { setMid(missionId); }, [missionId]);
-  useEffect(() => {
+  useVisibleInterval(() => {
     const load = async () => {
       const s = await get("/sim/state"); setList(s.missions);
       const id = mid ?? s.missions[0]?.id; if (!id) return;
@@ -66,8 +69,8 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
       setM(d);
       if (d.status === "done" || d.status === "cancelled") get(`/sim/missions/${id}/report`).then(setRep); else setRep(null);
     };
-    load(); const t = setInterval(load, 2000); return () => clearInterval(t);
-  }, [mid]);
+    load();
+  }, 2000, [mid]);
   if (!m) return <div className="dim">No missions yet — they start automatically from the calendar, live signals and world events.</div>;
   const msgs = m.messages ?? [];
   const cur = sel >= 0 && sel < msgs.length ? msgs[sel] : msgs[msgs.length - 1];
