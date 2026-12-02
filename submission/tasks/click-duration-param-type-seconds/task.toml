@@ -24,15 +24,14 @@ difficulty = "medium"
 behaviours = ["compound unit parsing", "bare number = seconds", "unit aliases", "repeated-unit rule", "timedelta bounds"]
 public_api = ["click.Duration(min=None, max=None)"]
 fail_to_pass = 21
-pass_to_pass = 2433
+pass_to_pass = 2434
 mutation_score = 1.0
 generator = "taskforge-track1/1.0"
-content_hash = "46bed15afa91ec0bbdbe6843541be70ab1bc646c5344a5fe62ae96b1e7391d00"
+content_hash = "933795440c7c199de4d204351f451328143ab4136ed15869728b0c291e342f42"
 
 [verifier]
 timeout_sec = 900.0
 environment_mode = "separate"
-network_mode = "no-network"
 collect = [{ command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 -- . ':(exclude)tests' > /logs/artifacts/agent.patch", timeout_sec = 120.0 }]
 
 [verifier.env]

@@ -24,15 +24,14 @@ difficulty = "medium"
 behaviours = ["cross-option validation", "command-line vs default/env sources", "usage error exit 2", "conflicts listed in info dict when set"]
 public_api = ["click.Option(..., conflicts_with=None)"]
 fail_to_pass = 5
-pass_to_pass = 2433
+pass_to_pass = 2434
 mutation_score = 1.0
 generator = "taskforge-track1/1.0"
-content_hash = "a24f3192ccccd1c3b714624f49016d251fe9fc3e7a38fe22931f15702eee54a8"
+content_hash = "32f8673bcc654275f60e300bf9dc48b6799e1f9187eab84d5e7bde0577fe26eb"
 
 [verifier]
 timeout_sec = 900.0
 environment_mode = "separate"
-network_mode = "no-network"
 collect = [{ command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 -- . ':(exclude)tests' > /logs/artifacts/agent.patch", timeout_sec = 120.0 }]
 
 [verifier.env]

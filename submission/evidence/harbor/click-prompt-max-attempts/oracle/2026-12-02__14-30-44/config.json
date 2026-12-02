@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attempts/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/tasks/click-prompt-max-attempts"
+        }
+    ]
+}

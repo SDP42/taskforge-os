@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-type-seconds/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/tasks/click-duration-param-type-seconds"
+        }
+    ]
+}

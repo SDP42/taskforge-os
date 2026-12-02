@@ -462,6 +462,9 @@ def harbor_run(root: Path, agent: str, out: Path, extra: list[str] | None = None
     hb = harbor_bin()
     if not hb or not docker_ok():
         return {"ran": False, "reason": "Docker is not running" if hb else "harbor not installed"}
+    free_gb = shutil.disk_usage(ROOT).free / 1e9
+    if free_gb < 2:   # a full disk corrupts Docker's state mid-build; stop cleanly instead
+        return {"ran": False, "reason": f"only {free_gb:.1f} GB free on the host disk — free space and re-run `python -m track1 harbor`"}
     shutil.rmtree(out, ignore_errors=True)   # evidence shows only the latest job for this package
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

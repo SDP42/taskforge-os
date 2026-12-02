@@ -7,13 +7,13 @@
   "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
   "commit_date": "2026-11-05T22:25:43-08:00",
   "upstream_main": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
-  "path": "/Users/swayampanchal/innovdata/.work/track1-pipeline/click",
+  "path": "/Users/swayampanchal/innovdata/.work/track1-docker/click",
   "license": "BSD-3-Clause",
   "pytest": "9.0.2"
  },
  "baseline": {
-  "passed": 2433,
-  "skipped": 26
+  "passed": 2434,
+  "skipped": 25
  },
  "tasks": [
   {
@@ -26,7 +26,7 @@
     "label": "binary (JEDEC)"
    },
    "f2p": 24,
-   "p2p": 2433,
+   "p2p": 2434,
    "mutation": {
     "total": 15,
     "killed": 15,
@@ -36,19 +36,19 @@
    "preflight": {
     "nop": {
      "reward": 0.0,
-     "feature": "0/24",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/24 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=0.0 feature=0/24 regression_failures=0/2434"
+     ],
+     "feature": "0/24",
+     "regression_failures": 0
     },
     "oracle": {
      "reward": 1.0,
-     "feature": "24/24",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=24/24 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=1.0 feature=24/24 regression_failures=0/2434"
+     ],
+     "feature": "24/24",
+     "regression_failures": 0
     },
     "expected": {
      "nop": 0.0,
@@ -61,8 +61,23 @@
     "ok": true,
     "output": ""
    },
-   "harbor": {},
-   "content_hash": "4730f6d8c0ce2c5f059ba33f112c9070f78d05846011414112cf9d35fd1c1fb4"
+   "harbor": {
+    "nop": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 0.0,
+     "seconds": 77.2,
+     "output_tail": "1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:01:09 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 1m 9s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-t\nype-1024/nop/2026-12-02__14-23-12/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-t\nype-1024/nop`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-t\nype-1024/nop/2026-12-02__14-23-12`\n\n14:24:27 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    },
+    "oracle": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 1.0,
+     "seconds": 36.7,
+     "output_tail": "000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-t\nype-1024/oracle/2026-12-02__14-24-29/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-t\nype-1024/oracle`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-bytesize-param-t\nype-1024/oracle/2026-12-02__14-24-29`\n\n14:25:04 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    }
+   },
+   "content_hash": "db136c258003d41e32629e3f0fdfdb95f9865151e9d847ced4b2eabe3dc86e0e"
   },
   {
    "task_id": "click-duration-param-type-seconds",
@@ -74,7 +89,7 @@
     "weeks": true
    },
    "f2p": 21,
-   "p2p": 2433,
+   "p2p": 2434,
    "mutation": {
     "total": 17,
     "killed": 17,
@@ -84,19 +99,19 @@
    "preflight": {
     "nop": {
      "reward": 0.0,
-     "feature": "0/21",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/21 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=0.0 feature=0/21 regression_failures=0/2434"
+     ],
+     "feature": "0/21",
+     "regression_failures": 0
     },
     "oracle": {
      "reward": 1.0,
-     "feature": "21/21",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=21/21 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=1.0 feature=21/21 regression_failures=0/2434"
+     ],
+     "feature": "21/21",
+     "regression_failures": 0
     },
     "expected": {
      "nop": 0.0,
@@ -109,8 +124,23 @@
     "ok": true,
     "output": ""
    },
-   "harbor": {},
-   "content_hash": "46bed15afa91ec0bbdbe6843541be70ab1bc646c5344a5fe62ae96b1e7391d00"
+   "harbor": {
+    "nop": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 0.0,
+     "seconds": 38.0,
+     "output_tail": " 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-t\nype-seconds/nop/2026-12-02__14-27-35/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-t\nype-seconds/nop`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-t\nype-seconds/nop/2026-12-02__14-27-35`\n\n14:28:11 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    },
+    "oracle": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 1.0,
+     "seconds": 38.1,
+     "output_tail": "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:30 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 30s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-t\nype-seconds/oracle/2026-12-02__14-28-13/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-t\nype-seconds/oracle`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-t\nype-seconds/oracle/2026-12-02__14-28-13`\n\n14:28:49 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    }
+   },
+   "content_hash": "933795440c7c199de4d204351f451328143ab4136ed15869728b0c291e342f42"
   },
   {
    "task_id": "click-choice-suggestions-06",
@@ -121,7 +151,7 @@
     "cutoff": 0.6
    },
    "f2p": 6,
-   "p2p": 2433,
+   "p2p": 2434,
    "mutation": {
     "total": 5,
     "killed": 4,
@@ -131,19 +161,19 @@
    "preflight": {
     "nop": {
      "reward": 0.0,
-     "feature": "0/6",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/6 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=0.0 feature=0/6 regression_failures=0/2434"
+     ],
+     "feature": "0/6",
+     "regression_failures": 0
     },
     "oracle": {
      "reward": 1.0,
-     "feature": "6/6",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=6/6 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=1.0 feature=6/6 regression_failures=0/2434"
+     ],
+     "feature": "6/6",
+     "regression_failures": 0
     },
     "expected": {
      "nop": 0.0,
@@ -156,8 +186,23 @@
     "ok": true,
     "output": ""
    },
-   "harbor": {},
-   "content_hash": "b019426d0a199f252f569245e777336b5c4a5609898a937707d9c980136b16d7"
+   "harbor": {
+    "nop": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 0.0,
+     "seconds": 37.5,
+     "output_tail": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestio\nns-06/nop/2026-12-02__14-25-06/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestio\nns-06/nop`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestio\nns-06/nop/2026-12-02__14-25-06`\n\n14:25:41 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    },
+    "oracle": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 1.0,
+     "seconds": 37.3,
+     "output_tail": " Mean: 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestio\nns-06/oracle/2026-12-02__14-25-43/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestio\nns-06/oracle`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestio\nns-06/oracle/2026-12-02__14-25-43`\n\n14:26:18 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    }
+   },
+   "content_hash": "90b1e29efd7312833dee17521e88c4f1889a20c2c41ceaf5e69ce1f7084c4c30"
   },
   {
    "task_id": "click-option-conflicts",
@@ -168,7 +213,7 @@
     "word": "together with"
    },
    "f2p": 5,
-   "p2p": 2433,
+   "p2p": 2434,
    "mutation": {
     "total": 5,
     "killed": 5,
@@ -178,19 +223,19 @@
    "preflight": {
     "nop": {
      "reward": 0.0,
-     "feature": "0/5",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+     ],
+     "feature": "0/5",
+     "regression_failures": 0
     },
     "oracle": {
      "reward": 1.0,
-     "feature": "5/5",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2434"
+     ],
+     "feature": "5/5",
+     "regression_failures": 0
     },
     "expected": {
      "nop": 0.0,
@@ -203,8 +248,23 @@
     "ok": true,
     "output": ""
    },
-   "harbor": {},
-   "content_hash": "a24f3192ccccd1c3b714624f49016d251fe9fc3e7a38fe22931f15702eee54a8"
+   "harbor": {
+    "nop": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 0.0,
+     "seconds": 37.7,
+     "output_tail": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts\n/nop/2026-12-02__14-28-51/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts\n/nop`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts\n/nop/2026-12-02__14-28-51`\n\n14:29:27 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    },
+    "oracle": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 1.0,
+     "seconds": 37.1,
+     "output_tail": "  1/1 Mean: 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts\n/oracle/2026-12-02__14-29-29/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts\n/oracle`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts\n/oracle/2026-12-02__14-29-29`\n\n14:30:04 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    }
+   },
+   "content_hash": "32f8673bcc654275f60e300bf9dc48b6799e1f9187eab84d5e7bde0577fe26eb"
   },
   {
    "task_id": "click-command-examples-prompt",
@@ -215,7 +275,7 @@
     "prompt": "$ "
    },
    "f2p": 4,
-   "p2p": 2433,
+   "p2p": 2434,
    "mutation": {
     "total": 5,
     "killed": 5,
@@ -225,19 +285,19 @@
    "preflight": {
     "nop": {
      "reward": 0.0,
-     "feature": "0/4",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/4 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=0.0 feature=0/4 regression_failures=0/2434"
+     ],
+     "feature": "0/4",
+     "regression_failures": 0
     },
     "oracle": {
      "reward": 1.0,
-     "feature": "4/4",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=4/4 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=1.0 feature=4/4 regression_failures=0/2434"
+     ],
+     "feature": "4/4",
+     "regression_failures": 0
     },
     "expected": {
      "nop": 0.0,
@@ -250,8 +310,23 @@
     "ok": true,
     "output": ""
    },
-   "harbor": {},
-   "content_hash": "bb10b429536aaae6534ecb18986608d7997c0239c94df2129177cd0e6f29cf5c"
+   "harbor": {
+    "nop": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 0.0,
+     "seconds": 37.7,
+     "output_tail": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-examples\n-prompt/nop/2026-12-02__14-26-21/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-examples\n-prompt/nop`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-examples\n-prompt/nop/2026-12-02__14-26-21`\n\n14:26:56 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    },
+    "oracle": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 1.0,
+     "seconds": 36.8,
+     "output_tail": " 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-examples\n-prompt/oracle/2026-12-02__14-26-58/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-examples\n-prompt/oracle`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-examples\n-prompt/oracle/2026-12-02__14-26-58`\n\n14:27:33 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    }
+   },
+   "content_hash": "6daf44cbba0f36f50ad7e2442d925c09796c357428004804c427bcc5b8d7dd6b"
   },
   {
    "task_id": "click-prompt-max-attempts",
@@ -262,7 +337,7 @@
     "message": "Too many invalid attempts ({count})."
    },
    "f2p": 5,
-   "p2p": 2433,
+   "p2p": 2434,
    "mutation": {
     "total": 11,
     "killed": 11,
@@ -272,19 +347,19 @@
    "preflight": {
     "nop": {
      "reward": 0.0,
-     "feature": "0/5",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+     ],
+     "feature": "0/5",
+     "regression_failures": 0
     },
     "oracle": {
      "reward": 1.0,
-     "feature": "5/5",
-     "regression_failures": 0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2433"
-     ]
+      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2434"
+     ],
+     "feature": "5/5",
+     "regression_failures": 0
     },
     "expected": {
      "nop": 0.0,
@@ -297,8 +372,23 @@
     "ok": true,
     "output": ""
    },
-   "harbor": {},
-   "content_hash": "bf0c137fdda66e7ebf7edbbe8b915ff3eee29242355d2566236076a70b88e8dd"
+   "harbor": {
+    "nop": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 0.0,
+     "seconds": 37.4,
+     "output_tail": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:29 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 29s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attem\npts/nop/2026-12-02__14-30-06/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attem\npts/nop`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attem\npts/nop/2026-12-02__14-30-06`\n\n14:30:41 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    },
+    "oracle": {
+     "ran": true,
+     "exit_code": 0,
+     "reward": 1.0,
+     "seconds": 38.2,
+     "output_tail": "  1/1 Mean: 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:30 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 30s\nResults written to \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attem\npts/oracle/2026-12-02__14-30-44/result.json\nInspect results by running `harbor view \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attem\npts/oracle`\nShare results by running `harbor upload \n/Users/swayampanchal/innovdata/submission/evidence/harbor/click-prompt-max-attem\npts/oracle/2026-12-02__14-30-44`\n\n14:31:20 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.\n"
+    }
+   },
+   "content_hash": "d05f45ca85c548373ac503f7799b58284fadba0c9a8f7ad2f0caca9377f31f63"
   }
  ],
  "skipped": [],
@@ -313,6 +403,6 @@
   "max_instruction_jaccard": 0.398,
   "distinct": true
  },
- "batch_hash": "2798681eba749fa344349bc8b643ff2aeee65571add114035cebe880f984ae8b",
- "seconds": 183.4
+ "batch_hash": "40eec186f81fd1125c5501b50e7f04ee4694be9968177da28b5b07ea7d8383c6",
+ "seconds": 187.1
 }

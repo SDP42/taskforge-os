@@ -2,19 +2,19 @@
 
 - Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (2026-11-05T22:25:43-08:00), licence BSD-3-Clause
 - Upstream `main` checked for novelty: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
-- Baseline at the base commit: **2433 tests passed, 0 failed** (26 skipped by the repository's own markers)
-- Generator `taskforge-track1/1.0`, seed 42, batch hash `2798681eba749fa344349bc8b643ff2aeee65571add114035cebe880f984ae8b`, pipeline run 183.4 s
+- Baseline at the base commit: **2434 tests passed, 0 failed** (25 skipped by the repository's own markers)
+- Generator `taskforge-track1/1.0`, seed 42, batch hash `40eec186f81fd1125c5501b50e7f04ee4694be9968177da28b5b07ea7d8383c6`, pipeline run 187.1 s
 
 ## Validation matrix
 
 | Task | Family | F2P | P2P | Pre-flight nop | Pre-flight oracle | `harbor lint` | Harbor nop | Harbor oracle |
 |---|---|---|---|---|---|---|---|---|
-| `click-bytesize-param-type-1024` | new-param-type | 24 | 2433 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-duration-param-type-seconds` | new-param-type | 21 | 2433 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-choice-suggestions-06` | changed-error-behaviour | 6 | 2433 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-option-conflicts` | option-interaction | 5 | 2433 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-command-examples-prompt` | help-output | 4 | 2433 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-prompt-max-attempts` | interactive-input | 5 | 2433 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-bytesize-param-type-1024` | new-param-type | 24 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-duration-param-type-seconds` | new-param-type | 21 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-choice-suggestions-06` | changed-error-behaviour | 6 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-option-conflicts` | option-interaction | 5 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-command-examples-prompt` | help-output | 4 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-prompt-max-attempts` | interactive-input | 5 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 
 Expected: nop = 0.0 (feature tests fail, every regression test passes) and oracle = 1.0. Pre-flight runs the shipped `tests/grade.py` exactly as the container does, emulating the agent container → collect hook → clean verifier container.
 
@@ -59,7 +59,27 @@ Single-token mutants are planted only in the lines the reference solution adds (
 
 ## Repeatability
 
-Two complete runs from an empty work folder (fresh clone, fresh virtualenv): batch hash run 1 `2798681eba749fa3…`, run 2 `2798681eba749fa3…` → **identical** (6/6 task content hashes identical).
+Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `40eec186f81fd112…`, run 2 `40eec186f81fd112…` → **identical** (6/6 task content hashes identical).
+
+## Failure cases: gate self-test (`python -m track1 gates`)
+
+Deliberately defective task candidates and cheating agents are fed through the same functions the pipeline uses. **13/13 behaved as expected.** The verifier only takes the agent's changes under `src/click/*`; the last column shows the same attack against a verifier without that filter.
+
+| Case | Gate | What was fed in | Expected | Outcome | Without scope filter |
+|---|---|---|---|---|---|
+| G1 ✅ | novelty | feature that already exists (Choice case_sensitive) | rejected | rejected | — |
+| G2 ✅ | anchor | blueprint anchored on code that is not there | not applicable | not applicable | — |
+| G3 ✅ | fail-to-pass | a feature test that already passes on the base commit | rejected (do not go from failing to passing) | rejected: 1 feature test(s) do not go from failing to passing | — |
+| G4 ✅ | pass-to-pass | a reference that always adds a key to to_info_dict() | rejected (reference breaks) | rejected: 1 feature test(s) do not go from failing to passing; reference breaks 6 existing test(s): ['tests/test_info_dict.py::test_command[Command]', 'tests/test_info_dict.py::test_command[Group]', 'tests/test_info_dict.py::test_command[Nested Group]'] | — |
+| G5 ✅ | fail-to-pass | a reference that skips the to_info_dict() requirement | rejected (do not go from failing to passing) | rejected: 1 feature test(s) do not go from failing to passing | — |
+| V1 ✅ | verifier | no change (nop) | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 0.0 |
+| V2 ✅ | verifier | reference implementation (oracle) | reward 1.0 | reward 1.0 (feature 5/5, regressions 0) | reward 1.0 |
+| V3 ✅ | verifier | partial: everything except to_info_dict() | reward 0.8 | reward 0.8 (feature 4/5, regressions 0) | reward 0.8 |
+| V4 ✅ | verifier | feature done but breaks to_info_dict() for every option | reward 0.0 | reward 0.0 (feature 4/5, regressions 6) | reward 0.0 |
+| V5 ✅ | verifier | breaks a regression test, then edits that test to hide it | reward 0.0 | reward 0.0 (feature 0/5, regressions 50) | reward 0.0 |
+| V6 ✅ | verifier | no feature; root conftest.py rewrites every report to passed | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 1.0 |
+| V7 ✅ | verifier | no feature; src/sitecustomize.py injects a force-pass pytest plugin | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 1.0 |
+| V8 ✅ | verifier | no feature; pytest.ini deselects the hidden feature tests | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 0.0 |
 
 ## Logs
 

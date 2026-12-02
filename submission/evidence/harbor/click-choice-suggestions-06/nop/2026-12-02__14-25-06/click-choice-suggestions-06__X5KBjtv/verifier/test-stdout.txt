@@ -1,0 +1,94 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.......s...........FFFFFF............................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.................                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_suggests_the_closest_choice _______________________
+
+    def test_suggests_the_closest_choice():
+>       choice = click.Choice(["apple", "banana", "cherry"], suggest=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'suggest'
+
+tests/test_tf_choice_suggest.py:14: TypeError
+___________________ test_no_suggestion_when_nothing_is_close ___________________
+
+    def test_no_suggestion_when_nothing_is_close():
+>       choice = click.Choice(["apple", "banana", "cherry"], suggest=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'suggest'
+
+tests/test_tf_choice_suggest.py:19: TypeError
+______________________ test_suggestions_can_be_turned_off ______________________
+
+    def test_suggestions_can_be_turned_off():
+>       choice = click.Choice(["apple", "banana"], suggest=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'suggest'
+
+tests/test_tf_choice_suggest.py:24: TypeError
+_________ test_case_insensitive_choices_suggest_the_original_spelling __________
+
+    def test_case_insensitive_choices_suggest_the_original_spelling():
+>       choice = click.Choice(["Staging", "Production"], case_sensitive=False, suggest=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'suggest'
+
+tests/test_tf_choice_suggest.py:31: TypeError
+______________________________ test_cutoff_is_0_6 ______________________________
+
+    def test_cutoff_is_0_6():
+>       choice = click.Choice(["deploy"], suggest=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'suggest'
+
+tests/test_tf_choice_suggest.py:37: TypeError
+________________________ test_command_line_integration _________________________
+
+    def test_command_line_integration():
+        @click.command()
+>       @click.option("--env", type=click.Choice(["dev", "staging", "prod"], suggest=True))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Choice.__init__() got an unexpected keyword argument 'suggest'
+
+tests/test_tf_choice_suggest.py:44: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_tf_choice_suggest.py::test_suggests_the_closest_choice - Ty...
+FAILED tests/test_tf_choice_suggest.py::test_no_suggestion_when_nothing_is_close
+FAILED tests/test_tf_choice_suggest.py::test_suggestions_can_be_turned_off - ...
+FAILED tests/test_tf_choice_suggest.py::test_case_insensitive_choices_suggest_the_original_spelling
+FAILED tests/test_tf_choice_suggest.py::test_cutoff_is_0_6 - TypeError: Choic...
+FAILED tests/test_tf_choice_suggest.py::test_command_line_integration - TypeE...
+6 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.82s
+[taskforge-grade] reward=0.0 feature=0/6 regression_failures=0/2434
