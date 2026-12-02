@@ -3,14 +3,14 @@
 # packages are not touched. Needs the same tools as `python -m track1 run`; Docker for steps 4–5.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-OUT=.work/demo
+OUT="$PWD/.work/demo"
 PAUSE="${DEMO_PAUSE:-2}"
 step() { printf '\n\033[1;36m━━ %s\033[0m\n' "$*"; sleep "$PAUSE"; }
 rm -rf "$OUT"
 
 step "1/7  Input: a local clone of pallets/click at release 8.5.1 (the factory clones it if missing)"
 python3 -m track1 run --only option-conflicts --out "$OUT/tasks" --no-harbor --mutants 5 2>&1 \
-  | grep -E 'base 8.5.1|baseline|generate|derive|mutate|preflight|done' || true
+  | grep -E 'base 8.5.1|baseline|generate|derive|mutate|preflight|done|Error|Traceback' || true
 
 step "2/7  The generated Harbor package"
 find "$OUT/tasks/click-option-conflicts" -type f | sed "s#$OUT/tasks/##" | sort

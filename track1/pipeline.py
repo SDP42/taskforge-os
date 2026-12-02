@@ -505,6 +505,7 @@ def variation(features: list[Feature]) -> dict:
 # ---------------------------------------------------------------- orchestration
 def run(repo_url: str, ref: str, out: Path, work: Path, seed: int = 42, only: list[str] | None = None, mut_limit: int = 20,
         use_harbor: bool = True) -> dict:
+    out, work = Path(out).resolve(), Path(work).resolve()   # later steps run git from inside checkouts
     out.mkdir(parents=True, exist_ok=True)
     ev = out.parent / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
