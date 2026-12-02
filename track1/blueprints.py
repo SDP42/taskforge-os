@@ -692,8 +692,13 @@ class ChoiceSuggestions:
         # pick probes that sit on the right side of the cut-off for this variant
         from difflib import SequenceMatcher
         # difflib.get_close_matches scores SequenceMatcher(None, candidate, word) — same argument order here
-        near = next(w for w in ["deplyo", "deplo", "dploy", "depoly"] if SequenceMatcher(None, "deploy", w).ratio() >= p["cutoff"])
-        far = next(w for w in ["delay", "dplx", "dep", "xyzzy"] if SequenceMatcher(None, "deploy", w).ratio() < p["cutoff"])
+        # The probes sit as close to THIS variant's cut-off as possible on each side, so the tests pin the cut-off itself:
+        # another variant's reference (a different cut-off) must fail them. (Found by the sweep's cross-variant check:
+        # with the first matching word instead of the closest, the 0.75 reference passed every 0.6 test.)
+        pool = ["deplyo", "deplo", "dploy", "depoly", "depl", "delay", "depot", "dplx", "dep", "xyzzy"]
+        score = {w: SequenceMatcher(None, "deploy", w).ratio() for w in pool}
+        near = min((w for w in pool if score[w] >= p["cutoff"]), key=lambda w: (score[w], w))
+        far = max((w for w in pool if score[w] < p["cutoff"]), key=lambda w: (score[w], w))
         tests = tests.replace("__CUTOFF__", str(p["cutoff"]).replace(".", "_")).replace("__NEAR__", near).replace("__FAR__", far)
         instruction = _dedent(f'''
             # "Did you mean …?" for invalid `Choice` values
