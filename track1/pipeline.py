@@ -542,6 +542,8 @@ def run(repo_url: str, ref: str, out: Path, work: Path, seed: int = 42, only: li
                 "tasks": tasks, "skipped": skipped, "variation": {k: v for k, v in var.items() if k != "pairs"},
                 "batch_hash": hashlib.sha256("".join(sorted(t["content_hash"] for t in tasks)).encode()).hexdigest(),
                 "seconds": round(time.time() - t0, 1)}
+    if use_harbor:   # keep the standalone matrix file in step with this run (the report reads it)
+        (ev / "harbor-matrix.json").write_text(json.dumps({t["task_id"]: t["harbor"] for t in tasks}, indent=1))
     (ev / "variation.json").write_text(json.dumps(var, indent=1))
     (ev / "manifest.json").write_text(json.dumps(manifest, indent=1))
     log(f"done: {len(tasks)} task(s), {len(skipped)} skipped, batch {manifest['batch_hash'][:16]} in {manifest['seconds']}s")

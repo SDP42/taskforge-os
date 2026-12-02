@@ -81,6 +81,12 @@ def main() -> None:
             results[task.name] = {ag: pipeline.harbor_run(task, ag, ev / task.name / ag) for ag in ("nop", "oracle")}
             print(task.name, {k: v.get("reward") for k, v in results[task.name].items()}, flush=True)
         (root.parent / "evidence" / f"harbor-matrix{suffix}.json").write_text(json.dumps(results, indent=1))
+        mf = root.parent / "evidence" / "manifest.json"
+        if not suffix and mf.exists():   # and the manifest, so both always show the latest Docker run
+            m = json.loads(mf.read_text())
+            for t in m["tasks"]:
+                t["harbor"] = results.get(t["task_id"], t.get("harbor", {}))
+            mf.write_text(json.dumps(m, indent=1))
         print(report.build(root.parent))
 
 
