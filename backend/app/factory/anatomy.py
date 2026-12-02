@@ -19,7 +19,7 @@ from app.config import DATA_DIR, RUNS_DIR
 from app.factory import store
 
 MUSCLES = {
-    "frontal-lobe": ("Logic & control flow", {"control-flow", "edge-cases", "code-reading"}),
+    "frontal-lobe": ("Logic & control flow", {"control-flow", "edge-cases", "code-reading", "multi-fault localisation"}),
     "biceps": ("Boundaries", {"boundary-conditions", "magic-numbers"}),
     "forearms": ("Arithmetic & money", {"arithmetic", "money & rounding", "math", "formatting"}),
     "core": ("Data structures & iteration", {"data-structures", "iteration", "aggregation", "sorting"}),
