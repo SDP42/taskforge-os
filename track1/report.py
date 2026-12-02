@@ -53,6 +53,35 @@ def build(sub: Path) -> Path:
               f"Two complete runs from an empty work folder (fresh clone, fresh virtualenv): batch hash run 1 `{r['run1_batch_hash'][:16]}…`, "
               f"run 2 `{r['run2_batch_hash'][:16]}…` → **{'identical' if r['identical'] else 'DIFFERENT'}** "
               f"({sum(t['identical'] for t in r['tasks'])}/{len(r['tasks'])} task content hashes identical)."]
+    sp = ev / "sweep.json"
+    if sp.exists():
+        w = json.loads(sp.read_text())
+        L += ["", "## Variant sweep: the factory keeps producing (`python -m track1 sweep`)", "",
+              f"Every variant of every blueprint generated and validated: **{w['valid']}/{w['total']} valid** (pre-flight nop 0.0 / oracle 1.0). "
+              "Variants not in `tasks/` are packaged in `variants/`.", "",
+              "| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Packaged in |", "|---|---|---|---|---|---|---|"]
+        for r in w["variants"]:
+            pf = r.get("preflight") or {}
+            L.append(f"| {r['blueprint']} | `{json.dumps(r['params'], ensure_ascii=False)}` | `{r.get('task_id', '—')}` | {r['status']} | {r.get('f2p', '—')} | "
+                     f"{pf.get('nop', '—')} / {pf.get('oracle', '—')} | {r.get('packaged_in', r.get('reason', '—'))} |")
+        L += ["", "**Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another "
+              "variant's tests would mean the variants are rewordings; every pair must fail some tests: "
+              f"**{'all pairs behaviourally distinct' if w['behaviourally_distinct'] else 'NOT all distinct'}**.", "",
+              "| Reference of | Tests of | Failing | Passing |", "|---|---|---|---|"]
+        for c in w["cross_variant"]:
+            L.append(f"| `{c['reference_of']}` | `{c['tests_of']}` | {c['failed']} | {c['passed']} |")
+    gp = ev / "gates.json"
+    if gp.exists():
+        g = json.loads(gp.read_text())
+        L += ["", "## Failure cases: gate self-test (`python -m track1 gates`)", "",
+              "Deliberately defective task candidates and cheating agents are fed through the same functions the pipeline uses. "
+              f"**{sum(c['ok'] for c in g['cases'])}/{len(g['cases'])} behaved as expected.** The verifier only takes the agent's "
+              f"changes under `{g['agent_scope']}`; the last column shows the same attack against a verifier without that filter.", "",
+              "| Case | Gate | What was fed in | Expected | Outcome | Without scope filter |", "|---|---|---|---|---|---|"]
+        for c in g["cases"]:
+            wo = (c.get("detail") or {}).get("without_scope_filter") if isinstance(c.get("detail"), dict) else None
+            L.append(f"| {c['id']} {'✅' if c['ok'] else '❌'} | {c['gate']} | {c['case']} | {c['expected']} | {c['outcome']} | "
+                     f"{('reward ' + str(wo['reward'])) if wo else '—'} |")
     if m["skipped"]:
         L += ["", "## Rejected candidates", ""] + [f"- `{s['blueprint']}`: {s['reason']}" for s in m["skipped"]]
     L += ["", "## Logs", "", "- `evidence/pipeline.log` — full pipeline log", "- `evidence/mutation-*.json` — every mutant and its outcome",

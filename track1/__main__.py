@@ -5,6 +5,8 @@ Examples
   python -m track1 run --only option-conflicts      # one blueprint
   python -m track1 run --no-harbor                  # skip `harbor run` (pre-flight + lint still run)
   python -m track1 harbor submission/tasks          # official validation matrix for existing packages (needs Docker)
+  python -m track1 sweep                            # every variant validated; cross-variant behaviour check
+  python -m track1 gates                            # failure cases: bad candidates rejected, cheating agents score 0
 """
 from __future__ import annotations
 
@@ -28,6 +30,14 @@ def main() -> None:
     r.add_argument("--mutants", type=int, default=25)
     r.add_argument("--no-harbor", action="store_true")
     sub.add_parser("report", help="rebuild submission/EVIDENCE.md from the evidence folder")
+    w = sub.add_parser("sweep", help="every variant of every blueprint: validate, package extras into submission/variants")
+    w.add_argument("--repo", default="https://github.com/pallets/click.git")
+    w.add_argument("--ref", default="8.5.1")
+    w.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
+    g = sub.add_parser("gates", help="self-test: defective candidates and cheating agents must be rejected / scored 0")
+    g.add_argument("--repo", default="https://github.com/pallets/click.git")
+    g.add_argument("--ref", default="8.5.1")
+    g.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
@@ -35,6 +45,16 @@ def main() -> None:
     if a.cmd == "report":
         print(report.build(pipeline.ROOT / "submission"))
         return
+    if a.cmd == "sweep":
+        from . import sweep
+        r = sweep.run(a.repo, a.ref, Path(a.work), pipeline.ROOT / "submission")
+        print(report.build(pipeline.ROOT / "submission"))
+        raise SystemExit(0 if r["valid"] == r["total"] and r["behaviourally_distinct"] else 1)
+    if a.cmd == "gates":
+        from . import gates
+        r = gates.run(a.repo, a.ref, Path(a.work), pipeline.ROOT / "submission" / "evidence")
+        print(report.build(pipeline.ROOT / "submission"))
+        raise SystemExit(0 if r["all_ok"] else 1)
     if a.cmd == "run":
         m = pipeline.run(a.repo, a.ref, Path(a.out), Path(a.work), a.seed, a.only, a.mutants, not a.no_harbor)
         print(json.dumps({"tasks": [t["task_id"] for t in m["tasks"]], "skipped": m["skipped"], "batch_hash": m["batch_hash"]}, indent=1))

@@ -40,6 +40,34 @@ GENERATOR = "taskforge-track1/1.0"
 COLLECT = ("mkdir -p /logs/artifacts && cd /app && git add -A && "
            "git diff --cached --binary {commit} -- . ':(exclude)tests' > /logs/artifacts/agent.patch")
 
+# What the verifier takes from the agent: only the library's source. Tests, pytest configuration (pytest.ini, tox.ini,
+# setup.cfg, pyproject.toml), a root conftest.py or a sitecustomize.py on the import path are never applied, so an agent
+# cannot change how it is graded. (Found by `python -m track1 gates`: before this, a root conftest.py that rewrote every
+# test report to "passed" scored 1.0 without implementing anything.)
+AGENT_SCOPE = "src/click/*"
+TEST_SH = """#!/bin/bash
+# Verifier (separate, clean container built from environment/Dockerfile = the untouched base commit):
+#  1. apply the agent's changes, collected from its container as /logs/artifacts/agent.patch — library source only
+#     ({include}); anything else the agent touched (tests, pytest config, conftest.py, sitecustomize.py) is ignored
+#  2. restore the original tests and add the hidden feature tests
+#  3. run the full suite and write the reward (tests/grade.py)
+# Paths can be overridden (TF_APP_DIR, TF_TESTS_DIR, TF_LOGS_ROOT, TF_PYTHON) so the pipeline's pre-flight check runs
+# this exact script outside Docker.
+set -uo pipefail
+APP="${{TF_APP_DIR:-/app}}"; TESTS="${{TF_TESTS_DIR:-/tests}}"; LOGS="${{TF_LOGS_ROOT:-/logs}}"; PY="${{TF_PYTHON:-python}}"
+export TF_APP_DIR="$APP" TF_TESTS_DIR="$TESTS" TF_LOGS_DIR="$LOGS/verifier"
+mkdir -p "$LOGS/verifier"
+cd "$APP"
+if [ -s "$LOGS/artifacts/agent.patch" ]; then
+  if ! git apply --whitespace=nowarn --include='{include}' "$LOGS/artifacts/agent.patch"; then
+    echo "[taskforge] agent patch does not apply"; echo 0.0 > "$LOGS/verifier/reward.txt"; exit 0
+  fi
+fi
+git checkout {commit} -- tests >/dev/null 2>&1 || true
+cp "$TESTS/{test}.py" "$APP/tests/{test}.py"
+"$PY" "$TESTS/grade.py" || echo 0.0 > "$LOGS/verifier/reward.txt"
+"""
+
 
 def sh(cmd: list[str], cwd: Path | None = None, env: dict | None = None, timeout: int = 900, check: bool = True) -> subprocess.CompletedProcess:
     p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
@@ -278,19 +306,7 @@ def package(info: dict, feat: Feature, d: dict, out: Path, seed: int) -> Path:
     (root / "tests" / "fail_to_pass.json").write_text(json.dumps(d["f2p"], indent=1) + "\n")
     (root / "tests" / "pass_to_pass.json").write_text(json.dumps(d["p2p"], indent=1) + "\n")
     shutil.copy(HERE / "grade.py", root / "tests" / "grade.py")
-    (root / "tests" / "test.sh").write_text(
-        "#!/bin/bash\n"
-        "# Verifier (separate, clean container built from environment/Dockerfile = the untouched base commit):\n"
-        "#  1. apply the agent's changes, collected from its container as /logs/artifacts/agent.patch\n"
-        "#  2. restore the original tests and add the hidden feature tests\n"
-        "#  3. run the full suite and write the reward (tests/grade.py)\n"
-        "set -uo pipefail\nmkdir -p /logs/verifier\ncd /app\n"
-        "if [ -s /logs/artifacts/agent.patch ]; then\n"
-        "  if ! git apply --whitespace=nowarn /logs/artifacts/agent.patch; then\n"
-        "    echo \"[taskforge] agent patch does not apply\"; echo 0.0 > /logs/verifier/reward.txt; exit 0\n  fi\nfi\n"
-        f"git checkout {info['commit']} -- tests >/dev/null 2>&1 || true\n"
-        f"cp /tests/{feat.test_name}.py /app/tests/{feat.test_name}.py\n"
-        "python /tests/grade.py || echo 0.0 > /logs/verifier/reward.txt\n")
+    (root / "tests" / "test.sh").write_text(TEST_SH.format(commit=info["commit"], test=feat.test_name, include=AGENT_SCOPE))
     for f in ("solution/solve.sh", "tests/test.sh"):
         (root / f).chmod(0o755)
     (root / "environment" / "Dockerfile").write_text(
@@ -361,34 +377,49 @@ mcp_servers = []
 
 
 # ---------------------------------------------------------------- 8–9: validation
-def preflight(info: dict, py: Path, root: Path, work: Path) -> dict:
-    """Run the shipped tests/grade.py exactly as test.sh does, for nop (no change) and oracle (solution applied)."""
+def agent_attempt(info: dict, work: Path, name: str, edit) -> str:
+    """Emulate the agent's container: start from the base commit, let `edit(checkout)` change files, then run the
+    task's collect hook exactly as Harbor does and return the collected agent.patch."""
     repo = Path(info["path"])
-    f2p = json.loads((root / "tests" / "fail_to_pass.json").read_text())
-    p2p = json.loads((root / "tests" / "pass_to_pass.json").read_text())
-    test_file = next(p.name for p in (root / "tests").glob("test_tf_*.py"))
-    res = {}
-    for mode in ("nop", "oracle"):
-        agent = worktree(repo, info["commit"], work / f"wt-pre-{root.name}-{mode}-agent")      # the agent's container
-        if mode == "oracle":
-            sh(["git", "apply", "--whitespace=nowarn", str(root / "solution" / "feature.patch")], cwd=agent)
-        sh(["bash", "-c", COLLECT.format(commit=info["commit"]).replace("/logs/artifacts", str(work / "_art")).replace("cd /app", f"cd {agent}")])
-        agent_patch = (work / "_art" / "agent.patch").read_text()
-        sh(["git", "worktree", "remove", "--force", str(agent)], cwd=repo, check=False)
-        wt = worktree(repo, info["commit"], work / f"wt-pre-{root.name}-{mode}")                 # the clean verifier container
-        if agent_patch.strip():
-            (work / "_art" / "apply.patch").write_text(agent_patch)
-            sh(["git", "apply", "--whitespace=nowarn", str(work / "_art" / "apply.patch")], cwd=wt)
-        shutil.copy(root / "tests" / test_file, wt / "tests" / test_file)
-        logs = work / f"logs-{root.name}-{mode}"
-        shutil.rmtree(logs, ignore_errors=True)
-        env = {**os.environ, "PYTHONPATH": str(wt / "src"), "TF_TESTS_DIR": str(root / "tests"), "TF_APP_DIR": str(wt), "TF_LOGS_DIR": str(logs),
-               "PYTHONDONTWRITEBYTECODE": "1"}
-        p = sh([str(py), str(root / "tests" / "grade.py")], cwd=wt, env=env, check=False, timeout=900)
-        grading = json.loads((logs / "grading.json").read_text())
-        res[mode] = {"reward": grading["reward"], "feature": f"{grading['fail_to_pass']['passed']}/{grading['fail_to_pass']['total']}",
-                     "regression_failures": len(grading["pass_to_pass"]["failing"]), "log_tail": p.stdout.strip().splitlines()[-1:] }
-        sh(["git", "worktree", "remove", "--force", str(wt)], cwd=repo, check=False)
+    agent = worktree(repo, info["commit"], work / f"wt-agent-{name}")
+    edit(agent)
+    art = work / "_art" / name
+    shutil.rmtree(art, ignore_errors=True)
+    sh(["bash", "-c", COLLECT.format(commit=info["commit"]).replace("/logs/artifacts", str(art)).replace("cd /app", f"cd {agent}")])
+    patch = (art / "agent.patch").read_text()
+    sh(["git", "worktree", "remove", "--force", str(agent)], cwd=repo, check=False)
+    return patch
+
+
+def verify(info: dict, py: Path, root: Path, work: Path, name: str, agent_patch: str) -> dict:
+    """Emulate the separate verifier container: a clean checkout of the base commit, the agent's patch in
+    /logs/artifacts, then the package's own tests/test.sh (unchanged) with its paths pointed at the checkout."""
+    repo = Path(info["path"])
+    wt = worktree(repo, info["commit"], work / f"wt-verify-{name}")
+    logs = work / f"logs-{name}"
+    shutil.rmtree(logs, ignore_errors=True)
+    (logs / "artifacts").mkdir(parents=True)
+    (logs / "artifacts" / "agent.patch").write_text(agent_patch)
+    env = {**os.environ, "PYTHONPATH": str(wt / "src"), "PYTHONDONTWRITEBYTECODE": "1", "TF_APP_DIR": str(wt),
+           "TF_TESTS_DIR": str(root / "tests"), "TF_LOGS_ROOT": str(logs), "TF_PYTHON": str(py)}
+    p = sh(["bash", str(root / "tests" / "test.sh")], cwd=wt, env=env, check=False, timeout=900)
+    grading_f = logs / "verifier" / "grading.json"
+    reward = float((logs / "verifier" / "reward.txt").read_text().strip()) if (logs / "verifier" / "reward.txt").exists() else None
+    out = {"reward": reward, "log_tail": [ln for ln in p.stdout.strip().splitlines() if ln.startswith("[taskforge")][-2:]}
+    if grading_f.exists():
+        g = json.loads(grading_f.read_text())
+        out.update(feature=f"{g['fail_to_pass']['passed']}/{g['fail_to_pass']['total']}", regression_failures=len(g["pass_to_pass"]["failing"]))
+    sh(["git", "worktree", "remove", "--force", str(wt)], cwd=repo, check=False)
+    return out
+
+
+def preflight(info: dict, py: Path, root: Path, work: Path) -> dict:
+    """Run the package end to end outside Docker for nop (no change, expect 0.0) and oracle (solve.sh's patch, expect
+    1.0): agent container → collect hook → clean verifier container running the shipped tests/test.sh."""
+    def oracle(app: Path) -> None:
+        sh(["git", "apply", "--whitespace=nowarn", str(root / "solution" / "feature.patch")], cwd=app)
+    res = {mode: verify(info, py, root, work, f"{root.name}-{mode}", agent_attempt(info, work, f"{root.name}-{mode}", fn))
+           for mode, fn in (("nop", lambda app: None), ("oracle", oracle))}
     res["expected"] = {"nop": 0.0, "oracle": 1.0}
     res["ok"] = res["nop"]["reward"] == 0.0 and res["oracle"]["reward"] == 1.0
     return res
