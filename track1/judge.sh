@@ -1,0 +1,26 @@
+#!/bin/bash
+# One-command judge entry point: build the factory image and run a pipeline command inside it.
+#   track1/judge.sh run      regenerate + validate all task packages (Harbor nop/oracle in Docker)
+#   track1/judge.sh harbor   official validation matrix on the shipped packages only
+#   track1/judge.sh gates    failure cases: defective candidates rejected, cheating agents score 0
+#   track1/judge.sh sweep    every variant of every blueprint validated, cross-variant behaviour check
+#   track1/judge.sh report   rebuild submission/EVIDENCE.md
+# Needs only Docker. The repository is mounted at its own absolute path and the Docker socket is shared, so Harbor's
+# task containers (siblings of this one) resolve the same paths.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+IMAGE="${TASKFORGE_IMAGE:-taskforge-track1}"
+docker build -q -f "$ROOT/track1/docker/Dockerfile" -t "$IMAGE" "$ROOT" >/dev/null
+SOCK="${DOCKER_SOCK:-/var/run/docker.sock}"
+[ -S "$SOCK" ] || SOCK="$(docker context inspect -f '{{.Endpoints.docker.Host}}' 2>/dev/null | sed 's#^unix://##')"
+CMD="${1:-run}"; shift || true
+ARGS=("$CMD")
+case "$CMD" in
+  run|sweep|gates) ARGS+=(--work "$ROOT/.work/track1-docker") ;;
+  harbor) ARGS+=("$ROOT/submission/tasks") ;;
+esac
+exec docker run --rm -t \
+  -v "$SOCK:/var/run/docker.sock" \
+  -v "$ROOT:$ROOT" -w "$ROOT" \
+  -e PYTHONPATH="$ROOT" \
+  "$IMAGE" "${ARGS[@]}" "$@"
