@@ -28,8 +28,12 @@
    "sale-mut-099b6425",
    "sale-mut-2eb6fbb1",
    "sale-mut-4f208a79",
-   "sale-mut-513489fb"
-  ]
+   "sale-mut-513489fb",
+   "sale-mut-d720cd19",
+   "sale-mut-e2d87376",
+   "sale-mut-df198343"
+  ],
+  "auto": "mission eec62f5d"
  },
  {
   "id": "f60ce109",
@@ -58,7 +62,8 @@
   "created": 1796105779,
   "also_from": [
    "sale-mut-614d48bd"
-  ]
+  ],
+  "auto": "mission 94616966"
  },
  {
   "id": "27b0c42a",
@@ -84,6 +89,1357 @@
    "kind": "const_shift",
    "symptom": "assert 1.0 == 0.0"
   },
-  "created": 1796105780
+  "created": 1796105780,
+  "auto": "mission 625706c5"
+ },
+ {
+  "id": "870c6b5c",
+  "task_id": "fina-mut-d8c4ec52",
+  "department": "finance",
+  "module": "ledger/accounting.py",
+  "function": "straight_line_depreciation",
+  "path": "tests/antibodies/test_ab_870c6b5c.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom ledger.accounting import straight_line_depreciation\n\n\ndef test_antibody_straight_line_depreciation_870c6b5c():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert straight_line_depreciation(10000, 1000, 3) == [7000.0, 4000.0, 1000.0]\n    assert straight_line_depreciation(-1, 1000, 3) == [332.67, 666.33, 1000.0]\n    assert straight_line_depreciation(0, 1000, 3) == [333.33, 666.67, 1000.0]\n    assert straight_line_depreciation(1, 1000, 3) == [334.0, 667.0, 1000.0]\n    assert straight_line_depreciation(10000, -1, 3) == [6666.33, 3332.67, -1.0]\n    assert straight_line_depreciation(10000, 0, 3) == [6666.67, 3333.33, 0.0]\n    assert straight_line_depreciation(10000, 1, 3) == [6667.0, 3334.0, 1.0]\n    with pytest.raises(ValueError):\n        straight_line_depreciation(10000, 1000, -1)\n    with pytest.raises(ValueError):\n        straight_line_depreciation(10000, 1000, 0)\n    assert straight_line_depreciation(10000, 1000, 1) == [1000.0]\n",
+  "test_id": "tests/antibodies/test_ab_870c6b5c.py::test_antibody_straight_line_depreciation_870c6b5c",
+  "witness": "straight_line_depreciation(10000, 1000, 3)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "[7000.0, 4000.0, 1000.0]"
+  ],
+  "boundary_checks": 9,
+  "signature": {
+   "function": "straight_line_depreciation",
+   "kind": "bool_negate",
+   "symptom": "ValueError: life must be positive"
+  },
+  "created": 1796106057,
+  "auto": "mission b2ec9e6e"
+ },
+ {
+  "id": "24444dc9",
+  "task_id": "hr-mut-3c2a3ad2",
+  "department": "hr",
+  "module": "people/payroll.py",
+  "function": "income_tax",
+  "path": "tests/antibodies/test_ab_24444dc9.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom people.payroll import income_tax\n\n\ndef test_antibody_income_tax_24444dc9():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert income_tax(16000) == 600.0\n",
+  "test_id": "tests/antibodies/test_ab_24444dc9.py::test_antibody_income_tax_24444dc9",
+  "witness": "income_tax(16000)",
+  "bug_output": [
+   "ok",
+   "599.9"
+  ],
+  "fixed_output": [
+   "ok",
+   "600.0"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "income_tax",
+   "kind": "const_shift",
+   "symptom": "assert 1499.9 == 1500.0"
+  },
+  "created": 1796106255,
+  "auto": "mission 52d69a60"
+ },
+ {
+  "id": "5233d1e9",
+  "task_id": "supp-mut-667fec9c",
+  "department": "support",
+  "module": "helpdesk/tickets.py",
+  "function": "priority",
+  "path": "tests/antibodies/test_ab_5233d1e9.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom helpdesk.tickets import priority\n\n\ndef test_antibody_priority_5233d1e9():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert priority('smb', ['Outage']) == 'urgent'\n",
+  "test_id": "tests/antibodies/test_ab_5233d1e9.py::test_antibody_priority_5233d1e9",
+  "witness": "priority('smb', ['Outage'])",
+  "bug_output": [
+   "ok",
+   "'normal'"
+  ],
+  "fixed_output": [
+   "ok",
+   "'urgent'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "priority",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert 'normal' == 'urgent'"
+  },
+  "created": 1796106264,
+  "auto": "mission bb984aa9"
+ },
+ {
+  "id": "88dfb94a",
+  "task_id": "engi-mut-1e5f2b8c",
+  "department": "engineering",
+  "module": "devops/release.py",
+  "function": "bump",
+  "path": "tests/antibodies/test_ab_88dfb94a.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom devops.release import bump\n\n\ndef test_antibody_bump_88dfb94a():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert bump('1.4.7', 'major') == '2.0.0'\n",
+  "test_id": "tests/antibodies/test_ab_88dfb94a.py::test_antibody_bump_88dfb94a",
+  "witness": "bump('1.4.7', 'major')",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "'2.0.0'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "bump",
+   "kind": "bool_negate",
+   "symptom": "ValueError: major"
+  },
+  "created": 1796106280,
+  "auto": "mission 2be78c0e"
+ },
+ {
+  "id": "c520db5c",
+  "task_id": "faci-mut-9e99b659",
+  "department": "facilities",
+  "module": "workplace/spaces.py",
+  "function": "utilisation",
+  "path": "tests/antibodies/test_ab_c520db5c.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom workplace.spaces import utilisation\n\n\ndef test_antibody_utilisation_c520db5c():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert utilisation([(540, 600), (660, 720)], 480) == 25.0\n    with pytest.raises(ValueError):\n        utilisation([(540, 600), (660, 720)], -1)\n    with pytest.raises(ValueError):\n        utilisation([(540, 600), (660, 720)], 0)\n    assert utilisation([(540, 600), (660, 720)], 1) == 12000.0\n",
+  "test_id": "tests/antibodies/test_ab_c520db5c.py::test_antibody_utilisation_c520db5c",
+  "witness": "utilisation([(540, 600), (660, 720)], 480)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "25.0"
+  ],
+  "boundary_checks": 3,
+  "signature": {
+   "function": "utilisation",
+   "kind": "bool_negate",
+   "symptom": "ValueError: open minutes must be positive"
+  },
+  "created": 1796106292,
+  "auto": "mission fe9a2686"
+ },
+ {
+  "id": "b19d9e2e",
+  "task_id": "secu-mut-3bd2bc62",
+  "department": "security",
+  "module": "guard/policy.py",
+  "function": "mask_secret",
+  "path": "tests/antibodies/test_ab_b19d9e2e.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom guard.policy import mask_secret\n\n\ndef test_antibody_mask_secret_b19d9e2e():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert mask_secret('sk_live_12345678') == '************5678'\n",
+  "test_id": "tests/antibodies/test_ab_b19d9e2e.py::test_antibody_mask_secret_b19d9e2e",
+  "witness": "mask_secret('sk_live_12345678')",
+  "bug_output": [
+   "ok",
+   "'****************'"
+  ],
+  "fixed_output": [
+   "ok",
+   "'************5678'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "mask_secret",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert '****************' == '************5678'"
+  },
+  "created": 1796106374,
+  "auto": "mission 502969ed"
+ },
+ {
+  "id": "b0f739d0",
+  "task_id": "secu-mut-1e2299e6",
+  "department": "security",
+  "module": "guard/policy.py",
+  "function": "failed_login_lockout",
+  "path": "tests/antibodies/test_ab_b0f739d0.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom guard.policy import failed_login_lockout\n\n\ndef test_antibody_failed_login_lockout_b0f739d0():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert failed_login_lockout([False, False, False, False, False]) == True\n",
+  "test_id": "tests/antibodies/test_ab_b0f739d0.py::test_antibody_failed_login_lockout_b0f739d0",
+  "witness": "failed_login_lockout([False, False, False, False, False])",
+  "bug_output": [
+   "ok",
+   "False"
+  ],
+  "fixed_output": [
+   "ok",
+   "True"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "failed_login_lockout",
+   "kind": "bool_negate",
+   "symptom": "assert False"
+  },
+  "created": 1796106386,
+  "auto": "mission 092703be"
+ },
+ {
+  "id": "af031803",
+  "task_id": "data-mut-78ece3d9",
+  "department": "data",
+  "module": "analytics/stats.py",
+  "function": "zscore_outliers",
+  "path": "tests/antibodies/test_ab_af031803.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom analytics.stats import zscore_outliers\n\n\ndef test_antibody_zscore_outliers_af031803():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert zscore_outliers([10, 10, 10, 10, 10, 10, 50]) == [6]\n",
+  "test_id": "tests/antibodies/test_ab_af031803.py::test_antibody_zscore_outliers_af031803",
+  "witness": "zscore_outliers([10, 10, 10, 10, 10, 10, 50])",
+  "bug_output": [
+   "ok",
+   "[]"
+  ],
+  "fixed_output": [
+   "ok",
+   "[6]"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "zscore_outliers",
+   "kind": "bool_negate",
+   "symptom": "assert [] == [6]"
+  },
+  "created": 1796106399,
+  "auto": "mission ebc2f3cf"
+ },
+ {
+  "id": "2cf04afc",
+  "task_id": "engi-mut-96581a1a",
+  "department": "engineering",
+  "module": "devops/release.py",
+  "function": "error_budget_remaining",
+  "path": "tests/antibodies/test_ab_2cf04afc.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom devops.release import error_budget_remaining\n\n\ndef test_antibody_error_budget_remaining_2cf04afc():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert error_budget_remaining(99.9, 100000, 50) == 50.0\n    assert error_budget_remaining(-0.01, 100000, 50) == 100.0\n    assert error_budget_remaining(0.0, 100000, 50) == 100.0\n    assert error_budget_remaining(0.01, 100000, 50) == 99.9\n    assert error_budget_remaining(99.9, -1, 50) == 5000100.0\n    assert error_budget_remaining(99.9, 0, 50) == 0.0\n    assert error_budget_remaining(99.9, 1, 50) == -4999900.0\n    assert error_budget_remaining(99.9, 100000, -1) == 101.0\n    assert error_budget_remaining(99.9, 100000, 0) == 100.0\n    assert error_budget_remaining(99.9, 100000, 1) == 99.0\n",
+  "test_id": "tests/antibodies/test_ab_2cf04afc.py::test_antibody_error_budget_remaining_2cf04afc",
+  "witness": "error_budget_remaining(99.9, 100000, 50)",
+  "bug_output": [
+   "ok",
+   "99.5"
+  ],
+  "fixed_output": [
+   "ok",
+   "50.0"
+  ],
+  "boundary_checks": 9,
+  "signature": {
+   "function": "error_budget_remaining",
+   "kind": "arith_swap",
+   "symptom": "assert 99.5 == 50.0"
+  },
+  "created": 1796106598,
+  "auto": "mission cc155f17"
+ },
+ {
+  "id": "c454446e",
+  "task_id": "engi-mut-67c5faee",
+  "department": "engineering",
+  "module": "devops/release.py",
+  "function": "parse_semver",
+  "path": "tests/antibodies/test_ab_c454446e.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom devops.release import parse_semver\n\n\ndef test_antibody_parse_semver_c454446e():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert parse_semver('v1.2.3') == (1, 2, 3)\n",
+  "test_id": "tests/antibodies/test_ab_c454446e.py::test_antibody_parse_semver_c454446e",
+  "witness": "parse_semver('v1.2.3')",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "(1, 2, 3)"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "parse_semver",
+   "kind": "bool_negate",
+   "symptom": "ValueError: bad version '1.4.7'"
+  },
+  "created": 1796106620,
+  "auto": "mission 94af029a"
+ },
+ {
+  "id": "f8eac8c0",
+  "task_id": "lega-mut-6d4fbe5f",
+  "department": "legal",
+  "module": "contracts/terms.py",
+  "function": "risk_score",
+  "path": "tests/antibodies/test_ab_f8eac8c0.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom contracts.terms import risk_score\n\n\ndef test_antibody_risk_score_f8eac8c0():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert risk_score(['unlimited_liability', 'exclusivity']) == 65\n",
+  "test_id": "tests/antibodies/test_ab_f8eac8c0.py::test_antibody_risk_score_f8eac8c0",
+  "witness": "risk_score(['unlimited_liability', 'exclusivity'])",
+  "bug_output": [
+   "ok",
+   "66"
+  ],
+  "fixed_output": [
+   "ok",
+   "65"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "risk_score",
+   "kind": "const_shift",
+   "symptom": "AssertionError: assert 66 == 65"
+  },
+  "created": 1796106742,
+  "auto": "mission ce28a1d4"
+ },
+ {
+  "id": "a995e96a",
+  "task_id": "proc-mut-e76d082d",
+  "department": "procurement",
+  "module": "sourcing/vendors.py",
+  "function": "approver_for",
+  "path": "tests/antibodies/test_ab_a995e96a.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom sourcing.vendors import approver_for\n\n\ndef test_antibody_approver_for_a995e96a():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert approver_for(999.99) == 'auto'\n    assert approver_for(1000.0) == 'manager'\n    assert approver_for(1000.01) == 'manager'\n    assert approver_for(9999.99) == 'manager'\n    assert approver_for(10000.0) == 'manager'\n    assert approver_for(10000.01) == 'director'\n    assert approver_for(49999.99) == 'director'\n    assert approver_for(50000.0) == 'director'\n    assert approver_for(50000.01) == 'cfo'\n",
+  "test_id": "tests/antibodies/test_ab_a995e96a.py::test_antibody_approver_for_a995e96a",
+  "witness": "approver_for(999.99)",
+  "bug_output": [
+   "ok",
+   "'manager'"
+  ],
+  "fixed_output": [
+   "ok",
+   "'auto'"
+  ],
+  "boundary_checks": 8,
+  "signature": {
+   "function": "approver_for",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert 'manager' == 'auto'"
+  },
+  "created": 1796106767,
+  "auto": "mission 69cbd2c8"
+ },
+ {
+  "id": "ea997a64",
+  "task_id": "sale-mut-a0fdbd92",
+  "department": "sales",
+  "module": "storefront/pricing.py",
+  "function": "order_total",
+  "path": "tests/antibodies/test_ab_ea997a64.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom storefront.pricing import order_total\n\n\ndef test_antibody_order_total_ea997a64():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert order_total(50.0, 10) == 62.5\n",
+  "test_id": "tests/antibodies/test_ab_ea997a64.py::test_antibody_order_total_ea997a64",
+  "witness": "order_total(50.0, 10)",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "62.5"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "order_total",
+   "kind": "return_none",
+   "symptom": "assert None == 62.5"
+  },
+  "created": 1796106901,
+  "auto": "mission 5f2afde3"
+ },
+ {
+  "id": "1c89999d",
+  "task_id": "mark-mut-5b4ad852",
+  "department": "marketing",
+  "module": "campaigns/metrics.py",
+  "function": "budget_pacing",
+  "path": "tests/antibodies/test_ab_1c89999d.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom campaigns.metrics import budget_pacing\n\n\ndef test_antibody_budget_pacing_1c89999d():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert budget_pacing(500, 3000, 15, 30) == 'under'\n",
+  "test_id": "tests/antibodies/test_ab_1c89999d.py::test_antibody_budget_pacing_1c89999d",
+  "witness": "budget_pacing(500, 3000, 15, 30)",
+  "bug_output": [
+   "ok",
+   "'over'"
+  ],
+  "fixed_output": [
+   "ok",
+   "'under'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "budget_pacing",
+   "kind": "arith_swap",
+   "symptom": "AssertionError: assert 'over' == 'under'"
+  },
+  "created": 1796107117,
+  "auto": "mission 02bf973f"
+ },
+ {
+  "id": "1f2423f2",
+  "task_id": "oper-mut-6244edba",
+  "department": "operations",
+  "module": "warehouse/logistics.py",
+  "function": "fill_rate",
+  "path": "tests/antibodies/test_ab_1f2423f2.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom warehouse.logistics import fill_rate\n\n\ndef test_antibody_fill_rate_1f2423f2():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert fill_rate(95, 100) == 95.0\n    assert fill_rate(-1, 100) == -1.0\n    assert fill_rate(0, 100) == 0.0\n    assert fill_rate(1, 100) == 1.0\n    assert fill_rate(95, -1) == -9500.0\n    assert fill_rate(95, 0) == 100.0\n    assert fill_rate(95, 1) == 9500.0\n",
+  "test_id": "tests/antibodies/test_ab_1f2423f2.py::test_antibody_fill_rate_1f2423f2",
+  "witness": "fill_rate(95, 100)",
+  "bug_output": [
+   "ok",
+   "100.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "95.0"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "fill_rate",
+   "kind": "bool_negate",
+   "symptom": "assert 100.0 == 95.0"
+  },
+  "created": 1796107207,
+  "auto": "mission c47bb39b"
+ },
+ {
+  "id": "56c52ea4",
+  "task_id": "mark-mut-c0c6827d",
+  "department": "marketing",
+  "module": "campaigns/audience.py",
+  "function": "build_utm_url",
+  "path": "tests/antibodies/test_ab_56c52ea4.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom campaigns.audience import build_utm_url\n\n\ndef test_antibody_build_utm_url_56c52ea4():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert build_utm_url('https://x.io/p', 'Google', 'CPC', 'Black Friday') == 'https://x.io/p?utm_source=google&utm_medium=cpc&utm_campaign=black-friday'\n",
+  "test_id": "tests/antibodies/test_ab_56c52ea4.py::test_antibody_build_utm_url_56c52ea4",
+  "witness": "build_utm_url('https://x.io/p', 'Google', 'CPC', 'Black Friday')",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "'https://x.io/p?utm_source=google&utm_medium=cpc&utm_campaign=black-friday'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "build_utm_url",
+   "kind": "return_none",
+   "symptom": "AssertionError: assert None == 'https://x.io/p?utm_source=google&utm_medium=cpc&utm_campaign=black-friday'"
+  },
+  "created": 1796107320,
+  "auto": "mission d73699bc"
+ },
+ {
+  "id": "30e3e5f7",
+  "task_id": "proc-mut-54167447",
+  "department": "procurement",
+  "module": "sourcing/vendors.py",
+  "function": "best_vendor",
+  "path": "tests/antibodies/test_ab_30e3e5f7.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom sourcing.vendors import best_vendor\n\n\ndef test_antibody_best_vendor_30e3e5f7():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert best_vendor({'acme': 7.1, 'zeta': 8.0, 'beta': 8.0}) == 'beta'\n",
+  "test_id": "tests/antibodies/test_ab_30e3e5f7.py::test_antibody_best_vendor_30e3e5f7",
+  "witness": "best_vendor({'acme': 7.1, 'zeta': 8.0, 'beta': 8.0})",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "'beta'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "best_vendor",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert None == 'beta'"
+  },
+  "created": 1796107443,
+  "auto": "mission dead5129"
+ },
+ {
+  "id": "cf1a6a19",
+  "task_id": "engi-mut-5102ecf3",
+  "department": "engineering",
+  "module": "devops/release.py",
+  "function": "can_deploy",
+  "path": "tests/antibodies/test_ab_cf1a6a19.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom devops.release import can_deploy\n\n\ndef test_antibody_can_deploy_cf1a6a19():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert can_deploy(9, 0, 10) == True\n    assert can_deploy(-1, 0, 10) == False\n    assert can_deploy(0, 0, 10) == False\n    assert can_deploy(1, 0, 10) == False\n    assert can_deploy(2, 0, 10) == False\n    assert can_deploy(3, 0, 10) == False\n    assert can_deploy(4, 0, 10) == False\n    assert can_deploy(8, 0, 10) == False\n    assert can_deploy(10, 0, 10) == True\n    assert can_deploy(15, 0, 10) == True\n    assert can_deploy(16, 0, 10) == True\n",
+  "test_id": "tests/antibodies/test_ab_cf1a6a19.py::test_antibody_can_deploy_cf1a6a19",
+  "witness": "can_deploy(9, 0, 10)",
+  "bug_output": [
+   "ok",
+   "False"
+  ],
+  "fixed_output": [
+   "ok",
+   "True"
+  ],
+  "boundary_checks": 10,
+  "signature": {
+   "function": "can_deploy",
+   "kind": "const_shift",
+   "symptom": "assert False"
+  },
+  "created": 1796107453,
+  "auto": "mission 61172b0a"
+ },
+ {
+  "id": "93ff7e44",
+  "task_id": "faci-mut-d9e7a949",
+  "department": "facilities",
+  "module": "workplace/spaces.py",
+  "function": "can_book",
+  "path": "tests/antibodies/test_ab_93ff7e44.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom workplace.spaces import can_book\n\n\ndef test_antibody_can_book_93ff7e44():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert can_book([], (10, 5)) == False\n",
+  "test_id": "tests/antibodies/test_ab_93ff7e44.py::test_antibody_can_book_93ff7e44",
+  "witness": "can_book([], (10, 5))",
+  "bug_output": [
+   "ok",
+   "True"
+  ],
+  "fixed_output": [
+   "ok",
+   "False"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "can_book",
+   "kind": "bool_negate",
+   "symptom": "assert False"
+  },
+  "created": 1796107477,
+  "auto": "mission 62795f40"
+ },
+ {
+  "id": "514e6fca",
+  "task_id": "hr-mut-50e60935",
+  "department": "hr",
+  "module": "people/leave.py",
+  "function": "pipeline_conversion",
+  "path": "tests/antibodies/test_ab_514e6fca.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom people.leave import pipeline_conversion\n\n\ndef test_antibody_pipeline_conversion_514e6fca():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert pipeline_conversion([200, 50, 10, 2]) == [25.0, 20.0, 20.0]\n",
+  "test_id": "tests/antibodies/test_ab_514e6fca.py::test_antibody_pipeline_conversion_514e6fca",
+  "witness": "pipeline_conversion([200, 50, 10, 2])",
+  "bug_output": [
+   "ok",
+   "[5.0, 4.0]"
+  ],
+  "fixed_output": [
+   "ok",
+   "[25.0, 20.0, 20.0]"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "pipeline_conversion",
+   "kind": "const_shift",
+   "symptom": "assert [5.0, 4.0] == [25.0, 20.0, 20.0]"
+  },
+  "created": 1796107727,
+  "auto": "mission 306bca91"
+ },
+ {
+  "id": "73ae80d4",
+  "task_id": "secu-mut-ed11c016",
+  "department": "security",
+  "module": "guard/policy.py",
+  "function": "password_issues",
+  "path": "tests/antibodies/test_ab_73ae80d4.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom guard.policy import password_issues\n\n\ndef test_antibody_password_issues_73ae80d4():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert password_issues('Str0ng!Passw0rd') == []\n",
+  "test_id": "tests/antibodies/test_ab_73ae80d4.py::test_antibody_password_issues_73ae80d4",
+  "witness": "password_issues('Str0ng!Passw0rd')",
+  "bug_output": [
+   "ok",
+   "['length']"
+  ],
+  "fixed_output": [
+   "ok",
+   "[]"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "password_issues",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert ['length'] == []"
+  },
+  "created": 1796108028,
+  "auto": "mission 3cf70e9c"
+ },
+ {
+  "id": "0cf4185a",
+  "task_id": "oper-mut-68cf94b2",
+  "department": "operations",
+  "module": "warehouse/inventory.py",
+  "function": "reorder_point",
+  "path": "tests/antibodies/test_ab_0cf4185a.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom warehouse.inventory import reorder_point\n\n\ndef test_antibody_reorder_point_0cf4185a():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert reorder_point(12.5, 4, 10) == 60\n",
+  "test_id": "tests/antibodies/test_ab_0cf4185a.py::test_antibody_reorder_point_0cf4185a",
+  "witness": "reorder_point(12.5, 4, 10)",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "60"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "reorder_point",
+   "kind": "return_none",
+   "symptom": "assert None == 60"
+  },
+  "created": 1796108249,
+  "auto": "mission b81a21c2"
+ },
+ {
+  "id": "5327a72f",
+  "task_id": "supp-mut-79626a51",
+  "department": "support",
+  "module": "helpdesk/feedback.py",
+  "function": "csat",
+  "path": "tests/antibodies/test_ab_5327a72f.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom helpdesk.feedback import csat\n\n\ndef test_antibody_csat_5327a72f():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert csat([5, 4, 3, 2]) == 50.0\n",
+  "test_id": "tests/antibodies/test_ab_5327a72f.py::test_antibody_csat_5327a72f",
+  "witness": "csat([5, 4, 3, 2])",
+  "bug_output": [
+   "ok",
+   "0.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "50.0"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "csat",
+   "kind": "bool_negate",
+   "symptom": "assert 0.0 == 50.0"
+  },
+  "created": 1796108408,
+  "auto": "mission 19bbac5c"
+ },
+ {
+  "id": "46ecdd5c",
+  "task_id": "supp-mut-c606c1e5",
+  "department": "support",
+  "module": "helpdesk/feedback.py",
+  "function": "nps",
+  "path": "tests/antibodies/test_ab_46ecdd5c.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom helpdesk.feedback import nps\n\n\ndef test_antibody_nps_46ecdd5c():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert nps([10, 9, 8, 7, 6]) == 20\n",
+  "test_id": "tests/antibodies/test_ab_46ecdd5c.py::test_antibody_nps_46ecdd5c",
+  "witness": "nps([10, 9, 8, 7, 6])",
+  "bug_output": [
+   "ok",
+   "0"
+  ],
+  "fixed_output": [
+   "ok",
+   "20"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "nps",
+   "kind": "bool_negate",
+   "symptom": "assert 0 == 50"
+  },
+  "created": 1796108555,
+  "auto": "mission fe610386"
+ },
+ {
+  "id": "7b85997a",
+  "task_id": "prod-mut-5d7766f9",
+  "department": "product",
+  "module": "roadmap/prioritize.py",
+  "function": "in_rollout",
+  "path": "tests/antibodies/test_ab_7b85997a.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom roadmap.prioritize import in_rollout\n\n\ndef test_antibody_in_rollout_7b85997a():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert in_rollout('u7', 'beta', 50) == True\n    with pytest.raises(ValueError):\n        in_rollout('u7', 'beta', -1)\n    assert in_rollout('u7', 'beta', 0) == False\n    assert in_rollout('u7', 'beta', 1) == False\n    assert in_rollout('u7', 'beta', 99) == True\n    assert in_rollout('u7', 'beta', 100) == True\n    with pytest.raises(ValueError):\n        in_rollout('u7', 'beta', 101)\n",
+  "test_id": "tests/antibodies/test_ab_7b85997a.py::test_antibody_in_rollout_7b85997a",
+  "witness": "in_rollout('u7', 'beta', 50)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "True"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "in_rollout",
+   "kind": "bool_negate",
+   "symptom": "ValueError: percent must be 0..100"
+  },
+  "created": 1796108583,
+  "auto": "mission a2b1a7bf"
+ },
+ {
+  "id": "a92ee9ed",
+  "task_id": "proc-mut-1d5433f9",
+  "department": "procurement",
+  "module": "sourcing/vendors.py",
+  "function": "three_way_match",
+  "path": "tests/antibodies/test_ab_a92ee9ed.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom sourcing.vendors import three_way_match\n\n\ndef test_antibody_three_way_match_a92ee9ed():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert three_way_match(10, 10, 10) == True\n",
+  "test_id": "tests/antibodies/test_ab_a92ee9ed.py::test_antibody_three_way_match_a92ee9ed",
+  "witness": "three_way_match(10, 10, 10)",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "True"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "three_way_match",
+   "kind": "return_none",
+   "symptom": "assert None"
+  },
+  "created": 1796108730,
+  "auto": "mission bdbe64bd"
+ },
+ {
+  "id": "1c02b8c7",
+  "task_id": "oper-mut-638b1d99",
+  "department": "operations",
+  "module": "warehouse/inventory.py",
+  "function": "abc_classify",
+  "path": "tests/antibodies/test_ab_1c02b8c7.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom warehouse.inventory import abc_classify\n\n\ndef test_antibody_abc_classify_1c02b8c7():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert abc_classify({'x': 50.0, 'y': 50.0}) == {'x': 'A', 'y': 'A'}\n",
+  "test_id": "tests/antibodies/test_ab_1c02b8c7.py::test_antibody_abc_classify_1c02b8c7",
+  "witness": "abc_classify({'x': 50.0, 'y': 50.0})",
+  "bug_output": [
+   "raise",
+   "IndexError"
+  ],
+  "fixed_output": [
+   "ok",
+   "{'x': 'A', 'y': 'A'}"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "abc_classify",
+   "kind": "const_shift",
+   "symptom": "IndexError: tuple index out of range"
+  },
+  "created": 1796108937,
+  "auto": "mission a7ef23fd"
+ },
+ {
+  "id": "c5d253f4",
+  "task_id": "data-mut-108e92a1",
+  "department": "data",
+  "module": "analytics/stats.py",
+  "function": "percentile",
+  "path": "tests/antibodies/test_ab_c5d253f4.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom analytics.stats import percentile\n\n\ndef test_antibody_percentile_c5d253f4():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert percentile([1, 2, 3, 4, 5], 50) == 3.0\n    with pytest.raises(ValueError):\n        percentile([1, 2, 3, 4, 5], -1)\n    assert percentile([1, 2, 3, 4, 5], 0) == 1.0\n    assert percentile([1, 2, 3, 4, 5], 1) == 1.04\n    assert percentile([1, 2, 3, 4, 5], 99) == 4.96\n    assert percentile([1, 2, 3, 4, 5], 100) == 5.0\n    with pytest.raises(ValueError):\n        percentile([1, 2, 3, 4, 5], 101)\n",
+  "test_id": "tests/antibodies/test_ab_c5d253f4.py::test_antibody_percentile_c5d253f4",
+  "witness": "percentile([1, 2, 3, 4, 5], 50)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "3.0"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "percentile",
+   "kind": "bool_negate",
+   "symptom": "ValueError: bad input"
+  },
+  "created": 1796108962,
+  "auto": "mission 47f3c228"
+ },
+ {
+  "id": "e6cec1f0",
+  "task_id": "succ-mut-9adb8d79",
+  "department": "success",
+  "module": "accounts/health.py",
+  "function": "net_revenue_retention",
+  "path": "tests/antibodies/test_ab_e6cec1f0.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom accounts.health import net_revenue_retention\n\n\ndef test_antibody_net_revenue_retention_e6cec1f0():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert net_revenue_retention(10000, 2000, 500, 500) == 110.0\n    with pytest.raises(ValueError):\n        net_revenue_retention(-1, 2000, 500, 500)\n    with pytest.raises(ValueError):\n        net_revenue_retention(0, 2000, 500, 500)\n    assert net_revenue_retention(1, 2000, 500, 500) == 100100.0\n    assert net_revenue_retention(10000, -1, 500, 500) == 90.0\n    assert net_revenue_retention(10000, 0, 500, 500) == 90.0\n    assert net_revenue_retention(10000, 1, 500, 500) == 90.0\n    assert net_revenue_retention(10000, 2000, -1, 500) == 115.0\n    assert net_revenue_retention(10000, 2000, 0, 500) == 115.0\n    assert net_revenue_retention(10000, 2000, 1, 500) == 115.0\n    assert net_revenue_retention(10000, 2000, 500, -1) == 115.0\n",
+  "test_id": "tests/antibodies/test_ab_e6cec1f0.py::test_antibody_net_revenue_retention_e6cec1f0",
+  "witness": "net_revenue_retention(10000, 2000, 500, 500)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "110.0"
+  ],
+  "boundary_checks": 10,
+  "signature": {
+   "function": "net_revenue_retention",
+   "kind": "bool_negate",
+   "symptom": "ValueError: start MRR must be positive"
+  },
+  "created": 1796109242,
+  "auto": "mission 1e81755e"
+ },
+ {
+  "id": "dd912f4f",
+  "task_id": "supp-mut-873e1e30",
+  "department": "support",
+  "module": "helpdesk/tickets.py",
+  "function": "route",
+  "path": "tests/antibodies/test_ab_dd912f4f.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom helpdesk.tickets import route\n\n\ndef test_antibody_route_dd912f4f():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert route('Billing question') == 'finance'\n",
+  "test_id": "tests/antibodies/test_ab_dd912f4f.py::test_antibody_route_dd912f4f",
+  "witness": "route('Billing question')",
+  "bug_output": [
+   "ok",
+   "'general'"
+  ],
+  "fixed_output": [
+   "ok",
+   "'finance'"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "route",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert 'general' == 'finance'"
+  },
+  "created": 1796109267,
+  "auto": "mission 0bdd0a19"
+ },
+ {
+  "id": "8e9b3436",
+  "task_id": "oper-mut-6d87404a",
+  "department": "operations",
+  "module": "warehouse/logistics.py",
+  "function": "pallets_needed",
+  "path": "tests/antibodies/test_ab_8e9b3436.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom warehouse.logistics import pallets_needed\n\n\ndef test_antibody_pallets_needed_8e9b3436():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert pallets_needed(100, 40) == 3\n",
+  "test_id": "tests/antibodies/test_ab_8e9b3436.py::test_antibody_pallets_needed_8e9b3436",
+  "witness": "pallets_needed(100, 40)",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "3"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "pallets_needed",
+   "kind": "return_none",
+   "symptom": "assert None == 3"
+  },
+  "created": 1796110075,
+  "auto": "mission 6b6fdcdb"
+ },
+ {
+  "id": "3a28e3fd",
+  "task_id": "oper-mut-6987c274",
+  "department": "operations",
+  "module": "warehouse/inventory.py",
+  "function": "economic_order_quantity",
+  "path": "tests/antibodies/test_ab_3a28e3fd.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom warehouse.inventory import economic_order_quantity\n\n\ndef test_antibody_economic_order_quantity_3a28e3fd():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert economic_order_quantity(1200, 100, 6) == 200\n    with pytest.raises(ValueError):\n        economic_order_quantity(-1, 100, 6)\n    assert economic_order_quantity(0, 100, 6) == 0\n    assert economic_order_quantity(1, 100, 6) == 6\n    with pytest.raises(ValueError):\n        economic_order_quantity(1200, -1, 6)\n    assert economic_order_quantity(1200, 0, 6) == 0\n    assert economic_order_quantity(1200, 1, 6) == 20\n    with pytest.raises(ValueError):\n        economic_order_quantity(1200, 100, -1)\n    with pytest.raises(ValueError):\n        economic_order_quantity(1200, 100, 0)\n    assert economic_order_quantity(1200, 100, 1) == 490\n",
+  "test_id": "tests/antibodies/test_ab_3a28e3fd.py::test_antibody_economic_order_quantity_3a28e3fd",
+  "witness": "economic_order_quantity(1200, 100, 6)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "200"
+  ],
+  "boundary_checks": 9,
+  "signature": {
+   "function": "economic_order_quantity",
+   "kind": "bool_negate",
+   "symptom": "ValueError: holding cost must be positive"
+  },
+  "created": 1796110236,
+  "auto": "mission 5b2acc35"
+ },
+ {
+  "id": "4dc96f03",
+  "task_id": "sale-mut-6d4a65ef",
+  "department": "sales",
+  "module": "storefront/pricing.py",
+  "function": "loyalty_points",
+  "path": "tests/antibodies/test_ab_4dc96f03.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom storefront.pricing import loyalty_points\n\n\ndef test_antibody_loyalty_points_4dc96f03():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert loyalty_points(99.9, 'standard') == 99\n",
+  "test_id": "tests/antibodies/test_ab_4dc96f03.py::test_antibody_loyalty_points_4dc96f03",
+  "witness": "loyalty_points(99.9, 'standard')",
+  "bug_output": [
+   "ok",
+   "198"
+  ],
+  "fixed_output": [
+   "ok",
+   "99"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "loyalty_points",
+   "kind": "const_shift",
+   "symptom": "AssertionError: assert 198 == 99"
+  },
+  "created": 1796110709,
+  "auto": "mission f82fbd97"
+ },
+ {
+  "id": "523ffe69",
+  "task_id": "hr-mut-e269766f",
+  "department": "hr",
+  "module": "people/payroll.py",
+  "function": "weekly_pay",
+  "path": "tests/antibodies/test_ab_523ffe69.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom people.payroll import weekly_pay\n\n\ndef test_antibody_weekly_pay_523ffe69():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert weekly_pay(20, 38) == 760.0\n    assert weekly_pay(-1, 38) == -38.0\n    assert weekly_pay(0, 38) == 0.0\n    assert weekly_pay(1, 38) == 38.0\n    with pytest.raises(ValueError):\n        weekly_pay(20, -1)\n    assert weekly_pay(20, 0) == 0.0\n    assert weekly_pay(20, 1) == 20.0\n",
+  "test_id": "tests/antibodies/test_ab_523ffe69.py::test_antibody_weekly_pay_523ffe69",
+  "witness": "weekly_pay(20, 38)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "760.0"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "weekly_pay",
+   "kind": "bool_negate",
+   "symptom": "ValueError: hours must be non-negative"
+  },
+  "created": 1796111192,
+  "auto": "mission 85a6ef1f"
+ },
+ {
+  "id": "8c0144dd",
+  "task_id": "succ-mut-61bb2728",
+  "department": "success",
+  "module": "accounts/health.py",
+  "function": "health_score",
+  "path": "tests/antibodies/test_ab_8c0144dd.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom accounts.health import health_score\n\n\ndef test_antibody_health_score_8c0144dd():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert health_score(100, 100, 0) == 100\n",
+  "test_id": "tests/antibodies/test_ab_8c0144dd.py::test_antibody_health_score_8c0144dd",
+  "witness": "health_score(100, 100, 0)",
+  "bug_output": [
+   "ok",
+   "70"
+  ],
+  "fixed_output": [
+   "ok",
+   "100"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "health_score",
+   "kind": "arith_swap",
+   "symptom": "assert 70 == 100"
+  },
+  "created": 1796114939,
+  "auto": "mission 99f8d7a7"
+ },
+ {
+  "id": "c1289e3d",
+  "task_id": "fina-mut-9fdc1c3b",
+  "department": "finance",
+  "module": "ledger/invoices.py",
+  "function": "invoice_total",
+  "path": "tests/antibodies/test_ab_c1289e3d.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom ledger.invoices import invoice_total\n\n\ndef test_antibody_invoice_total_c1289e3d():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert invoice_total([(100.0, 2), (50.0, 1)], 20) == 300.0\n",
+  "test_id": "tests/antibodies/test_ab_c1289e3d.py::test_antibody_invoice_total_c1289e3d",
+  "witness": "invoice_total([(100.0, 2), (50.0, 1)], 20)",
+  "bug_output": [
+   "ok",
+   "120.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "300.0"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "invoice_total",
+   "kind": "arith_swap",
+   "symptom": "assert 120.0 == 300.0"
+  },
+  "created": 1796116114,
+  "auto": "mission ec7ff037"
+ },
+ {
+  "id": "b785fd6b",
+  "task_id": "supp-mut-f2da505b",
+  "department": "support",
+  "module": "helpdesk/feedback.py",
+  "function": "dedupe_subjects",
+  "path": "tests/antibodies/test_ab_b785fd6b.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom helpdesk.feedback import dedupe_subjects\n\n\ndef test_antibody_dedupe_subjects_b785fd6b():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert dedupe_subjects(['Refund ', 'refund', 'Login', ' LOGIN ', 'Other']) == ['Refund', 'Login', 'Other']\n",
+  "test_id": "tests/antibodies/test_ab_b785fd6b.py::test_antibody_dedupe_subjects_b785fd6b",
+  "witness": "dedupe_subjects(['Refund ', 'refund', 'Login', ' LOGIN ', 'Other'])",
+  "bug_output": [
+   "ok",
+   "[]"
+  ],
+  "fixed_output": [
+   "ok",
+   "['Refund', 'Login', 'Other']"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "dedupe_subjects",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert [] == ['Refund', 'Login', 'Other']"
+  },
+  "created": 1796117742,
+  "auto": "mission bd5f5217"
+ },
+ {
+  "id": "cb0e2acf",
+  "task_id": "faci-mut-27921945",
+  "department": "facilities",
+  "module": "workplace/spaces.py",
+  "function": "energy_cost",
+  "path": "tests/antibodies/test_ab_cb0e2acf.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom workplace.spaces import energy_cost\n\n\ndef test_antibody_energy_cost_cb0e2acf():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert energy_cost(100, 20) == 15.6\n",
+  "test_id": "tests/antibodies/test_ab_cb0e2acf.py::test_antibody_energy_cost_cb0e2acf",
+  "witness": "energy_cost(100, 20)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "15.6"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "energy_cost",
+   "kind": "bool_negate",
+   "symptom": "ValueError: peak exceeds total"
+  },
+  "created": 1796119353,
+  "auto": "mission 6a71c15e"
+ },
+ {
+  "id": "475839d6",
+  "task_id": "succ-mut-f6eb8466",
+  "department": "success",
+  "module": "accounts/health.py",
+  "function": "churn_risk",
+  "path": "tests/antibodies/test_ab_475839d6.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom accounts.health import churn_risk\n\n\ndef test_antibody_churn_risk_475839d6():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert churn_risk(39, 60) == 'critical'\n    assert churn_risk(40, 60) == 'watch'\n    assert churn_risk(41, 60) == 'watch'\n    assert churn_risk(59, 60) == 'watch'\n    assert churn_risk(60, 60) == 'watch'\n    assert churn_risk(61, 60) == 'watch'\n    assert churn_risk(69, 60) == 'watch'\n    assert churn_risk(70, 60) == 'healthy'\n    assert churn_risk(71, 60) == 'healthy'\n    assert churn_risk(39, 39) == 'critical'\n    assert churn_risk(39, 40) == 'critical'\n",
+  "test_id": "tests/antibodies/test_ab_475839d6.py::test_antibody_churn_risk_475839d6",
+  "witness": "churn_risk(39, 60)",
+  "bug_output": [
+   "ok",
+   "'high'"
+  ],
+  "fixed_output": [
+   "ok",
+   "'critical'"
+  ],
+  "boundary_checks": 10,
+  "signature": {
+   "function": "churn_risk",
+   "kind": "bool_negate",
+   "symptom": "AssertionError: assert 'high' == 'critical'"
+  },
+  "created": 1796124874,
+  "auto": "mission e9244341"
+ },
+ {
+  "id": "e89448ea",
+  "task_id": "fina-mut-cf448515",
+  "department": "finance",
+  "module": "ledger/accounting.py",
+  "function": "budget_variance",
+  "path": "tests/antibodies/test_ab_e89448ea.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom ledger.accounting import budget_variance\n\n\ndef test_antibody_budget_variance_e89448ea():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert budget_variance(1100, 1000) == (10.0, 'over')\n    assert budget_variance(-1, 1000) == (-100.1, 'under')\n    assert budget_variance(0, 1000) == (-100.0, 'under')\n    assert budget_variance(1, 1000) == (-99.9, 'under')\n    assert budget_variance(1100, -1) == (-110100.0, 'over')\n    with pytest.raises(ValueError):\n        budget_variance(1100, 0)\n    assert budget_variance(1100, 1) == (109900.0, 'over')\n",
+  "test_id": "tests/antibodies/test_ab_e89448ea.py::test_antibody_budget_variance_e89448ea",
+  "witness": "budget_variance(1100, 1000)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "(10.0, 'over')"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "budget_variance",
+   "kind": "bool_negate",
+   "symptom": "ValueError: budget must be non-zero"
+  },
+  "created": 1796125028,
+  "auto": "mission 1120592e"
+ },
+ {
+  "id": "9b57b441",
+  "task_id": "mark-mut-dc280670",
+  "department": "marketing",
+  "module": "campaigns/metrics.py",
+  "function": "ctr",
+  "path": "tests/antibodies/test_ab_9b57b441.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom campaigns.metrics import ctr\n\n\ndef test_antibody_ctr_9b57b441():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert ctr(25, 1000) == 2.5\n    assert ctr(-1, 1000) == -0.1\n    assert ctr(0, 1000) == 0.0\n    assert ctr(1, 1000) == 0.1\n    assert ctr(25, -1) == -2500.0\n    assert ctr(25, 0) == 0.0\n    assert ctr(25, 1) == 2500.0\n",
+  "test_id": "tests/antibodies/test_ab_9b57b441.py::test_antibody_ctr_9b57b441",
+  "witness": "ctr(25, 1000)",
+  "bug_output": [
+   "ok",
+   "0.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "2.5"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "ctr",
+   "kind": "bool_negate",
+   "symptom": "assert 0.0 == 2.5"
+  },
+  "created": 1796126443,
+  "auto": "mission fc64e62f"
+ },
+ {
+  "id": "e58e4c88",
+  "task_id": "fina-mut-63d7308c",
+  "department": "finance",
+  "module": "ledger/accounting.py",
+  "function": "compound_interest",
+  "path": "tests/antibodies/test_ab_e58e4c88.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom ledger.accounting import compound_interest\n\n\ndef test_antibody_compound_interest_e58e4c88():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert compound_interest(1000, 12, 1) == 1126.83\n",
+  "test_id": "tests/antibodies/test_ab_e58e4c88.py::test_antibody_compound_interest_e58e4c88",
+  "witness": "compound_interest(1000, 12, 1)",
+  "bug_output": [
+   "ok",
+   "1.1268250301319698e+27"
+  ],
+  "fixed_output": [
+   "ok",
+   "1126.83"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "compound_interest",
+   "kind": "arith_swap",
+   "symptom": "assert 1.1268250301319698e+27 == 1126.83"
+  },
+  "created": 1796127030,
+  "auto": "mission 9a6c7f8c"
+ },
+ {
+  "id": "31531639",
+  "task_id": "hr-mut-10d40877",
+  "department": "hr",
+  "module": "people/payroll.py",
+  "function": "bonus",
+  "path": "tests/antibodies/test_ab_31531639.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom people.payroll import bonus\n\n\ndef test_antibody_bonus_31531639():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert bonus(50000, 5) == 7500.0\n    assert bonus(0, 5) == 0.0\n    assert bonus(1, 5) == 0.15\n    assert bonus(2, 5) == 0.3\n    assert bonus(4, 5) == 0.6\n    assert bonus(5, 5) == 0.75\n    assert bonus(6, 5) == 0.9\n    with pytest.raises(ValueError):\n        bonus(50000, 0)\n    assert bonus(50000, 1) == 0.0\n    assert bonus(50000, 2) == 0.0\n    assert bonus(50000, 4) == 5000.0\n",
+  "test_id": "tests/antibodies/test_ab_31531639.py::test_antibody_bonus_31531639",
+  "witness": "bonus(50000, 5)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "7500.0"
+  ],
+  "boundary_checks": 10,
+  "signature": {
+   "function": "bonus",
+   "kind": "bool_negate",
+   "symptom": "ValueError: rating must be between 1 and 5"
+  },
+  "created": 1796127259,
+  "auto": "mission c0e8e644"
+ },
+ {
+  "id": "d5a8a1c7",
+  "task_id": "prod-mut-147d3bbc",
+  "department": "product",
+  "module": "roadmap/prioritize.py",
+  "function": "adoption_rate",
+  "path": "tests/antibodies/test_ab_d5a8a1c7.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom roadmap.prioritize import adoption_rate\n\n\ndef test_antibody_adoption_rate_d5a8a1c7():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert adoption_rate(45, 60) == 75.0\n    assert adoption_rate(-1, 60) == -1.7\n    assert adoption_rate(0, 60) == 0.0\n    assert adoption_rate(1, 60) == 1.7\n    assert adoption_rate(45, -1) == -4500.0\n    assert adoption_rate(45, 0) == 0.0\n    assert adoption_rate(45, 1) == 4500.0\n",
+  "test_id": "tests/antibodies/test_ab_d5a8a1c7.py::test_antibody_adoption_rate_d5a8a1c7",
+  "witness": "adoption_rate(45, 60)",
+  "bug_output": [
+   "ok",
+   "0.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "75.0"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "adoption_rate",
+   "kind": "bool_negate",
+   "symptom": "assert 0.0 == 75.0"
+  },
+  "created": 1796127939,
+  "auto": "mission bee2a7c8"
+ },
+ {
+  "id": "a55b4606",
+  "task_id": "fina-mut-87842aef",
+  "department": "finance",
+  "module": "ledger/invoices.py",
+  "function": "late_fee",
+  "path": "tests/antibodies/test_ab_a55b4606.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom ledger.invoices import late_fee\n\n\ndef test_antibody_late_fee_a55b4606():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert late_fee(-1000, 8) == -100.0\n",
+  "test_id": "tests/antibodies/test_ab_a55b4606.py::test_antibody_late_fee_a55b4606",
+  "witness": "late_fee(-1000, 8)",
+  "bug_output": [
+   "ok",
+   "-110.0"
+  ],
+  "fixed_output": [
+   "ok",
+   "-100.0"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "late_fee",
+   "kind": "const_shift",
+   "symptom": "assert 110.0 == 100.0"
+  },
+  "created": 1796128210,
+  "auto": "mission b7a1e95f"
+ },
+ {
+  "id": "f5524b79",
+  "task_id": "fina-mut-74bd442c",
+  "department": "finance",
+  "module": "ledger/accounting.py",
+  "function": "convert",
+  "path": "tests/antibodies/test_ab_f5524b79.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom ledger.accounting import convert\n\n\ndef test_antibody_convert_f5524b79():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert convert(100, 0.92) == 92.0\n    assert convert(-1, 0.92) == -0.92\n    assert convert(0, 0.92) == 0.0\n    assert convert(1, 0.92) == 0.92\n    with pytest.raises(ValueError):\n        convert(100, -0.01)\n    with pytest.raises(ValueError):\n        convert(100, 0.0)\n    assert convert(100, 0.01) == 1.0\n",
+  "test_id": "tests/antibodies/test_ab_f5524b79.py::test_antibody_convert_f5524b79",
+  "witness": "convert(100, 0.92)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "92.0"
+  ],
+  "boundary_checks": 6,
+  "signature": {
+   "function": "convert",
+   "kind": "bool_negate",
+   "symptom": "ValueError: rate must be positive"
+  },
+  "created": 1796129162,
+  "auto": "mission d12f43e1"
+ },
+ {
+  "id": "45081606",
+  "task_id": "proc-mut-157d04c3",
+  "department": "procurement",
+  "module": "sourcing/vendors.py",
+  "function": "vendor_score",
+  "path": "tests/antibodies/test_ab_45081606.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom sourcing.vendors import vendor_score\n\n\ndef test_antibody_vendor_score_45081606():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert vendor_score(10, 10, 10) == 10.0\n    with pytest.raises(ValueError):\n        vendor_score(-1, 10, 10)\n    assert vendor_score(0, 10, 10) == 6.0\n    assert vendor_score(1, 10, 10) == 6.4\n    assert vendor_score(9, 10, 10) == 9.6\n    with pytest.raises(ValueError):\n        vendor_score(11, 10, 10)\n    with pytest.raises(ValueError):\n        vendor_score(10, -1, 10)\n    assert vendor_score(10, 0, 10) == 6.5\n    assert vendor_score(10, 1, 10) == 6.85\n    assert vendor_score(10, 9, 10) == 9.65\n    with pytest.raises(ValueError):\n        vendor_score(10, 11, 10)\n",
+  "test_id": "tests/antibodies/test_ab_45081606.py::test_antibody_vendor_score_45081606",
+  "witness": "vendor_score(10, 10, 10)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "10.0"
+  ],
+  "boundary_checks": 10,
+  "signature": {
+   "function": "vendor_score",
+   "kind": "bool_negate",
+   "symptom": "ValueError: scores must be within 0..10"
+  },
+  "created": 1796129174,
+  "auto": "mission e22efc0b"
+ },
+ {
+  "id": "b41fa34e",
+  "task_id": "prod-mut-a4abe2b1",
+  "department": "product",
+  "module": "roadmap/prioritize.py",
+  "function": "rank_features",
+  "path": "tests/antibodies/test_ab_b41fa34e.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom roadmap.prioritize import rank_features\n\n\ndef test_antibody_rank_features_b41fa34e():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert rank_features({'dark-mode': 50, 'sso': 90, 'api': 90, 'csv': 10}) == ['api', 'sso', 'dark-mode']\n",
+  "test_id": "tests/antibodies/test_ab_b41fa34e.py::test_antibody_rank_features_b41fa34e",
+  "witness": "rank_features({'dark-mode': 50, 'sso': 90, 'api': 90, 'csv': 10})",
+  "bug_output": [
+   "ok",
+   "None"
+  ],
+  "fixed_output": [
+   "ok",
+   "['api', 'sso', 'dark-mode']"
+  ],
+  "boundary_checks": 0,
+  "signature": {
+   "function": "rank_features",
+   "kind": "return_none",
+   "symptom": "AssertionError: assert None == ['api', 'sso', 'dark-mode']"
+  },
+  "created": 1796130292,
+  "auto": "mission 6d3e85bc"
+ },
+ {
+  "id": "85bf7fc2",
+  "task_id": "prod-mut-caefd9ad",
+  "department": "product",
+  "module": "roadmap/prioritize.py",
+  "function": "rice",
+  "path": "tests/antibodies/test_ab_85bf7fc2.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom roadmap.prioritize import rice\n\n\ndef test_antibody_rice_85bf7fc2():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert rice(1000, 2, 80, 4) == 400.0\n    assert rice(-1, 2, 80, 4) == -0.4\n    assert rice(0, 2, 80, 4) == 0.0\n    assert rice(1, 2, 80, 4) == 0.4\n    assert rice(1000, -1, 80, 4) == -200.0\n    assert rice(1000, 0, 80, 4) == 0.0\n    assert rice(1000, 1, 80, 4) == 200.0\n    assert rice(1000, 2, -1, 4) == -5.0\n    assert rice(1000, 2, 0, 4) == 0.0\n    assert rice(1000, 2, 1, 4) == 5.0\n    with pytest.raises(ValueError):\n        rice(1000, 2, 80, -1)\n",
+  "test_id": "tests/antibodies/test_ab_85bf7fc2.py::test_antibody_rice_85bf7fc2",
+  "witness": "rice(1000, 2, 80, 4)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "400.0"
+  ],
+  "boundary_checks": 10,
+  "signature": {
+   "function": "rice",
+   "kind": "bool_negate",
+   "symptom": "ValueError: effort must be positive"
+  },
+  "created": 1796130800,
+  "auto": "mission 685bbc0a"
+ },
+ {
+  "id": "6bd538b3",
+  "task_id": "data-mut-57ce8296",
+  "department": "data",
+  "module": "analytics/stats.py",
+  "function": "moving_average",
+  "path": "tests/antibodies/test_ab_6bd538b3.py",
+  "test": "import pytest  # noqa: F401\nfrom datetime import date, datetime, timedelta  # noqa: F401\n\nfrom analytics.stats import moving_average\n\n\ndef test_antibody_moving_average_6bd538b3():\n    \"\"\"Antibody: recorded by TaskForge after an incident was fixed (witness + boundary checks).\"\"\"\n    assert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]\n    with pytest.raises(ValueError):\n        moving_average([1, 2, 3, 4], -1)\n    with pytest.raises(ValueError):\n        moving_average([1, 2, 3, 4], 0)\n    assert moving_average([1, 2, 3, 4], 1) == [1.0, 2.0, 3.0, 4.0]\n",
+  "test_id": "tests/antibodies/test_ab_6bd538b3.py::test_antibody_moving_average_6bd538b3",
+  "witness": "moving_average([1, 2, 3, 4], 2)",
+  "bug_output": [
+   "raise",
+   "ValueError"
+  ],
+  "fixed_output": [
+   "ok",
+   "[1.5, 2.5, 3.5]"
+  ],
+  "boundary_checks": 3,
+  "signature": {
+   "function": "moving_average",
+   "kind": "bool_negate",
+   "symptom": "ValueError: window must be positive"
+  },
+  "created": 1796178827,
+  "auto": "mission 170b687d"
  }
 ]

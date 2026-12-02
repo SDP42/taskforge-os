@@ -1,0 +1,88 @@
+{
+  "codebase": "sourcing",
+  "content_hash": "2c5e24a2bad4734b3bf2575e4437fca7f92af64593253aab27f9439032e71359",
+  "department": "procurement",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 6,
+      "diff_lines": 4,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 12,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "proc-hig-2c5e24a2",
+  "kind": "bool_negate+return_none",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "procurement:mutation:bool_negate:approver_for:[('col', 7), ('line', 24)]",
+      "procurement:mutation:return_none:three_way_match:[('col', 11), ('line', 33)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Procurement roadmap \u00b7 owner Procurement team\n\nSeveral behaviours regressed after one release in `approver_for+three_way_match` (`sourcing/vendors.py`).\n\n**Observed**\n- `AssertionError: assert 'director' == 'manager'`\n- `assert None  (where None = three_way_match(10, 10, 10))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> 'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'. / PO, receipt and invoice quantities agree within `tolerance` units.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `sourcing/vendors.py::approver_for`\n- `sourcing/vendors.py::three_way_match`",
+    "related": [
+      {
+        "module": "sourcing/vendors.py",
+        "name": "approver_for",
+        "score": 0.6237
+      },
+      {
+        "module": "sourcing/vendors.py",
+        "name": "three_way_match",
+        "score": 0.4613
+      }
+    ],
+    "reporter": "Procurement team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "multi-fault localisation",
+    "string-processing"
+  ],
+  "solution_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n"
+  },
+  "solution_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -21,7 +21,7 @@\n     \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n     if amount < 1_000:\n         return \"auto\"\n-    if not (amount <= 10_000):\n+    if amount <= 10_000:\n         return \"manager\"\n     if amount <= 50_000:\n         return \"director\"\n@@ -30,4 +30,4 @@\n \n def three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n     \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n-    return None\n+    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n",
+  "starter_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if not (amount <= 10_000):\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return None\n"
+  },
+  "starter_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -21,7 +21,7 @@\n     \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n     if amount < 1_000:\n         return \"auto\"\n-    if amount <= 10_000:\n+    if not (amount <= 10_000):\n         return \"manager\"\n     if amount <= 50_000:\n         return \"director\"\n@@ -30,4 +30,4 @@\n \n def three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n     \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n-    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n+    return None\n",
+  "target_files": [
+    "sourcing/vendors.py"
+  ],
+  "target_symbol": "approver_for+three_way_match",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_vendors.py::test_approver_for",
+      "tests/test_vendors.py::test_three_way_match"
+    ],
+    "pass_to_pass": [
+      "tests/test_vendors.py::test_best_vendor",
+      "tests/test_vendors.py::test_vendor_score"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `approver_for`, `three_way_match`",
+  "validation": {
+    "duration_ms": 1130,
+    "oracle_passed": 4,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_vendors.py::test_approver_for": "AssertionError: assert 'director' == 'manager'\n  \n  - manager\n  + director",
+      "tests/test_vendors.py::test_three_way_match": "assert None\n +  where None = three_way_match(10, 10, 10)"
+    }
+  }
+}

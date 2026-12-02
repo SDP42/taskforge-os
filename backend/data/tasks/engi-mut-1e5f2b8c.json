@@ -1,0 +1,85 @@
+{
+  "codebase": "devops",
+  "content_hash": "1e5f2b8c81c00c94f068738768371c21108c0fbf19c879b019910484b43ae541",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 10,
+      "subtlety": 0.05
+    },
+    "score": 0.434
+  },
+  "id": "engi-mut-1e5f2b8c",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "aa04ea05",
+  "params": {
+    "col": 7,
+    "line": 16
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Engineering \u00b7 requested by Engineering team\n\nCondition is evaluated the wrong way round in `bump` (`devops/release.py`).\n\n**Observed**\n- `ValueError: major`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `devops/release.py::parse_semver`\n- `devops/release.py::can_deploy`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "parse_semver",
+        "score": 0.0226
+      },
+      {
+        "module": "devops/release.py",
+        "name": "can_deploy",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "user-story"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "solution_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -13,7 +13,7 @@\n def bump(version: str, change: str) -> str:\n     \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n     major, minor, patch = parse_semver(version)\n-    if not (change == \"major\"):\n+    if change == \"major\":\n         return f\"{major + 1}.0.0\"\n     if change == \"minor\":\n         return f\"{major}.{minor + 1}.0\"\n",
+  "starter_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if not (change == \"major\"):\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "starter_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -13,7 +13,7 @@\n def bump(version: str, change: str) -> str:\n     \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n     major, minor, patch = parse_semver(version)\n-    if change == \"major\":\n+    if not (change == \"major\"):\n         return f\"{major + 1}.0.0\"\n     if change == \"minor\":\n         return f\"{major}.{minor + 1}.0\"\n",
+  "target_files": [
+    "devops/release.py"
+  ],
+  "target_symbol": "bump",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_release.py::test_bump"
+    ],
+    "pass_to_pass": [
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_error_budget",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `bump`",
+  "validation": {
+    "duration_ms": 464,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_release.py::test_bump": "ValueError: major"
+    }
+  }
+}

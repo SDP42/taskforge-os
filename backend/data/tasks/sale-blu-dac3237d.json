@@ -1,0 +1,108 @@
+{
+  "codebase": "storefront",
+  "content_hash": "dac3237d2784864ad51db43b638d655df40be46688fcb568de462d47283e8cb3",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 24,
+      "f2p": 8,
+      "line_base": 0.45,
+      "loc": 10,
+      "subtlety": 0.1
+    },
+    "score": 0.719
+  },
+  "id": "sale-blu-dac3237d",
+  "kind": "discount_checkout_e2e",
+  "line": "blueprint",
+  "mission": "ef592679",
+  "params": {
+    "code": "C&20",
+    "expiry": "2026-12-26",
+    "kind": "percent",
+    "min_order": 1000,
+    "value": 20
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "Code `C&20` gives 20% on orders of at least 1000, until 2026-12-26",
+      "Codes are case-insensitive and ignore surrounding spaces; unknown codes raise `ValueError`",
+      "The discount is applied **before** tax; shipping is based on the discounted subtotal",
+      "A fixed discount never exceeds the subtotal; expired or below-minimum codes give no discount",
+      "`checkout()` returns subtotal, discount, tax, shipping and total (2 decimals) using the existing `Cart`, `sales_tax` and `shipping_cost`"
+    ],
+    "markdown": "**[SALES-330]** \u00b7 reported by Priya (Sales Ops) \u00b7 component `storefront`\n\nAs a shopper I want to enter a promo code at checkout so that the discount is reflected in tax, shipping and my final total.\n\nCreate `storefront/checkout.py` exposing `checkout`.\n\n**Acceptance criteria**\n- [ ] Code `C&20` gives 20% on orders of at least 1000, until 2026-12-26\n- [ ] Codes are case-insensitive and ignore surrounding spaces; unknown codes raise `ValueError`\n- [ ] The discount is applied **before** tax; shipping is based on the discounted subtotal\n- [ ] A fixed discount never exceeds the subtotal; expired or below-minimum codes give no discount\n- [ ] `checkout()` returns subtotal, discount, tax, shipping and total (2 decimals) using the existing `Cart`, `sales_tax` and `shipping_cost`\n\n**Related code (retrieved)**\n- `storefront/pricing.py::order_total`\n- `storefront/pricing.py::shipping_cost`",
+    "related": [
+      {
+        "module": "storefront/pricing.py",
+        "name": "order_total",
+        "score": 0.2752
+      },
+      {
+        "module": "storefront/pricing.py",
+        "name": "shipping_cost",
+        "score": 0.1266
+      }
+    ],
+    "reporter": "Priya (Sales Ops)",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "multi-file feature",
+    "integration",
+    "money & rounding",
+    "date-time",
+    "validation"
+  ],
+  "solution_files": {
+    "storefront/checkout.py": "\"\"\"Checkout with discount codes \u2014 integrates cart, discounts, tax and shipping (generated feature).\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\nfrom storefront.cart import Cart, subtotal\nfrom storefront.discounts import discount_amount, find_code\nfrom storefront.pricing import sales_tax, shipping_cost\n\n\ndef checkout(cart: Cart, code: str | None, today: date, tax_rate_percent: float, express: bool = False) -> dict:\n    \"\"\"Price an order. Discount applies before tax; shipping uses the *discounted* subtotal.\n    Unknown codes raise ValueError(\"unknown code\"). Returns subtotal, discount, tax, shipping, total (2 decimals).\"\"\"\n    sub = subtotal(cart)\n    disc = 0.0\n    if code:\n        dc = find_code(code)\n        if dc is None:\n            raise ValueError(\"unknown code\")\n        disc = discount_amount(dc, sub, today)\n    net = round(sub - disc, 2)\n    tax = sales_tax(net, tax_rate_percent)\n    ship = shipping_cost(net, express)\n    return {\"subtotal\": sub, \"discount\": disc, \"tax\": tax, \"shipping\": ship, \"total\": round(net + tax + ship, 2)}\n",
+    "storefront/discounts.py": "\"\"\"Discount codes (generated feature).\"\"\"\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\nfrom datetime import date\n\n\n@dataclass(frozen=True)\nclass DiscountCode:\n    code: str\n    kind: str            # \"percent\" | \"fixed\"\n    value: float\n    min_subtotal: float\n    expires: date\n\n\nCODES = {\n    \"C&20\": DiscountCode(\"C&20\", \"percent\", 20.0, 1000.0, date.fromisoformat(\"2026-12-26\")),\n}\n\n\ndef find_code(code: str) -> DiscountCode | None:\n    \"\"\"Look up a code case-insensitively, ignoring surrounding whitespace.\"\"\"\n    return CODES.get(code.strip().upper())\n\n\ndef discount_amount(code: DiscountCode, subtotal: float, today: date) -> float:\n    \"\"\"Money taken off the subtotal (2 decimals); 0 when expired or below the minimum. Never exceeds the subtotal.\"\"\"\n    if today > code.expires or subtotal < code.min_subtotal:\n        return 0.0\n    raw = subtotal * code.value / 100 if code.kind == \"percent\" else code.value\n    return round(min(raw, subtotal), 2)\n"
+  },
+  "solution_patch": "--- a/storefront/checkout.py\n+++ b/storefront/checkout.py\n@@ -0,0 +1,24 @@\n+\"\"\"Checkout with discount codes \u2014 integrates cart, discounts, tax and shipping (generated feature).\"\"\"\n+from __future__ import annotations\n+\n+from datetime import date\n+\n+from storefront.cart import Cart, subtotal\n+from storefront.discounts import discount_amount, find_code\n+from storefront.pricing import sales_tax, shipping_cost\n+\n+\n+def checkout(cart: Cart, code: str | None, today: date, tax_rate_percent: float, express: bool = False) -> dict:\n+    \"\"\"Price an order. Discount applies before tax; shipping uses the *discounted* subtotal.\n+    Unknown codes raise ValueError(\"unknown code\"). Returns subtotal, discount, tax, shipping, total (2 decimals).\"\"\"\n+    sub = subtotal(cart)\n+    disc = 0.0\n+    if code:\n+        dc = find_code(code)\n+        if dc is None:\n+            raise ValueError(\"unknown code\")\n+        disc = discount_amount(dc, sub, today)\n+    net = round(sub - disc, 2)\n+    tax = sales_tax(net, tax_rate_percent)\n+    ship = shipping_cost(net, express)\n+    return {\"subtotal\": sub, \"discount\": disc, \"tax\": tax, \"shipping\": ship, \"total\": round(net + tax + ship, 2)}\n--- a/storefront/discounts.py\n+++ b/storefront/discounts.py\n@@ -0,0 +1,32 @@\n+\"\"\"Discount codes (generated feature).\"\"\"\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+from datetime import date\n+\n+\n+@dataclass(frozen=True)\n+class DiscountCode:\n+    code: str\n+    kind: str            # \"percent\" | \"fixed\"\n+    value: float\n+    min_subtotal: float\n+    expires: date\n+\n+\n+CODES = {\n+    \"C&20\": DiscountCode(\"C&20\", \"percent\", 20.0, 1000.0, date.fromisoformat(\"2026-12-26\")),\n+}\n+\n+\n+def find_code(code: str) -> DiscountCode | None:\n+    \"\"\"Look up a code case-insensitively, ignoring surrounding whitespace.\"\"\"\n+    return CODES.get(code.strip().upper())\n+\n+\n+def discount_amount(code: DiscountCode, subtotal: float, today: date) -> float:\n+    \"\"\"Money taken off the subtotal (2 decimals); 0 when expired or below the minimum. Never exceeds the subtotal.\"\"\"\n+    if today > code.expires or subtotal < code.min_subtotal:\n+        return 0.0\n+    raw = subtotal * code.value / 100 if code.kind == \"percent\" else code.value\n+    return round(min(raw, subtotal), 2)\n",
+  "starter_files": {
+    "tests/test_bp_discount_checkout.py": "from datetime import date\n\nimport pytest\n\nfrom storefront.cart import Cart\nfrom storefront.checkout import checkout\n\n\ndef test_checkout_applies_code():\n    cart = Cart()\n    cart.add('TEE', 520.5, 2)\n    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 1041.0, 'discount': 208.2, 'tax': 149.9, 'shipping': 0.0, 'total': 982.7}\n\ndef test_checkout_case_insensitive_and_spaces():\n    cart = Cart()\n    cart.add('TEE', 1041, 1)\n    assert checkout(cart, '  c&20 ', date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 1041.0, 'discount': 208.2, 'tax': 149.9, 'shipping': 0.0, 'total': 982.7}\n\ndef test_checkout_below_minimum_no_discount():\n    cart = Cart()\n    cart.add('MUG', 999, 1)\n    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 999.0, 'discount': 0.0, 'tax': 179.82, 'shipping': 0.0, 'total': 1178.82}\n\ndef test_checkout_expired_code_no_discount():\n    cart = Cart()\n    cart.add('TEE', 1041, 1)\n    assert checkout(cart, 'C&20', date.fromisoformat('2030-01-01'), 18, False) == {'subtotal': 1041.0, 'discount': 0.0, 'tax': 187.38, 'shipping': 0.0, 'total': 1228.38}\n\ndef test_checkout_no_code():\n    cart = Cart()\n    cart.add('TEE', 1041, 1)\n    assert checkout(cart, None, date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 1041.0, 'discount': 0.0, 'tax': 187.38, 'shipping': 0.0, 'total': 1228.38}\n\ndef test_checkout_shipping_uses_discounted_subtotal():\n    cart = Cart()\n    cart.add('LAMP', 105.0, 1)\n    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 5, False) == {'subtotal': 105.0, 'discount': 0.0, 'tax': 5.25, 'shipping': 0.0, 'total': 110.25}\n\ndef test_checkout_express_shipping():\n    cart = Cart()\n    cart.add('TEE', 1041, 1)\n    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 18, True) == {'subtotal': 1041.0, 'discount': 208.2, 'tax': 149.9, 'shipping': 12.0, 'total': 994.7}\n\ndef test_checkout_unknown_code_rejected():\n    cart = Cart()\n    cart.add('TEE', 50.0, 1)\n    with pytest.raises(ValueError):\n        checkout(cart, 'NOPE123', date.fromisoformat('2026-11-01'), 18, False)\n"
+  },
+  "starter_patch": "--- a/tests/test_bp_discount_checkout.py\n+++ b/tests/test_bp_discount_checkout.py\n@@ -0,0 +1,48 @@\n+from datetime import date\n+\n+import pytest\n+\n+from storefront.cart import Cart\n+from storefront.checkout import checkout\n+\n+\n+def test_checkout_applies_code():\n+    cart = Cart()\n+    cart.add('TEE', 520.5, 2)\n+    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 1041.0, 'discount': 208.2, 'tax': 149.9, 'shipping': 0.0, 'total': 982.7}\n+\n+def test_checkout_case_insensitive_and_spaces():\n+    cart = Cart()\n+    cart.add('TEE', 1041, 1)\n+    assert checkout(cart, '  c&20 ', date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 1041.0, 'discount': 208.2, 'tax': 149.9, 'shipping': 0.0, 'total': 982.7}\n+\n+def test_checkout_below_minimum_no_discount():\n+    cart = Cart()\n+    cart.add('MUG', 999, 1)\n+    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 999.0, 'discount': 0.0, 'tax': 179.82, 'shipping': 0.0, 'total': 1178.82}\n+\n+def test_checkout_expired_code_no_discount():\n+    cart = Cart()\n+    cart.add('TEE', 1041, 1)\n+    assert checkout(cart, 'C&20', date.fromisoformat('2030-01-01'), 18, False) == {'subtotal': 1041.0, 'discount': 0.0, 'tax': 187.38, 'shipping': 0.0, 'total': 1228.38}\n+\n+def test_checkout_no_code():\n+    cart = Cart()\n+    cart.add('TEE', 1041, 1)\n+    assert checkout(cart, None, date.fromisoformat('2026-11-01'), 18, False) == {'subtotal': 1041.0, 'discount': 0.0, 'tax': 187.38, 'shipping': 0.0, 'total': 1228.38}\n+\n+def test_checkout_shipping_uses_discounted_subtotal():\n+    cart = Cart()\n+    cart.add('LAMP', 105.0, 1)\n+    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 5, False) == {'subtotal': 105.0, 'discount': 0.0, 'tax': 5.25, 'shipping': 0.0, 'total': 110.25}\n+\n+def test_checkout_express_shipping():\n+    cart = Cart()\n+    cart.add('TEE', 1041, 1)\n+    assert checkout(cart, 'C&20', date.fromisoformat('2026-11-01'), 18, True) == {'subtotal': 1041.0, 'discount': 208.2, 'tax': 149.9, 'shipping': 12.0, 'total': 994.7}\n+\n+def test_checkout_unknown_code_rejected():\n+    cart = Cart()\n+    cart.add('TEE', 50.0, 1)\n+    with pytest.raises(ValueError):\n+        checkout(cart, 'NOPE123', date.fromisoformat('2026-11-01'), 18, False)\n",
+  "target_files": [
+    "storefront/checkout.py",
+    "storefront/discounts.py"
+  ],
+  "target_symbol": "checkout",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_bp_discount_checkout.py::test_checkout_applies_code",
+      "tests/test_bp_discount_checkout.py::test_checkout_below_minimum_no_discount",
+      "tests/test_bp_discount_checkout.py::test_checkout_case_insensitive_and_spaces",
+      "tests/test_bp_discount_checkout.py::test_checkout_expired_code_no_discount",
+      "tests/test_bp_discount_checkout.py::test_checkout_express_shipping",
+      "tests/test_bp_discount_checkout.py::test_checkout_no_code",
+      "tests/test_bp_discount_checkout.py::test_checkout_shipping_uses_discounted_subtotal",
+      "tests/test_bp_discount_checkout.py::test_checkout_unknown_code_rejected"
+    ],
+    "pass_to_pass": [
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_most_expensive_item",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_loyalty_points",
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ]
+  },
+  "title": "Feature: Discount codes at checkout (C&20) \u2014 end to end",
+  "validation": {
+    "duration_ms": 588,
+    "oracle_passed": 20,
+    "starter_failed": 8,
+    "status": "validated",
+    "symptoms": {}
+  }
+}

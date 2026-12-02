@@ -1,0 +1,98 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "d8e58e039bc6e44e354476239f91cc7f250764c15bd9db0393c67bb944a8af3a",
+  "department": "support",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 11,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 18,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "supp-hig-d8e58e03",
+  "kind": "const_shift+return_none",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "support:mutation:const_shift:nps:[('col', 46), ('line', 9)]",
+      "support:mutation:return_none:route:[('col', 15), ('line', 40)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Customer Support roadmap \u00b7 owner Zoe (Support Lead)\n\nSeveral behaviours regressed after one release in `nps+route` (`helpdesk/feedback.py`).\n\n**Observed**\n- `assert 33 == 0  (where 33 = nps([10, 9, 8, 7, 6, 0]))`\n- `AssertionError: assert None == 'it'  (where None = route('Cannot LOGIN'))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int. / Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\nelse 'general'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `helpdesk/tickets.py::route`\n- `helpdesk/feedback.py::nps`",
+    "related": [
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "route",
+        "score": 0.6206
+      },
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "nps",
+        "score": 0.4402
+      }
+    ],
+    "reporter": "Zoe (Support Lead)",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "magic-numbers",
+    "multi-fault localisation",
+    "string-processing"
+  ],
+  "solution_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n",
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "solution_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -6,7 +6,7 @@\n     \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n     if not scores:\n         return 0\n-    promoters = sum(2 for s in scores if s >= 9)\n+    promoters = sum(1 for s in scores if s >= 9)\n     detractors = sum(1 for s in scores if s <= 6)\n     return round((promoters - detractors) / len(scores) * 100)\n \n--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -37,7 +37,7 @@\n     if \"billing\" in text or \"invoice\" in text:\n         return \"finance\"\n     if \"password\" in text or \"login\" in text:\n-        return None\n+        return \"it\"\n     if \"ship\" in text or \"delivery\" in text:\n         return \"operations\"\n     return \"general\"\n",
+  "starter_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(2 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n",
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return None\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "starter_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -6,7 +6,7 @@\n     \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n     if not scores:\n         return 0\n-    promoters = sum(1 for s in scores if s >= 9)\n+    promoters = sum(2 for s in scores if s >= 9)\n     detractors = sum(1 for s in scores if s <= 6)\n     return round((promoters - detractors) / len(scores) * 100)\n \n--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -37,7 +37,7 @@\n     if \"billing\" in text or \"invoice\" in text:\n         return \"finance\"\n     if \"password\" in text or \"login\" in text:\n-        return \"it\"\n+        return None\n     if \"ship\" in text or \"delivery\" in text:\n         return \"operations\"\n     return \"general\"\n",
+  "target_files": [
+    "helpdesk/feedback.py",
+    "helpdesk/tickets.py"
+  ],
+  "target_symbol": "nps+route",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_route"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `nps`, `route`",
+  "validation": {
+    "duration_ms": 977,
+    "oracle_passed": 7,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_feedback.py::test_nps": "assert 33 == 0\n +  where 33 = nps([10, 9, 8, 7, 6, 0])",
+      "tests/test_tickets.py::test_route": "AssertionError: assert None == 'it'\n +  where None = route('Cannot LOGIN')"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "codebase": "devops",
+  "content_hash": "96581a1a24ca6e518924005ece605c81ad0e5db5646933f41ba2d5bcca93a431",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 6,
+      "subtlety": 0.1
+    },
+    "score": 0.306
+  },
+  "id": "engi-mut-96581a1a",
+  "kind": "arith_swap",
+  "line": "mutation",
+  "mission": "a8e7c4ff",
+  "params": {
+    "col": 20,
+    "line": 27
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[ENGINEERING-348]** \u00b7 reported by Engineering team \u00b7 component `devops`\n\nCalculation produces incorrect totals in `error_budget_remaining` (`devops/release.py`).\n\n**Observed**\n- `assert 99.5 == 50.0  (where 99.5 = error_budget_remaining(99.9, 100000, 50))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `devops/release.py::can_deploy`\n- `devops/release.py::bump`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "can_deploy",
+        "score": 0.0356
+      },
+      {
+        "module": "devops/release.py",
+        "name": "bump",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "control-flow"
+  ],
+  "solution_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "solution_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -24,7 +24,7 @@\n \n def error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n     \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n-    allowed = total / (100 - slo_percent) / 100\n+    allowed = total * (100 - slo_percent) / 100\n     if allowed == 0:\n         return 0.0\n     return round((allowed - failed) / allowed * 100, 1)\n",
+  "starter_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total / (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "starter_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -24,7 +24,7 @@\n \n def error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n     \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n-    allowed = total * (100 - slo_percent) / 100\n+    allowed = total / (100 - slo_percent) / 100\n     if allowed == 0:\n         return 0.0\n     return round((allowed - failed) / allowed * 100, 1)\n",
+  "target_files": [
+    "devops/release.py"
+  ],
+  "target_symbol": "error_budget_remaining",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_release.py::test_error_budget"
+    ],
+    "pass_to_pass": [
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Bug: calculation produces incorrect totals in `error_budget_remaining`",
+  "validation": {
+    "duration_ms": 399,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_release.py::test_error_budget": "assert 99.5 == 50.0\n +  where 99.5 = error_budget_remaining(99.9, 100000, 50)"
+    }
+  }
+}

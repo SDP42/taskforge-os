@@ -1,0 +1,87 @@
+{
+  "codebase": "roadmap",
+  "content_hash": "99297a74869c7458037a2562cc685ab23eef4ad28c2539261a9c28c400f0c9f5",
+  "department": "product",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 3,
+      "subtlety": 0.0
+    },
+    "score": 0.239
+  },
+  "id": "prod-mut-99297a74",
+  "kind": "return_none",
+  "line": "mutation",
+  "mission": "7dd44a95",
+  "params": {
+    "col": 11,
+    "line": 16
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Product \u00b7 requested by Product team\n\nFunction silently returns nothing in `rank_features` (`roadmap/prioritize.py`).\n\n**Observed**\n- `AssertionError: assert None == ['api', 'sso', 'dark-mode']  (where None = rank_features({'api': 90, 'csv': 10, 'dark-mode': 50, 'sso': 90}))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Top feature names by score desc, ties alphabetical.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `roadmap/prioritize.py::adoption_rate`\n- `roadmap/prioritize.py::in_rollout`",
+    "related": [
+      {
+        "module": "roadmap/prioritize.py",
+        "name": "adoption_rate",
+        "score": 0.0
+      },
+      {
+        "module": "roadmap/prioritize.py",
+        "name": "in_rollout",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Product team",
+    "style": "user-story"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "sorting",
+    "string-processing"
+  ],
+  "solution_files": {
+    "roadmap/prioritize.py": "\"\"\"Prioritisation and rollouts.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\n\n\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n    \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n    if effort <= 0:\n        raise ValueError(\"effort must be positive\")\n    return round(reach * impact * confidence_pct / 100 / effort, 1)\n\n\ndef rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n    \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n\n\ndef in_rollout(user_id: str, flag: str, percent: int) -> bool:\n    \"\"\"Deterministic bucketing: sha256(flag:user) mod 100 < percent.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    bucket = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16) % 100\n    return bucket < percent\n\n\ndef adoption_rate(active_users: int, eligible_users: int) -> float:\n    \"\"\"Active / eligible as a percentage (1 decimal); 0.0 when nobody is eligible.\"\"\"\n    if eligible_users == 0:\n        return 0.0\n    return round(active_users / eligible_users * 100, 1)\n"
+  },
+  "solution_patch": "--- a/roadmap/prioritize.py\n+++ b/roadmap/prioritize.py\n@@ -13,7 +13,7 @@\n \n def rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n     \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n-    return None\n+    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n \n \n def in_rollout(user_id: str, flag: str, percent: int) -> bool:\n",
+  "starter_files": {
+    "roadmap/prioritize.py": "\"\"\"Prioritisation and rollouts.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\n\n\ndef rice(reach: int, impact: float, confidence_pct: float, effort: float) -> float:\n    \"\"\"RICE = reach * impact * confidence / effort (1 decimal). Effort must be positive.\"\"\"\n    if effort <= 0:\n        raise ValueError(\"effort must be positive\")\n    return round(reach * impact * confidence_pct / 100 / effort, 1)\n\n\ndef rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n    \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n    return None\n\n\ndef in_rollout(user_id: str, flag: str, percent: int) -> bool:\n    \"\"\"Deterministic bucketing: sha256(flag:user) mod 100 < percent.\"\"\"\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    bucket = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16) % 100\n    return bucket < percent\n\n\ndef adoption_rate(active_users: int, eligible_users: int) -> float:\n    \"\"\"Active / eligible as a percentage (1 decimal); 0.0 when nobody is eligible.\"\"\"\n    if eligible_users == 0:\n        return 0.0\n    return round(active_users / eligible_users * 100, 1)\n"
+  },
+  "starter_patch": "--- a/roadmap/prioritize.py\n+++ b/roadmap/prioritize.py\n@@ -13,7 +13,7 @@\n \n def rank_features(scores: dict[str, float], top: int = 3) -> list[str]:\n     \"\"\"Top feature names by score desc, ties alphabetical.\"\"\"\n-    return [k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:top]]\n+    return None\n \n \n def in_rollout(user_id: str, flag: str, percent: int) -> bool:\n",
+  "target_files": [
+    "roadmap/prioritize.py"
+  ],
+  "target_symbol": "rank_features",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_prioritize.py::test_rank_features"
+    ],
+    "pass_to_pass": [
+      "tests/test_prioritize.py::test_adoption_rate",
+      "tests/test_prioritize.py::test_in_rollout",
+      "tests/test_prioritize.py::test_rice"
+    ]
+  },
+  "title": "Bug: function silently returns nothing in `rank_features`",
+  "validation": {
+    "duration_ms": 1454,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_prioritize.py::test_rank_features": "AssertionError: assert None == ['api', 'sso', 'dark-mode']\n +  where None = rank_features({'api': 90, 'csv': 10, 'dark-mode': 50, 'sso': 90})"
+    }
+  }
+}

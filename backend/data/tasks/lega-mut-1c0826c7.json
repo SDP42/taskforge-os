@@ -1,0 +1,84 @@
+{
+  "codebase": "contracts",
+  "content_hash": "1c0826c719ba3a516acd588989a755e7603178c2893f3541985135a313ba7c82",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 7,
+      "subtlety": 0.05
+    },
+    "score": 0.346
+  },
+  "id": "lega-mut-1c0826c7",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "104ac977",
+  "params": {
+    "col": 7,
+    "line": 35
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[LEGAL-948]** \u00b7 reported by Legal team \u00b7 component `contracts`\n\nCondition is evaluated the wrong way round in `risk_label` (`contracts/terms.py`).\n\n**Observed**\n- `AssertionError: assert 'medium' == 'low'`\n\n**Expected** \u2014 behaviour matching the docstring:\n> 'low' below 30, 'medium' below 60, else 'high'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `contracts/terms.py::risk_score`\n- `contracts/terms.py::notice_deadline`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "risk_score",
+        "score": 0.0
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "notice_deadline",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "string-processing"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -32,7 +32,7 @@\n \n def risk_label(score: int) -> str:\n     \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n-    if not (score < 30):\n+    if score < 30:\n         return \"low\"\n     if score < 60:\n         return \"medium\"\n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if not (score < 30):\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -32,7 +32,7 @@\n \n def risk_label(score: int) -> str:\n     \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n-    if score < 30:\n+    if not (score < 30):\n         return \"low\"\n     if score < 60:\n         return \"medium\"\n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "risk_label",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_risk_label"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_notice_deadline",
+      "tests/test_terms.py::test_renewal_date",
+      "tests/test_terms.py::test_risk_score"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `risk_label`",
+  "validation": {
+    "duration_ms": 561,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_risk_label": "AssertionError: assert 'medium' == 'low'\n  \n  - low\n  + medium"
+    }
+  }
+}

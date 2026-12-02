@@ -1,4 +1,20 @@
 {
+  "data-dat-4cfaeb3e": {
+    "content_hash": "4cfaeb3e8e74f51db7d5672bb74bd0b0ce1360eda008be534a1b2c085c87615e",
+    "released_at": "2026-12-01"
+  },
+  "data-dat-6468c67d": {
+    "content_hash": "6468c67d6a92bd7bd1ecaeace88ebc957cd69c8d890b565d48193527535047d7",
+    "released_at": "2026-12-01"
+  },
+  "data-dat-85cc770f": {
+    "content_hash": "85cc770f0515ef291d480e00e31b8c25e11ff5e820bbc8bd960e74e2a08bb9c4",
+    "released_at": "2026-12-01"
+  },
+  "data-dat-c1e554af": {
+    "content_hash": "c1e554affaf1e8fc577ed2c88e5ffaaff88a4b7933326074a22c884e9607c583",
+    "released_at": "2026-12-01"
+  },
   "data-exc-3b1d9233": {
     "content_hash": "3b1d923363e8f3dd083cb4d3e95aeedb9d9fbab58ebc9de512d8b42c3d8346d2",
     "released_at": "2026-11-27"
@@ -11,12 +27,40 @@
     "content_hash": "a82be0840bdb5a62ae6fa98a763df32668b16f39a2b818ef567de20d516b0511",
     "released_at": "2026-11-27"
   },
+  "data-leg-1a553a2a": {
+    "content_hash": "1a553a2a2a48965a690cdf1f701bdc8a6ab8f2f037ebbe9673b532a1128dd4f4",
+    "released_at": "2026-12-01"
+  },
+  "data-leg-4516f983": {
+    "content_hash": "4516f983b57d4975ea8c890c7990631849beafdeee239c6d92675dbabd81f443",
+    "released_at": "2026-12-01"
+  },
+  "data-leg-7aa88201": {
+    "content_hash": "7aa882011de1b1c33c8f8603cd2141eaebdbe445cd3658f0731bfe8acf3aa1ef",
+    "released_at": "2026-12-01"
+  },
+  "data-mer-16b7ef36": {
+    "content_hash": "16b7ef3639d21a31e24460cdb3b6e49951a299dd1c7f9447cf28d2f84b1e5498",
+    "released_at": "2026-12-01"
+  },
   "data-mut-0bea0a54": {
     "content_hash": "0bea0a54b82a411c060e8086d99beb12f6afd097e12865908df7b2d38ca3dc49",
     "released_at": "2026-11-27"
   },
+  "data-mut-108e92a1": {
+    "content_hash": "108e92a1b3702d2837ac5659f201f446f950d4e6736bc16e8ec48b170806e4ed",
+    "released_at": "2026-12-01"
+  },
   "data-mut-1244f820": {
     "content_hash": "1244f820f2cb7df00123a1615791caf7c5f157576acc98215c758d0b5d48be4d",
+    "released_at": "2026-11-27"
+  },
+  "data-mut-78ece3d9": {
+    "content_hash": "78ece3d90b568079bdee451374da880dfc4860f36fbb7101a47642db9c42be08",
+    "released_at": "2026-12-01"
+  },
+  "data-mut-a6da6f86": {
+    "content_hash": "a6da6f8617c36137407a3176631aa85d191cd87f4fcae449b8a8aad7cd0f666c",
     "released_at": "2026-11-27"
   },
   "data-mut-aa83ccfc": {
@@ -29,6 +73,30 @@
   },
   "data-mut-e878aec2": {
     "content_hash": "e878aec2f29b4ea489c8f5577fb7f00caeb0a921ae1e2a294295256c3a86ea29",
+    "released_at": "2026-11-27"
+  },
+  "demo-exc-1e3ab7f1": {
+    "content_hash": "1e3ab7f17470ad752b58d510128c4ae0d606ccf3202b75749ae25a54eb997476",
+    "released_at": "2026-11-27"
+  },
+  "demo-exc-705b99d5": {
+    "content_hash": "705b99d555bf911b8aee92ec272a59f1fe131305f6ac1ecec5e504d59582ef4a",
+    "released_at": "2026-11-27"
+  },
+  "demo-exc-831e9a67": {
+    "content_hash": "831e9a67049ed224f9429f220826032a0e57ece644f900bd4dafc7565a04fc06",
+    "released_at": "2026-11-27"
+  },
+  "demo-mut-0548f73c": {
+    "content_hash": "0548f73cb88693e3babf868fc69a9d024558fe2c472e030356cfb93d5d1132cf",
+    "released_at": "2026-11-27"
+  },
+  "demo-mut-5878eb41": {
+    "content_hash": "5878eb41119584f0ce4a2a35d73bed616811c4c6c36e77ee7352654d1f5e8456",
+    "released_at": "2026-11-27"
+  },
+  "demo-mut-d33d269d": {
+    "content_hash": "d33d269d98242b691eff052206cdb365cac33269529f97370e393d88c65f5377",
     "released_at": "2026-11-27"
   },
   "engi-exc-217f84cf": {
@@ -51,13 +119,33 @@
     "content_hash": "111d63b35072e5ee8854b7663cf876010cdb95cc4dab35d134954a9b39929664",
     "released_at": "2026-11-27"
   },
+  "engi-mut-1e5f2b8c": {
+    "content_hash": "1e5f2b8c81c00c94f068738768371c21108c0fbf19c879b019910484b43ae541",
+    "released_at": "2026-12-01"
+  },
   "engi-mut-23049516": {
     "content_hash": "23049516b84401d8116b08b302cef1b7d9bf50f36441c0c18221628366665d3b",
     "released_at": "2026-11-27"
   },
+  "engi-mut-45018e77": {
+    "content_hash": "45018e776897faa312f4e46db2b452cbf7982c6ee286b065efaa7e1a0b2a919d",
+    "released_at": "2026-11-27"
+  },
+  "engi-mut-5102ecf3": {
+    "content_hash": "5102ecf3c621315ef498901a976c8f5fcd1deb990deb60694e27182095664ec3",
+    "released_at": "2026-12-01"
+  },
   "engi-mut-64d8ade7": {
     "content_hash": "64d8ade7e29ac072710fdce1d7982115161f309b5151291b5040eb329bfb1b32",
     "released_at": "2026-11-27"
+  },
+  "engi-mut-67c5faee": {
+    "content_hash": "67c5faeec484f3a30f87e3a8b869c116f1191ecf3618849687fd810887cc170f",
+    "released_at": "2026-12-01"
+  },
+  "engi-mut-96581a1a": {
+    "content_hash": "96581a1a24ca6e518924005ece605c81ad0e5db5646933f41ba2d5bcca93a431",
+    "released_at": "2026-12-01"
   },
   "engi-mut-bbb64f68": {
     "content_hash": "bbb64f68c8a2bacdbd3c93ff8257badcebb457a294e09f475bbd067d671563a8",
@@ -66,6 +154,26 @@
   "engi-mut-ef96f211": {
     "content_hash": "ef96f211bb123f0cc9be33286bf9be5f744d8a0c908d96d3607ababf8d4d0b13",
     "released_at": "2026-11-27"
+  },
+  "engi-mut-f5a23881": {
+    "content_hash": "f5a238812b16d4c0736fdaab5fc49aa5e634af0c9e0cfd5d90c91a6cc42ceebf",
+    "released_at": "2026-11-27"
+  },
+  "engi-pip-2395b1d3": {
+    "content_hash": "2395b1d3b35bfdbe7302ce0cbd7100483235b8673797052c5a84a2d11abb3899",
+    "released_at": "2026-12-01"
+  },
+  "engi-pip-2bea7c32": {
+    "content_hash": "2bea7c3263b2de4daee5241cb1bdc1b4b40b2a06e558fb050b2eb1126b94cd37",
+    "released_at": "2026-12-01"
+  },
+  "engi-pip-cf6c80f3": {
+    "content_hash": "cf6c80f3bdae1cc058af8bc78a9fa33dcd3c35a0bba0a4d6bce22cf2896f84b7",
+    "released_at": "2026-12-01"
+  },
+  "engi-pip-e8d0b185": {
+    "content_hash": "e8d0b1850326181cbbc579abcf1617a0bf7816cc9e02c8188df6832fb8b6f675",
+    "released_at": "2026-12-01"
   },
   "faci-exc-32b43a77": {
     "content_hash": "32b43a77749ad585f29a1e583579b0d304c25abbe4a56cc1df4fff013ca7054a",
@@ -79,9 +187,17 @@
     "content_hash": "c6ef5e82dc48bf179abc68351e660a0659caee1c1deca54029735adc561a6b63",
     "released_at": "2026-11-27"
   },
+  "faci-mut-14e742c8": {
+    "content_hash": "14e742c83268418df06a27a7055699b44ce06d867b0b33fe6b96ad296ba9f828",
+    "released_at": "2026-11-27"
+  },
   "faci-mut-2278a577": {
     "content_hash": "2278a5776fafe516e1a2c81892177fcc750ec5269bc0ff90ec87c693b61c9fe7",
     "released_at": "2026-11-27"
+  },
+  "faci-mut-27921945": {
+    "content_hash": "2792194529b112edca94052da57c8bed0dce2bdfd843ca4828370aa815802f35",
+    "released_at": "2026-12-01"
   },
   "faci-mut-4851955f": {
     "content_hash": "4851955f90a34122568a0e4bf248292eb6824e090c055612518c50d5c7abf701",
@@ -91,12 +207,44 @@
     "content_hash": "98b0b148c8ea7efc957ef58df283aae46802a22b7185f4ab0b39fd02b4f9b58f",
     "released_at": "2026-11-27"
   },
+  "faci-mut-9e99b659": {
+    "content_hash": "9e99b6592523e2de03881c51af45bf0b901cd27c2ff952e4beadacf595267a9a",
+    "released_at": "2026-12-01"
+  },
+  "faci-mut-d9e7a949": {
+    "content_hash": "d9e7a949db0cfe235818943d96901b7e34567fbadca2ccd066861a67648d72ef",
+    "released_at": "2026-12-01"
+  },
   "faci-mut-e1632b18": {
     "content_hash": "e1632b18b29e1fbd9b0fe976a78cff8ad439e4d2a50bed5e9a4d04e0ed26987e",
     "released_at": "2026-11-27"
   },
   "faci-mut-f66c678c": {
     "content_hash": "f66c678cd554ac8ef9fae76b39295ca05a9e9c87cc68673b7657fe8b8dabb109",
+    "released_at": "2026-11-27"
+  },
+  "fina-bha-391d886b": {
+    "content_hash": "391d886b8801fa6fa4c89aeb49b0b114dd224658a0a3f19bc996a85d65abc090",
+    "released_at": "2026-12-01"
+  },
+  "fina-bha-851848dc": {
+    "content_hash": "851848dcb4a980de2189c54a583f65bbe9e31fa74c9ef62a39a2fbdcd5f83722",
+    "released_at": "2026-12-01"
+  },
+  "fina-bha-b18472d0": {
+    "content_hash": "b18472d0ab142e3c0eb75f8a087385254a408d4365b12cd8fbd2171318bf24b7",
+    "released_at": "2026-12-01"
+  },
+  "fina-bha-d6f4b84a": {
+    "content_hash": "d6f4b84a2e78a2dd01b20e84da6139717c825b90a360028afa334299039abffb",
+    "released_at": "2026-12-01"
+  },
+  "fina-blu-26fef529": {
+    "content_hash": "26fef529ec4e0e8932bb19c29cd4e590cdff713ad069aab57ce9143bf00a92b0",
+    "released_at": "2026-11-27"
+  },
+  "fina-blu-7e68c222": {
+    "content_hash": "7e68c22240f0aa291ba9677630431477f7feeb878f1d9f8f29aaf5c4018e73a6",
     "released_at": "2026-11-27"
   },
   "fina-blu-a0bcfc6f": {
@@ -119,12 +267,60 @@
     "content_hash": "1711a1523756e1bd063e0b679d2477b11095bccfad8603694ade8d2eadad3725",
     "released_at": "2026-11-27"
   },
+  "fina-mut-395cdfec": {
+    "content_hash": "395cdfecdc527e097ef599c232e8d431c1878e2f4855dad021184303356a5bf3",
+    "released_at": "2026-11-27"
+  },
+  "fina-mut-63d7308c": {
+    "content_hash": "63d7308cff153e539f6c27fb794f6413fffcba623b74dcef61489ef901017dab",
+    "released_at": "2026-12-01"
+  },
+  "fina-mut-645e7d81": {
+    "content_hash": "645e7d81b4c3d374442cd11197d878ff075e011dcdbfb50d137bf920dec50771",
+    "released_at": "2026-11-27"
+  },
+  "fina-mut-71369f8d": {
+    "content_hash": "71369f8d591ae55e1e4a0f7e4f2f116c8a7498dbfbeaf38306816bafd588cafd",
+    "released_at": "2026-11-27"
+  },
+  "fina-mut-74bd442c": {
+    "content_hash": "74bd442c49f6a0694946140a5bae1271060c66e9d0a636b1be285028fa1e22ce",
+    "released_at": "2026-12-01"
+  },
+  "fina-mut-87842aef": {
+    "content_hash": "87842aef7a607ee38f19145e26b7e327531726fe54a51d7d21d6c145c20cca37",
+    "released_at": "2026-12-01"
+  },
+  "fina-mut-9fdc1c3b": {
+    "content_hash": "9fdc1c3ba21a0ade2eaee82f19d5d21b9a805238716c93be5b6af1a34680541f",
+    "released_at": "2026-12-01"
+  },
   "fina-mut-abc13a46": {
     "content_hash": "abc13a46f164bcb702dfd065cd50da9defa71e253c5643984290c6ebfb37b390",
     "released_at": "2026-11-27"
   },
+  "fina-mut-baa16f06": {
+    "content_hash": "baa16f06c74f22f072bc4c6e551645777435496f2a03c6beac2849f8908c398b",
+    "released_at": "2026-11-27"
+  },
+  "fina-mut-cf448515": {
+    "content_hash": "cf44851565fbd07bfc2554f89da377cbfdd2426b6a3a51b2f311b1e36c0933d7",
+    "released_at": "2026-12-01"
+  },
+  "fina-mut-d8c4ec52": {
+    "content_hash": "d8c4ec52bca36bad871bbecaa2930b00e48a7fd75cf4a7fcf135bbeece74759a",
+    "released_at": "2026-12-01"
+  },
   "fina-mut-ddebd021": {
     "content_hash": "ddebd0210fe50cf763b4aa4c5de3675534a73ae6dd9beb2b697a7328e9d6a05c",
+    "released_at": "2026-11-27"
+  },
+  "fina-mut-f35c60df": {
+    "content_hash": "f35c60df2f76b421c464cf3448da02ae18d387b2f22da8be3eb65d2aa102115c",
+    "released_at": "2026-11-27"
+  },
+  "hr-blu-1b7edb2b": {
+    "content_hash": "1b7edb2b113405d70fdafdd883a8d35f5034ba63c84ba3acce624e24e7ea0f01",
     "released_at": "2026-11-27"
   },
   "hr-blu-33bc384f": {
@@ -135,6 +331,10 @@
     "content_hash": "3bf03cea06931e58d55604a18bca22d3bf08abdeaeb320577d14a40d039d05cf",
     "released_at": "2026-11-27"
   },
+  "hr-blu-9a68bf4f": {
+    "content_hash": "9a68bf4fa177c064fd49cf4b444b43e83b332a7f7c331a3995a05995820af637",
+    "released_at": "2026-11-27"
+  },
   "hr-exc-13bcd7ca": {
     "content_hash": "13bcd7ca55f4269142042e729d49baa4a4c601fa973e374c217046508f005d12",
     "released_at": "2026-11-27"
@@ -143,9 +343,41 @@
     "content_hash": "56e0cccd182383efd1513dc7eee95bfbfdb0346cfd5e90c18d1ff90fabf51f90",
     "released_at": "2026-11-27"
   },
+  "hr-mut-0e84fdc0": {
+    "content_hash": "0e84fdc089abd57cc0c91f636ccad2a736ef84637d6aea015ed619dc932679b8",
+    "released_at": "2026-11-27"
+  },
+  "hr-mut-0f2dda18": {
+    "content_hash": "0f2dda18827f13bfca8ab83652d91bc4f2353e3e314069b17a26c8b375e82393",
+    "released_at": "2026-12-01"
+  },
+  "hr-mut-10d40877": {
+    "content_hash": "10d408777a25e9d1a4718c1d334e4036379469227daca5b22e5bc617ec537093",
+    "released_at": "2026-12-01"
+  },
   "hr-mut-210c02b6": {
     "content_hash": "210c02b6bcabbd726cbb8d87a361c1768a72459ffbb278c97ebb2a7726dfa7b4",
     "released_at": "2026-11-27"
+  },
+  "hr-mut-366aa655": {
+    "content_hash": "366aa655da43106b1e757d2bc4fd69f4b4b51e21740057858e3015d4e42c6974",
+    "released_at": "2026-12-01"
+  },
+  "hr-mut-3c2a3ad2": {
+    "content_hash": "3c2a3ad238944651f1c484b1f5e72136c785a6f73b0f9a005780265cfe8314b1",
+    "released_at": "2026-12-01"
+  },
+  "hr-mut-50e60935": {
+    "content_hash": "50e60935b0a289c2b24318f685cb48988e97f8e1b16df9cec7071da7c853a29d",
+    "released_at": "2026-12-01"
+  },
+  "hr-mut-83af978b": {
+    "content_hash": "83af978b17c649fbd90aac64c5ed2cc56e55227ab1daef87b163fd8eb505a115",
+    "released_at": "2026-12-01"
+  },
+  "hr-mut-b209e531": {
+    "content_hash": "b209e531921003a589d6a830ce14a248861a22fb9a4b936702d804141abf673f",
+    "released_at": "2026-12-01"
   },
   "hr-mut-b25f4d90": {
     "content_hash": "b25f4d90f8406f0b267d992095aabe147affc40134427ebd3fba86ae42cc2454",
@@ -158,6 +390,10 @@
   "hr-mut-c119bbc5": {
     "content_hash": "c119bbc5cbecb829ac497a40143ce7cc10d80623a52d0f38a5add724225504a1",
     "released_at": "2026-11-27"
+  },
+  "hr-mut-e269766f": {
+    "content_hash": "e269766fa436f6f7be25dc6277cbee10f84d0bb0e9d5766bce4c4ce0056ca994",
+    "released_at": "2026-12-01"
   },
   "lega-exc-1c11e1e8": {
     "content_hash": "1c11e1e8504ddc16d78ac996fd2f5168c026188cf53cb1e96bdbb4e1a5b560db",
@@ -175,12 +411,36 @@
     "content_hash": "1070bf94a7b6dd8c2a2d3b68af02b7a2cf6d405ef98b6d9aa9e37660c186a574",
     "released_at": "2026-11-27"
   },
+  "lega-mut-1c0826c7": {
+    "content_hash": "1c0826c719ba3a516acd588989a755e7603178c2893f3541985135a313ba7c82",
+    "released_at": "2026-11-27"
+  },
   "lega-mut-1c3232b3": {
     "content_hash": "1c3232b36f8c65fe0f8bc8958de25b80fd6840ca711c2b4e7d5846def333ef69",
     "released_at": "2026-11-27"
   },
+  "lega-mut-46e5acfc": {
+    "content_hash": "46e5acfc4c9743a46747db9602d1c3529ebfb32a552796636cd9f339b44491fa",
+    "released_at": "2026-11-27"
+  },
+  "lega-mut-4faec53b": {
+    "content_hash": "4faec53b3eb2b0ce4ce03e83ecd598fed766eaf6182e5540482ce3fd95ad2517",
+    "released_at": "2026-12-01"
+  },
   "lega-mut-65d3a4aa": {
     "content_hash": "65d3a4aa0f1cfdc2329275496cc387075c8b10f7306565cd10bdc199b1bdd116",
+    "released_at": "2026-11-27"
+  },
+  "lega-mut-6d4fbe5f": {
+    "content_hash": "6d4fbe5f4c8dbdb48823bae527751faec8dbb0082552d15066d82ccd9bc39086",
+    "released_at": "2026-12-01"
+  },
+  "lega-mut-71ac5d50": {
+    "content_hash": "71ac5d508baa0039762bd51714f4eef46bf85966d8dbda38ab891ccf5ea53146",
+    "released_at": "2026-11-27"
+  },
+  "lega-mut-995dddd0": {
+    "content_hash": "995dddd04b2b93b58d095c736e30668d85e8ecff89c66791255dcc72c295c984",
     "released_at": "2026-11-27"
   },
   "lega-mut-b9d623bf": {
@@ -189,6 +449,18 @@
   },
   "lega-mut-ca8d15da": {
     "content_hash": "ca8d15dadb98249741703dc02fc869386c1278fe9cd8592225008d3385a44aa1",
+    "released_at": "2026-11-27"
+  },
+  "lega-mut-f7b8b27a": {
+    "content_hash": "f7b8b27a5503daba9672fd5765d5a0140ae0f999e484d07b5eef4d4991316002",
+    "released_at": "2026-12-01"
+  },
+  "mark-blu-28b58b3f": {
+    "content_hash": "28b58b3ffdd04b01c0df06d96e6d3dc0b0318ed779d38113ef069cb0c88c1e5c",
+    "released_at": "2026-11-27"
+  },
+  "mark-blu-81960c81": {
+    "content_hash": "81960c81868867f276e4fd3c0ab7b94300987897b9401dadf008d23ae4caaf2b",
     "released_at": "2026-11-27"
   },
   "mark-blu-bd4d69f9": {
@@ -207,6 +479,18 @@
     "content_hash": "6a37fdadec805b0c9f22240e046aa2040eb7fdee9a8221ed6297f60dab85fabf",
     "released_at": "2026-11-27"
   },
+  "mark-mer-398e1f77": {
+    "content_hash": "398e1f770ad426cebfbb87506e7fd8e3454f11f1b772042c764d604073380753",
+    "released_at": "2026-12-01"
+  },
+  "mark-mut-3a5ec72a": {
+    "content_hash": "3a5ec72a8102bdfd3e63bd91bce60fed855ead9fcd5cf5caecf94b4d06c43aee",
+    "released_at": "2026-11-27"
+  },
+  "mark-mut-5b4ad852": {
+    "content_hash": "5b4ad8524970be637e9f6f87b2bf80890e99fc282eb7e54debd77f629671bf16",
+    "released_at": "2026-12-01"
+  },
   "mark-mut-8763cfbb": {
     "content_hash": "8763cfbb34fa3f781f4a8231cce810eea18248d85a87ccf209e5c2a736fb327e",
     "released_at": "2026-11-27"
@@ -214,6 +498,14 @@
   "mark-mut-b28aaae8": {
     "content_hash": "b28aaae8ba79af996964bcca83cda072b60ed3968a1e681071f42ca9064fde43",
     "released_at": "2026-11-27"
+  },
+  "mark-mut-c0c6827d": {
+    "content_hash": "c0c6827d52016c97a1daf64c92437b8bc5a746fcfb189b8115bb3ac0e4f21206",
+    "released_at": "2026-12-01"
+  },
+  "mark-mut-dc280670": {
+    "content_hash": "dc280670fcd297ab438948a8f2f429dc834e053c53b3bbd71a08bebaffe70adc",
+    "released_at": "2026-12-01"
   },
   "mark-mut-f2cafe8c": {
     "content_hash": "f2cafe8c0fc7fcbceda6d15553d655b87860191850be968ebd0b76433a71be7e",
@@ -231,6 +523,10 @@
     "content_hash": "324beb22745f6fad19fc50bd980887b709232109522951378073397488b0cdf8",
     "released_at": "2026-11-27"
   },
+  "oper-blu-57f1daa9": {
+    "content_hash": "57f1daa9a02bd405533e34c8e85ee25c7b629241643447d481a90c9cbe5cc3fb",
+    "released_at": "2026-11-27"
+  },
   "oper-exc-9c19b4dc": {
     "content_hash": "9c19b4dca08ab6f8a65d9ea7e1e68709fd27e19109b698d925308e284c97fde8",
     "released_at": "2026-11-27"
@@ -243,9 +539,41 @@
     "content_hash": "2b6c6aa0691a358b79e63a6ea2d6a8ad559f97bf2a6df92355db2652e07dad98",
     "released_at": "2026-11-27"
   },
+  "oper-mut-2dd53005": {
+    "content_hash": "2dd53005c4cfa2f3a50fe953f8d44a1cbe2a0c2e423227164591a471a1749287",
+    "released_at": "2026-11-27"
+  },
+  "oper-mut-340aa50c": {
+    "content_hash": "340aa50cb54f1ab52f9c7abede6025d805a2b052ef2855240b1a80c79234540f",
+    "released_at": "2026-11-27"
+  },
   "oper-mut-4c32a44e": {
     "content_hash": "4c32a44e53daca3acb4ef54438a8143566b1cf25e76fcbc04db6dd482bc82bcd",
     "released_at": "2026-11-27"
+  },
+  "oper-mut-524917aa": {
+    "content_hash": "524917aab81b915d54e020b39436958ea62778471f6780db9225131a3bb49ede",
+    "released_at": "2026-12-01"
+  },
+  "oper-mut-6244edba": {
+    "content_hash": "6244edbadce7a1ffbed26d8848640fe732b687b19e74a4fc7d24d34208b16a18",
+    "released_at": "2026-12-01"
+  },
+  "oper-mut-638b1d99": {
+    "content_hash": "638b1d990f5c3bfe1773ff3cc01f8d6521e3c4f8d53248198fab1f2fefc55a22",
+    "released_at": "2026-12-01"
+  },
+  "oper-mut-68cf94b2": {
+    "content_hash": "68cf94b28c7444b7a2ea33eecbaf0566ce5d6444df3d3fe295e86c6e0fdc9ad7",
+    "released_at": "2026-12-01"
+  },
+  "oper-mut-6987c274": {
+    "content_hash": "6987c274a1dd9645395acbfc74980bfd61d1497a4a150fbfcc12b30f6347ab19",
+    "released_at": "2026-12-01"
+  },
+  "oper-mut-6d87404a": {
+    "content_hash": "6d87404aa63c78279c51f90abe8c2e923bd0d0fe3aa125d80404758d23a56244",
+    "released_at": "2026-12-01"
   },
   "oper-mut-96553030": {
     "content_hash": "96553030d981541f360ead4bec0cf4496c4c369212bad44bdac5518248109d9a",
@@ -267,6 +595,14 @@
     "content_hash": "e08f05692fcef9b7844891289196785e6ed17d4b3b1aca2a0d47c5ba8a1c6592",
     "released_at": "2026-11-27"
   },
+  "oper-upg-15373732": {
+    "content_hash": "153737327dbcad3591cd37eec96ab049f3b01204c2a8e4904a0bd35b50e55448",
+    "released_at": "2026-12-01"
+  },
+  "oper-upg-f6d04661": {
+    "content_hash": "f6d046615b2298b565755b42140c4b24440f57e7ba992e0fce804bb73ad0fca1",
+    "released_at": "2026-12-01"
+  },
   "proc-exc-5f007590": {
     "content_hash": "5f007590a75589aa769b0b372671f1b4820c83d0cb0b24620fab80136d967fa8",
     "released_at": "2026-11-27"
@@ -287,8 +623,32 @@
     "content_hash": "15684b1de3e3b7bc86c26ce463cdd088f958a010c37e025a7038d4083e6fe581",
     "released_at": "2026-11-27"
   },
+  "proc-mut-157d04c3": {
+    "content_hash": "157d04c3b45a31831c002cd0f71a3170c82c7e7e09d9d47097cb2badcc427310",
+    "released_at": "2026-12-01"
+  },
+  "proc-mut-1d5433f9": {
+    "content_hash": "1d5433f9115054d77af2209d2c1bc3ad3ffc69c3ba361ca47116f3a144730e33",
+    "released_at": "2026-12-01"
+  },
+  "proc-mut-24d8a77e": {
+    "content_hash": "24d8a77e5492d47e70b965c28829947e876aae80efb9a700c5da6b7192e511ec",
+    "released_at": "2026-12-01"
+  },
+  "proc-mut-479c7090": {
+    "content_hash": "479c70901f5b50dace88746d78a056ebbb7c2fe670e3db4ae13fe6c9ee4bbc75",
+    "released_at": "2026-11-27"
+  },
+  "proc-mut-54167447": {
+    "content_hash": "54167447d1a1c0a3e4754c6d284fcf9be01dd0607c54e1ed16f9f354a7e440b0",
+    "released_at": "2026-12-01"
+  },
   "proc-mut-5cb81e40": {
     "content_hash": "5cb81e409fc9d6bd19c8be22fdb89ae227dc69b8da3f1d7f067dbb9972d74251",
+    "released_at": "2026-11-27"
+  },
+  "proc-mut-68eb6fcd": {
+    "content_hash": "68eb6fcd14d513ede51ca1ca69eff52d3add3519f728d5caa28e47ec70ab2b85",
     "released_at": "2026-11-27"
   },
   "proc-mut-9bf1a1f0": {
@@ -298,6 +658,26 @@
   "proc-mut-bfe55509": {
     "content_hash": "bfe55509627a193a4a93e8aae1893f1d45826ec4380170af9a1e83bb991e29be",
     "released_at": "2026-11-27"
+  },
+  "proc-mut-e76d082d": {
+    "content_hash": "e76d082d655cf31e2bea0f10323f82063601f18fdd332b8340ddc67152be7dc1",
+    "released_at": "2026-12-01"
+  },
+  "prod-a11-3500014b": {
+    "content_hash": "3500014ba5d9db1bbf039e56aa18708e7757d5a40a46bf077c10ed184f602195",
+    "released_at": "2026-12-01"
+  },
+  "prod-a11-4d92a1b6": {
+    "content_hash": "4d92a1b6ab74892d4a998f39469ba730b1c02d129874ac9d98a78b377b110e9a",
+    "released_at": "2026-12-01"
+  },
+  "prod-a11-57101f9b": {
+    "content_hash": "57101f9b8ee226855c155ac3fc41132e20a35a47152c2153b479ad059d06bd03",
+    "released_at": "2026-12-01"
+  },
+  "prod-a11-695618e4": {
+    "content_hash": "695618e41879c306e9af08f0f7668282570c9b50c25e5214d5644385df8ee61c",
+    "released_at": "2026-12-01"
   },
   "prod-exc-03ab01c8": {
     "content_hash": "03ab01c81d0652f5ad98c156baf3d28b79d7e5d12a81dda5effc83263dbfc3f9",
@@ -311,6 +691,10 @@
     "content_hash": "cf794b30131ae5c6ec36d63a2db5fe6465c479b92c163599b2949bb2edb6c30e",
     "released_at": "2026-11-27"
   },
+  "prod-mut-147d3bbc": {
+    "content_hash": "147d3bbcbbd912096e3033759f856a86315b437eb3ffee5d1458d8de76181951",
+    "released_at": "2026-12-01"
+  },
   "prod-mut-31134348": {
     "content_hash": "3113434816a317435f78678128c20e5e30b86ffad0af68b464d8b18b4b87d19a",
     "released_at": "2026-11-27"
@@ -318,6 +702,18 @@
   "prod-mut-3361f214": {
     "content_hash": "3361f214cf79c2c1dee86e38355bea6032582fde533c9e03df10425cc172a644",
     "released_at": "2026-11-27"
+  },
+  "prod-mut-5d7766f9": {
+    "content_hash": "5d7766f9a0722a747dcc4ebda2c5b7309aa2d5812f0ee102d7965d687d1831c1",
+    "released_at": "2026-12-01"
+  },
+  "prod-mut-99297a74": {
+    "content_hash": "99297a74869c7458037a2562cc685ab23eef4ad28c2539261a9c28c400f0c9f5",
+    "released_at": "2026-11-27"
+  },
+  "prod-mut-caefd9ad": {
+    "content_hash": "caefd9ad8a5769f45eb31caee0354ad9cfedc26d68eb56b6412ed536d1255ef3",
+    "released_at": "2026-12-01"
   },
   "prod-mut-d1111355": {
     "content_hash": "d1111355a002eba4f6ae21ab4e6a8fa294028dd1996e471c924974a1f27cde74",
@@ -331,25 +727,121 @@
     "content_hash": "0649a3fb3f9944ec5ae661201ac87ddb70bb114974ef0433c31eba2de133f99e",
     "released_at": "2026-11-27"
   },
+  "sale-blu-0a4f4a11": {
+    "content_hash": "0a4f4a115496c06056cfd863895b05b75d05398fa55ca43175f474e895edb72d",
+    "released_at": "2026-11-27"
+  },
   "sale-blu-1fd99aff": {
     "content_hash": "1fd99affd55c267e183779e277ab18bc094d4ceb659cf2b7447831e340578f0d",
+    "released_at": "2026-11-27"
+  },
+  "sale-blu-3219d258": {
+    "content_hash": "3219d25846ea20cb442e247edfa0f289bc45c0b5c24dc64ff74f3626ddc7088a",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-3b469e8e": {
+    "content_hash": "3b469e8ea2895d36e636e7782808a7d59a55bc83b1af1515018e021b721ad7f4",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-40775c4b": {
+    "content_hash": "40775c4bc0d55ecfce6a6c99b509ae5c9858a516fdd2e791c7cbe1ffc911535e",
+    "released_at": "2026-11-27"
+  },
+  "sale-blu-41a9fa94": {
+    "content_hash": "41a9fa94c69f9d2956bca7ac9b1a421c0b3f2816247d4c4fa6df391babad431f",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-436edec3": {
+    "content_hash": "436edec392c74b560dfef02a2c6b035ab1418a2482d3e6b873c3b5c959bb6d3f",
+    "released_at": "2026-11-27"
+  },
+  "sale-blu-543fef26": {
+    "content_hash": "543fef26814450af7d0a922c3fa80921d497e45e6e7ee137dfd647f3ef5d5d03",
     "released_at": "2026-11-27"
   },
   "sale-blu-65d776c3": {
     "content_hash": "65d776c3f96d13fbc3c6d11bacaa7176a2b1a06676d4ed9e71426c9fdf6b1983",
     "released_at": "2026-11-27"
   },
+  "sale-blu-6ff69e3e": {
+    "content_hash": "6ff69e3e58e0bce7a8d55faa911dba029d724bf2b9fe4a55b80b57aed4177b39",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-72765f42": {
+    "content_hash": "72765f42d5024a8078c94c49f12b3d76897fcffe2e516163266705e5b4e7ce50",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-743b15ea": {
+    "content_hash": "743b15ea9d980cf733ea0859c27c7e97e8d0aa0fff8a6c076e87c7d035be7914",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-74df280c": {
+    "content_hash": "74df280c4ee497d681cfb15b7d1fdd1876b47c567f596a6cef857665f97ca187",
+    "released_at": "2026-11-27"
+  },
+  "sale-blu-78e17b4c": {
+    "content_hash": "78e17b4c2620a29e1e0c2ab02245b04e31bb03c7dcca2305dbb5906fadcdc1bb",
+    "released_at": "2026-12-01"
+  },
   "sale-blu-8038d3e3": {
     "content_hash": "8038d3e30b652e4e0430479090f22e4a88b70486c67d965ddc9829ca77aa8b17",
     "released_at": "2026-11-27"
+  },
+  "sale-blu-917e9490": {
+    "content_hash": "917e9490cea9ebc9d8d41dd49fcabfe77bcbee955f0a22ed261f8ad228fe95cd",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-96e5564b": {
+    "content_hash": "96e5564bab6a8fc51c5925c18a34820572f3fe51b62dbc94283f88d3af9c38d0",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-99dd2218": {
+    "content_hash": "99dd2218964c33bf5234bbd34c5a00c22d13b161719bac5672b2365f6725d0a4",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-9adae6c5": {
+    "content_hash": "9adae6c5bc17916c26604aa093d07e32666041958b4d2a644708bf069fc2b08b",
+    "released_at": "2026-11-27"
+  },
+  "sale-blu-9e2b76d1": {
+    "content_hash": "9e2b76d119572625e0111061aa801795de3bbf8b9cccfd8e948c995fdaebcfa1",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-aacf6a3f": {
+    "content_hash": "aacf6a3f8b044c5a2c36c938e521b516fa865b75b3940f2963bcb106e78644a4",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-abb7e8c7": {
+    "content_hash": "abb7e8c7adfa3b0997f558391c3ba1210b634ad5e49a5560733c731fb3e3a370",
+    "released_at": "2026-12-01"
   },
   "sale-blu-b6ee63d5": {
     "content_hash": "b6ee63d5ef0764b0441df601d8ac56c420203811e6038e34a21c780236868d87",
     "released_at": "2026-11-27"
   },
+  "sale-blu-cfe28424": {
+    "content_hash": "cfe284247deb1b806a78da3c55b2f566836a9b3a7c482a3baf59fcc36da6e73a",
+    "released_at": "2026-11-27"
+  },
   "sale-blu-df500ddf": {
     "content_hash": "df500ddf9c1098c6a89cf8ff57ed9c477dd87570f3034b3cd45ef927c4daf97c",
     "released_at": "2026-11-27"
+  },
+  "sale-blu-e273b699": {
+    "content_hash": "e273b6991267480acc28f2cc4628593da6afb0c487c7f4bb1ca6b1afad69481e",
+    "released_at": "2026-11-27"
+  },
+  "sale-blu-ed252343": {
+    "content_hash": "ed252343415dd24703580d2a4cc1bf9a92a6e194fcde5752b4ddbeedaa7ec885",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-f98bf907": {
+    "content_hash": "f98bf9070f7d7237c050a4f987ac4fdff3c03f23178ed1f11b4ef289d8dccaac",
+    "released_at": "2026-12-01"
+  },
+  "sale-blu-fe1fecd1": {
+    "content_hash": "fe1fecd1d54250cc672df29634c3cefd5e4adde3c40bbc3e1e1b2c0b7dc77e9d",
+    "released_at": "2026-12-01"
   },
   "sale-exc-161819ce": {
     "content_hash": "161819cea71004deab942654f10a08577975d2bbf7c62b9520d83997b41c0046",
@@ -359,6 +851,14 @@
     "content_hash": "170f7d6f6ab573422f92a79d7778f8d9af022f4c513b4d38f581d7379aab3251",
     "released_at": "2026-11-27"
   },
+  "sale-fla-bbe30d35": {
+    "content_hash": "bbe30d35c7a2f7111bc6d98b2ac611626dc8d1214ba0d53cd7386948e28c4c31",
+    "released_at": "2026-12-01"
+  },
+  "sale-fla-df8d3534": {
+    "content_hash": "df8d353459c998d5c6f92f3d211d02b6a38c6a7690f47890a27925167431b472",
+    "released_at": "2026-12-01"
+  },
   "sale-hig-1ea89177": {
     "content_hash": "1ea89177d58b960fda5748672cb7169459a4b85621a9b7125e1ccca12e77f878",
     "released_at": "2026-11-27"
@@ -367,13 +867,45 @@
     "content_hash": "02586f303bbe21e3ef8d42f9ac14a26c9c3126f0ae9f1199a29767d4cb090b49",
     "released_at": "2026-11-27"
   },
+  "sale-mut-054c8733": {
+    "content_hash": "054c87333fbe29968acacbbed719c7ad1f852e9d96ae7e25d13765a9685336d8",
+    "released_at": "2026-12-01"
+  },
   "sale-mut-099b6425": {
     "content_hash": "099b64254049098e28be32d9d7b68d0211f0322c6b85bee43f81b512a047d96f",
     "released_at": "2026-11-27"
   },
+  "sale-mut-28f4a1db": {
+    "content_hash": "28f4a1db67e159ecdcafc61b127f1e612cde21c4c2ac994d8f0e2180f714edd6",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-2eb6fbb1": {
+    "content_hash": "2eb6fbb17c5c245b6209936919047685a7369e90c492a776d847600ae21b7ff9",
+    "released_at": "2026-11-27"
+  },
+  "sale-mut-304c5aab": {
+    "content_hash": "304c5aab1c60fb6bb9f85e49c39bb4543ad0834b5859d6d29f19671edb15f09b",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-4f208a79": {
+    "content_hash": "4f208a79fb556ef820776a6018a75e552f47c022b29ea44277b1ef95273c4969",
+    "released_at": "2026-11-27"
+  },
+  "sale-mut-513489fb": {
+    "content_hash": "513489fb2d79e5299c169fcd93f05110660df2977a353eae3d15d59cb179c738",
+    "released_at": "2026-12-01"
+  },
   "sale-mut-58c95d18": {
     "content_hash": "58c95d18f8cc63fac7db0f5be64d56faf53c5c24428bf50e830e739a47a9f34d",
     "released_at": "2026-11-27"
+  },
+  "sale-mut-614d48bd": {
+    "content_hash": "614d48bdb651e153c357d2e22564a7b414cee356e45ce6a1e6c0fcdeefaf06eb",
+    "released_at": "2026-11-27"
+  },
+  "sale-mut-6d4a65ef": {
+    "content_hash": "6d4a65ef9c738dbd14d6e6fa1195f580a28ae912cedc84098e5418cc1030ce94",
+    "released_at": "2026-12-01"
   },
   "sale-mut-8c091c32": {
     "content_hash": "8c091c32810ccdb2a30c31909d4cf6e024bf574309a102e5fe69de2aee0f0608",
@@ -387,9 +919,45 @@
     "content_hash": "9f8ff4370a0c1bf27acd93349081bdd2c94f1f9025267706f0a5f406087c364d",
     "released_at": "2026-11-27"
   },
+  "sale-mut-a0fdbd92": {
+    "content_hash": "a0fdbd92d0e8bfbc30f14fb425c16f5ffb3c47c9527beab89a34ded499afcf31",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-b684b8c5": {
+    "content_hash": "b684b8c5d6d8f9e5892ddbecc2cdec406d292bcb6116f13cf5f16274585278b3",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-ca34cf1f": {
+    "content_hash": "ca34cf1f769715689cb44680a6d5fcadd0a64e6a9e39203cbeb9ac2851163906",
+    "released_at": "2026-11-27"
+  },
   "sale-mut-cfbd77f0": {
     "content_hash": "cfbd77f057549079226105f0f1863b01ef4b72dcaf3624ce2357e85b6cbdc967",
     "released_at": "2026-11-27"
+  },
+  "sale-mut-d720cd19": {
+    "content_hash": "d720cd193733d3bb7d88a402f4f8cbf69236725d7c499f8450ad2862b1f278f4",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-df198343": {
+    "content_hash": "df198343267ca732ec06afff7c1cbec44eb797da5039566236bd0d4f7088e44e",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-e20bc907": {
+    "content_hash": "e20bc907d483c0b4d3a13328c325ac304773d659b37d666987053ee639483b0a",
+    "released_at": "2026-11-27"
+  },
+  "sale-mut-e2d87376": {
+    "content_hash": "e2d8737667c60fff6e0e3c47250fe87e3670d80eceae5b7b8cf69bdf27c6c841",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-e90be836": {
+    "content_hash": "e90be836e07d38f40cd637c379a59e96da0c42d5db201ea211095f394c926687",
+    "released_at": "2026-12-01"
+  },
+  "sale-mut-e9e0fbb3": {
+    "content_hash": "e9e0fbb393e96563edbc12fac51a1c514f884f15ab44dc503678e5e3b7b24fdc",
+    "released_at": "2026-12-01"
   },
   "secu-exc-3b25323d": {
     "content_hash": "3b25323d5e231ebb0d53adc1c241b4147aea32f79d2316308a7278f74abdec10",
@@ -407,8 +975,20 @@
     "content_hash": "02c99796722ad3497d000926d274760c6564e57c43793375c675a08f021d4a4b",
     "released_at": "2026-11-27"
   },
+  "secu-mut-1e2299e6": {
+    "content_hash": "1e2299e6dc6f8d954c7a0d9cbda00d10450f1939fed482194604862e945234f2",
+    "released_at": "2026-12-01"
+  },
+  "secu-mut-3bd2bc62": {
+    "content_hash": "3bd2bc62a462eab214233a65d4af5e61bb245923c7f19337450649b693160bea",
+    "released_at": "2026-12-01"
+  },
   "secu-mut-42fa900d": {
     "content_hash": "42fa900d65dba70395858d44202fc92a6eef91521ef70add38b7a785e5e6c1da",
+    "released_at": "2026-11-27"
+  },
+  "secu-mut-4c01a59a": {
+    "content_hash": "4c01a59a3e26301592749fe4662fa6816ffc763f6cb908948c0e7cd28c58e3c7",
     "released_at": "2026-11-27"
   },
   "secu-mut-4f22493f": {
@@ -418,6 +998,14 @@
   "secu-mut-99e3b37f": {
     "content_hash": "99e3b37f8542709976d5ef49fa47bb64d73c97554dc320dfcfadcb317d596608",
     "released_at": "2026-11-27"
+  },
+  "secu-mut-a074cbc9": {
+    "content_hash": "a074cbc9b98673efea263bf5082a213d7cc8548bbeeda4e325c41756591a7d82",
+    "released_at": "2026-12-01"
+  },
+  "secu-mut-ed11c016": {
+    "content_hash": "ed11c0161cd9ae660a40eb28cc38f8372f8ed0ea3d22fdb6c2ec4131c15accae",
+    "released_at": "2026-12-01"
   },
   "succ-exc-11bd51ff": {
     "content_hash": "11bd51ffcef97fef688c68a01f0162f19ec8f9432e5b6e19a215dd54544640bb",
@@ -431,6 +1019,10 @@
     "content_hash": "bd825f519cb62edf61ea5ff91e0bdd2eeb31afaf0fae75abf0f64d28171ec9c1",
     "released_at": "2026-11-27"
   },
+  "succ-mer-bf609a21": {
+    "content_hash": "bf609a2154aae8207e98d47a8cee16131d6d3229b1d8c6394b012b29e507a77e",
+    "released_at": "2026-12-01"
+  },
   "succ-mut-023ff1b2": {
     "content_hash": "023ff1b2a6ade4eb631acb10a92dfc212109a0d77110ead1a7b14f2e051fcdec",
     "released_at": "2026-11-27"
@@ -439,12 +1031,32 @@
     "content_hash": "53b28fa8f374df1e085a8db1f37a635f3b519e07ed55bc8e6fc805fdf3b1db35",
     "released_at": "2026-11-27"
   },
+  "succ-mut-61bb2728": {
+    "content_hash": "61bb27283d7d309d9e7b4be83fe425a2d7fd2002d1fa531d992d79cec817637d",
+    "released_at": "2026-11-27"
+  },
   "succ-mut-90261c8b": {
     "content_hash": "90261c8b61965b3e8593ab2f859f9cd0e73c114806f7643326bb0a97fec27fc1",
     "released_at": "2026-11-27"
   },
+  "succ-mut-9adb8d79": {
+    "content_hash": "9adb8d793edb0bad8730405e73a8dd3a420d1422fc89492b424382889b7f7d9c",
+    "released_at": "2026-11-27"
+  },
+  "succ-mut-f6eb8466": {
+    "content_hash": "f6eb846679b63fc2ce3d9adce8b85d1a04fc026c953dad08a2edf5cecfab4f3e",
+    "released_at": "2026-12-01"
+  },
   "supp-blu-0032207d": {
     "content_hash": "0032207d155ef0407f93b8ce1099314a699c6b4fedbf0a158173b5db19b65993",
+    "released_at": "2026-11-27"
+  },
+  "supp-blu-509ca04f": {
+    "content_hash": "509ca04f5d78f3943b25a1f7a621673d74fbd85472a354b32079f0dabadc5caf",
+    "released_at": "2026-11-27"
+  },
+  "supp-blu-6edf6b63": {
+    "content_hash": "6edf6b63638788f1e97e786dc12e9407b0696b905be81833207ddd3c09701f88",
     "released_at": "2026-11-27"
   },
   "supp-blu-a53ed9f5": {
@@ -463,16 +1075,64 @@
     "content_hash": "0df20176088ba7004832a83057fb5c13021d381f1a51f696b1f390a7628b4091",
     "released_at": "2026-11-27"
   },
+  "supp-mut-15f4a4d7": {
+    "content_hash": "15f4a4d787a2e83578d52a2b7ff515e44abb2db2b371bf4525d36ea269f28f19",
+    "released_at": "2026-11-27"
+  },
   "supp-mut-64c1adf9": {
     "content_hash": "64c1adf9d25625b3ccc7955faad6668c6b1b526fe82519792a67b3d6b6cf2764",
     "released_at": "2026-11-27"
+  },
+  "supp-mut-667fec9c": {
+    "content_hash": "667fec9c5fd646418dce1fe9bbbe9593c363b07bebb92b180d9131a2dbdcb80e",
+    "released_at": "2026-12-01"
+  },
+  "supp-mut-79626a51": {
+    "content_hash": "79626a51667e272d6a5f23748cb5f309502b381e898ad57b6d40f2c941d24da0",
+    "released_at": "2026-12-01"
+  },
+  "supp-mut-873e1e30": {
+    "content_hash": "873e1e3056f0d1f2d9775ca782c2c52b7d73a0ef00df8d3d5c7664ffa6dae8dc",
+    "released_at": "2026-12-01"
+  },
+  "supp-mut-91666db9": {
+    "content_hash": "91666db9d5eb1430245fbcd68df407e4470ccd3757bbc5e8f1e92e10ac93977f",
+    "released_at": "2026-12-01"
   },
   "supp-mut-b136f9d4": {
     "content_hash": "b136f9d44c22be95a82cdafa7d9ae046da339d062aa0b04f4f40594580469750",
     "released_at": "2026-11-27"
   },
+  "supp-mut-c606c1e5": {
+    "content_hash": "c606c1e5c48107cb925f4c99b2fa75ba78c38b229cd970810b49683e112f79a1",
+    "released_at": "2026-12-01"
+  },
   "supp-mut-cf13f9f7": {
     "content_hash": "cf13f9f7b7dcfe955b6f865514aa592eb6d5cbec161b250fa43c17422aa4f9b3",
+    "released_at": "2026-11-27"
+  },
+  "supp-mut-f2da505b": {
+    "content_hash": "f2da505b305c43d52a214e269cc42d48fd07365f151d1ff588621eafe18d9ce6",
+    "released_at": "2026-12-01"
+  },
+  "supp-mut-fb5715a3": {
+    "content_hash": "fb5715a397a93fba7545a549836aafacd81210f13c6636b7bcc160274d266d44",
+    "released_at": "2026-12-01"
+  },
+  "tiny-exc-6c6b8a1a": {
+    "content_hash": "6c6b8a1a7e6965623d2d79c98b7656078c5d612c43e3167cb7eb1ff87560796c",
+    "released_at": "2026-11-27"
+  },
+  "tiny-exc-b5d5494d": {
+    "content_hash": "b5d5494d00372aa978689ef559a216c68d007bd01a6b159621748be38ea185bd",
+    "released_at": "2026-11-27"
+  },
+  "tiny-mut-1c2a0111": {
+    "content_hash": "1c2a011181224906488ba3397fea8f02d6d4fc3a51d6d26d5216afcc2be5182e",
+    "released_at": "2026-11-27"
+  },
+  "tiny-mut-eeead1a1": {
+    "content_hash": "eeead1a183c406a83297af72f7831696ac6641731a88cd5752cfb70947363930",
     "released_at": "2026-11-27"
   }
 }

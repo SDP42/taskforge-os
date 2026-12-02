@@ -1,0 +1,89 @@
+{
+  "codebase": "ledger",
+  "content_hash": "395cdfecdc527e097ef599c232e8d431c1878e2f4855dad021184303356a5bf3",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.05
+    },
+    "score": 0.274
+  },
+  "id": "fina-mut-395cdfec",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "03bd5919",
+  "params": {
+    "col": 7,
+    "line": 15
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Finance roadmap \u00b7 owner Sofia (AR Team)\n\nCondition is evaluated the wrong way round in `convert` (`ledger/accounting.py`).\n\n**Observed**\n- `ValueError: rate must be positive`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Convert an amount with a positive FX rate, rounded to `decimals`.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `ledger/accounting.py::compound_interest`\n- `ledger/invoices.py::invoice_total`",
+    "related": [
+      {
+        "module": "ledger/accounting.py",
+        "name": "compound_interest",
+        "score": 0.1244
+      },
+      {
+        "module": "ledger/invoices.py",
+        "name": "invoice_total",
+        "score": 0.0789
+      }
+    ],
+    "reporter": "Sofia (AR Team)",
+    "style": "pm-brief"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "validation"
+  ],
+  "solution_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n"
+  },
+  "solution_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -12,7 +12,7 @@\n \n def convert(amount: float, rate: float, decimals: int = 2) -> float:\n     \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n-    if not (rate <= 0):\n+    if rate <= 0:\n         raise ValueError(\"rate must be positive\")\n     return round(amount * rate, decimals)\n \n",
+  "starter_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if not (rate <= 0):\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n"
+  },
+  "starter_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -12,7 +12,7 @@\n \n def convert(amount: float, rate: float, decimals: int = 2) -> float:\n     \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n-    if rate <= 0:\n+    if not (rate <= 0):\n         raise ValueError(\"rate must be positive\")\n     return round(amount * rate, decimals)\n \n",
+  "target_files": [
+    "ledger/accounting.py"
+  ],
+  "target_symbol": "convert",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_accounting.py::test_convert"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_days_overdue",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `convert`",
+  "validation": {
+    "duration_ms": 2758,
+    "oracle_passed": 8,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_accounting.py::test_convert": "ValueError: rate must be positive"
+    }
+  }
+}

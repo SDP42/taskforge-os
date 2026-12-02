@@ -1,0 +1,95 @@
+{
+  "codebase": "campaigns",
+  "content_hash": "7a4066696917431e8b8d4f4fce470333c96584300e9dfe8a2ec6ffefaf6d0977",
+  "department": "marketing",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 5,
+      "diff_lines": 4,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 21,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "mark-hig-7a406669",
+  "kind": "arith_swap+const_shift",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "marketing:mutation:arith_swap:budget_pacing:[('col', 22), ('line', 41)]",
+      "marketing:mutation:const_shift:ab_test_z_score:[('col', 54), ('line', 54)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-1593** \u00b7 sev-2 \u00b7 Marketing \u00b7 on-call Aisha (Growth)\n\nSeveral behaviours regressed after one release in `budget_pacing+ab_test_z_score` (`campaigns/metrics.py`).\n\n**Observed**\n- `AssertionError: assert 'over' == 'under'`\n- `assert 1.441 == 2.103`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Compare actual spend with linear pacing.\n\nexpected = budget * day / days_in_period.\nReturns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'. / Two-proportion z-score of B vs A using the pooled proportion, rounded to 3 decimals.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `campaigns/metrics.py::budget_pacing`\n- `campaigns/metrics.py::ab_test_z_score`",
+    "related": [
+      {
+        "module": "campaigns/metrics.py",
+        "name": "budget_pacing",
+        "score": 0.7604
+      },
+      {
+        "module": "campaigns/metrics.py",
+        "name": "ab_test_z_score",
+        "score": 0.3618
+      }
+    ],
+    "reporter": "Aisha (Growth)",
+    "style": "incident"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "magic-numbers",
+    "multi-fault localisation",
+    "string-processing"
+  ],
+  "solution_files": {
+    "campaigns/metrics.py": "\"\"\"Funnel and spend metrics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef ctr(clicks: int, impressions: int) -> float:\n    \"\"\"Click-through rate as a percentage (2 decimals); 0.0 when there are no impressions.\"\"\"\n    if impressions == 0:\n        return 0.0\n    return round(clicks / impressions * 100, 2)\n\n\ndef conversion_rate(conversions: int, clicks: int) -> float:\n    \"\"\"Conversions per click as a percentage (2 decimals); 0.0 when there are no clicks.\"\"\"\n    if clicks == 0:\n        return 0.0\n    return round(conversions / clicks * 100, 2)\n\n\ndef roas(revenue: float, spend: float) -> float:\n    \"\"\"Return on ad spend (revenue / spend), 2 decimals; raises ValueError for zero spend.\"\"\"\n    if spend <= 0:\n        raise ValueError(\"spend must be positive\")\n    return round(revenue / spend, 2)\n\n\ndef cost_per_acquisition(spend: float, conversions: int) -> float | None:\n    \"\"\"Spend per conversion (2 decimals); None when there are no conversions.\"\"\"\n    if conversions == 0:\n        return None\n    return round(spend / conversions, 2)\n\n\ndef budget_pacing(spent: float, budget: float, day: int, days_in_period: int) -> str:\n    \"\"\"Compare actual spend with linear pacing.\n\n    expected = budget * day / days_in_period.\n    Returns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'.\n    \"\"\"\n    expected = budget * day / days_in_period\n    if spent > expected * 1.1:\n        return \"over\"\n    if spent < expected * 0.9:\n        return \"under\"\n    return \"on-track\"\n\n\ndef ab_test_z_score(conv_a: int, n_a: int, conv_b: int, n_b: int) -> float:\n    \"\"\"Two-proportion z-score of B vs A using the pooled proportion, rounded to 3 decimals.\"\"\"\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    pooled = (conv_a + conv_b) / (n_a + n_b)\n    se = math.sqrt(pooled * (1 - pooled) * (1 / n_a + 1 / n_b))\n    if se == 0:\n        return 0.0\n    return round((p_b - p_a) / se, 3)\n\n\ndef is_significant(z: float, threshold: float = 1.96) -> bool:\n    \"\"\"True when |z| meets or exceeds the threshold.\"\"\"\n    return abs(z) >= threshold\n"
+  },
+  "solution_patch": "--- a/campaigns/metrics.py\n+++ b/campaigns/metrics.py\n@@ -38,7 +38,7 @@\n     expected = budget * day / days_in_period.\n     Returns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'.\n     \"\"\"\n-    expected = budget / day / days_in_period\n+    expected = budget * day / days_in_period\n     if spent > expected * 1.1:\n         return \"over\"\n     if spent < expected * 0.9:\n@@ -51,7 +51,7 @@\n     p_a = conv_a / n_a\n     p_b = conv_b / n_b\n     pooled = (conv_a + conv_b) / (n_a + n_b)\n-    se = math.sqrt(pooled * (2 - pooled) * (1 / n_a + 1 / n_b))\n+    se = math.sqrt(pooled * (1 - pooled) * (1 / n_a + 1 / n_b))\n     if se == 0:\n         return 0.0\n     return round((p_b - p_a) / se, 3)\n",
+  "starter_files": {
+    "campaigns/metrics.py": "\"\"\"Funnel and spend metrics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef ctr(clicks: int, impressions: int) -> float:\n    \"\"\"Click-through rate as a percentage (2 decimals); 0.0 when there are no impressions.\"\"\"\n    if impressions == 0:\n        return 0.0\n    return round(clicks / impressions * 100, 2)\n\n\ndef conversion_rate(conversions: int, clicks: int) -> float:\n    \"\"\"Conversions per click as a percentage (2 decimals); 0.0 when there are no clicks.\"\"\"\n    if clicks == 0:\n        return 0.0\n    return round(conversions / clicks * 100, 2)\n\n\ndef roas(revenue: float, spend: float) -> float:\n    \"\"\"Return on ad spend (revenue / spend), 2 decimals; raises ValueError for zero spend.\"\"\"\n    if spend <= 0:\n        raise ValueError(\"spend must be positive\")\n    return round(revenue / spend, 2)\n\n\ndef cost_per_acquisition(spend: float, conversions: int) -> float | None:\n    \"\"\"Spend per conversion (2 decimals); None when there are no conversions.\"\"\"\n    if conversions == 0:\n        return None\n    return round(spend / conversions, 2)\n\n\ndef budget_pacing(spent: float, budget: float, day: int, days_in_period: int) -> str:\n    \"\"\"Compare actual spend with linear pacing.\n\n    expected = budget * day / days_in_period.\n    Returns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'.\n    \"\"\"\n    expected = budget / day / days_in_period\n    if spent > expected * 1.1:\n        return \"over\"\n    if spent < expected * 0.9:\n        return \"under\"\n    return \"on-track\"\n\n\ndef ab_test_z_score(conv_a: int, n_a: int, conv_b: int, n_b: int) -> float:\n    \"\"\"Two-proportion z-score of B vs A using the pooled proportion, rounded to 3 decimals.\"\"\"\n    p_a = conv_a / n_a\n    p_b = conv_b / n_b\n    pooled = (conv_a + conv_b) / (n_a + n_b)\n    se = math.sqrt(pooled * (2 - pooled) * (1 / n_a + 1 / n_b))\n    if se == 0:\n        return 0.0\n    return round((p_b - p_a) / se, 3)\n\n\ndef is_significant(z: float, threshold: float = 1.96) -> bool:\n    \"\"\"True when |z| meets or exceeds the threshold.\"\"\"\n    return abs(z) >= threshold\n"
+  },
+  "starter_patch": "--- a/campaigns/metrics.py\n+++ b/campaigns/metrics.py\n@@ -38,7 +38,7 @@\n     expected = budget * day / days_in_period.\n     Returns 'over' if spent > expected * 1.1, 'under' if spent < expected * 0.9, else 'on-track'.\n     \"\"\"\n-    expected = budget * day / days_in_period\n+    expected = budget / day / days_in_period\n     if spent > expected * 1.1:\n         return \"over\"\n     if spent < expected * 0.9:\n@@ -51,7 +51,7 @@\n     p_a = conv_a / n_a\n     p_b = conv_b / n_b\n     pooled = (conv_a + conv_b) / (n_a + n_b)\n-    se = math.sqrt(pooled * (1 - pooled) * (1 / n_a + 1 / n_b))\n+    se = math.sqrt(pooled * (2 - pooled) * (1 / n_a + 1 / n_b))\n     if se == 0:\n         return 0.0\n     return round((p_b - p_a) / se, 3)\n",
+  "target_files": [
+    "campaigns/metrics.py"
+  ],
+  "target_symbol": "budget_pacing+ab_test_z_score",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_metrics.py::test_ab_z_score",
+      "tests/test_metrics.py::test_budget_pacing"
+    ],
+    "pass_to_pass": [
+      "tests/test_audience.py::test_build_utm_url",
+      "tests/test_audience.py::test_segment",
+      "tests/test_audience.py::test_top_channels",
+      "tests/test_metrics.py::test_conversion_rate",
+      "tests/test_metrics.py::test_cpa",
+      "tests/test_metrics.py::test_ctr",
+      "tests/test_metrics.py::test_is_significant",
+      "tests/test_metrics.py::test_roas"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `budget_pacing`, `ab_test_z_score`",
+  "validation": {
+    "duration_ms": 1146,
+    "oracle_passed": 10,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_metrics.py::test_ab_z_score": "assert 1.441 == 2.103",
+      "tests/test_metrics.py::test_budget_pacing": "AssertionError: assert 'over' == 'under'\n  \n  - under\n  + over"
+    }
+  }
+}

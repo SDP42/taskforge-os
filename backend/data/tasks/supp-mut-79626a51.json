@@ -1,0 +1,90 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "79626a51667e272d6a5f23748cb5f309502b381e898ad57b6d40f2c941d24da0",
+  "department": "support",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.05
+    },
+    "score": 0.333
+  },
+  "id": "supp-mut-79626a51",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "3a9b6398",
+  "params": {
+    "col": 7,
+    "line": 16
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Customer Support \u00b7 requested by Omar (CX)\n\nCondition is evaluated the wrong way round in `csat` (`helpdesk/feedback.py`).\n\n**Observed**\n- `assert 0.0 == 50.0  (where 0.0 = csat([5, 4, 3, 2]))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Share of 4-5 star ratings as a percentage (1 decimal).\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `helpdesk/feedback.py::nps`\n- `helpdesk/feedback.py::dedupe_subjects`",
+    "related": [
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "nps",
+        "score": 0.0
+      },
+      {
+        "module": "helpdesk/feedback.py",
+        "name": "dedupe_subjects",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Omar (CX)",
+    "style": "user-story"
+  },
+  "seed": 0,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration"
+  ],
+  "solution_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "solution_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -13,7 +13,7 @@\n \n def csat(ratings: list[int]) -> float:\n     \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n-    if not (not ratings):\n+    if not ratings:\n         return 0.0\n     return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n \n",
+  "starter_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not (not ratings):\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "starter_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -13,7 +13,7 @@\n \n def csat(ratings: list[int]) -> float:\n     \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n-    if not ratings:\n+    if not (not ratings):\n         return 0.0\n     return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n \n",
+  "target_files": [
+    "helpdesk/feedback.py"
+  ],
+  "target_symbol": "csat",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_feedback.py::test_csat"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `csat`",
+  "validation": {
+    "duration_ms": 490,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_feedback.py::test_csat": "assert 0.0 == 50.0\n +  where 0.0 = csat([5, 4, 3, 2])"
+    }
+  }
+}

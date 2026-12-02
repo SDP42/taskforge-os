@@ -1,0 +1,93 @@
+{
+  "codebase": "people",
+  "content_hash": "e269766fa436f6f7be25dc6277cbee10f84d0bb0e9d5766bce4c4ce0056ca994",
+  "department": "hr",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 7,
+      "subtlety": 0.05
+    },
+    "score": 0.286
+  },
+  "id": "hr-mut-e269766f",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "024b67d7",
+  "params": {
+    "col": 7,
+    "line": 10
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[HUMAN RESOURCES-529]** \u00b7 reported by Meera (People Ops) \u00b7 component `people`\n\nCondition is evaluated the wrong way round in `weekly_pay` (`people/payroll.py`).\n\n**Observed**\n- `ValueError: hours must be non-negative`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Regular pay up to 40h plus 1.5x for overtime hours, rounded to 2 decimals.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `people/payroll.py::income_tax`\n- `people/payroll.py::net_monthly_salary`",
+    "related": [
+      {
+        "module": "people/payroll.py",
+        "name": "income_tax",
+        "score": 0.1151
+      },
+      {
+        "module": "people/payroll.py",
+        "name": "net_monthly_salary",
+        "score": 0.1008
+      }
+    ],
+    "reporter": "Meera (People Ops)",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "boundary-conditions",
+    "control-flow",
+    "iteration",
+    "validation"
+  ],
+  "solution_files": {
+    "people/payroll.py": "\"\"\"Payroll calculations.\"\"\"\nfrom __future__ import annotations\n\nWEEKLY_HOURS = 40\nOVERTIME_MULTIPLIER = 1.5\n\n\ndef weekly_pay(hourly_rate: float, hours: float) -> float:\n    \"\"\"Regular pay up to 40h plus 1.5x for overtime hours, rounded to 2 decimals.\"\"\"\n    if hours < 0:\n        raise ValueError(\"hours must be non-negative\")\n    regular = min(hours, WEEKLY_HOURS)\n    overtime = max(hours - WEEKLY_HOURS, 0)\n    return round(regular * hourly_rate + overtime * hourly_rate * OVERTIME_MULTIPLIER, 2)\n\n\ndef income_tax(annual_income: float) -> float:\n    \"\"\"Progressive tax: 0% up to 10_000, 10% up to 40_000, 20% up to 100_000, 30% above.\"\"\"\n    brackets = [(10_000, 0.0), (40_000, 0.10), (100_000, 0.20)]\n    tax = 0.0\n    lower = 0.0\n    for upper, rate in brackets:\n        if annual_income > lower:\n            tax += (min(annual_income, upper) - lower) * rate\n        lower = upper\n    if annual_income > lower:\n        tax += (annual_income - lower) * 0.30\n    return round(tax, 2)\n\n\ndef net_monthly_salary(annual_income: float) -> float:\n    \"\"\"(annual income - income tax) / 12, rounded to 2 decimals.\"\"\"\n    return round((annual_income - income_tax(annual_income)) / 12, 2)\n\n\ndef bonus(base_salary: float, rating: int) -> float:\n    \"\"\"Performance bonus: rating 5 \u2192 15%, 4 \u2192 10%, 3 \u2192 5%, else 0. Ratings outside 1..5 raise ValueError.\"\"\"\n    if rating < 1 or rating > 5:\n        raise ValueError(\"rating must be between 1 and 5\")\n    rate = {5: 0.15, 4: 0.10, 3: 0.05}.get(rating, 0.0)\n    return round(base_salary * rate, 2)\n"
+  },
+  "solution_patch": "--- a/people/payroll.py\n+++ b/people/payroll.py\n@@ -7,7 +7,7 @@\n \n def weekly_pay(hourly_rate: float, hours: float) -> float:\n     \"\"\"Regular pay up to 40h plus 1.5x for overtime hours, rounded to 2 decimals.\"\"\"\n-    if not (hours < 0):\n+    if hours < 0:\n         raise ValueError(\"hours must be non-negative\")\n     regular = min(hours, WEEKLY_HOURS)\n     overtime = max(hours - WEEKLY_HOURS, 0)\n",
+  "starter_files": {
+    "people/payroll.py": "\"\"\"Payroll calculations.\"\"\"\nfrom __future__ import annotations\n\nWEEKLY_HOURS = 40\nOVERTIME_MULTIPLIER = 1.5\n\n\ndef weekly_pay(hourly_rate: float, hours: float) -> float:\n    \"\"\"Regular pay up to 40h plus 1.5x for overtime hours, rounded to 2 decimals.\"\"\"\n    if not (hours < 0):\n        raise ValueError(\"hours must be non-negative\")\n    regular = min(hours, WEEKLY_HOURS)\n    overtime = max(hours - WEEKLY_HOURS, 0)\n    return round(regular * hourly_rate + overtime * hourly_rate * OVERTIME_MULTIPLIER, 2)\n\n\ndef income_tax(annual_income: float) -> float:\n    \"\"\"Progressive tax: 0% up to 10_000, 10% up to 40_000, 20% up to 100_000, 30% above.\"\"\"\n    brackets = [(10_000, 0.0), (40_000, 0.10), (100_000, 0.20)]\n    tax = 0.0\n    lower = 0.0\n    for upper, rate in brackets:\n        if annual_income > lower:\n            tax += (min(annual_income, upper) - lower) * rate\n        lower = upper\n    if annual_income > lower:\n        tax += (annual_income - lower) * 0.30\n    return round(tax, 2)\n\n\ndef net_monthly_salary(annual_income: float) -> float:\n    \"\"\"(annual income - income tax) / 12, rounded to 2 decimals.\"\"\"\n    return round((annual_income - income_tax(annual_income)) / 12, 2)\n\n\ndef bonus(base_salary: float, rating: int) -> float:\n    \"\"\"Performance bonus: rating 5 \u2192 15%, 4 \u2192 10%, 3 \u2192 5%, else 0. Ratings outside 1..5 raise ValueError.\"\"\"\n    if rating < 1 or rating > 5:\n        raise ValueError(\"rating must be between 1 and 5\")\n    rate = {5: 0.15, 4: 0.10, 3: 0.05}.get(rating, 0.0)\n    return round(base_salary * rate, 2)\n"
+  },
+  "starter_patch": "--- a/people/payroll.py\n+++ b/people/payroll.py\n@@ -7,7 +7,7 @@\n \n def weekly_pay(hourly_rate: float, hours: float) -> float:\n     \"\"\"Regular pay up to 40h plus 1.5x for overtime hours, rounded to 2 decimals.\"\"\"\n-    if hours < 0:\n+    if not (hours < 0):\n         raise ValueError(\"hours must be non-negative\")\n     regular = min(hours, WEEKLY_HOURS)\n     overtime = max(hours - WEEKLY_HOURS, 0)\n",
+  "target_files": [
+    "people/payroll.py"
+  ],
+  "target_symbol": "weekly_pay",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_payroll.py::test_weekly_pay"
+    ],
+    "pass_to_pass": [
+      "tests/test_leave.py::test_annual_leave_days",
+      "tests/test_leave.py::test_attendance_rate",
+      "tests/test_leave.py::test_in_probation",
+      "tests/test_leave.py::test_leave_balance",
+      "tests/test_leave.py::test_pipeline_conversion",
+      "tests/test_leave.py::test_tenure_years",
+      "tests/test_payroll.py::test_bonus",
+      "tests/test_payroll.py::test_income_tax_brackets",
+      "tests/test_payroll.py::test_net_monthly_salary"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `weekly_pay`",
+  "validation": {
+    "duration_ms": 420,
+    "oracle_passed": 10,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_payroll.py::test_weekly_pay": "ValueError: hours must be non-negative"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "codebase": "storefront",
+  "content_hash": "6d4a65ef9c738dbd14d6e6fa1195f580a28ae912cedc84098e5418cc1030ce94",
+  "department": "sales",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 6,
+      "subtlety": 0.15
+    },
+    "score": 0.333
+  },
+  "id": "sale-mut-6d4a65ef",
+  "kind": "const_shift",
+  "line": "mutation",
+  "mission": "9f96bd0d",
+  "params": {
+    "col": 30,
+    "line": 25
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[SALES-845]** \u00b7 reported by Daniel (E-commerce PM) \u00b7 component `storefront`\n\nBusiness constant appears to be wrong in `loyalty_points` (`storefront/pricing.py`).\n\n**Observed**\n- `AssertionError: assert 198 == 99  (where 198 = loyalty_points(99.9, 'standard'))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `storefront/pricing.py::bulk_unit_price`\n- `storefront/pricing.py::sales_tax`",
+    "related": [
+      {
+        "module": "storefront/pricing.py",
+        "name": "bulk_unit_price",
+        "score": 0.0357
+      },
+      {
+        "module": "storefront/pricing.py",
+        "name": "sales_tax",
+        "score": 0.0122
+      }
+    ],
+    "reporter": "Daniel (E-commerce PM)",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "iteration",
+    "magic-numbers",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+  },
+  "solution_patch": "--- a/storefront/pricing.py\n+++ b/storefront/pricing.py\n@@ -22,7 +22,7 @@\n \n def loyalty_points(amount: float, tier: str) -> int:\n     \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n-    multiplier = {\"standard\": 2, \"gold\": 2, \"platinum\": 3}.get(tier)\n+    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n     if multiplier is None:\n         raise ValueError(f\"unknown tier: {tier}\")\n     return int(amount) * multiplier\n",
+  "starter_files": {
+    "storefront/pricing.py": "\"\"\"Tax, shipping and loyalty rules.\"\"\"\nfrom __future__ import annotations\n\nFREE_SHIPPING_THRESHOLD = 100.0\nFLAT_SHIPPING = 7.5\n\n\ndef sales_tax(amount: float, rate_percent: float) -> float:\n    \"\"\"Tax on an amount for a percentage rate, rounded to 2 decimals.\"\"\"\n    if rate_percent < 0:\n        raise ValueError(\"rate must be non-negative\")\n    return round(amount * rate_percent / 100, 2)\n\n\ndef shipping_cost(subtotal: float, express: bool = False) -> float:\n    \"\"\"Shipping fee: free at or above the threshold, flat otherwise; express adds 12.0.\"\"\"\n    base = 0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n    if express:\n        base += 12.0\n    return base\n\n\ndef loyalty_points(amount: float, tier: str) -> int:\n    \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n    multiplier = {\"standard\": 2, \"gold\": 2, \"platinum\": 3}.get(tier)\n    if multiplier is None:\n        raise ValueError(f\"unknown tier: {tier}\")\n    return int(amount) * multiplier\n\n\ndef bulk_unit_price(unit_price: float, quantity: int) -> float:\n    \"\"\"5% off for 10+ units, 10% off for 50+ units; rounded to 2 decimals.\"\"\"\n    if quantity >= 50:\n        return round(unit_price * 0.90, 2)\n    if quantity >= 10:\n        return round(unit_price * 0.95, 2)\n    return unit_price\n\n\ndef order_total(subtotal: float, tax_rate_percent: float, express: bool = False) -> float:\n    \"\"\"Subtotal + tax + shipping, rounded to 2 decimals.\"\"\"\n    return round(subtotal + sales_tax(subtotal, tax_rate_percent) + shipping_cost(subtotal, express), 2)\n"
+  },
+  "starter_patch": "--- a/storefront/pricing.py\n+++ b/storefront/pricing.py\n@@ -22,7 +22,7 @@\n \n def loyalty_points(amount: float, tier: str) -> int:\n     \"\"\"Points earned: 1 per whole currency unit, doubled for 'gold', tripled for 'platinum'.\"\"\"\n-    multiplier = {\"standard\": 1, \"gold\": 2, \"platinum\": 3}.get(tier)\n+    multiplier = {\"standard\": 2, \"gold\": 2, \"platinum\": 3}.get(tier)\n     if multiplier is None:\n         raise ValueError(f\"unknown tier: {tier}\")\n     return int(amount) * multiplier\n",
+  "target_files": [
+    "storefront/pricing.py"
+  ],
+  "target_symbol": "loyalty_points",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_pricing.py::test_loyalty_points"
+    ],
+    "pass_to_pass": [
+      "tests/test_cart.py::test_add_merges_quantities",
+      "tests/test_cart.py::test_add_rejects_non_positive_quantity",
+      "tests/test_cart.py::test_item_count",
+      "tests/test_cart.py::test_most_expensive_item",
+      "tests/test_cart.py::test_remove_and_unknown",
+      "tests/test_cart.py::test_subtotal",
+      "tests/test_pricing.py::test_bulk_unit_price_tiers",
+      "tests/test_pricing.py::test_express_shipping",
+      "tests/test_pricing.py::test_order_total",
+      "tests/test_pricing.py::test_sales_tax",
+      "tests/test_pricing.py::test_shipping_threshold_boundaries"
+    ]
+  },
+  "title": "Bug: business constant appears to be wrong in `loyalty_points`",
+  "validation": {
+    "duration_ms": 474,
+    "oracle_passed": 12,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_pricing.py::test_loyalty_points": "AssertionError: assert 198 == 99\n +  where 198 = loyalty_points(99.9, 'standard')"
+    }
+  }
+}

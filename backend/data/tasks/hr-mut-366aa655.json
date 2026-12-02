@@ -1,0 +1,93 @@
+{
+  "codebase": "people",
+  "content_hash": "366aa655da43106b1e757d2bc4fd69f4b4b51e21740057858e3015d4e42c6974",
+  "department": "hr",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 6,
+      "subtlety": 0.1
+    },
+    "score": 0.306
+  },
+  "id": "hr-mut-366aa655",
+  "kind": "arith_swap",
+  "line": "mutation",
+  "mission": "aca67825",
+  "params": {
+    "col": 25,
+    "line": 22
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Human Resources \u00b7 requested by Meera (People Ops)\n\nCalculation produces incorrect totals in `leave_balance` (`people/leave.py`).\n\n**Observed**\n- `assert 25 == 15  (where 25 = leave_balance(20, [2, 3]))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Remaining leave; raises ValueError when more leave was taken than entitled.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `people/leave.py::annual_leave_days`\n- `people/leave.py::in_probation`",
+    "related": [
+      {
+        "module": "people/leave.py",
+        "name": "annual_leave_days",
+        "score": 0.0416
+      },
+      {
+        "module": "people/leave.py",
+        "name": "in_probation",
+        "score": 0.0278
+      }
+    ],
+    "reporter": "Meera (People Ops)",
+    "style": "user-story"
+  },
+  "seed": 0,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "validation"
+  ],
+  "solution_files": {
+    "people/leave.py": "\"\"\"Leave, tenure and attendance.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef tenure_years(joined: date, today: date) -> int:\n    \"\"\"Full years of service completed on `today`.\"\"\"\n    years = today.year - joined.year\n    if (today.month, today.day) < (joined.month, joined.day):\n        years -= 1\n    return years\n\n\ndef annual_leave_days(joined: date, today: date) -> int:\n    \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n    return min(20 + tenure_years(joined, today), 30)\n\n\ndef leave_balance(entitled: int, taken: list[int]) -> int:\n    \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n    remaining = entitled - sum(taken)\n    if remaining < 0:\n        raise ValueError(\"leave overdrawn\")\n    return remaining\n\n\ndef attendance_rate(present_days: int, working_days: int) -> float:\n    \"\"\"Present / working days as a percentage (1 decimal); 100.0 when there were no working days.\"\"\"\n    if working_days == 0:\n        return 100.0\n    return round(present_days / working_days * 100, 1)\n\n\ndef in_probation(joined: date, today: date, months: int = 6) -> bool:\n    \"\"\"True while fewer than `months` calendar months have elapsed since joining.\"\"\"\n    elapsed = (today.year - joined.year) * 12 + (today.month - joined.month)\n    if today.day < joined.day:\n        elapsed -= 1\n    return elapsed < months\n\n\ndef pipeline_conversion(stages: list[int]) -> list[float]:\n    \"\"\"Stage-to-stage conversion percentages (1 decimal) for a hiring funnel of candidate counts.\"\"\"\n    rates = []\n    for prev, cur in zip(stages, stages[1:]):\n        rates.append(round(cur / prev * 100, 1) if prev else 0.0)\n    return rates\n"
+  },
+  "solution_patch": "--- a/people/leave.py\n+++ b/people/leave.py\n@@ -19,7 +19,7 @@\n \n def leave_balance(entitled: int, taken: list[int]) -> int:\n     \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n-    remaining = entitled + sum(taken)\n+    remaining = entitled - sum(taken)\n     if remaining < 0:\n         raise ValueError(\"leave overdrawn\")\n     return remaining\n",
+  "starter_files": {
+    "people/leave.py": "\"\"\"Leave, tenure and attendance.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef tenure_years(joined: date, today: date) -> int:\n    \"\"\"Full years of service completed on `today`.\"\"\"\n    years = today.year - joined.year\n    if (today.month, today.day) < (joined.month, joined.day):\n        years -= 1\n    return years\n\n\ndef annual_leave_days(joined: date, today: date) -> int:\n    \"\"\"20 base days + 1 per full year of tenure, capped at 30.\"\"\"\n    return min(20 + tenure_years(joined, today), 30)\n\n\ndef leave_balance(entitled: int, taken: list[int]) -> int:\n    \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n    remaining = entitled + sum(taken)\n    if remaining < 0:\n        raise ValueError(\"leave overdrawn\")\n    return remaining\n\n\ndef attendance_rate(present_days: int, working_days: int) -> float:\n    \"\"\"Present / working days as a percentage (1 decimal); 100.0 when there were no working days.\"\"\"\n    if working_days == 0:\n        return 100.0\n    return round(present_days / working_days * 100, 1)\n\n\ndef in_probation(joined: date, today: date, months: int = 6) -> bool:\n    \"\"\"True while fewer than `months` calendar months have elapsed since joining.\"\"\"\n    elapsed = (today.year - joined.year) * 12 + (today.month - joined.month)\n    if today.day < joined.day:\n        elapsed -= 1\n    return elapsed < months\n\n\ndef pipeline_conversion(stages: list[int]) -> list[float]:\n    \"\"\"Stage-to-stage conversion percentages (1 decimal) for a hiring funnel of candidate counts.\"\"\"\n    rates = []\n    for prev, cur in zip(stages, stages[1:]):\n        rates.append(round(cur / prev * 100, 1) if prev else 0.0)\n    return rates\n"
+  },
+  "starter_patch": "--- a/people/leave.py\n+++ b/people/leave.py\n@@ -19,7 +19,7 @@\n \n def leave_balance(entitled: int, taken: list[int]) -> int:\n     \"\"\"Remaining leave; raises ValueError when more leave was taken than entitled.\"\"\"\n-    remaining = entitled - sum(taken)\n+    remaining = entitled + sum(taken)\n     if remaining < 0:\n         raise ValueError(\"leave overdrawn\")\n     return remaining\n",
+  "target_files": [
+    "people/leave.py"
+  ],
+  "target_symbol": "leave_balance",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_leave.py::test_leave_balance"
+    ],
+    "pass_to_pass": [
+      "tests/test_leave.py::test_annual_leave_days",
+      "tests/test_leave.py::test_attendance_rate",
+      "tests/test_leave.py::test_in_probation",
+      "tests/test_leave.py::test_pipeline_conversion",
+      "tests/test_leave.py::test_tenure_years",
+      "tests/test_payroll.py::test_bonus",
+      "tests/test_payroll.py::test_income_tax_brackets",
+      "tests/test_payroll.py::test_net_monthly_salary",
+      "tests/test_payroll.py::test_weekly_pay"
+    ]
+  },
+  "title": "Bug: calculation produces incorrect totals in `leave_balance`",
+  "validation": {
+    "duration_ms": 508,
+    "oracle_passed": 10,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_leave.py::test_leave_balance": "assert 25 == 15\n +  where 25 = leave_balance(20, [2, 3])"
+    }
+  }
+}

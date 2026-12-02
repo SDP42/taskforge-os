@@ -1,0 +1,84 @@
+{
+  "codebase": "devops",
+  "content_hash": "f5a238812b16d4c0736fdaab5fc49aa5e634af0c9e0cfd5d90c91a6cc42ceebf",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 3,
+      "subtlety": 0.15
+    },
+    "score": 0.313
+  },
+  "id": "engi-mut-f5a23881",
+  "kind": "const_shift",
+  "line": "mutation",
+  "mission": "06dde5cb",
+  "params": {
+    "col": 11,
+    "line": 35
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Engineering roadmap \u00b7 owner Engineering team\n\nBusiness constant appears to be wrong in `can_deploy` (`devops/release.py`).\n\n**Observed**\n- `assert False  (where False = can_deploy(9, 0, 10))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `devops/release.py::error_budget_remaining`\n- `devops/release.py::parse_semver`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "error_budget_remaining",
+        "score": 0.055
+      },
+      {
+        "module": "devops/release.py",
+        "name": "parse_semver",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "pm-brief"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "magic-numbers"
+  ],
+  "solution_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "solution_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -32,4 +32,4 @@\n \n def can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n     \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n-    return 1 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n+    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n",
+  "starter_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 1 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "starter_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -32,4 +32,4 @@\n \n def can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n     \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n-    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n+    return 1 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n",
+  "target_files": [
+    "devops/release.py"
+  ],
+  "target_symbol": "can_deploy",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_release.py::test_can_deploy"
+    ],
+    "pass_to_pass": [
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_error_budget",
+      "tests/test_release.py::test_parse_semver"
+    ]
+  },
+  "title": "Bug: business constant appears to be wrong in `can_deploy`",
+  "validation": {
+    "duration_ms": 863,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_release.py::test_can_deploy": "assert False\n +  where False = can_deploy(9, 0, 10)"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "codebase": "workplace",
+  "content_hash": "6028dc25e6b02c7f1ee2b07e2727f93bf3916d4dee2d0c7f50f7d1b26e54c55e",
+  "department": "facilities",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 4,
+      "diff_lines": 4,
+      "f2p": 3,
+      "line_base": 0.6,
+      "loc": 8,
+      "subtlety": 0.1
+    },
+    "score": 0.87
+  },
+  "id": "faci-hig-6028dc25",
+  "kind": "arith_swap+const_shift",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "facilities:mutation:arith_swap:energy_cost:[('col', 34), ('line', 29)]",
+      "facilities:mutation:const_shift:overlaps:[('col', 20), ('line', 7)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Facilities roadmap \u00b7 owner Facilities team\n\nSeveral behaviours regressed after one release in `energy_cost+overlaps` (`workplace/spaces.py`).\n\n**Observed**\n- `assert False  (where False = overlaps((500, 700), (540, 600)))`\n- `assert not True  (where True = can_book([(540, 600), (660, 720)], (590, 610)))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals). / Half-open [start, end) minute intervals overlap.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `workplace/spaces.py::energy_cost`\n- `workplace/spaces.py::overlaps`",
+    "related": [
+      {
+        "module": "workplace/spaces.py",
+        "name": "energy_cost",
+        "score": 0.6969
+      },
+      {
+        "module": "workplace/spaces.py",
+        "name": "overlaps",
+        "score": 0.4595
+      }
+    ],
+    "reporter": "Facilities team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "magic-numbers",
+    "multi-fault localisation",
+    "validation"
+  ],
+  "solution_files": {
+    "workplace/spaces.py": "\"\"\"Room booking and energy.\"\"\"\nfrom __future__ import annotations\n\n\ndef overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n    \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n    return a[0] < b[1] and b[0] < a[1]\n\n\ndef can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n    \"\"\"A request is bookable when it has positive length and overlaps no existing booking.\"\"\"\n    if request[1] <= request[0]:\n        return False\n    return not any(overlaps(request, e) for e in existing)\n\n\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n    \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n    if open_minutes <= 0:\n        raise ValueError(\"open minutes must be positive\")\n    booked = sum(end - start for start, end in bookings)\n    return round(booked / open_minutes * 100, 1)\n\n\ndef energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n    \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n    if peak_kwh > kwh:\n        raise ValueError(\"peak exceeds total\")\n    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n"
+  },
+  "solution_patch": "--- a/workplace/spaces.py\n+++ b/workplace/spaces.py\n@@ -4,7 +4,7 @@\n \n def overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n     \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n-    return a[1] < b[1] and b[0] < a[1]\n+    return a[0] < b[1] and b[0] < a[1]\n \n \n def can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n@@ -26,4 +26,4 @@\n     \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n     if peak_kwh > kwh:\n         raise ValueError(\"peak exceeds total\")\n-    return round((kwh + peak_kwh) * rate + peak_kwh * peak_rate, 2)\n+    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n",
+  "starter_files": {
+    "workplace/spaces.py": "\"\"\"Room booking and energy.\"\"\"\nfrom __future__ import annotations\n\n\ndef overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n    \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n    return a[1] < b[1] and b[0] < a[1]\n\n\ndef can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n    \"\"\"A request is bookable when it has positive length and overlaps no existing booking.\"\"\"\n    if request[1] <= request[0]:\n        return False\n    return not any(overlaps(request, e) for e in existing)\n\n\ndef utilisation(bookings: list[tuple[int, int]], open_minutes: int) -> float:\n    \"\"\"Booked minutes / open minutes as a percentage (1 decimal).\"\"\"\n    if open_minutes <= 0:\n        raise ValueError(\"open minutes must be positive\")\n    booked = sum(end - start for start, end in bookings)\n    return round(booked / open_minutes * 100, 1)\n\n\ndef energy_cost(kwh: float, peak_kwh: float, rate: float = 0.12, peak_rate: float = 0.30) -> float:\n    \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n    if peak_kwh > kwh:\n        raise ValueError(\"peak exceeds total\")\n    return round((kwh + peak_kwh) * rate + peak_kwh * peak_rate, 2)\n"
+  },
+  "starter_patch": "--- a/workplace/spaces.py\n+++ b/workplace/spaces.py\n@@ -4,7 +4,7 @@\n \n def overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:\n     \"\"\"Half-open [start, end) minute intervals overlap.\"\"\"\n-    return a[0] < b[1] and b[0] < a[1]\n+    return a[1] < b[1] and b[0] < a[1]\n \n \n def can_book(existing: list[tuple[int, int]], request: tuple[int, int]) -> bool:\n@@ -26,4 +26,4 @@\n     \"\"\"Off-peak kWh at `rate` plus peak kWh at `peak_rate`; peak cannot exceed total (2 decimals).\"\"\"\n     if peak_kwh > kwh:\n         raise ValueError(\"peak exceeds total\")\n-    return round((kwh - peak_kwh) * rate + peak_kwh * peak_rate, 2)\n+    return round((kwh + peak_kwh) * rate + peak_kwh * peak_rate, 2)\n",
+  "target_files": [
+    "workplace/spaces.py"
+  ],
+  "target_symbol": "energy_cost+overlaps",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_spaces.py::test_can_book",
+      "tests/test_spaces.py::test_energy_cost",
+      "tests/test_spaces.py::test_overlaps"
+    ],
+    "pass_to_pass": [
+      "tests/test_spaces.py::test_utilisation"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `energy_cost`, `overlaps`",
+  "validation": {
+    "duration_ms": 1162,
+    "oracle_passed": 4,
+    "starter_failed": 3,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_spaces.py::test_can_book": "assert not True\n +  where True = can_book([(540, 600), (660, 720)], (590, 610))",
+      "tests/test_spaces.py::test_energy_cost": "assert 20.4 == 15.6\n +  where 20.4 = energy_cost(100, 20)",
+      "tests/test_spaces.py::test_overlaps": "assert False\n +  where False = overlaps((500, 700), (540, 600))"
+    }
+  }
+}

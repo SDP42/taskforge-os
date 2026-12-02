@@ -1,0 +1,99 @@
+{
+  "codebase": "ledger",
+  "content_hash": "bfa68925f81fd62c4f94d3212668c16ca904aa086d3bc5cbd2c4b4cceaac9c48",
+  "department": "finance",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 5,
+      "diff_lines": 2,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 13,
+      "subtlety": 0.1
+    },
+    "score": 0.957
+  },
+  "id": "fina-hig-bfa68925",
+  "kind": "const_shift+bool_negate",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "finance:mutation:const_shift:days_overdue:[('col', 35), ('line', 15)]",
+      "finance:mutation:bool_negate:budget_variance:[('col', 7), ('line', 22)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-6105** \u00b7 sev-3 \u00b7 Finance \u00b7 on-call Sofia (AR Team)\n\nSeveral behaviours regressed after one release in `days_overdue+budget_variance` (`ledger/accounting.py`).\n\n**Observed**\n- `ValueError: budget must be non-zero`\n- `assert 1 == 0  (where 1 = days_overdue(datetime.date(2026, 3, 1), datetime.date(2026, 2, 20)))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Days past due date; 0 when not yet due. / (variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `ledger/accounting.py::budget_variance`\n- `ledger/invoices.py::days_overdue`",
+    "related": [
+      {
+        "module": "ledger/accounting.py",
+        "name": "budget_variance",
+        "score": 0.6519
+      },
+      {
+        "module": "ledger/invoices.py",
+        "name": "days_overdue",
+        "score": 0.4891
+      }
+    ],
+    "reporter": "Sofia (AR Team)",
+    "style": "incident"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "boundary-conditions",
+    "control-flow",
+    "date-time",
+    "magic-numbers",
+    "multi-fault localisation",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if budget == 0:\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n",
+    "ledger/invoices.py": "\"\"\"Invoices, late fees and ageing.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n    \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n    net = sum(price * qty for price, qty in lines)\n    return round(net * (1 + vat_percent / 100), 2)\n\n\ndef days_overdue(due: date, today: date) -> int:\n    \"\"\"Days past due date; 0 when not yet due.\"\"\"\n    return max((today - due).days, 0)\n\n\ndef late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n             cap_percent: float = 10.0) -> float:\n    \"\"\"No fee within the grace period; afterwards daily_rate% of amount per day beyond grace, capped at cap%.\"\"\"\n    if overdue_days <= grace_days:\n        return 0.0\n    fee = amount * daily_rate_percent / 100 * (overdue_days - grace_days)\n    return round(min(fee, amount * cap_percent / 100), 2)\n\n\ndef ageing_bucket(overdue_days: int) -> str:\n    \"\"\"'current' (0), '1-30', '31-60', '61-90' or '90+'.\"\"\"\n    if overdue_days == 0:\n        return \"current\"\n    if overdue_days <= 30:\n        return \"1-30\"\n    if overdue_days <= 60:\n        return \"31-60\"\n    if overdue_days <= 90:\n        return \"61-90\"\n    return \"90+\"\n"
+  },
+  "solution_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -19,7 +19,7 @@\n \n def budget_variance(actual: float, budget: float) -> tuple[float, str]:\n     \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n-    if not (budget == 0):\n+    if budget == 0:\n         raise ValueError(\"budget must be non-zero\")\n     pct = round((actual - budget) / budget * 100, 1)\n     if actual > budget:\n--- a/ledger/invoices.py\n+++ b/ledger/invoices.py\n@@ -12,7 +12,7 @@\n \n def days_overdue(due: date, today: date) -> int:\n     \"\"\"Days past due date; 0 when not yet due.\"\"\"\n-    return max((today - due).days, 1)\n+    return max((today - due).days, 0)\n \n \n def late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n",
+  "starter_files": {
+    "ledger/accounting.py": "\"\"\"Assets, FX and budgets.\"\"\"\nfrom __future__ import annotations\n\n\ndef straight_line_depreciation(cost: float, salvage: float, life_years: int) -> list[float]:\n    \"\"\"Book value at the end of each year (2 decimals).\"\"\"\n    if life_years <= 0:\n        raise ValueError(\"life must be positive\")\n    annual = (cost - salvage) / life_years\n    return [round(cost - annual * year, 2) for year in range(1, life_years + 1)]\n\n\ndef convert(amount: float, rate: float, decimals: int = 2) -> float:\n    \"\"\"Convert an amount with a positive FX rate, rounded to `decimals`.\"\"\"\n    if rate <= 0:\n        raise ValueError(\"rate must be positive\")\n    return round(amount * rate, decimals)\n\n\ndef budget_variance(actual: float, budget: float) -> tuple[float, str]:\n    \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n    if not (budget == 0):\n        raise ValueError(\"budget must be non-zero\")\n    pct = round((actual - budget) / budget * 100, 1)\n    if actual > budget:\n        return pct, \"over\"\n    if actual < budget:\n        return pct, \"under\"\n    return pct, \"on-budget\"\n\n\ndef compound_interest(principal: float, annual_rate_percent: float, years: int, periods_per_year: int = 12) -> float:\n    \"\"\"Future value with periodic compounding, rounded to 2 decimals.\"\"\"\n    rate = annual_rate_percent / 100 / periods_per_year\n    return round(principal * (1 + rate) ** (periods_per_year * years), 2)\n",
+    "ledger/invoices.py": "\"\"\"Invoices, late fees and ageing.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date\n\n\ndef invoice_total(lines: list[tuple[float, int]], vat_percent: float) -> float:\n    \"\"\"Sum of (unit_price * qty) plus VAT, rounded to 2 decimals.\"\"\"\n    net = sum(price * qty for price, qty in lines)\n    return round(net * (1 + vat_percent / 100), 2)\n\n\ndef days_overdue(due: date, today: date) -> int:\n    \"\"\"Days past due date; 0 when not yet due.\"\"\"\n    return max((today - due).days, 1)\n\n\ndef late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n             cap_percent: float = 10.0) -> float:\n    \"\"\"No fee within the grace period; afterwards daily_rate% of amount per day beyond grace, capped at cap%.\"\"\"\n    if overdue_days <= grace_days:\n        return 0.0\n    fee = amount * daily_rate_percent / 100 * (overdue_days - grace_days)\n    return round(min(fee, amount * cap_percent / 100), 2)\n\n\ndef ageing_bucket(overdue_days: int) -> str:\n    \"\"\"'current' (0), '1-30', '31-60', '61-90' or '90+'.\"\"\"\n    if overdue_days == 0:\n        return \"current\"\n    if overdue_days <= 30:\n        return \"1-30\"\n    if overdue_days <= 60:\n        return \"31-60\"\n    if overdue_days <= 90:\n        return \"61-90\"\n    return \"90+\"\n"
+  },
+  "starter_patch": "--- a/ledger/accounting.py\n+++ b/ledger/accounting.py\n@@ -19,7 +19,7 @@\n \n def budget_variance(actual: float, budget: float) -> tuple[float, str]:\n     \"\"\"(variance percentage with 1 decimal, label). Label: 'over' when actual > budget, 'under' when lower, else 'on-budget'.\"\"\"\n-    if budget == 0:\n+    if not (budget == 0):\n         raise ValueError(\"budget must be non-zero\")\n     pct = round((actual - budget) / budget * 100, 1)\n     if actual > budget:\n--- a/ledger/invoices.py\n+++ b/ledger/invoices.py\n@@ -12,7 +12,7 @@\n \n def days_overdue(due: date, today: date) -> int:\n     \"\"\"Days past due date; 0 when not yet due.\"\"\"\n-    return max((today - due).days, 0)\n+    return max((today - due).days, 1)\n \n \n def late_fee(amount: float, overdue_days: int, grace_days: int = 7, daily_rate_percent: float = 0.1,\n",
+  "target_files": [
+    "ledger/accounting.py",
+    "ledger/invoices.py"
+  ],
+  "target_symbol": "days_overdue+budget_variance",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_accounting.py::test_budget_variance",
+      "tests/test_invoices.py::test_days_overdue"
+    ],
+    "pass_to_pass": [
+      "tests/test_accounting.py::test_compound_interest",
+      "tests/test_accounting.py::test_convert",
+      "tests/test_accounting.py::test_depreciation",
+      "tests/test_invoices.py::test_ageing_bucket",
+      "tests/test_invoices.py::test_invoice_total",
+      "tests/test_invoices.py::test_late_fee"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `days_overdue`, `budget_variance`",
+  "validation": {
+    "duration_ms": 987,
+    "oracle_passed": 12,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_accounting.py::test_budget_variance": "ValueError: budget must be non-zero",
+      "tests/test_invoices.py::test_days_overdue": "assert 1 == 0\n +  where 1 = days_overdue(datetime.date(2026, 3, 1), datetime.date(2026, 2, 20))\n +    where datetime.date(2026, 3, 1) = date(2026, 3, 1)\n +    and   datetime.date(2026, 2, 20) = date(2026, 2, 20)"
+    }
+  }
+}

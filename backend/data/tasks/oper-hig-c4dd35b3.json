@@ -1,0 +1,97 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "c4dd35b3792dd02c2013f8b7895af84813cf6cccdfeb940c921cd6a2e142132e",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 7,
+      "diff_lines": 4,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 21,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "oper-hig-c4dd35b3",
+  "kind": "arith_swap+return_none",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "operations:mutation:arith_swap:abc_classify:[('col', 27), ('line', 31)]",
+      "operations:mutation:return_none:economic_order_quantity:[('col', 11), ('line', 21)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Operations roadmap \u00b7 owner Ana (Supply Planning)\n\nSeveral behaviours regressed after one release in `abc_classify+economic_order_quantity` (`warehouse/inventory.py`).\n\n**Observed**\n- `assert None == 200  (where None = economic_order_quantity(1200, 100, 6))`\n- `AssertionError: assert {'a': 'A', 'b...'C', 'd': 'C'} == {'a': 'A', 'b...'C', 'd': 'C'}`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Pareto classification by cumulative share of value (highest first):\n'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'. / EOQ = sqrt(2DS/H), rounded to the nearest unit.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::abc_classify`\n- `warehouse/inventory.py::economic_order_quantity`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "abc_classify",
+        "score": 0.6208
+      },
+      {
+        "module": "warehouse/inventory.py",
+        "name": "economic_order_quantity",
+        "score": 0.3465
+      }
+    ],
+    "reporter": "Ana (Supply Planning)",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "multi-fault localisation",
+    "sorting",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "warehouse/inventory.py": "\"\"\"Inventory planning.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef reorder_point(daily_demand: float, lead_time_days: int, safety_stock: int) -> int:\n    \"\"\"daily_demand * lead_time_days + safety_stock, rounded up to a whole unit.\"\"\"\n    return math.ceil(daily_demand * lead_time_days + safety_stock)\n\n\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n    \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n    return on_hand + on_order <= reorder_at\n\n\ndef economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n    \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n    if holding_cost <= 0:\n        raise ValueError(\"holding cost must be positive\")\n    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n\n\ndef abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n    \"\"\"Pareto classification by cumulative share of value (highest first):\n    'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'.\"\"\"\n    total = sum(annual_value_by_sku.values())\n    result: dict[str, str] = {}\n    cumulative = 0.0\n    for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n        share = cumulative / total * 100 if total else 0.0\n        if share < 70:\n            result[sku] = \"A\"\n        elif share < 90:\n            result[sku] = \"B\"\n        else:\n            result[sku] = \"C\"\n        cumulative += value\n    return result\n\n\ndef apply_moves(stock: dict[str, int], moves: list[tuple[str, int]]) -> dict[str, int]:\n    \"\"\"Apply (sku, delta) moves to a copy of stock; negative resulting stock raises ValueError.\"\"\"\n    updated = dict(stock)\n    for sku, delta in moves:\n        updated[sku] = updated.get(sku, 0) + delta\n        if updated[sku] < 0:\n            raise ValueError(f\"negative stock for {sku}\")\n    return updated\n"
+  },
+  "solution_patch": "--- a/warehouse/inventory.py\n+++ b/warehouse/inventory.py\n@@ -18,7 +18,7 @@\n     \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n     if holding_cost <= 0:\n         raise ValueError(\"holding cost must be positive\")\n-    return None\n+    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n \n \n def abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n@@ -28,7 +28,7 @@\n     result: dict[str, str] = {}\n     cumulative = 0.0\n     for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n-        share = cumulative * total * 100 if total else 0.0\n+        share = cumulative / total * 100 if total else 0.0\n         if share < 70:\n             result[sku] = \"A\"\n         elif share < 90:\n",
+  "starter_files": {
+    "warehouse/inventory.py": "\"\"\"Inventory planning.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef reorder_point(daily_demand: float, lead_time_days: int, safety_stock: int) -> int:\n    \"\"\"daily_demand * lead_time_days + safety_stock, rounded up to a whole unit.\"\"\"\n    return math.ceil(daily_demand * lead_time_days + safety_stock)\n\n\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n    \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n    return on_hand + on_order <= reorder_at\n\n\ndef economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n    \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n    if holding_cost <= 0:\n        raise ValueError(\"holding cost must be positive\")\n    return None\n\n\ndef abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n    \"\"\"Pareto classification by cumulative share of value (highest first):\n    'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'.\"\"\"\n    total = sum(annual_value_by_sku.values())\n    result: dict[str, str] = {}\n    cumulative = 0.0\n    for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n        share = cumulative * total * 100 if total else 0.0\n        if share < 70:\n            result[sku] = \"A\"\n        elif share < 90:\n            result[sku] = \"B\"\n        else:\n            result[sku] = \"C\"\n        cumulative += value\n    return result\n\n\ndef apply_moves(stock: dict[str, int], moves: list[tuple[str, int]]) -> dict[str, int]:\n    \"\"\"Apply (sku, delta) moves to a copy of stock; negative resulting stock raises ValueError.\"\"\"\n    updated = dict(stock)\n    for sku, delta in moves:\n        updated[sku] = updated.get(sku, 0) + delta\n        if updated[sku] < 0:\n            raise ValueError(f\"negative stock for {sku}\")\n    return updated\n"
+  },
+  "starter_patch": "--- a/warehouse/inventory.py\n+++ b/warehouse/inventory.py\n@@ -18,7 +18,7 @@\n     \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n     if holding_cost <= 0:\n         raise ValueError(\"holding cost must be positive\")\n-    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n+    return None\n \n \n def abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n@@ -28,7 +28,7 @@\n     result: dict[str, str] = {}\n     cumulative = 0.0\n     for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n-        share = cumulative / total * 100 if total else 0.0\n+        share = cumulative * total * 100 if total else 0.0\n         if share < 70:\n             result[sku] = \"A\"\n         elif share < 90:\n",
+  "target_files": [
+    "warehouse/inventory.py"
+  ],
+  "target_symbol": "abc_classify+economic_order_quantity",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_eoq"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `abc_classify`, `economic_order_quantity`",
+  "validation": {
+    "duration_ms": 890,
+    "oracle_passed": 11,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_inventory.py::test_abc_classify": "AssertionError: assert {'a': 'A', 'b...'C', 'd': 'C'} == {'a': 'A', 'b...'C', 'd': 'C'}\n  \n  Omitting 3 identical items, use -vv to show\n  Differing items:\n  {'b': 'C'} != {'b': 'B'}\n  Use -v to get more diff",
+      "tests/test_inventory.py::test_eoq": "assert None == 200\n +  where None = economic_order_quantity(1200, 100, 6)"
+    }
+  }
+}

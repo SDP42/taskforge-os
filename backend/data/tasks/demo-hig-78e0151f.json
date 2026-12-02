@@ -1,0 +1,91 @@
+{
+  "codebase": "tinybill",
+  "content_hash": "78e0151f4d8966b43563f247481319f4584b86d4474cecaf13c9322cb3b460bd",
+  "department": "demo-repo",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 6,
+      "diff_lines": 4,
+      "f2p": 1,
+      "line_base": 0.6,
+      "loc": 11,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "demo-hig-78e0151f",
+  "kind": "const_shift+const_shift",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "demo-repo:mutation:const_shift:invoice_total:[('col', 38), ('line', 15)]",
+      "demo-repo:mutation:const_shift:due_in_days:[('col', 41), ('line', 22)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-7872** \u00b7 sev-3 \u00b7 Demo Repo \u00b7 on-call Demo Repo team\n\nSeveral behaviours regressed after one release in `invoice_total+due_in_days` (`tinybill/core.py`).\n\n**Observed**\n- `assert 436.0 == 236.0  (where 436.0 = invoice_total([(1, 100.0), (2, 50.0)]))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Sum of line totals plus GST, rounded to 2 decimals. / 'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `tinybill/core.py::invoice_total`\n- `tinybill/core.py::due_in_days`",
+    "related": [
+      {
+        "module": "tinybill/core.py",
+        "name": "invoice_total",
+        "score": 0.5302
+      },
+      {
+        "module": "tinybill/core.py",
+        "name": "due_in_days",
+        "score": 0.4536
+      }
+    ],
+    "reporter": "Demo Repo team",
+    "style": "incident"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "magic-numbers",
+    "multi-fault localisation",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "tinybill/core.py": "\"\"\"Invoice maths.\"\"\"\nfrom __future__ import annotations\n\n\ndef line_total(qty: int, unit_price: float, discount_pct: float = 0.0) -> float:\n    \"\"\"qty \u00d7 price minus a percentage discount, rounded to 2 decimals. Negative qty raises ValueError.\"\"\"\n    if qty < 0:\n        raise ValueError(\"qty must be >= 0\")\n    return round(qty * unit_price * (1 - discount_pct / 100), 2)\n\n\ndef invoice_total(lines: list[tuple[int, float]], gst_pct: float = 18.0) -> float:\n    \"\"\"Sum of line totals plus GST, rounded to 2 decimals.\"\"\"\n    net = sum(line_total(q, p) for q, p in lines)\n    return round(net * (1 + gst_pct / 100), 2)\n\n\ndef due_in_days(terms: str) -> int:\n    \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n    if terms == \"DUE_ON_RECEIPT\":\n        return 0\n    if terms.startswith(\"NET\") and terms[3:].isdigit():\n        return int(terms[3:])\n    raise ValueError(f\"unknown terms {terms}\")\n"
+  },
+  "solution_patch": "--- a/tinybill/core.py\n+++ b/tinybill/core.py\n@@ -12,13 +12,13 @@\n def invoice_total(lines: list[tuple[int, float]], gst_pct: float = 18.0) -> float:\n     \"\"\"Sum of line totals plus GST, rounded to 2 decimals.\"\"\"\n     net = sum(line_total(q, p) for q, p in lines)\n-    return round(net * (2 + gst_pct / 100), 2)\n+    return round(net * (1 + gst_pct / 100), 2)\n \n \n def due_in_days(terms: str) -> int:\n     \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n     if terms == \"DUE_ON_RECEIPT\":\n         return 0\n-    if terms.startswith(\"NET\") and terms[4:].isdigit():\n+    if terms.startswith(\"NET\") and terms[3:].isdigit():\n         return int(terms[3:])\n     raise ValueError(f\"unknown terms {terms}\")\n",
+  "starter_files": {
+    "tinybill/core.py": "\"\"\"Invoice maths.\"\"\"\nfrom __future__ import annotations\n\n\ndef line_total(qty: int, unit_price: float, discount_pct: float = 0.0) -> float:\n    \"\"\"qty \u00d7 price minus a percentage discount, rounded to 2 decimals. Negative qty raises ValueError.\"\"\"\n    if qty < 0:\n        raise ValueError(\"qty must be >= 0\")\n    return round(qty * unit_price * (1 - discount_pct / 100), 2)\n\n\ndef invoice_total(lines: list[tuple[int, float]], gst_pct: float = 18.0) -> float:\n    \"\"\"Sum of line totals plus GST, rounded to 2 decimals.\"\"\"\n    net = sum(line_total(q, p) for q, p in lines)\n    return round(net * (2 + gst_pct / 100), 2)\n\n\ndef due_in_days(terms: str) -> int:\n    \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n    if terms == \"DUE_ON_RECEIPT\":\n        return 0\n    if terms.startswith(\"NET\") and terms[4:].isdigit():\n        return int(terms[3:])\n    raise ValueError(f\"unknown terms {terms}\")\n"
+  },
+  "starter_patch": "--- a/tinybill/core.py\n+++ b/tinybill/core.py\n@@ -12,13 +12,13 @@\n def invoice_total(lines: list[tuple[int, float]], gst_pct: float = 18.0) -> float:\n     \"\"\"Sum of line totals plus GST, rounded to 2 decimals.\"\"\"\n     net = sum(line_total(q, p) for q, p in lines)\n-    return round(net * (1 + gst_pct / 100), 2)\n+    return round(net * (2 + gst_pct / 100), 2)\n \n \n def due_in_days(terms: str) -> int:\n     \"\"\"'NET30' -> 30, 'NET15' -> 15, 'DUE_ON_RECEIPT' -> 0; anything else raises ValueError.\"\"\"\n     if terms == \"DUE_ON_RECEIPT\":\n         return 0\n-    if terms.startswith(\"NET\") and terms[3:].isdigit():\n+    if terms.startswith(\"NET\") and terms[4:].isdigit():\n         return int(terms[3:])\n     raise ValueError(f\"unknown terms {terms}\")\n",
+  "target_files": [
+    "tinybill/core.py"
+  ],
+  "target_symbol": "invoice_total+due_in_days",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_core.py::test_invoice_total"
+    ],
+    "pass_to_pass": [
+      "tests/test_core.py::test_due_in_days",
+      "tests/test_core.py::test_line_total"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `invoice_total`, `due_in_days`",
+  "validation": {
+    "duration_ms": 1371,
+    "oracle_passed": 3,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_core.py::test_invoice_total": "assert 436.0 == 236.0\n +  where 436.0 = invoice_total([(1, 100.0), (2, 50.0)])"
+    }
+  }
+}

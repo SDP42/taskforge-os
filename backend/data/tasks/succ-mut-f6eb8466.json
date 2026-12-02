@@ -1,0 +1,83 @@
+{
+  "codebase": "accounts",
+  "content_hash": "f6eb846679b63fc2ce3d9adce8b85d1a04fc026c953dad08a2edf5cecfab4f3e",
+  "department": "success",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 5,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 9,
+      "subtlety": 0.05
+    },
+    "score": 0.496
+  },
+  "id": "succ-mut-f6eb8466",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "e9244341",
+  "params": {
+    "col": 7,
+    "line": 14
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[CUSTOMER SUCCESS-185]** \u00b7 reported by Customer Success team \u00b7 component `accounts`\n\nCondition is evaluated the wrong way round in `churn_risk` (`accounts/health.py`).\n\n**Observed**\n- `AssertionError: assert 'high' == 'critical'`\n\n**Expected** \u2014 behaviour matching the docstring:\n> 'critical' if score < 40 and renewal within 60 days, 'high' if score < 40, 'watch' if score < 70, else 'healthy'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `accounts/health.py::health_score`\n- `accounts/health.py::net_revenue_retention`",
+    "related": [
+      {
+        "module": "accounts/health.py",
+        "name": "health_score",
+        "score": 0.0215
+      },
+      {
+        "module": "accounts/health.py",
+        "name": "net_revenue_retention",
+        "score": 0.0042
+      }
+    ],
+    "reporter": "Customer Success team",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "string-processing"
+  ],
+  "solution_files": {
+    "accounts/health.py": "\"\"\"Customer health and churn risk.\"\"\"\nfrom __future__ import annotations\n\n\ndef health_score(usage_pct: float, nps: int, open_tickets: int) -> int:\n    \"\"\"0-100: 50% usage, 30% NPS (mapped -100..100 -> 0..100), 20% tickets (100 - 20 per open ticket, floor 0).\"\"\"\n    nps_part = (nps + 100) / 2\n    ticket_part = max(100 - 20 * open_tickets, 0)\n    return round(usage_pct * 0.5 + nps_part * 0.3 + ticket_part * 0.2)\n\n\ndef churn_risk(score: int, days_to_renewal: int) -> str:\n    \"\"\"'critical' if score < 40 and renewal within 60 days, 'high' if score < 40, 'watch' if score < 70, else 'healthy'.\"\"\"\n    if score < 40 and days_to_renewal <= 60:\n        return \"critical\"\n    if score < 40:\n        return \"high\"\n    if score < 70:\n        return \"watch\"\n    return \"healthy\"\n\n\ndef net_revenue_retention(start_mrr: float, expansion: float, contraction: float, churned: float) -> float:\n    \"\"\"NRR % (1 decimal).\"\"\"\n    if start_mrr <= 0:\n        raise ValueError(\"start MRR must be positive\")\n    return round((start_mrr + expansion - contraction - churned) / start_mrr * 100, 1)\n"
+  },
+  "solution_patch": "--- a/accounts/health.py\n+++ b/accounts/health.py\n@@ -11,7 +11,7 @@\n \n def churn_risk(score: int, days_to_renewal: int) -> str:\n     \"\"\"'critical' if score < 40 and renewal within 60 days, 'high' if score < 40, 'watch' if score < 70, else 'healthy'.\"\"\"\n-    if not (score < 40 and days_to_renewal <= 60):\n+    if score < 40 and days_to_renewal <= 60:\n         return \"critical\"\n     if score < 40:\n         return \"high\"\n",
+  "starter_files": {
+    "accounts/health.py": "\"\"\"Customer health and churn risk.\"\"\"\nfrom __future__ import annotations\n\n\ndef health_score(usage_pct: float, nps: int, open_tickets: int) -> int:\n    \"\"\"0-100: 50% usage, 30% NPS (mapped -100..100 -> 0..100), 20% tickets (100 - 20 per open ticket, floor 0).\"\"\"\n    nps_part = (nps + 100) / 2\n    ticket_part = max(100 - 20 * open_tickets, 0)\n    return round(usage_pct * 0.5 + nps_part * 0.3 + ticket_part * 0.2)\n\n\ndef churn_risk(score: int, days_to_renewal: int) -> str:\n    \"\"\"'critical' if score < 40 and renewal within 60 days, 'high' if score < 40, 'watch' if score < 70, else 'healthy'.\"\"\"\n    if not (score < 40 and days_to_renewal <= 60):\n        return \"critical\"\n    if score < 40:\n        return \"high\"\n    if score < 70:\n        return \"watch\"\n    return \"healthy\"\n\n\ndef net_revenue_retention(start_mrr: float, expansion: float, contraction: float, churned: float) -> float:\n    \"\"\"NRR % (1 decimal).\"\"\"\n    if start_mrr <= 0:\n        raise ValueError(\"start MRR must be positive\")\n    return round((start_mrr + expansion - contraction - churned) / start_mrr * 100, 1)\n"
+  },
+  "starter_patch": "--- a/accounts/health.py\n+++ b/accounts/health.py\n@@ -11,7 +11,7 @@\n \n def churn_risk(score: int, days_to_renewal: int) -> str:\n     \"\"\"'critical' if score < 40 and renewal within 60 days, 'high' if score < 40, 'watch' if score < 70, else 'healthy'.\"\"\"\n-    if score < 40 and days_to_renewal <= 60:\n+    if not (score < 40 and days_to_renewal <= 60):\n         return \"critical\"\n     if score < 40:\n         return \"high\"\n",
+  "target_files": [
+    "accounts/health.py"
+  ],
+  "target_symbol": "churn_risk",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_health.py::test_churn_risk"
+    ],
+    "pass_to_pass": [
+      "tests/test_health.py::test_health_score",
+      "tests/test_health.py::test_nrr"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `churn_risk`",
+  "validation": {
+    "duration_ms": 446,
+    "oracle_passed": 3,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_health.py::test_churn_risk": "AssertionError: assert 'high' == 'critical'\n  \n  - critical\n  + high"
+    }
+  }
+}

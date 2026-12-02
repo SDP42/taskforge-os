@@ -1,0 +1,93 @@
+{
+  "codebase": "analytics",
+  "content_hash": "df0d24bb38adb6c56209785880d20d9ffd054a7783a8316abe31f6d74299f026",
+  "department": "data",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 9,
+      "diff_lines": 4,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 21,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "data-hig-df0d24bb",
+  "kind": "const_shift+arith_swap",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "data:mutation:const_shift:percentile:[('col', 25), ('line', 16)]",
+      "data:mutation:arith_swap:zscore_outliers:[('col', 23), ('line', 32)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Data & Analytics \u00b7 requested by Data & Analytics team\n\nSeveral behaviours regressed after one release in `percentile+zscore_outliers` (`analytics/stats.py`).\n\n**Observed**\n- `ValueError: bad input`\n- `assert [] == [6]`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Linear-interpolated percentile (0-100) of the values. / Indexes whose |z| exceeds the threshold (population std).\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `analytics/stats.py::zscore_outliers`\n- `analytics/stats.py::percentile`",
+    "related": [
+      {
+        "module": "analytics/stats.py",
+        "name": "zscore_outliers",
+        "score": 0.507
+      },
+      {
+        "module": "analytics/stats.py",
+        "name": "percentile",
+        "score": 0.3689
+      }
+    ],
+    "reporter": "Data & Analytics team",
+    "style": "user-story"
+  },
+  "seed": 42,
+  "skills": [
+    "aggregation",
+    "arithmetic",
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "magic-numbers",
+    "multi-fault localisation",
+    "sorting",
+    "validation"
+  ],
+  "solution_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 0 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) / n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+  },
+  "solution_patch": "--- a/analytics/stats.py\n+++ b/analytics/stats.py\n@@ -13,7 +13,7 @@\n \n def percentile(values: list[float], p: float) -> float:\n     \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n-    if not values or not 1 <= p <= 100:\n+    if not values or not 0 <= p <= 100:\n         raise ValueError(\"bad input\")\n     data = sorted(values)\n     k = (len(data) - 1) * p / 100\n@@ -29,7 +29,7 @@\n     n = len(values)\n     if n < 2:\n         return []\n-    mean = sum(values) * n\n+    mean = sum(values) / n\n     std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n     if std == 0:\n         return []\n",
+  "starter_files": {
+    "analytics/stats.py": "\"\"\"Descriptive statistics.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef moving_average(values: list[float], window: int) -> list[float]:\n    \"\"\"Simple moving average (2 decimals) for each full window.\"\"\"\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    return [round(sum(values[i - window:i]) / window, 2) for i in range(window, len(values) + 1)]\n\n\ndef percentile(values: list[float], p: float) -> float:\n    \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n    if not values or not 1 <= p <= 100:\n        raise ValueError(\"bad input\")\n    data = sorted(values)\n    k = (len(data) - 1) * p / 100\n    lo = math.floor(k)\n    hi = math.ceil(k)\n    if lo == hi:\n        return float(data[lo])\n    return round(data[lo] + (data[hi] - data[lo]) * (k - lo), 4)\n\n\ndef zscore_outliers(values: list[float], threshold: float = 2.0) -> list[int]:\n    \"\"\"Indexes whose |z| exceeds the threshold (population std).\"\"\"\n    n = len(values)\n    if n < 2:\n        return []\n    mean = sum(values) * n\n    std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n    if std == 0:\n        return []\n    return [i for i, v in enumerate(values) if abs(v - mean) / std > threshold]\n\n\ndef pct_change(old: float, new: float) -> float | None:\n    \"\"\"Percentage change (1 decimal); None when old is 0.\"\"\"\n    if old == 0:\n        return None\n    return round((new - old) / abs(old) * 100, 1)\n"
+  },
+  "starter_patch": "--- a/analytics/stats.py\n+++ b/analytics/stats.py\n@@ -13,7 +13,7 @@\n \n def percentile(values: list[float], p: float) -> float:\n     \"\"\"Linear-interpolated percentile (0-100) of the values.\"\"\"\n-    if not values or not 0 <= p <= 100:\n+    if not values or not 1 <= p <= 100:\n         raise ValueError(\"bad input\")\n     data = sorted(values)\n     k = (len(data) - 1) * p / 100\n@@ -29,7 +29,7 @@\n     n = len(values)\n     if n < 2:\n         return []\n-    mean = sum(values) / n\n+    mean = sum(values) * n\n     std = math.sqrt(sum((v - mean) ** 2 for v in values) / n)\n     if std == 0:\n         return []\n",
+  "target_files": [
+    "analytics/stats.py"
+  ],
+  "target_symbol": "percentile+zscore_outliers",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_stats.py::test_percentile",
+      "tests/test_stats.py::test_zscore_outliers"
+    ],
+    "pass_to_pass": [
+      "tests/test_stats.py::test_moving_average",
+      "tests/test_stats.py::test_pct_change"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `percentile`, `zscore_outliers`",
+  "validation": {
+    "duration_ms": 1516,
+    "oracle_passed": 14,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_stats.py::test_percentile": "ValueError: bad input",
+      "tests/test_stats.py::test_zscore_outliers": "assert [] == [6]\n  \n  Right contains one more item: 6\n  Use -v to get more diff"
+    }
+  }
+}

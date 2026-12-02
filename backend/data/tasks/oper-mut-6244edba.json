@@ -1,0 +1,88 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "6244edbadce7a1ffbed26d8848640fe732b687b19e74a4fc7d24d34208b16a18",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.05
+    },
+    "score": 0.274
+  },
+  "id": "oper-mut-6244edba",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "19117dc4",
+  "params": {
+    "col": 7,
+    "line": 25
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Operations \u00b7 requested by Ana (Supply Planning)\n\nCondition is evaluated the wrong way round in `fill_rate` (`warehouse/logistics.py`).\n\n**Observed**\n- `assert 100.0 == 95.0  (where 100.0 = fill_rate(95, 100))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::needs_reorder`\n- `warehouse/logistics.py::pallets_needed`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "needs_reorder",
+        "score": 0.0134
+      },
+      {
+        "module": "warehouse/logistics.py",
+        "name": "pallets_needed",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Ana (Supply Planning)",
+    "style": "user-story"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "control-flow"
+  ],
+  "solution_files": {
+    "warehouse/logistics.py": "\"\"\"Delivery planning.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n    \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n    current = ship_date\n    remaining = transit_business_days\n    while remaining > 0:\n        current += timedelta(days=1)\n        if current.weekday() < 5:\n            remaining -= 1\n    return current\n\n\ndef pallets_needed(units: int, units_per_pallet: int) -> int:\n    \"\"\"Whole pallets required to hold `units`.\"\"\"\n    return -(-units // units_per_pallet)\n\n\ndef fill_rate(shipped: int, ordered: int) -> float:\n    \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n    if ordered == 0:\n        return 100.0\n    return round(shipped / ordered * 100, 1)\n"
+  },
+  "solution_patch": "--- a/warehouse/logistics.py\n+++ b/warehouse/logistics.py\n@@ -22,6 +22,6 @@\n \n def fill_rate(shipped: int, ordered: int) -> float:\n     \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n-    if not (ordered == 0):\n+    if ordered == 0:\n         return 100.0\n     return round(shipped / ordered * 100, 1)\n",
+  "starter_files": {
+    "warehouse/logistics.py": "\"\"\"Delivery planning.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef delivery_eta(ship_date: date, transit_business_days: int) -> date:\n    \"\"\"Add business days (Mon-Fri) to the ship date.\"\"\"\n    current = ship_date\n    remaining = transit_business_days\n    while remaining > 0:\n        current += timedelta(days=1)\n        if current.weekday() < 5:\n            remaining -= 1\n    return current\n\n\ndef pallets_needed(units: int, units_per_pallet: int) -> int:\n    \"\"\"Whole pallets required to hold `units`.\"\"\"\n    return -(-units // units_per_pallet)\n\n\ndef fill_rate(shipped: int, ordered: int) -> float:\n    \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n    if not (ordered == 0):\n        return 100.0\n    return round(shipped / ordered * 100, 1)\n"
+  },
+  "starter_patch": "--- a/warehouse/logistics.py\n+++ b/warehouse/logistics.py\n@@ -22,6 +22,6 @@\n \n def fill_rate(shipped: int, ordered: int) -> float:\n     \"\"\"Shipped / ordered percentage (1 decimal); 100.0 when nothing was ordered.\"\"\"\n-    if ordered == 0:\n+    if not (ordered == 0):\n         return 100.0\n     return round(shipped / ordered * 100, 1)\n",
+  "target_files": [
+    "warehouse/logistics.py"
+  ],
+  "target_symbol": "fill_rate",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_logistics.py::test_fill_rate"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_eoq",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `fill_rate`",
+  "validation": {
+    "duration_ms": 466,
+    "oracle_passed": 11,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_logistics.py::test_fill_rate": "assert 100.0 == 95.0\n +  where 100.0 = fill_rate(95, 100)"
+    }
+  }
+}

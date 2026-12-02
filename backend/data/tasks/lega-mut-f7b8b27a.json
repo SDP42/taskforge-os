@@ -1,0 +1,86 @@
+{
+  "codebase": "contracts",
+  "content_hash": "f7b8b27a5503daba9672fd5765d5a0140ae0f999e484d07b5eef4d4991316002",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 11,
+      "subtlety": 0.1
+    },
+    "score": 0.404
+  },
+  "id": "lega-mut-f7b8b27a",
+  "kind": "arith_swap",
+  "line": "mutation",
+  "mission": "08ccbd37",
+  "params": {
+    "col": 24,
+    "line": 9
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[LEGAL-415]** \u00b7 reported by Legal team \u00b7 component `contracts`\n\nCalculation produces incorrect totals in `renewal_date` (`contracts/terms.py`).\n\n**Observed**\n- `assert datetime.date(2027, 3, 15) == datetime.date(2027, 1, 15)  (where datetime.date(2027, 3, 15) = renewal_date(datetime.date(2026, 1, 15), 12))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Start date plus term months; day clamps to the last day of the target month.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `contracts/terms.py::notice_deadline`\n- `contracts/terms.py::risk_score`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "notice_deadline",
+        "score": 0.1219
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "risk_score",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "jira"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "date-time",
+    "iteration",
+    "validation"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -6,7 +6,7 @@\n \n def renewal_date(start: date, term_months: int) -> date:\n     \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n-    month = start.month + 1 + term_months\n+    month = start.month - 1 + term_months\n     year = start.year + month // 12\n     month = month % 12 + 1\n     for day in (start.day, 30, 29, 28):\n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month + 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -6,7 +6,7 @@\n \n def renewal_date(start: date, term_months: int) -> date:\n     \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n-    month = start.month - 1 + term_months\n+    month = start.month + 1 + term_months\n     year = start.year + month // 12\n     month = month % 12 + 1\n     for day in (start.day, 30, 29, 28):\n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "renewal_date",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_renewal_date"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_notice_deadline",
+      "tests/test_terms.py::test_risk_label",
+      "tests/test_terms.py::test_risk_score"
+    ]
+  },
+  "title": "Bug: calculation produces incorrect totals in `renewal_date`",
+  "validation": {
+    "duration_ms": 413,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_renewal_date": "assert datetime.date(2027, 3, 15) == datetime.date(2027, 1, 15)\n +  where datetime.date(2027, 3, 15) = renewal_date(datetime.date(2026, 1, 15), 12)\n +    where datetime.date(2026, 1, 15) = date(2026, 1, 15)\n +  and   datetime.date(2027, 1, 15) = date(2027, 1, 15)"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "codebase": "sourcing",
+  "content_hash": "54167447d1a1c0a3e4754c6d284fcf9be01dd0607c54e1ed16f9f354a7e440b0",
+  "department": "procurement",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.05
+    },
+    "score": 0.274
+  },
+  "id": "proc-mut-54167447",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "98334df6",
+  "params": {
+    "col": 7,
+    "line": 15
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Procurement roadmap \u00b7 owner Procurement team\n\nCondition is evaluated the wrong way round in `best_vendor` (`sourcing/vendors.py`).\n\n**Observed**\n- `AssertionError: assert None == 'beta'  (where None = best_vendor({'acme': 7.1, 'beta': 8.0, 'zeta': 8.0}))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Highest score wins; ties go to the alphabetically first vendor.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `sourcing/vendors.py::vendor_score`\n- `sourcing/vendors.py::approver_for`",
+    "related": [
+      {
+        "module": "sourcing/vendors.py",
+        "name": "vendor_score",
+        "score": 0.0513
+      },
+      {
+        "module": "sourcing/vendors.py",
+        "name": "approver_for",
+        "score": 0.0129
+      }
+    ],
+    "reporter": "Procurement team",
+    "style": "pm-brief"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "data-structures",
+    "sorting",
+    "string-processing"
+  ],
+  "solution_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not scores:\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n"
+  },
+  "solution_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -12,7 +12,7 @@\n \n def best_vendor(scores: dict[str, float]) -> str | None:\n     \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n-    if not (not scores):\n+    if not scores:\n         return None\n     return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n \n",
+  "starter_files": {
+    "sourcing/vendors.py": "\"\"\"Vendor scoring and purchase-order approvals.\"\"\"\nfrom __future__ import annotations\n\n\ndef vendor_score(price: float, quality: float, delivery: float) -> float:\n    \"\"\"Weighted score: 40% price, 35% quality, 25% delivery (inputs 0-10), 2 decimals.\"\"\"\n    for v in (price, quality, delivery):\n        if not 0 <= v <= 10:\n            raise ValueError(\"scores must be within 0..10\")\n    return round(price * 0.40 + quality * 0.35 + delivery * 0.25, 2)\n\n\ndef best_vendor(scores: dict[str, float]) -> str | None:\n    \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n    if not (not scores):\n        return None\n    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n\n\ndef approver_for(amount: float) -> str:\n    \"\"\"'auto' below 1_000, 'manager' up to 10_000, 'director' up to 50_000, else 'cfo'.\"\"\"\n    if amount < 1_000:\n        return \"auto\"\n    if amount <= 10_000:\n        return \"manager\"\n    if amount <= 50_000:\n        return \"director\"\n    return \"cfo\"\n\n\ndef three_way_match(po_qty: int, received_qty: int, invoiced_qty: int, tolerance: int = 0) -> bool:\n    \"\"\"PO, receipt and invoice quantities agree within `tolerance` units.\"\"\"\n    return abs(po_qty - received_qty) <= tolerance and abs(received_qty - invoiced_qty) <= tolerance\n"
+  },
+  "starter_patch": "--- a/sourcing/vendors.py\n+++ b/sourcing/vendors.py\n@@ -12,7 +12,7 @@\n \n def best_vendor(scores: dict[str, float]) -> str | None:\n     \"\"\"Highest score wins; ties go to the alphabetically first vendor.\"\"\"\n-    if not scores:\n+    if not (not scores):\n         return None\n     return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]\n \n",
+  "target_files": [
+    "sourcing/vendors.py"
+  ],
+  "target_symbol": "best_vendor",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_vendors.py::test_best_vendor"
+    ],
+    "pass_to_pass": [
+      "tests/test_vendors.py::test_approver_for",
+      "tests/test_vendors.py::test_three_way_match",
+      "tests/test_vendors.py::test_vendor_score"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `best_vendor`",
+  "validation": {
+    "duration_ms": 433,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_vendors.py::test_best_vendor": "AssertionError: assert None == 'beta'\n +  where None = best_vendor({'acme': 7.1, 'beta': 8.0, 'zeta': 8.0})"
+    }
+  }
+}

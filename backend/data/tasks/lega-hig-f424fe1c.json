@@ -1,0 +1,92 @@
+{
+  "codebase": "contracts",
+  "content_hash": "f424fe1cdd102af0e0b1f593c7f2116949c00027c883cd5d550d214e6870e16f",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 6,
+      "diff_lines": 4,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 18,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "lega-hig-f424fe1c",
+  "kind": "const_shift+cmp_flip",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "legal:mutation:const_shift:renewal_date:[('col', 33), ('line', 10)]",
+      "legal:mutation:cmp_flip:risk_label:[('col', 13), ('line', 37)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**[LEGAL-365]** \u00b7 reported by Legal team \u00b7 component `contracts`\n\nSeveral behaviours regressed after one release in `renewal_date+risk_label` (`contracts/terms.py`).\n\n**Observed**\n- `assert datetime.date(2026, 1, 15) == datetime.date(2027, 1, 15)  (where datetime.date(2026, 1, 15) = renewal_date(datetime.date(2026, 1, 15), 12))`\n- `AssertionError: assert 'medium' == 'high'`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Start date plus term months; day clamps to the last day of the target month. / 'low' below 30, 'medium' below 60, else 'high'.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `contracts/terms.py::renewal_date`\n- `contracts/terms.py::risk_label`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "renewal_date",
+        "score": 0.6309
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "risk_label",
+        "score": 0.4231
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "jira"
+  },
+  "seed": 42,
+  "skills": [
+    "boundary-conditions",
+    "control-flow",
+    "date-time",
+    "iteration",
+    "magic-numbers",
+    "multi-fault localisation",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -7,7 +7,7 @@\n def renewal_date(start: date, term_months: int) -> date:\n     \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n     month = start.month - 1 + term_months\n-    year = start.year + month // 13\n+    year = start.year + month // 12\n     month = month % 12 + 1\n     for day in (start.day, 30, 29, 28):\n         try:\n@@ -34,6 +34,6 @@\n     \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n     if score < 30:\n         return \"low\"\n-    if score <= 60:\n+    if score < 60:\n         return \"medium\"\n     return \"high\"\n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 13\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score <= 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -7,7 +7,7 @@\n def renewal_date(start: date, term_months: int) -> date:\n     \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n     month = start.month - 1 + term_months\n-    year = start.year + month // 12\n+    year = start.year + month // 13\n     month = month % 12 + 1\n     for day in (start.day, 30, 29, 28):\n         try:\n@@ -34,6 +34,6 @@\n     \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n     if score < 30:\n         return \"low\"\n-    if score < 60:\n+    if score <= 60:\n         return \"medium\"\n     return \"high\"\n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "renewal_date+risk_label",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_renewal_date",
+      "tests/test_terms.py::test_risk_label"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_notice_deadline",
+      "tests/test_terms.py::test_risk_score"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `renewal_date`, `risk_label`",
+  "validation": {
+    "duration_ms": 1448,
+    "oracle_passed": 4,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_renewal_date": "assert datetime.date(2026, 1, 15) == datetime.date(2027, 1, 15)\n +  where datetime.date(2026, 1, 15) = renewal_date(datetime.date(2026, 1, 15), 12)\n +    where datetime.date(2026, 1, 15) = date(2026, 1, 15)\n +  and   datetime.date(2027, 1, 15) = date(2027, 1, 15)",
+      "tests/test_terms.py::test_risk_label": "AssertionError: assert 'medium' == 'high'\n  \n  - high\n  + medium"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "codebase": "devops",
+  "content_hash": "76e49f4b986355019721ff4eadafd4837b2e9b7a038a34a22989965c903fc8ec",
+  "department": "engineering",
+  "difficulty": {
+    "bucket": "hard",
+    "features": {
+      "complexity": 8,
+      "diff_lines": 4,
+      "f2p": 2,
+      "line_base": 0.6,
+      "loc": 16,
+      "subtlety": 0.1
+    },
+    "score": 0.99
+  },
+  "id": "engi-hig-76e49f4b",
+  "kind": "arith_swap+const_shift",
+  "line": "higher-order",
+  "params": {
+    "hom": [
+      "engineering:mutation:arith_swap:bump:[('col', 32), ('line', 19)]",
+      "engineering:mutation:const_shift:parse_semver:[('col', 21), ('line', 10)]"
+    ]
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Engineering roadmap \u00b7 owner Engineering team\n\nSeveral behaviours regressed after one release in `bump+parse_semver` (`devops/release.py`).\n\n**Observed**\n- `assert (2, 2, 3) == (1, 2, 3)`\n- `AssertionError: assert '5.0.0' == '2.0.0'`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Bump 'major' | 'minor' | 'patch' following SemVer reset rules. / 'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `devops/release.py::bump`\n- `devops/release.py::parse_semver`",
+    "related": [
+      {
+        "module": "devops/release.py",
+        "name": "bump",
+        "score": 0.6452
+      },
+      {
+        "module": "devops/release.py",
+        "name": "parse_semver",
+        "score": 0.3175
+      }
+    ],
+    "reporter": "Engineering team",
+    "style": "pm-brief"
+  },
+  "seed": 42,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "iteration",
+    "magic-numbers",
+    "multi-fault localisation",
+    "string-processing",
+    "validation"
+  ],
+  "solution_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[0]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor + 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "solution_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -7,7 +7,7 @@\n     parts = version.lstrip(\"v\").split(\".\")\n     if len(parts) != 3 or not all(p.isdigit() for p in parts):\n         raise ValueError(f\"bad version {version!r}\")\n-    return int(parts[1]), int(parts[1]), int(parts[2])\n+    return int(parts[0]), int(parts[1]), int(parts[2])\n \n \n def bump(version: str, change: str) -> str:\n@@ -16,7 +16,7 @@\n     if change == \"major\":\n         return f\"{major + 1}.0.0\"\n     if change == \"minor\":\n-        return f\"{major}.{minor - 1}.0\"\n+        return f\"{major}.{minor + 1}.0\"\n     if change == \"patch\":\n         return f\"{major}.{minor}.{patch + 1}\"\n     raise ValueError(change)\n",
+  "starter_files": {
+    "devops/release.py": "\"\"\"Release engineering helpers.\"\"\"\nfrom __future__ import annotations\n\n\ndef parse_semver(version: str) -> tuple[int, int, int]:\n    \"\"\"'v1.2.3' or '1.2.3' -> (1, 2, 3); anything else raises ValueError.\"\"\"\n    parts = version.lstrip(\"v\").split(\".\")\n    if len(parts) != 3 or not all(p.isdigit() for p in parts):\n        raise ValueError(f\"bad version {version!r}\")\n    return int(parts[1]), int(parts[1]), int(parts[2])\n\n\ndef bump(version: str, change: str) -> str:\n    \"\"\"Bump 'major' | 'minor' | 'patch' following SemVer reset rules.\"\"\"\n    major, minor, patch = parse_semver(version)\n    if change == \"major\":\n        return f\"{major + 1}.0.0\"\n    if change == \"minor\":\n        return f\"{major}.{minor - 1}.0\"\n    if change == \"patch\":\n        return f\"{major}.{minor}.{patch + 1}\"\n    raise ValueError(change)\n\n\ndef error_budget_remaining(slo_percent: float, total: int, failed: int) -> float:\n    \"\"\"Remaining error budget as % of the allowed failures (1 decimal); negative when overspent.\"\"\"\n    allowed = total * (100 - slo_percent) / 100\n    if allowed == 0:\n        return 0.0\n    return round((allowed - failed) / allowed * 100, 1)\n\n\ndef can_deploy(hour: int, weekday: int, budget_remaining: float) -> bool:\n    \"\"\"Deploys allowed Mon-Thu (0-3) between 9 and 16 inclusive, and only with budget_remaining > 0.\"\"\"\n    return 0 <= weekday <= 3 and 9 <= hour <= 16 and budget_remaining > 0\n"
+  },
+  "starter_patch": "--- a/devops/release.py\n+++ b/devops/release.py\n@@ -7,7 +7,7 @@\n     parts = version.lstrip(\"v\").split(\".\")\n     if len(parts) != 3 or not all(p.isdigit() for p in parts):\n         raise ValueError(f\"bad version {version!r}\")\n-    return int(parts[0]), int(parts[1]), int(parts[2])\n+    return int(parts[1]), int(parts[1]), int(parts[2])\n \n \n def bump(version: str, change: str) -> str:\n@@ -16,7 +16,7 @@\n     if change == \"major\":\n         return f\"{major + 1}.0.0\"\n     if change == \"minor\":\n-        return f\"{major}.{minor + 1}.0\"\n+        return f\"{major}.{minor - 1}.0\"\n     if change == \"patch\":\n         return f\"{major}.{minor}.{patch + 1}\"\n     raise ValueError(change)\n",
+  "target_files": [
+    "devops/release.py"
+  ],
+  "target_symbol": "bump+parse_semver",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_release.py::test_bump",
+      "tests/test_release.py::test_parse_semver"
+    ],
+    "pass_to_pass": [
+      "tests/test_release.py::test_can_deploy",
+      "tests/test_release.py::test_error_budget"
+    ]
+  },
+  "title": "Bug hunt: 2 interacting defects across `bump`, `parse_semver`",
+  "validation": {
+    "duration_ms": 1529,
+    "oracle_passed": 7,
+    "starter_failed": 2,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_release.py::test_bump": "AssertionError: assert '5.0.0' == '2.0.0'\n  \n  - 2.0.0\n  ? ^\n  + 5.0.0\n  ? ^",
+      "tests/test_release.py::test_parse_semver": "assert (2, 2, 3) == (1, 2, 3)\n  \n  At index 0 diff: 2 != 1\n  Use -v to get more diff"
+    }
+  }
+}

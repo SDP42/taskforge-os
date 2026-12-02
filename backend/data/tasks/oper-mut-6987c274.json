@@ -1,0 +1,89 @@
+{
+  "codebase": "warehouse",
+  "content_hash": "6987c274a1dd9645395acbfc74980bfd61d1497a4a150fbfcc12b30f6347ab19",
+  "department": "operations",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.05
+    },
+    "score": 0.274
+  },
+  "id": "oper-mut-6987c274",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "b4959a7d",
+  "params": {
+    "col": 7,
+    "line": 19
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Operations roadmap \u00b7 owner Ken (Warehouse Lead)\n\nCondition is evaluated the wrong way round in `economic_order_quantity` (`warehouse/inventory.py`).\n\n**Observed**\n- `ValueError: holding cost must be positive`\n\n**Expected** \u2014 behaviour matching the docstring:\n> EOQ = sqrt(2DS/H), rounded to the nearest unit.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `warehouse/inventory.py::reorder_point`\n- `warehouse/logistics.py::delivery_eta`",
+    "related": [
+      {
+        "module": "warehouse/inventory.py",
+        "name": "reorder_point",
+        "score": 0.07
+      },
+      {
+        "module": "warehouse/logistics.py",
+        "name": "delivery_eta",
+        "score": 0.059
+      }
+    ],
+    "reporter": "Ken (Warehouse Lead)",
+    "style": "pm-brief"
+  },
+  "seed": 0,
+  "skills": [
+    "arithmetic",
+    "control-flow",
+    "validation"
+  ],
+  "solution_files": {
+    "warehouse/inventory.py": "\"\"\"Inventory planning.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef reorder_point(daily_demand: float, lead_time_days: int, safety_stock: int) -> int:\n    \"\"\"daily_demand * lead_time_days + safety_stock, rounded up to a whole unit.\"\"\"\n    return math.ceil(daily_demand * lead_time_days + safety_stock)\n\n\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n    \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n    return on_hand + on_order <= reorder_at\n\n\ndef economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n    \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n    if holding_cost <= 0:\n        raise ValueError(\"holding cost must be positive\")\n    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n\n\ndef abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n    \"\"\"Pareto classification by cumulative share of value (highest first):\n    'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'.\"\"\"\n    total = sum(annual_value_by_sku.values())\n    result: dict[str, str] = {}\n    cumulative = 0.0\n    for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n        share = cumulative / total * 100 if total else 0.0\n        if share < 70:\n            result[sku] = \"A\"\n        elif share < 90:\n            result[sku] = \"B\"\n        else:\n            result[sku] = \"C\"\n        cumulative += value\n    return result\n\n\ndef apply_moves(stock: dict[str, int], moves: list[tuple[str, int]]) -> dict[str, int]:\n    \"\"\"Apply (sku, delta) moves to a copy of stock; negative resulting stock raises ValueError.\"\"\"\n    updated = dict(stock)\n    for sku, delta in moves:\n        updated[sku] = updated.get(sku, 0) + delta\n        if updated[sku] < 0:\n            raise ValueError(f\"negative stock for {sku}\")\n    return updated\n"
+  },
+  "solution_patch": "--- a/warehouse/inventory.py\n+++ b/warehouse/inventory.py\n@@ -16,7 +16,7 @@\n \n def economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n     \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n-    if not (holding_cost <= 0):\n+    if holding_cost <= 0:\n         raise ValueError(\"holding cost must be positive\")\n     return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n \n",
+  "starter_files": {
+    "warehouse/inventory.py": "\"\"\"Inventory planning.\"\"\"\nfrom __future__ import annotations\n\nimport math\n\n\ndef reorder_point(daily_demand: float, lead_time_days: int, safety_stock: int) -> int:\n    \"\"\"daily_demand * lead_time_days + safety_stock, rounded up to a whole unit.\"\"\"\n    return math.ceil(daily_demand * lead_time_days + safety_stock)\n\n\ndef needs_reorder(on_hand: int, on_order: int, reorder_at: int) -> bool:\n    \"\"\"True when stock position (on hand + on order) is at or below the reorder point.\"\"\"\n    return on_hand + on_order <= reorder_at\n\n\ndef economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n    \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n    if not (holding_cost <= 0):\n        raise ValueError(\"holding cost must be positive\")\n    return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n\n\ndef abc_classify(annual_value_by_sku: dict[str, float]) -> dict[str, str]:\n    \"\"\"Pareto classification by cumulative share of value (highest first):\n    'A' while cumulative share before the item is < 70%, 'B' while < 90%, else 'C'.\"\"\"\n    total = sum(annual_value_by_sku.values())\n    result: dict[str, str] = {}\n    cumulative = 0.0\n    for sku, value in sorted(annual_value_by_sku.items(), key=lambda kv: (-kv[1], kv[0])):\n        share = cumulative / total * 100 if total else 0.0\n        if share < 70:\n            result[sku] = \"A\"\n        elif share < 90:\n            result[sku] = \"B\"\n        else:\n            result[sku] = \"C\"\n        cumulative += value\n    return result\n\n\ndef apply_moves(stock: dict[str, int], moves: list[tuple[str, int]]) -> dict[str, int]:\n    \"\"\"Apply (sku, delta) moves to a copy of stock; negative resulting stock raises ValueError.\"\"\"\n    updated = dict(stock)\n    for sku, delta in moves:\n        updated[sku] = updated.get(sku, 0) + delta\n        if updated[sku] < 0:\n            raise ValueError(f\"negative stock for {sku}\")\n    return updated\n"
+  },
+  "starter_patch": "--- a/warehouse/inventory.py\n+++ b/warehouse/inventory.py\n@@ -16,7 +16,7 @@\n \n def economic_order_quantity(annual_demand: float, order_cost: float, holding_cost: float) -> int:\n     \"\"\"EOQ = sqrt(2DS/H), rounded to the nearest unit.\"\"\"\n-    if holding_cost <= 0:\n+    if not (holding_cost <= 0):\n         raise ValueError(\"holding cost must be positive\")\n     return round(math.sqrt(2 * annual_demand * order_cost / holding_cost))\n \n",
+  "target_files": [
+    "warehouse/inventory.py"
+  ],
+  "target_symbol": "economic_order_quantity",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_inventory.py::test_eoq"
+    ],
+    "pass_to_pass": [
+      "tests/test_inventory.py::test_abc_classify",
+      "tests/test_inventory.py::test_apply_moves",
+      "tests/test_inventory.py::test_needs_reorder",
+      "tests/test_inventory.py::test_reorder_point",
+      "tests/test_logistics.py::test_delivery_eta_skips_weekend",
+      "tests/test_logistics.py::test_fill_rate",
+      "tests/test_logistics.py::test_pallets_needed"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `economic_order_quantity`",
+  "validation": {
+    "duration_ms": 588,
+    "oracle_passed": 11,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_inventory.py::test_eoq": "ValueError: holding cost must be positive"
+    }
+  }
+}

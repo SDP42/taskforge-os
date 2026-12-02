@@ -1,0 +1,85 @@
+{
+  "codebase": "contracts",
+  "content_hash": "71ac5d508baa0039762bd51714f4eef46bf85966d8dbda38ab891ccf5ea53146",
+  "department": "legal",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 5,
+      "subtlety": 0.05
+    },
+    "score": 0.274
+  },
+  "id": "lega-mut-71ac5d50",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "7d8c9182",
+  "params": {
+    "col": 7,
+    "line": 22
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**User story** \u00b7 Legal \u00b7 requested by Legal team\n\nCondition is evaluated the wrong way round in `notice_deadline` (`contracts/terms.py`).\n\n**Observed**\n- `ValueError: notice must be non-negative`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Last day a cancellation notice can be served.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `contracts/terms.py::renewal_date`\n- `contracts/terms.py::risk_score`",
+    "related": [
+      {
+        "module": "contracts/terms.py",
+        "name": "renewal_date",
+        "score": 0.1079
+      },
+      {
+        "module": "contracts/terms.py",
+        "name": "risk_score",
+        "score": 0.0
+      }
+    ],
+    "reporter": "Legal team",
+    "style": "user-story"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "date-time",
+    "validation"
+  ],
+  "solution_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if notice_days < 0:\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "solution_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -19,7 +19,7 @@\n \n def notice_deadline(renewal: date, notice_days: int) -> date:\n     \"\"\"Last day a cancellation notice can be served.\"\"\"\n-    if not (notice_days < 0):\n+    if notice_days < 0:\n         raise ValueError(\"notice must be non-negative\")\n     return renewal - timedelta(days=notice_days)\n \n",
+  "starter_files": {
+    "contracts/terms.py": "\"\"\"Contract terms and renewals.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import date, timedelta\n\n\ndef renewal_date(start: date, term_months: int) -> date:\n    \"\"\"Start date plus term months; day clamps to the last day of the target month.\"\"\"\n    month = start.month - 1 + term_months\n    year = start.year + month // 12\n    month = month % 12 + 1\n    for day in (start.day, 30, 29, 28):\n        try:\n            return date(year, month, day)\n        except ValueError:\n            continue\n    raise ValueError(\"invalid date\")\n\n\ndef notice_deadline(renewal: date, notice_days: int) -> date:\n    \"\"\"Last day a cancellation notice can be served.\"\"\"\n    if not (notice_days < 0):\n        raise ValueError(\"notice must be non-negative\")\n    return renewal - timedelta(days=notice_days)\n\n\ndef risk_score(clauses: list[str]) -> int:\n    \"\"\"Sum clause weights: unlimited_liability=40, auto_renewal=15, exclusivity=25, no_termination=30; capped at 100.\"\"\"\n    weights = {\"unlimited_liability\": 40, \"auto_renewal\": 15, \"exclusivity\": 25, \"no_termination\": 30}\n    return min(sum(weights.get(c, 0) for c in set(clauses)), 100)\n\n\ndef risk_label(score: int) -> str:\n    \"\"\"'low' below 30, 'medium' below 60, else 'high'.\"\"\"\n    if score < 30:\n        return \"low\"\n    if score < 60:\n        return \"medium\"\n    return \"high\"\n"
+  },
+  "starter_patch": "--- a/contracts/terms.py\n+++ b/contracts/terms.py\n@@ -19,7 +19,7 @@\n \n def notice_deadline(renewal: date, notice_days: int) -> date:\n     \"\"\"Last day a cancellation notice can be served.\"\"\"\n-    if notice_days < 0:\n+    if not (notice_days < 0):\n         raise ValueError(\"notice must be non-negative\")\n     return renewal - timedelta(days=notice_days)\n \n",
+  "target_files": [
+    "contracts/terms.py"
+  ],
+  "target_symbol": "notice_deadline",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_terms.py::test_notice_deadline"
+    ],
+    "pass_to_pass": [
+      "tests/test_terms.py::test_renewal_date",
+      "tests/test_terms.py::test_risk_label",
+      "tests/test_terms.py::test_risk_score"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `notice_deadline`",
+  "validation": {
+    "duration_ms": 937,
+    "oracle_passed": 4,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_terms.py::test_notice_deadline": "ValueError: notice must be non-negative"
+    }
+  }
+}

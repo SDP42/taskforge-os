@@ -1,0 +1,89 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "f2da505b305c43d52a214e269cc42d48fd07365f151d1ff588621eafe18d9ce6",
+  "department": "support",
+  "difficulty": {
+    "bucket": "medium",
+    "features": {
+      "complexity": 3,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 10,
+      "subtlety": 0.05
+    },
+    "score": 0.367
+  },
+  "id": "supp-mut-f2da505b",
+  "kind": "bool_negate",
+  "line": "mutation",
+  "mission": "46ef2c6c",
+  "params": {
+    "col": 11,
+    "line": 27
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Product brief** \u00b7 Customer Support roadmap \u00b7 owner Zoe (Support Lead)\n\nCondition is evaluated the wrong way round in `dedupe_subjects` (`helpdesk/feedback.py`).\n\n**Observed**\n- `AssertionError: assert [] == ['Refund', 'Login', 'Other']`\n\n**Expected** \u2014 behaviour matching the docstring:\n> Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `helpdesk/tickets.py::route`\n- `helpdesk/tickets.py::priority`",
+    "related": [
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "route",
+        "score": 0.018
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "priority",
+        "score": 0.0071
+      }
+    ],
+    "reporter": "Zoe (Support Lead)",
+    "style": "pm-brief"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "data-structures",
+    "iteration",
+    "string-processing"
+  ],
+  "solution_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "solution_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -24,7 +24,7 @@\n     unique = []\n     for subject in subjects:\n         key = subject.strip().lower()\n-        if not (key not in seen):\n+        if key not in seen:\n             seen.add(key)\n             unique.append(subject.strip())\n     return unique\n",
+  "starter_files": {
+    "helpdesk/feedback.py": "\"\"\"Customer satisfaction metrics.\"\"\"\nfrom __future__ import annotations\n\n\ndef nps(scores: list[int]) -> int:\n    \"\"\"Net Promoter Score: % promoters (9-10) minus % detractors (0-6), rounded to an int.\"\"\"\n    if not scores:\n        return 0\n    promoters = sum(1 for s in scores if s >= 9)\n    detractors = sum(1 for s in scores if s <= 6)\n    return round((promoters - detractors) / len(scores) * 100)\n\n\ndef csat(ratings: list[int]) -> float:\n    \"\"\"Share of 4-5 star ratings as a percentage (1 decimal).\"\"\"\n    if not ratings:\n        return 0.0\n    return round(sum(1 for r in ratings if r >= 4) / len(ratings) * 100, 1)\n\n\ndef dedupe_subjects(subjects: list[str]) -> list[str]:\n    \"\"\"Remove duplicates ignoring case and surrounding whitespace, keeping first occurrence order.\"\"\"\n    seen: set[str] = set()\n    unique = []\n    for subject in subjects:\n        key = subject.strip().lower()\n        if not (key not in seen):\n            seen.add(key)\n            unique.append(subject.strip())\n    return unique\n"
+  },
+  "starter_patch": "--- a/helpdesk/feedback.py\n+++ b/helpdesk/feedback.py\n@@ -24,7 +24,7 @@\n     unique = []\n     for subject in subjects:\n         key = subject.strip().lower()\n-        if key not in seen:\n+        if not (key not in seen):\n             seen.add(key)\n             unique.append(subject.strip())\n     return unique\n",
+  "target_files": [
+    "helpdesk/feedback.py"
+  ],
+  "target_symbol": "dedupe_subjects",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_feedback.py::test_dedupe_subjects"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_is_breached",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Bug: condition is evaluated the wrong way round in `dedupe_subjects`",
+  "validation": {
+    "duration_ms": 394,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_feedback.py::test_dedupe_subjects": "AssertionError: assert [] == ['Refund', 'Login', 'Other']\n  \n  Right contains 3 more items, first extra item: 'Refund'\n  Use -v to get more diff"
+    }
+  }
+}

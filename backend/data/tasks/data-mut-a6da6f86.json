@@ -17,7 +17,7 @@
   "id": "data-mut-a6da6f86",
   "kind": "bool_negate",
   "line": "mutation",
-  "mission": "3747d283",
+  "mission": "9620d4ce",
   "params": {
     "col": 7,
     "line": 30
@@ -75,7 +75,7 @@
   },
   "title": "Bug: condition is evaluated the wrong way round in `zscore_outliers`",
   "validation": {
-    "duration_ms": 2760,
+    "duration_ms": 1278,
     "oracle_passed": 4,
     "starter_failed": 1,
     "status": "validated",

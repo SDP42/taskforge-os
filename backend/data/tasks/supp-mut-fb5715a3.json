@@ -1,0 +1,88 @@
+{
+  "codebase": "helpdesk",
+  "content_hash": "fb5715a397a93fba7545a549836aafacd81210f13c6636b7bcc160274d266d44",
+  "department": "support",
+  "difficulty": {
+    "bucket": "easy",
+    "features": {
+      "complexity": 2,
+      "diff_lines": 2,
+      "f2p": 1,
+      "line_base": 0.25,
+      "loc": 4,
+      "subtlety": 0.0
+    },
+    "score": 0.244
+  },
+  "id": "supp-mut-fb5715a3",
+  "kind": "return_none",
+  "line": "mutation",
+  "mission": "9d8bfb78",
+  "params": {
+    "col": 11,
+    "line": 30
+  },
+  "requirements": {
+    "acceptance_criteria": [
+      "The reported scenario returns the correct value",
+      "No other behaviour changes",
+      "All existing tests pass"
+    ],
+    "markdown": "**Incident INC-2247** \u00b7 sev-3 \u00b7 Customer Support \u00b7 on-call Zoe (Support Lead)\n\nFunction silently returns nothing in `is_breached` (`helpdesk/tickets.py`).\n\n**Observed**\n- `AssertionError: assert None  (where None = is_breached(datetime.datetime(2026, 11, 27, 9, 0), 'urgent', datetime.datetime(2026, 11, 27, 13, 1)))`\n\n**Expected** \u2014 behaviour matching the docstring:\n> True when the ticket was (or still is) unresolved past its deadline.\n\n**Acceptance criteria**\n- [ ] The reported scenario returns the correct value\n- [ ] No other behaviour changes\n- [ ] All existing tests pass\n\n**Related code (retrieved)**\n- `helpdesk/tickets.py::sla_deadline`\n- `helpdesk/tickets.py::priority`",
+    "related": [
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "sla_deadline",
+        "score": 0.0316
+      },
+      {
+        "module": "helpdesk/tickets.py",
+        "name": "priority",
+        "score": 0.0188
+      }
+    ],
+    "reporter": "Zoe (Support Lead)",
+    "style": "incident"
+  },
+  "seed": 0,
+  "skills": [
+    "control-flow",
+    "date-time",
+    "string-processing"
+  ],
+  "solution_files": {
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return end > sla_deadline(opened, level)\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "solution_patch": "--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -27,7 +27,7 @@\n def is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n     \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n     end = resolved if resolved is not None else now\n-    return None\n+    return end > sla_deadline(opened, level)\n \n \n def route(subject: str) -> str:\n",
+  "starter_files": {
+    "helpdesk/tickets.py": "\"\"\"Ticket triage and SLAs.\"\"\"\nfrom __future__ import annotations\n\nfrom datetime import datetime, timedelta\n\nSLA_HOURS = {\"urgent\": 4, \"high\": 8, \"normal\": 24, \"low\": 72}\n\n\ndef priority(customer_tier: str, keywords: list[str]) -> str:\n    \"\"\"'urgent' if 'outage' or 'security' appears; 'high' for enterprise customers or 'refund';\n    'low' if only 'question'/'feedback' keywords; otherwise 'normal'.\"\"\"\n    words = {k.lower() for k in keywords}\n    if words & {\"outage\", \"security\"}:\n        return \"urgent\"\n    if customer_tier == \"enterprise\" or \"refund\" in words:\n        return \"high\"\n    if words and words <= {\"question\", \"feedback\"}:\n        return \"low\"\n    return \"normal\"\n\n\ndef sla_deadline(opened: datetime, level: str) -> datetime:\n    \"\"\"Opened time + SLA hours for the priority level.\"\"\"\n    return opened + timedelta(hours=SLA_HOURS[level])\n\n\ndef is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n    \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n    end = resolved if resolved is not None else now\n    return None\n\n\ndef route(subject: str) -> str:\n    \"\"\"Route by first matching keyword: billing \u2192 'finance', password/login \u2192 'it', ship/delivery \u2192 'operations',\n    else 'general'.\"\"\"\n    text = subject.lower()\n    if \"billing\" in text or \"invoice\" in text:\n        return \"finance\"\n    if \"password\" in text or \"login\" in text:\n        return \"it\"\n    if \"ship\" in text or \"delivery\" in text:\n        return \"operations\"\n    return \"general\"\n"
+  },
+  "starter_patch": "--- a/helpdesk/tickets.py\n+++ b/helpdesk/tickets.py\n@@ -27,7 +27,7 @@\n def is_breached(opened: datetime, level: str, now: datetime, resolved: datetime | None = None) -> bool:\n     \"\"\"True when the ticket was (or still is) unresolved past its deadline.\"\"\"\n     end = resolved if resolved is not None else now\n-    return end > sla_deadline(opened, level)\n+    return None\n \n \n def route(subject: str) -> str:\n",
+  "target_files": [
+    "helpdesk/tickets.py"
+  ],
+  "target_symbol": "is_breached",
+  "tests": {
+    "fail_to_pass": [
+      "tests/test_tickets.py::test_is_breached"
+    ],
+    "pass_to_pass": [
+      "tests/test_feedback.py::test_csat",
+      "tests/test_feedback.py::test_dedupe_subjects",
+      "tests/test_feedback.py::test_nps",
+      "tests/test_tickets.py::test_priority",
+      "tests/test_tickets.py::test_route",
+      "tests/test_tickets.py::test_sla_deadline"
+    ]
+  },
+  "title": "Bug: function silently returns nothing in `is_breached`",
+  "validation": {
+    "duration_ms": 349,
+    "oracle_passed": 7,
+    "starter_failed": 1,
+    "status": "validated",
+    "symptoms": {
+      "tests/test_tickets.py::test_is_breached": "AssertionError: assert None\n +  where None = is_breached(datetime.datetime(2026, 11, 27, 9, 0), 'urgent', datetime.datetime(2026, 11, 27, 13, 1))\n +    where datetime.datetime(2026, 11, 27, 13, 1) = datetime(2026, 11, 27, 13, 1)"
+    }
+  }
+}
