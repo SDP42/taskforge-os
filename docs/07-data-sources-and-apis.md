@@ -31,6 +31,8 @@ keywords are sent; no personal data leaves the system.
 | PyYAML (already installed) | 6.0 | MIT | N16 Pipeline Surgeon — offline workflow/compose checks |
 | sqlite3 / html.parser / unicodedata (stdlib) | — | PSF | N18 SQL variant, N19 a11y checker, N20 Indic normalisation |
 | git (CLI, already present) | system | GPL-2.0 (invoked as a separate process, not linked) | N26 Code Tectonics — `git log --numstat` |
+| Web Speech API (browser built-in) | — | browser feature | N30 Podcast voices — offline-capable, no audio files |
+| socket / ipaddress / re (stdlib) + `cryptography` (already installed) | — | PSF / Apache-2.0 or BSD | N31 Private Vault guard, scrubber and signed exports |
 
 No new frontend packages: shaders are raw WebGL2, the scales/strata/passport visuals are SVG + framer-motion (MIT, already a dependency).
 

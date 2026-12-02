@@ -61,6 +61,8 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | N27 Regression Vaccines | `GET /api/vaccines`, `POST /api/vaccines/vaccinate/{task_id}`, `GET /api/vaccines/check/{task_id}`, `GET /api/vaccines/immunity` | `backend/app/intel/vaccines.py` + `backend/data/antibodies.json` | Regression Vaccines app |
 | N28 Vibe-Code Autopsy | `GET /api/autopsy/targets`, `GET /api/autopsy/scan`, `GET /api/autopsy/report.pdf` | `backend/app/factory/autopsy.py` + `backend/samples/vibe-shop/` | Vibe-Code Autopsy app |
 | N29 Doc Rings | `GET /api/docs/rot` | `backend/app/factory/docrot.py` | Doc Rings app |
+| N30 Explain-This-Fix Podcast | `GET /api/podcast/sources`, `GET /api/podcast/{kind}/{sid}` (`?polish=true`), `POST /api/podcast/verdict` | `backend/app/factory/narrate.py` | Explain-This-Fix Podcast app |
+| N31 Private Vault | `GET /api/vault`, `POST /api/vault`, `POST /api/vault/selftest`, `GET /api/vault/export` (`?details=true`), `POST /api/vault/verify`; header `X-TaskForge-Vault` on every response | `backend/app/vault.py` (+ guard in `factory/sandbox.py`, cloud-solver refusal in `factory/solvers.py`) | Private Vault app |
 
 ## Demo order for Director Mode (3 minutes)
 1. Command Center: Evidence Bus shows live events (10 s)
@@ -77,12 +79,14 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 | 1 | N02, N01, N03 (shared `DiffViewer`), N26, N25, N09 thin — each with pytest, endpoint, UI, ⌘K/Launchpad entry | see below |
 | 2 | N04, N05, N06, N07, N08, N10, N11, N12, N13 + guarded local-LLM client (`app/llm.py`) | see below |
 | 4 | N22, N23, N24, N27, N28, N29 — each with pytest, endpoint(s), app and signature view | see below |
+| 5 | N30, N31 — each with pytest, endpoint(s), app and signature view | Director Mode scenes, landing flywheel (see below) |
 | 3 | N14–N21: 26 gate-validated tasks (3+2+4+3+4+4+4+2); oracle solves all, null solves none; base seed-42 batch hash unchanged; `extended_batch_hash` reproducible | see below |
 
 ## Deferred (honest list)
 - WebGPU path for ShaderBackdrop: WebGL2 is used everywhere; WebGPU detection is logged but not used yet.
 - Memory / no-network sandbox limits: macOS does not support RLIMIT_AS reliably and has no unprivileged network
-  namespace; CPU, file-size and core limits are enforced, network blocking is done at the Python level in Vault mode.
+  namespace; CPU, file-size and core limits are enforced, network blocking is done at the Python level in Vault mode
+  (N31: socket `connect`/`connect_ex` + `getaddrinfo` wrappers in the API process and in every sandboxed child).
 - N01 scales + verdict stamp are SVG + framer-motion springs rather than a physics engine (deliberate: no new dependency).
 - N26 strata are an SVG cross-section over the WebGL2 `strata` shader instead of a full r3f 3D scene. Layers are
   equal-commit slices (bursty histories made equal-time slices unreadable). Ownership is trivial on a single-author repo.
@@ -165,3 +169,19 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 - N29: endpoints, paths, links, CLI commands and Python blocks are checked, and `>>>` examples are executed with doctest
   in the sandbox (the examples above are run on every scan); docstring-vs-signature drift is not checked. It currently
   flags two files named in `docs/11` that were never built.
+
+### Phase 5 notes (platform)
+- N30: scripts are deterministic templates from the evidence (reference diff, recorded failure output, validation
+  counts, antibody witness, Trust Court reasons and heat). Episodes run about 1–1.5 minutes, shorter than the 2–4 minute
+  target, because the templates say only what the data supports. `?polish=true` rewrites lines with the local model;
+  a rewritten line is kept only if every number and identifier survives (fact guard), else the template line stays.
+  Voices are the browser's SpeechSynthesis voices (Host and Engineer get different voices/pitch); no local TTS engine.
+  Trust Court episodes for the sample PRs run the court once per PR source and cache the result in memory.
+- N31: enforcement is in-process (Python socket wrappers), not an OS firewall: a child process that does not run Python
+  (for example `curl` started from a test) is not covered by the guard; the sandbox already strips PATH to `/usr/bin:/bin`.
+  The counter counts refused attempts in the API process; children report theirs as test failures / probe output.
+  "0 B egress" is by construction (refused before any bytes are written), not measured at the network interface.
+  Exports are signed with the N25 issuer key; the scrubber is regex-based (emails, Indian/international phone numbers,
+  PAN/GSTIN-like ids, IPv4, token shapes, secret assignments).
+- Not built yet: Director Mode scenes for every app, the landing-page flywheel diagram, and a reproduce-everything script.
+
