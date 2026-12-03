@@ -625,7 +625,6 @@ class ChoiceSuggestions:
             matches = get_close_matches(
                 self.normalize_choice(choice=value, ctx=ctx),
                 list(normalized_to_original),
-                n=1,
                 cutoff=__CUTOFF__,
             )
 
@@ -688,6 +687,45 @@ class ChoiceSuggestions:
                 assert result.exit_code == 2
                 assert "Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
                 assert CliRunner().invoke(cli, ["--env", "prod"]).output.strip() == "prod"
+
+
+            def test_picks_the_best_of_several_close_choices():
+                choice = click.Choice(["start", "stop", "status", "restart"], suggest=True)
+                assert _fail(choice, "statsu").endswith("Did you mean 'status'?")
+                assert _fail(choice, "restat").endswith("Did you mean 'restart'?")
+
+
+            def test_case_sensitive_choice_suggests_the_correct_case():
+                choice = click.Choice(["Staging", "Production"], suggest=True)
+                assert _fail(choice, "staging").endswith("Did you mean 'Staging'?")
+
+
+            def test_single_choice_keeps_the_singular_message():
+                choice = click.Choice(["deploy"], suggest=True)
+                assert _fail(choice, "deploi") == "'deploi' is not 'deploy'. Did you mean 'deploy'?"
+
+
+            def test_argument_integration():
+                @click.command()
+                @click.argument("color", type=click.Choice(["red", "green", "blue"], suggest=True))
+                def cli(color):
+                    click.echo(color)
+
+                result = CliRunner().invoke(cli, ["gren"])
+                assert result.exit_code == 2
+                assert "Error: Invalid value for '{red|green|blue}': 'gren' is not one of 'red', 'green', 'blue'. Did you mean 'green'?" in result.output
+
+
+            def test_prompt_integration_reasks_with_the_suggestion():
+                @click.command()
+                @click.option("--env", prompt=True, type=click.Choice(["dev", "staging", "prod"], suggest=True))
+                def cli(env):
+                    click.echo(f"env={env}")
+
+                result = CliRunner().invoke(cli, input="stagin\nstaging\n")
+                assert result.exit_code == 0
+                assert "Error: 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
+                assert "env=staging" in result.output
         ''')
         # pick probes that sit on the right side of the cut-off for this variant
         from difflib import SequenceMatcher
@@ -711,9 +749,11 @@ class ChoiceSuggestions:
 
             - `click.Choice` gains a keyword argument `suggest: bool = False`, stored as the attribute `suggest`.
             - When `suggest` is true and a value is not a valid choice, the existing error message is followed by a space
-              and `Did you mean '<choice>'?` naming the single closest valid choice. Use `difflib.get_close_matches` with
-              `n=1` and **`cutoff={p["cutoff"]}`**, comparing *normalized* values (the same normalisation `Choice` already
-              uses, so case-insensitive choices compare case-insensitively).
+              and `Did you mean '<choice>'?` naming the single closest valid choice (the best match
+              `difflib.get_close_matches` returns with **`cutoff={p["cutoff"]}`**), comparing *normalized* values (the same
+              normalisation `Choice` already uses, so case-insensitive choices compare case-insensitively).
+            - The suggestion is part of the message built by `get_invalid_choice_message`, so it appears wherever click
+              reports the invalid value: options, arguments and prompts alike.
             - The suggestion shows the choice the way the existing error message shows choices (the normalized form —
               for a case-insensitive choice `Staging`, the suggestion is `'staging'`).
             - If no choice is close enough, the message is exactly the current one, with nothing appended.
@@ -747,7 +787,8 @@ class OptionConflicts:
     symbols = [r"conflicts_with"]
 
     def variants(self):
-        return [{"word": "together with"}]
+        # The rule changes, not the wording: does a value taken from an environment variable count as "given"?
+        return [{"word": "together with", "env": False}, {"word": "together with", "env": True}]
 
     def build(self, repo: Path, p: dict) -> Feature:
         core = _read(repo, "src/click/core.py")
@@ -762,13 +803,13 @@ class OptionConflicts:
         method = '''    def handle_parse_result(
         self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]
     ) -> tuple[t.Any, list[str]]:
-        if self.conflicts_with and self.name in opts:
+        if self.conflicts_with and __SELF_GIVEN__:
             for other in self.conflicts_with:
-                if other in opts:
-                    other_label = next(
-                        (p.opts[0] for p in ctx.command.params if p.name == other),
-                        other,
-                    )
+                other_param = next(
+                    (p for p in ctx.command.params if p.name == other), None
+                )
+                if __OTHER_GIVEN__:
+                    other_label = other_param.opts[0] if other_param else other
                     raise UsageError(
                         _("Option {name!r} cannot be used __WORD__ {other!r}.").format(
                             name=self.opts[0], other=other_label
@@ -778,14 +819,19 @@ class OptionConflicts:
 
         return super().handle_parse_result(ctx, opts, args)
 '''.replace("__WORD__", p["word"])
+        if p["env"]:
+            method = method.replace("__SELF_GIVEN__", "(\n            self.name in opts or self.resolve_envvar_value(ctx) is not None\n        )").replace(
+                "__OTHER_GIVEN__", "other in opts or (\n                    other_param is not None\n                    and other_param.resolve_envvar_value(ctx) is not None\n                )")
+        else:
+            method = method.replace("__SELF_GIVEN__", "self.name in opts").replace("__OTHER_GIVEN__", "other in opts")
         new = insert_method_before(new, "Option", "to_info_dict", method)
         tests = _dedent(r'''
             import click
             from click.testing import CliRunner
 
 
-            def make_cli(**extra):
-                @click.command()
+            def make_cli(**settings):
+                @click.command(context_settings=settings)
                 @click.option("--json", "as_json", is_flag=True, conflicts_with=["as_csv", "fmt"])
                 @click.option("--csv", "as_csv", is_flag=True)
                 @click.option("--format", "fmt", default="text", envvar="APP_FORMAT")
@@ -800,6 +846,7 @@ class OptionConflicts:
                 assert runner.invoke(make_cli(), ["--json"]).output.strip() == "True False text"
                 assert runner.invoke(make_cli(), ["--csv"]).output.strip() == "False True text"
                 assert runner.invoke(make_cli(), ["--format", "yaml"]).output.strip() == "False False yaml"
+                assert runner.invoke(make_cli(), ["--csv", "--format", "yaml"]).output.strip() == "False True yaml"
 
 
             def test_conflicting_options_are_rejected():
@@ -808,23 +855,102 @@ class OptionConflicts:
                 assert "Error: Option '--json' cannot be used __WORD__ '--csv'." in result.output
 
 
+            def test_order_on_the_command_line_does_not_matter():
+                for args in (["--json", "--csv"], ["--csv", "--json"]):
+                    result = CliRunner().invoke(make_cli(), args)
+                    assert result.exit_code == 2
+                    assert "Option '--json' cannot be used __WORD__ '--csv'." in result.output
+
+
             def test_conflict_with_a_value_option():
                 result = CliRunner().invoke(make_cli(), ["--json", "--format", "yaml"])
                 assert result.exit_code == 2
                 assert "Option '--json' cannot be used __WORD__ '--format'." in result.output
 
 
-            def test_defaults_and_environment_values_do_not_conflict():
+            def test_first_listed_conflict_is_reported():
+                result = CliRunner().invoke(make_cli(), ["--json", "--format", "yaml", "--csv"])
+                assert result.exit_code == 2
+                assert "Option '--json' cannot be used __WORD__ '--csv'." in result.output
+                assert "'--format'" not in result.output
+
+
+            def test_defaults_never_conflict():
+                result = CliRunner().invoke(make_cli(), ["--json"])
+                assert result.exit_code == 0 and result.output.strip() == "True False text"
+
+            __ENVTESTS__
+
+            def test_conflict_with_an_argument_uses_its_name():
+                @click.command()
+                @click.option("--stdin", "use_stdin", is_flag=True, conflicts_with="path")
+                @click.argument("path", required=False)
+                def cli(use_stdin, path):
+                    click.echo(f"{use_stdin} {path}")
+
+                result = CliRunner().invoke(cli, ["--stdin", "notes.txt"])
+                assert result.exit_code == 2
+                assert "Option '--stdin' cannot be used __WORD__ 'path'." in result.output
+                assert CliRunner().invoke(cli, ["notes.txt"]).output.strip() == "False notes.txt"
+
+
+            def test_unknown_names_are_ignored():
+                @click.command()
+                @click.option("--a", is_flag=True, conflicts_with="missing")
+                def cli(a):
+                    click.echo(a)
+
+                assert CliRunner().invoke(cli, ["--a"]).output.strip() == "True"
+
+
+            def test_attribute_is_a_tuple():
+                assert click.Option(["--a"], is_flag=True, conflicts_with="b").conflicts_with == ("b",)
+                assert click.Option(["--a"], is_flag=True, conflicts_with=["b", "c"]).conflicts_with == ("b", "c")
+                assert click.Option(["--a"]).conflicts_with == ()
+
+
+            def test_info_dict_lists_conflicts_only_when_set():
+                opt = click.Option(["--a"], is_flag=True, conflicts_with="b")
+                assert opt.to_info_dict()["conflicts_with"] == ["b"]
+                assert "conflicts_with" not in click.Option(["--c"]).to_info_dict()
+        ''')
+        if p["env"]:
+            env_tests = r'''
+            def test_environment_values_count_as_given():
+                result = CliRunner().invoke(make_cli(), ["--json"], env={"APP_FORMAT": "yaml"})
+                assert result.exit_code == 2
+                assert "Option '--json' cannot be used __WORD__ '--format'." in result.output
+
+
+            def test_auto_envvar_values_count_as_given():
+                result = CliRunner().invoke(make_cli(auto_envvar_prefix="APP"), ["--csv"], env={"APP_AS_JSON": "1"})
+                assert result.exit_code == 2
+                assert "Option '--json' cannot be used __WORD__ '--csv'." in result.output
+
+
+            def test_empty_environment_value_is_not_given():
+                result = CliRunner().invoke(make_cli(), ["--json"], env={"APP_FORMAT": ""})
+                assert result.exit_code == 0 and result.output.strip() == "True False text"
+'''
+        else:
+            env_tests = r'''
+            def test_environment_values_do_not_conflict():
                 result = CliRunner().invoke(make_cli(), ["--json"], env={"APP_FORMAT": "yaml"})
                 assert result.exit_code == 0 and result.output.strip() == "True False yaml"
 
 
-            def test_single_name_and_info_dict():
-                opt = click.Option(["--a"], is_flag=True, conflicts_with="b")
-                assert opt.conflicts_with == ("b",)
-                assert opt.to_info_dict()["conflicts_with"] == ["b"]
-                assert "conflicts_with" not in click.Option(["--c"]).to_info_dict()
-        ''').replace("__WORD__", p["word"])
+            def test_auto_envvar_values_do_not_conflict():
+                result = CliRunner().invoke(make_cli(auto_envvar_prefix="APP"), ["--csv"], env={"APP_AS_JSON": "1"})
+                assert result.exit_code == 0 and result.output.strip() == "True True text"
+'''
+        tests = tests.replace("__ENVTESTS__\n", textwrap.dedent(env_tests)).replace("__WORD__", p["word"])
+        source_rule = ("Values given **on the command line** and values read from **environment variables** (an option's "
+                       "`envvar`, or the automatic `auto_envvar_prefix` name) both count as given; an empty environment "
+                       "variable does not. Defaults never count." if p["env"] else
+                       "Only values given **on the command line** count: defaults and values read from environment variables "
+                       "(an option's `envvar` or the automatic `auto_envvar_prefix` name) never conflict.")
+        example_env = (f"`cli --json` with `APP_FORMAT=yaml` in the environment also fails, naming `'--format'`." if p["env"] else
+                       "`cli --json` with `APP_FORMAT=yaml` in the environment runs normally.")
         instruction = _dedent(f'''
             # Mutually exclusive options: `conflicts_with`
 
@@ -837,10 +963,14 @@ class OptionConflicts:
               `conflicts_with: Sequence[str] | str | None = None` — **parameter names** (the Python names, e.g. `"as_csv"`,
               not `"--csv"`). A single string means one name. Store it on the option as a **tuple** attribute
               `conflicts_with` (empty tuple when not given).
-            - When this option **and** any listed parameter were both given **on the command line**, invocation fails with a
-              usage error (exit status 2) whose message is exactly:
-              `Option '<this option's first flag>' cannot be used {p["word"]} '<other parameter's first flag>'.`
-            - Only values given on the command line count: defaults and values from environment variables never conflict.
+            - When this option **and** any listed parameter were both given, invocation fails with a usage error (exit
+              status 2) whose message is exactly:
+              `Option '<this option's first flag>' cannot be used {p["word"]} '<other parameter's first declared name>'.`
+              (for an option its first flag such as `--csv`, for an argument its name such as `path`). The error always
+              names the option that declares `conflicts_with`, whatever order the user typed them in.
+            - {source_rule}
+            - If several listed parameters were given, report the first one in `conflicts_with` order.
+            - Names in `conflicts_with` that are not parameters of the command are ignored.
             - Each option alone keeps working exactly as before.
             - When `conflicts_with` is set, `Option.to_info_dict()` includes `"conflicts_with"` as a list. When it is not set,
               the dictionary is exactly as before (no new key), so existing documentation tools keep working.
@@ -855,16 +985,20 @@ class OptionConflicts:
             def cli(as_json, as_csv, fmt): ...
             ```
 
-            `cli --csv --json` → `Error: Option '--json' cannot be used {p["word"]} '--csv'.` (exit status 2), while
-            `cli --json` with `APP_FORMAT=yaml` in the environment runs normally.
+            `cli --csv --json` → `Error: Option '--json' cannot be used {p["word"]} '--csv'.` (exit status 2).
+            {example_env}
 
             ## Constraints
 
             Do not change how options are parsed otherwise; all existing tests must keep passing.
         ''')
-        return Feature(self.slug, self.family, "Mutually exclusive options (conflicts_with)", "Options can declare parameters they cannot be combined with",
+        env = p["env"]
+        return Feature(self.slug + ("-env" if env else ""), self.family,
+                       f"Mutually exclusive options (conflicts_with, {'command line + environment' if env else 'command line only'})",
+                       "Options can declare parameters they cannot be combined with",
                        {"src/click/core.py": new}, instruction, "test_tf_option_conflicts", tests,
-                       ["cross-option validation", "command-line vs default/env sources", "usage error exit 2", "conflicts listed in info dict when set"],
+                       ["cross-option validation", "value-source rules (command line / env / default)", "usage error exit 2",
+                        "conflicts listed in info dict when set"],
                        ["click.Option(..., conflicts_with=None)"], p, "medium")
 
 
