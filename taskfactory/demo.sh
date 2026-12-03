@@ -13,20 +13,20 @@ python3 -m taskfactory run --only option-conflicts --out "$OUT/tasks" --no-harbo
   | grep -E 'base 8.5.1|baseline|generate|derive|mutate|preflight|done|Error|Traceback' || true
 
 step "2/7  The generated Harbor package"
-find "$OUT/tasks/click-option-conflicts" -type f | sed "s#$OUT/tasks/##" | sort
+find "$OUT/tasks/click-option-conflicts-env" -type f | sed "s#$OUT/tasks/##" | sort
 
 step "3/7  instruction.md — the only file the coding agent sees"
-sed -n 1,30p "$OUT/tasks/click-option-conflicts/instruction.md"
+sed -n 1,30p "$OUT/tasks/click-option-conflicts-env/instruction.md"
 
 step "4/7  task.toml — tagged to the starting commit; verifier in a separate clean container"
 grep -E '^(base_commit|base_tag|repository|license|family|fail_to_pass|pass_to_pass|mutation_score|environment_mode) ' \
-  "$OUT/tasks/click-option-conflicts/task.toml"
+  "$OUT/tasks/click-option-conflicts-env/task.toml"
 
 HB=$(python3 -c 'from taskfactory.pipeline import harbor_bin; print(harbor_bin() or "")')
 if [ -n "$HB" ] && docker info >/dev/null 2>&1; then
   step "5/7  Official validation matrix in Docker: nop must score 0.0, oracle 1.0"
   for a in nop oracle; do
-    "$HB" run -p "$OUT/tasks/click-option-conflicts" -a "$a" -k 1 -o "$OUT/harbor-$a" --no-delete -y >/dev/null 2>&1 || true
+    "$HB" run -p "$OUT/tasks/click-option-conflicts-env" -a "$a" -k 1 -o "$OUT/harbor-$a" --no-delete -y >/dev/null 2>&1 || true
     echo "  harbor -a $a → reward $(find "$OUT/harbor-$a" -name reward.txt -exec cat {} \; | head -1)"
   done
 else

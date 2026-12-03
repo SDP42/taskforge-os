@@ -141,7 +141,7 @@ def scenes() -> list[dict]:
              "The base must be green. A blueprint then reads the real source and generates the reference implementation, the hidden tests, "
              "and the instruction, all from one seeded variant. Fail to pass and pass to pass are derived by running the suite. "
              "Mutants are planted in the reference, and the tests must catch them. Then a pre-flight runs the shipped verifier: no-op scores zero, oracle scores one."),
-        dict(title="2 · The generated Harbor package", lines=["$ find submission/tasks/click-option-conflicts -type f", ""] + s[2],
+        dict(title="2 · The generated Harbor package", lines=["$ find submission/tasks/click-option-conflicts-env -type f", ""] + s[2],
          say="Here is the generated package, in Harbor's standard layout. The instruction, the task toml, the environment Dockerfile, "
              "the reference solution as a patch, and the tests folder with fail to pass and pass to pass lists, the hidden feature tests, and the grader."),
         dict(title="3 · instruction.md — the only file the agent sees", lines=s[3][:MAXL],

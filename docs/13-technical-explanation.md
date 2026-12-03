@@ -20,7 +20,7 @@ clone + checkout tag ─▶ baseline (all existing tests must pass) ─▶ for e
 |---|---|---|
 | prepare | `taskfactory/pipeline.py: prepare` | Clones the repo, checks out the tag (`8.5.1`), records the full 40-char commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, reads the licence and the pytest version pinned in `uv.lock` (9.0.2). |
 | baseline | `baseline` | The repository's own suite runs at the base commit; any failure stops the pipeline (2433 passed, 0 failed). |
-| generate | `taskfactory/blueprints.py` | Six feature generators. Each produces the reference implementation, the hidden tests and `instruction.md` from the same parameters. |
+| generate | `taskfactory/blueprints.py` | Nine feature generators (eight families). Each produces the reference implementation, the hidden tests and `instruction.md` from the same parameters. |
 | novelty | `novelty` | `git grep` for every public symbol a blueprint introduces, in the base commit **and** upstream `main`: features that already exist upstream are rejected. |
 | derive | `derive` | Runs the full suite twice (base, base+reference). FAIL_TO_PASS must equal **all** feature tests; the reference must not break any existing test. Otherwise the candidate is rejected (not hand-fixed). |
 | mutate | `mutants`, `derive` | Plants single-token bugs in the lines the reference adds; the hidden tests must catch them. |
@@ -31,6 +31,7 @@ clone + checkout tag ─▶ baseline (all existing tests must pass) ─▶ for e
 | sweep | `taskfactory/sweep.py` (`python -m taskfactory sweep`) | Every variant of every blueprint validated; extras packaged in `submission/variants/`; cross-variant behaviour check. |
 | gates | `taskfactory/gates.py` (`python -m taskfactory gates`) | Failure cases: defective candidates must be rejected, cheating agents must score 0. |
 | evaluate | `taskfactory/evaluate.py` (`python -m taskfactory evaluate`) | Runs a real AI coding agent (any Harbor agent + model) on the packages and records rewards. |
+| propose | `taskfactory/propose.py` (`python -m taskfactory propose`) | A model proposes new tasks; the same gates (plus scope, grounding and quality gates) decide. Accepted tasks go to `submission/proposed/`. |
 
 ## 2. Task package layout (Harbor 0.25.x)
 
@@ -73,10 +74,10 @@ script itself** outside Docker instead of a re-implementation of it.
 **Reward** (`tests/grade.py`, exactly the guide's rule): any PASS_TO_PASS test not passing → `0.0`; otherwise the share
 of FAIL_TO_PASS tests that pass. Written to `/logs/verifier/reward.txt`, with details in `grading.json`.
 
-## 3. The six tasks and the variation strategy
+## 3. The nine tasks and the variation strategy
 
-The guide requires five tasks that differ in behaviour, rules or interactions, not wording. We generate six, each from a
-different **family** and touching a different part of click:
+The guide requires five tasks that differ in behaviour, rules or interactions, not wording. We generate nine from eight
+**families** (two parameter types share one), each touching a different part of click:
 
 | Task | Family | Where | What changes for users |
 |---|---|---|---|
@@ -86,11 +87,16 @@ different **family** and touching a different part of click:
 | Option conflicts | option-interaction | `Option` | `conflicts_with=` → usage error only when both come from the command line |
 | Examples section | help-output | `Command` | new help section, ordering, no re-wrapping, info-dict compatibility |
 | Prompt attempt limit | interactive-input | `termui.prompt` | `max_attempts=` → abort after N invalid answers; defaults don't count |
+| Command aliases | command-dispatch | `Command`, `Group` | `aliases=` → resolve, list in help, reject clashes, `to_info_dict` |
+| `NO_COLOR` | environment-behaviour | `globals.resolve_color_default` | `NO_COLOR` strips colour unless the context or caller says otherwise |
+| Envvar separator | configuration-sources | `Option` | `envvar_separator=` splits multi-value options read from the environment |
 
 **Inside a family, seeds change the rules, not the words.** `ByteSize` variants differ in what `1KB` means (1000 vs
 1024); `Duration` variants differ in what a bare number means (seconds vs minutes) and whether weeks exist; the Choice
 variant changes the similarity cut-off (and the generated tests probe both sides of it); Examples variants change the
-rendered format. Instructions, references and tests are generated from the same parameters, so they always agree.
+rendered format; aliases may match case-insensitively; `FORCE_COLOR` may override `NO_COLOR`; envvar items may be
+stripped and empty ones dropped, or kept exactly. Every blueprint has two variants (18 in total), and the sweep proves
+each pair differs in behaviour. Instructions, references and tests are generated from the same parameters, so they always agree.
 
 **Measured distinctness** (in `EVIDENCE.md`): no two tasks share a public API or a behaviour rule, and the highest
 word overlap between any two instructions is reported.
@@ -130,7 +136,31 @@ and grades it with the same hardened verifier. By default it uses Harbor's `term
 other Harbor agent/model works the same way (`--agent claude-code --model anthropic/claude-…` with `ANTHROPIC_API_KEY`
 in the environment). Results: `submission/evidence/agent-eval/*.json` and the "AI agent evaluation" table.
 
-## 4d. Running it the way judges do
+## 4d. Model-proposed tasks: the gates decide
+
+`python -m taskfactory propose --model <backend> --n <count>` asks a model for new feature tasks as JSON
+(`slug, family, title, instruction, edits, test_source, symbols`). Edits are anchored find/replace pairs (the
+blueprints' own mechanism), so the factory derives the patch itself. Nothing the model says is trusted; each proposal
+goes through:
+
+| Gate | Rejects |
+|---|---|
+| schema | not JSON, missing fields, bad slug |
+| scope | edits outside `src/click/*.py`, files that do not exist |
+| apply | anchors not found exactly once, result is not valid Python |
+| grounding | declared symbols that the edits never add (a made-up symbol always passes `git grep`) |
+| novelty | features click already has, at the base or upstream `main` |
+| derive | feature tests that are not all fail-to-pass, or a reference that breaks existing tests |
+| quality | fewer than 3 hidden tests, or under 50 % of mutants killed |
+| package + pre-flight | nop not 0.0 or oracle not 1.0 |
+
+Backends: `fake` (canned good and bad proposals, used by the tests and the gate demo), `ollama/<model>` (local),
+`anthropic/<model>` and `openai/<model>` (keys from the environment only), and `replay:<proposals.json>#<run>`, which
+re-judges recorded replies without the model. Model output is not repeatable, so every raw reply is stored in
+`submission/evidence/proposals.json` with its verdict and the acceptance rate; a run made on a GPU laptop can be
+re-judged with pre-flight inside the judge container. Proposed tasks are kept apart from the submitted nine.
+
+## 4e. Running it the way judges do
 
 ```bash
 taskfactory/judge.sh run       # also: harbor | gates | sweep | report
@@ -193,14 +223,17 @@ them in a small standalone package (`taskfactory/`) so judges do not need the re
 | Claude (Anthropic), via Claude Code | Coding assistant that helped write the pipeline, blueprints and docs | proprietary service |
 | Harbor 0.25.0 | Task format, `harbor lint`, `harbor run` validation; `terminus-2` agent for evaluation | Apache-2.0 |
 | Ollama + `qwen2.5-coder:1.5b` (Q4_K_M) | Local model the evaluated agent uses (`taskfactory evaluate`); not used to generate tasks | MIT / Apache-2.0 |
+| Ollama + `qwen2.5-coder:7b` (Q4_K_M) | Local model for the optional proposal stage (`taskfactory propose`) | MIT / Apache-2.0 |
+| ruff | Checking that every reference patch matches click's own formatting and lint rules | MIT |
 | `docker:27-cli`, `python:3.12-slim` images | Factory image (`taskfactory/docker/Dockerfile`) and task images | Apache-2.0 / PSF |
 | Docker CLI + Colima | Local Docker runtime for Harbor | Apache-2.0 / MIT |
 | uv | Creating the pipeline's virtualenv | MIT / Apache-2.0 |
 | pallets/click 8.5.1 | Starter repository | BSD-3-Clause |
 | pytest 9.0.2 | click's test runner | MIT |
 
-**No model is called while tasks are generated**: generation is deterministic. A model is used only to *evaluate* an
-agent on the finished tasks (`taskfactory evaluate`). (TaskForge OS can
+**No model is called while the submitted tasks are generated**: generation is deterministic. A model is used to
+*evaluate* an agent on the finished tasks (`taskfactory evaluate`) and, optionally, to *propose* extra tasks
+(`taskfactory propose`), which the gates accept or reject and which are kept in `submission/proposed/`. (TaskForge OS can
 optionally use a small local model elsewhere; it is not part of this pipeline.)
 
 ## 8. Manual fixes
@@ -222,11 +255,11 @@ regenerated and re-validated.
 
 ## 9. Limitations
 
-- Six blueprints are hand-designed generators for click. Adding a new feature family means writing a blueprint, though
-  each blueprint yields several distinct variants.
+- Nine blueprints are hand-designed generators for click. Adding a family means writing a blueprint or getting a model
+  proposal through the gates; a small local model gets few proposals through (see the acceptance rate in
+  `proposals.json`).
 - The verifier runs the agent's library code inside the pytest process, so code under `src/click/` could in principle
   tamper with pytest at import time. Tests, configuration, `conftest.py` and import-path hooks are excluded (§2); fully
   closing this would need grading in a separate process from the code under test.
-- Variants are finite per blueprint (10 in total across 6 blueprints); the sweep validates all of them.
-- One mutant survives in the Choice task: `n=1 → n=2` in `get_close_matches`. It is **equivalent** (the code only uses
-  the first match), so no test can distinguish it.
+- Variants are finite per blueprint (18 in total across 9 blueprints); the sweep validates all of them.
+- Mutation testing uses single-token mutants on the added lines only; it shows the tests are sharp, not complete.

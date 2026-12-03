@@ -89,6 +89,25 @@ Every N-feature is built, tested and in the OS. These are the limits written dow
 - Laptop smoothness: Eco mode, staggered Floor loads, backend thread cap, `run-light.sh` (D35).
 - B2 window tabs, B3 Stage view, C1 3D Forge Line; Docker judge check after the rename (image rebuilt; nop 0.0 / oracle 1.0 on click-option-conflicts).
 
+## Done on 3 Dec (handoff pass: Track 1 factory)
+- **Three new blueprint families:**
+  - `command-aliases` (command dispatch; variant: case-insensitive aliases).
+  - `no-color` (environment behaviour; variant: `FORCE_COLOR`).
+  - `envvar-separator` (configuration sources; variants: strip vs exact).
+  - Each has 10–16 hidden tests. Each is F2P, breaks no existing tests, kills 100% of mutants and is cross-variant distinct (checked natively against click 8.5.1).
+- **All 22 reference implementations pass `ruff format` and `ruff check` under click's own config.** An equivalent mutant in alias resolution was removed.
+- **Proposal stage (`python -m taskfactory propose`):** a model proposes a task and the factory's gates decide.
+  - Gates: schema, scope, apply, grounding, novelty, derive, quality, package and pre-flight.
+  - Backends: fake, Ollama, Anthropic, OpenAI-compatible, and replay.
+  - Writes `evidence/proposals.json` with the acceptance rate.
+  - 30 unit tests use the fake model.
+- `submission/SCORECARD.md` is now generated from the evidence by `report`.
+- The sweep mutation-tests the extra variants, and a full `run` prunes stale packages.
+- Renamed tasks (`click-option-conflicts` → `-env`, `click-prompt-max-attempts` → `-confirm`) are updated in the READMEs, demo.sh and the backend test.
+- **Still needs Docker on this laptop (WSL + Docker Desktop):**
+  - regenerate `submission/` with `judge.sh run`, `sweep`, `gates`, `repeat` and `report`;
+  - agent eval with a local Ollama model.
+
 ## Suggested order
 1. Light, no servers:
    - E1 + E2 (mocked live tests, Jira live send)

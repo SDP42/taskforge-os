@@ -86,7 +86,7 @@ function Sheet({ skin }: { skin: Skin }) {
         <Plate title="Approvals & feedback" alloy="gold" material="stamped">
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><StampButton label="Approve" onStamp={() => {}} /><StampButton label="Reject" tone="reject" onStamp={() => {}} /></div>
           <div style={{ marginTop: 10 }}><Toast>Batch 61330c55 verified</Toast></div>
-          <div style={{ marginTop: 10 }} className="f-dim">Keys: <Kbd>⌘K</Kbd> <Kbd>⇧P</Kbd> · <Tooltip label="tf://track1/click-option-conflicts"><span className="f-mono">hover me</span></Tooltip></div>
+          <div style={{ marginTop: 10 }} className="f-dim">Keys: <Kbd>⌘K</Kbd> <Kbd>⇧P</Kbd> · <Tooltip label="tf://track1/click-option-conflicts-env"><span className="f-mono">hover me</span></Tooltip></div>
         </Plate>
       </div>
 

@@ -12,15 +12,15 @@ c = TestClient(app)
 def test_reads_evidence_and_task_files():
     r = c.get("/api/track1/file", params={"path": "EVIDENCE.md"})
     assert r.status_code == 200 and "nop" in r.text.lower()
-    r = c.get("/api/track1/file", params={"path": "tasks/click-option-conflicts/task.toml"})
+    r = c.get("/api/track1/file", params={"path": "tasks/click-option-conflicts-env/task.toml"})
     assert r.status_code == 200 and "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1" in r.text
 
 
 def test_lists_a_package():
-    r = c.get("/api/track1/files", params={"dir": "tasks/click-option-conflicts"}).json()
+    r = c.get("/api/track1/files", params={"dir": "tasks/click-option-conflicts-env"}).json()
     paths = {f["path"] for f in r["files"]}
     for want in ("instruction.md", "task.toml", "solution/feature.patch", "tests/fail_to_pass.json", "tests/pass_to_pass.json", "environment/Dockerfile"):
-        assert f"tasks/click-option-conflicts/{want}" in paths
+        assert f"tasks/click-option-conflicts-env/{want}" in paths
 
 
 def test_refuses_path_traversal_and_absolute_paths():

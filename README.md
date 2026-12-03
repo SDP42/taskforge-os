@@ -4,10 +4,12 @@
 feature-development tasks.**
 - **Source:** click 8.5.1, base commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (release tag; all 2433 existing tests
   pass).
-- **Output:** 6 tasks in 5 distinct families, plus a variant sweep.
+- **Output:** 9 tasks in 8 distinct families, plus a sweep of every variant (18 in total), each pair proven to differ in
+  behaviour.
 - **Quality:** every task scores nop 0.0 / oracle 1.0 in Docker, with mutation testing. Two runs from scratch give an
-  identical batch hash.
-- **No hand-fixing:** every candidate passes the gates or is rejected.
+  identical batch hash. Every reference patch passes click's own `ruff` format and lint rules.
+- **No hand-fixing:** every candidate passes the gates or is rejected, including tasks a model proposes
+  (`python -m taskfactory propose`).
 
 This repository is our Track 1 entry and nothing else. Everything in it serves the factory.
 - `taskfactory/` is the pipeline. `submission/` holds what it produced.
@@ -19,19 +21,19 @@ This repository is our Track 1 entry and nothing else. Everything in it serves t
 | Deliverable | Where |
 |---|---|
 | Runnable source code + setup | [`taskfactory/`](taskfactory/) · [`submission/README.md`](submission/README.md) · [`taskfactory/judge.sh`](taskfactory/judge.sh) (needs only Docker) |
-| Sample outputs, tagged to the starting commit | [`submission/tasks/`](submission/tasks/) (6 tasks, `base_commit` in each `task.toml`) · [`submission/variants/`](submission/variants/) · catalogue [`submission/TASKS.md`](submission/TASKS.md) |
-| Validation evidence | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases, variant sweep, repeatability, AI-agent evaluation · raw logs in [`submission/evidence/`](submission/evidence/) |
+| Sample outputs, tagged to the starting commit | [`submission/tasks/`](submission/tasks/) (9 tasks, `base_commit` in each `task.toml`) · [`submission/variants/`](submission/variants/) · [`submission/proposed/`](submission/proposed/) · catalogue [`submission/TASKS.md`](submission/TASKS.md) |
+| Validation evidence | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases, variant sweep, repeatability, AI-agent evaluation · raw logs in [`submission/evidence/`](submission/evidence/) · scorecard [`submission/SCORECARD.md`](submission/SCORECARD.md) |
 | Technical explanation | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools declared, variation strategy, manual fixes, limitations |
 | Walkthrough demo | [`submission/TaskForge-Walkthrough.mp4`](submission/TaskForge-Walkthrough.mp4) · script [`submission/DEMO.md`](submission/DEMO.md) |
 
 **Judges, start here.** You need Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`):
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts -a nop -k 1 -o out/nop --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts-env -a nop -k 1 -o out/nop --no-delete -y
 ```
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts-env -a oracle -k 1 -o out/oracle --no-delete -y
 ```
 
 ```bash
@@ -42,7 +44,7 @@ taskfactory/judge.sh run      # the whole pipeline from a fresh clone of click, 
 
 | Path | What it is | Part of the Track 1 deliverable? |
 |---|---|---|
-| `taskfactory/` | The task factory: clone → blueprints → F2P/P2P by execution → mutation testing → novelty check → Harbor packaging → nop/oracle matrix. Also `sweep`, `gates`, `evaluate`, `repeat` | **Yes — the pipeline** |
+| `taskfactory/` | The task factory: clone → blueprints → F2P/P2P by execution → mutation testing → novelty check → Harbor packaging → nop/oracle matrix. Also `sweep`, `gates`, `evaluate`, `propose`, `repeat` | **Yes — the pipeline** |
 | `submission/` | Generated task packages, variants, evidence, catalogue, brief, video | **Yes — the outputs** |
 | `docs/13-technical-explanation.md` | Technical explanation | **Yes** |
 | `backend/`, `frontend/` | TaskForge OS, the control room: the Harbor Factory app runs and inspects the pipeline; Trust Court, Arena and the Evidence views read its results | Supporting UI |
@@ -62,6 +64,8 @@ Other subcommands:
 - `sweep`: every variant validated, with a cross-variant behaviour check.
 - `gates`: failure cases (defective candidates are rejected, cheating agents score 0).
 - `evaluate`: AI coding agents run on the tasks through Harbor.
+- `propose`: a model (local Ollama, Anthropic, OpenAI-compatible, or `fake`) proposes new tasks; the same gates decide,
+  and the acceptance rate is recorded.
 - `repeat`: two clean runs, identical batch hash.
 
 In the control room, open the **Harbor Factory** app.
