@@ -17,7 +17,8 @@
 .biz-steps { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; }
 .biz-steps li { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--f-line-1); color: var(--f-ink-3); }
 .biz-steps li.on { border-color: var(--f-molten); color: var(--f-ink-1); } .biz-steps li.done { border-color: var(--f-steel); color: var(--f-ink-2); }
-.wf-canvas { width: 100%; height: 340px; border-radius: 10px; border: 1px solid var(--f-line-1); background: var(--f-bg-0, #0b0b0c); touch-action: none; user-select: none; }
+.wf-wrap { overflow: auto; max-height: 380px; border-radius: 10px; border: 1px solid var(--f-line-1); background: var(--f-bg-0, #0b0b0c); }
+.wf-canvas { display: block; touch-action: none; user-select: none; }
 .wf-node rect { fill: var(--f-bg-2); stroke: var(--f-line-2); }
 .wf-node[data-s="done"] rect { stroke: var(--f-steel); } .wf-node[data-s="failed"] rect, .wf-node[data-s="refused"] rect { stroke: var(--f-crack, #EA5257); }
 .wf-node[data-s="skipped"] rect { stroke-dasharray: 4 3; opacity: .6; } .wf-node[data-s="running"] rect { stroke: var(--f-molten); }

@@ -29,7 +29,7 @@ function Canvas({ dag, status, editable, onChange }: { dag: Dag; status?: Record
   const pt = (e: React.PointerEvent) => { const r = svg.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const w = Math.max(640, ...Object.values(pos).map((p) => p.x + NW + 20)), h = Math.max(300, ...Object.values(pos).map((p) => p.y + NH + 20));
   return (
-    <svg ref={svg} className="wf-canvas" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMinYMin meet" role="img" aria-label={`Workflow graph with ${dag.nodes.length} steps`}
+    <div className="wf-wrap"><svg ref={svg} className="wf-canvas" width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Workflow graph with ${dag.nodes.length} steps`}
       onPointerMove={(e) => { if (!drag.current) return; const p = pt(e); const d = drag.current; setPos((s) => ({ ...s, [d.id]: { x: p.x - d.dx, y: p.y - d.dy } })); }}
       onPointerUp={() => (drag.current = null)} onPointerLeave={() => (drag.current = null)}>
       {dag.edges.map(([a, b]) => { const p = pos[a], q = pos[b]; if (!p || !q) return null; const x1 = p.x + NW, y1 = p.y + NH / 2, x2 = q.x, y2 = q.y + NH / 2;
@@ -44,7 +44,7 @@ function Canvas({ dag, status, editable, onChange }: { dag: Dag; status?: Record
             <circle className="wf-port" cx={0} cy={NH / 2} r={6} onClick={() => { if (from && from !== n.id && !dag.edges.some(([a, b]) => a === from && b === n.id)) onChange?.({ ...dag, edges: [...dag.edges, [from, n.id]] }); setFrom(null); }}><title>connect into {n.id}</title></circle>
           </>}
         </g>); })}
-    </svg>);
+    </svg></div>);
 }
 
 function LiveRun({ rid, onClose }: { rid: string; onClose: () => void }) {
