@@ -1,0 +1,33 @@
+/* Harbor Factory (Foundry kit) */
+.hf2 { display: grid; gap: 12px; }
+.hf2-actions { display: flex; gap: 8px; }
+.hf2-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.hf2-log { margin: 8px 0 0; padding: 8px 10px; background: var(--f-bg-0); border-radius: var(--f-r-1); font-size: var(--f-t11); color: var(--f-ink-2); max-height: 140px; overflow: auto; white-space: pre-wrap; }
+.hf2-panes { display: grid; grid-template-columns: minmax(200px, .75fr) minmax(360px, 1.35fr) minmax(360px, 1.5fr); gap: 12px; align-items: start; }
+@media (max-width: 1250px) { .hf2-panes { grid-template-columns: 1fr 1fr; } .hf2-viewer { grid-column: 1 / -1; } }
+.hf2-list .f-plate-body { display: grid; gap: 6px; max-height: 560px; overflow: auto; }
+.hf2-pkg { display: grid; gap: 3px; justify-items: start; text-align: left; padding: 8px 9px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1); color: var(--f-ink-1); font: inherit; cursor: pointer; }
+.hf2-pkg.on { border-color: var(--f-molten); box-shadow: inset 3px 0 0 var(--f-molten); } .hf2-pkg:hover { border-color: var(--f-ink-3); }
+.hf2-matrix { display: grid; gap: 2px; font-size: var(--f-t12); }
+.hf2-mrow { display: grid; grid-template-columns: 1.6fr .5fr .55fr 1.3fr .7fr .45fr .55fr; gap: 6px; align-items: center; padding: 6px 8px; border-radius: var(--f-r-1);
+  border: 1px solid transparent; background: none; color: var(--f-ink-1); font: inherit; text-align: left; cursor: pointer; }
+.hf2-mrow.head { color: var(--f-ink-3); font: 500 var(--f-t11) var(--f-ui); letter-spacing: .06em; text-transform: uppercase; cursor: default; }
+.hf2-mrow:not(.head):hover { background: var(--f-bg-1); } .hf2-mrow.on { background: var(--f-bg-1); border-color: var(--f-line-2); }
+.hf2-mrow [data-ok="true"] { color: var(--f-steel); font-weight: 600; } .hf2-mrow [data-ok="false"] { color: var(--f-crack); font-weight: 600; }
+.hf2-mut { display: flex; flex-wrap: wrap; gap: 2px; } .hf2-mut i { width: 6px; height: 6px; border-radius: 50%; }
+.hf2-mut i[data-k="kill"] { background: var(--f-steel); } .hf2-mut i[data-k="reg"] { background: var(--f-steel-2); } .hf2-mut i[data-k="live"] { border: 1.5px solid var(--f-crack); }
+.hf2-view { margin-top: 10px; max-height: 470px; overflow: auto; } .hf2-view .f-code { max-height: 460px; }
+.hf2-md { font-size: var(--f-t13); line-height: 1.55; } .hf2-md pre { white-space: pre-wrap; }
+.hf2-cmd { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--f-line-1); flex-wrap: wrap; }
+.hf2-cmd code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f-t11); color: var(--f-ink-2); }
+.hf2-viewer .f-tabs { overflow-x: auto; scrollbar-width: none; } .hf2-viewer .f-tab { white-space: nowrap; padding: 6px 9px; font-size: var(--f-t12); }
+.hf2-crit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } @media (max-width: 1100px) { .hf2-crit { grid-template-columns: 1fr; } }
+.hf2-crit section { display: grid; gap: 6px; align-content: start; }
+.hf2-claim { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; padding: 8px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1); font-size: var(--f-t12); }
+.hf2-claim .f-btn { padding: 3px 8px; font-size: var(--f-t11); }
+.hf2-tick { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; font-size: 12px; }
+.hf2-claim[data-ok="yes"] .hf2-tick { background: var(--f-steel); color: var(--f-on-accent); } .hf2-claim[data-ok="no"] .hf2-tick { background: var(--f-crack); color: #fff; }
+.hf2-claim[data-ok="pending"] .hf2-tick { border: 1.5px dashed var(--f-ink-3); color: var(--f-ink-3); }
+.hf2-table { display: grid; gap: 2px; font-size: var(--f-t12); }
+.hf2-trow { display: grid; grid-template-columns: 1.4fr 1fr 1.6fr 1fr 1fr; gap: 8px; padding: 5px 6px; border-bottom: 1px solid var(--f-line-1); }
+.hf2-agent { display: grid; gap: 6px; margin-bottom: 10px; }
