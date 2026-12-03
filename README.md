@@ -58,6 +58,29 @@ In the OS, open the **Harbor Factory** app.
 harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
 ```
 
+## Design, Stories & Business
+
+- **Design: Foundry skin.** Molten and alloy colours, Instrument Serif headings and Geist UI text. The landing page and
+  the OS share the same `--f-*` tokens. Holo Command and Aurora are still available. Reduced motion is respected
+  everywhere, and the axe serious issues are fixed.
+- **Story Mode** ([docs/18](docs/18-story-mode.md)). YAML stories drive the real apps through real API calls, live or
+  from a recording:
+  - **Built-in stories:** Diwali Rush, Track 1 Forge, Agent Bake-off, Incident Immunity, AI PR Gate, a Grand Tour of
+    all 58 apps, and the Director story.
+  - **During a story:** choose at decision points, take over and rejoin, and follow the ledger.
+  - **At the end:** an Impact Summary and a PDF report.
+  - **How to start one:** the Rail's Story menu, `⌘K` → ▶, `/os?story=<id>`, or the **Stories** app (which also has a
+    safe Author tab).
+- **Business Space** ([docs/17](docs/17-business-integration.md)). Nine apps:
+  - Onboarding, the Integrations marketplace, a Workflows DAG builder, ROI, API keys, MCP, Audit and Admin.
+  - **Connectors:** GitHub, Slack, Teams and Jira. Each is labelled Live, Sandbox or Planned. Sandbox is the default.
+  - **Live mode:** needs the user's own credentials and an open Private Vault. Secrets are write-only and encrypted at
+    rest.
+  - **Security:** inbound webhooks are HMAC-verified, outbound webhooks are signed and retried, API keys are scrypt-hashed
+    with RBAC, every action is audit-logged.
+  - **For developers:** a public API at `/api/biz/v1`, an MCP server (stdio + Streamable HTTP at `/mcp`), and a CI gate
+    with `python -m app.cli gate`.
+
 ## Docs
 [Research](docs/01-problem-research.md) · [Ideation](docs/02-ideation.md) · [Architecture](docs/03-architecture.md) ·
 [Taxonomy](docs/04-task-taxonomy.md) · [Roadmap](docs/05-roadmap.md) · [Decision log](docs/06-decision-log.md) ·
