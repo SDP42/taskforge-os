@@ -112,7 +112,7 @@ export function Empty({ title, hint, action }: { title: string; hint?: ReactNode
   return <div className="f-empty" role="status"><b>{title}</b>{hint && <div>{hint}</div>}{action}</div>;
 }
 export function Skeleton({ lines = 3 }: { lines?: number }) {
-  return <div className="f-skel" aria-busy="true" aria-label="Loading">{Array.from({ length: lines }, (_, i) => <i key={i} style={{ width: `${92 - ((i * 23) % 40)}%` }} />)}</div>;
+  return <div className="f-skel" role="status" aria-busy="true" aria-label="Loading">{Array.from({ length: lines }, (_, i) => <i key={i} style={{ width: `${92 - ((i * 23) % 40)}%` }} />)}</div>;
 }
 export function ErrorPlate({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return <div className="f-error" role="alert"><span><b style={{ color: "var(--f-crack)" }}>✕</b> {message}</span>{onRetry && <button className="f-btn" onClick={onRetry}>Retry</button>}</div>;
@@ -166,10 +166,10 @@ export function DataTable<R extends Record<string, any>>({ columns, rows, height
     <div className="f-table" role="table" aria-label={label} aria-rowcount={sorted.length}>
       <div className="f-table-head" role="row" style={{ gridTemplateColumns: grid }}>
         {columns.map((c) => <span key={c.key} role="columnheader" aria-sort={sort?.key === c.key ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-          <button onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key && s.dir === 1 ? -1 : 1 }))}>{c.label}{sort?.key === c.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}</button></span>)}
+          <button aria-label={`sort by ${c.label || c.key}`} onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key && s.dir === 1 ? -1 : 1 }))}>{c.label}{sort?.key === c.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}</button></span>)}
       </div>
-      <div className="f-table-body" style={{ height }} onScroll={(e) => setTop((e.target as HTMLDivElement).scrollTop)} tabIndex={0}>
-        <div style={{ height: sorted.length * rowHeight, position: "relative" }}>
+      <div className="f-table-body" role="rowgroup" aria-label={`${label} rows`} style={{ height }} onScroll={(e) => setTop((e.target as HTMLDivElement).scrollTop)} tabIndex={0}>
+        <div role="presentation" style={{ height: sorted.length * rowHeight, position: "relative" }}>
           {sorted.slice(first, last).map((r, i) => (
             <div key={first + i} className="f-table-row" role="row" aria-rowindex={first + i + 1} style={{ top: (first + i) * rowHeight, height: rowHeight, gridTemplateColumns: grid }}>
               {columns.map((c) => <span key={c.key} role="cell" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.render ? c.render(r) : String(r[c.key] ?? "")}</span>)}

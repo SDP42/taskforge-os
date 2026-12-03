@@ -14,7 +14,7 @@ function Ledger() {
   const ledger = useStory((s) => s.ledger); const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.scrollTo({ top: ref.current.scrollHeight, behavior: "smooth" }); }, [ledger.length]);
   return (
-    <div className="sp-ledger" ref={ref} aria-label="Contribution Ledger" aria-live="polite">
+    <div className="sp-ledger" ref={ref} role="log" aria-label="Contribution Ledger" aria-live="polite" tabIndex={0}>
       {ledger.map((c, i) => { const a = appById(c.app); return (
         <ContributionCard key={i} glyph={a?.badgeGlyph ?? "dot"} alloy={ALLOY[a?.space ?? "home"]} app={a?.title ?? c.app} what={c.label} ms={c.ms}
           material={c.material as Material} evidence={<>{c.value}{c.replayed && <span className="sp-replayed"> · replayed</span>}{c.evidence?.call && <div className="f-mono sp-call">{c.evidence.call}</div>}</>} />); })}

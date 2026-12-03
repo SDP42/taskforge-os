@@ -47,7 +47,7 @@ function PackageViewer({ pkg, view, setView }: { pkg: Pkg; view: View; setView: 
   return (
     <Plate title="Package viewer" purpose={view.kind === "file" ? `submission/${view.path}` : `submission/${base}/ — the exact files Harbor runs`} alloy="copper" className="hf2-viewer" data-story="harbor-package">
       <Tabs label="package files" value={cur?.id ?? ""} onChange={(id) => setView({ kind: "pkg", tab: id })} tabs={tabs.map((t) => ({ id: t.id, label: t.label }))} />
-      <div className="hf2-view">{view.kind === "file" ? <FileView path={view.path} /> : <FileView path={cur!.path} />}</div>
+      <div className="hf2-view" tabIndex={0} role="region" aria-label="file contents">{view.kind === "file" ? <FileView path={view.path} /> : <FileView path={cur!.path} />}</div>
       <div className="hf2-cmd"><span className="f-label">validate it yourself</span><code className="f-mono">{cmd}</code>
         <button className="f-btn" onClick={() => navigator.clipboard?.writeText(cmd).catch(() => {})}>Copy</button></div>
     </Plate>
@@ -161,15 +161,15 @@ export default function HarborFactory() {
 
         <Plate title="Validation matrix" purpose="Every submitted task, every check. Click a row to open its package." alloy="copper" className="hf2-matrix-plate" data-story="validation-matrix">
           <div className="hf2-matrix" role="table" aria-label="validation matrix">
-            <div className="hf2-mrow head" role="row"><span>task</span><span>nop</span><span>oracle</span><span>mutants</span><span>novelty</span><span>F2P</span><span>P2P</span></div>
+            <div className="hf2-mrow head" role="row"><span role="columnheader">task</span><span role="columnheader">nop</span><span role="columnheader">oracle</span><span role="columnheader">mutants</span><span role="columnheader">novelty</span><span role="columnheader">F2P</span><span role="columnheader">P2P</span></div>
             {d.tasks.map((t: any) => (
               <button key={t.task_id} role="row" className={`hf2-mrow ${t.task_id === pkg?.id ? "on" : ""}`} onClick={() => { setSel(t.task_id); setView({ kind: "pkg", tab: "instruction" }); }}>
-                <span className="f-mono">{t.task_id.replace("click-", "")}</span>
-                <span data-ok={t.harbor?.nop?.reward === 0}>{fmt(t.harbor?.nop?.reward)}</span>
-                <span data-ok={t.harbor?.oracle?.reward === 1}>{fmt(t.harbor?.oracle?.reward)}</span>
-                <span className="hf2-mut" title={`${t.mutation.killed}/${t.mutation.total} planted bugs caught`}>{t.mutants.map((m: any, k: number) => <i key={k} data-k={m.killed ? (m.killed_by === "regression-tests" ? "reg" : "kill") : "live"} />)}</span>
-                <span data-ok title="Packaged tasks passed the novelty gate against upstream main (gate case G1 proves non-novel features are rejected)">✓ main</span>
-                <span>{t.f2p}</span><span>{t.p2p}</span>
+                <span role="cell" className="f-mono">{t.task_id.replace("click-", "")}</span>
+                <span role="cell" data-ok={t.harbor?.nop?.reward === 0}>{fmt(t.harbor?.nop?.reward)}</span>
+                <span role="cell" data-ok={t.harbor?.oracle?.reward === 1}>{fmt(t.harbor?.oracle?.reward)}</span>
+                <span role="cell" className="hf2-mut" title={`${t.mutation.killed}/${t.mutation.total} planted bugs caught`}>{t.mutants.map((m: any, k: number) => <i key={k} data-k={m.killed ? (m.killed_by === "regression-tests" ? "reg" : "kill") : "live"} />)}</span>
+                <span role="cell" data-ok title="Packaged tasks passed the novelty gate against upstream main (gate case G1 proves non-novel features are rejected)">✓ main</span>
+                <span role="cell">{t.f2p}</span><span>{t.p2p}</span>
               </button>))}
           </div>
           <div className="f-dim small" style={{ marginTop: 8 }}>Variation: {(d.variation?.families ?? []).length} families, no shared public API or behaviour rule between any two tasks ({d.variation?.distinct ? "verified" : "not verified"}); highest instruction word overlap {Number(d.variation?.max_instruction_jaccard ?? 0).toFixed(2)}.</div>

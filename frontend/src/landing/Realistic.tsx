@@ -43,7 +43,7 @@ export function LiveTicket() {
 export function CodeCard({ file, lines }: { file: string; lines: [string, string?][] }) {
   return (
     <Chrome title={file} className="codecard">
-      <pre className="mono">{lines.map(([l, k], i) => (
+      <pre className="mono" tabIndex={0}>{lines.map(([l, k], i) => (
         <div key={i} className={k ?? ""}><span className="ln">{i + 1}</span>{l}</div>
       ))}</pre>
     </Chrome>
@@ -75,7 +75,7 @@ export function PytestTerminal() {
   }, []);
   return (
     <Chrome title="zsh — taskforge/backend" className="term-card">
-      <pre id="pytest-term" className="mono">{PYTEST.slice(0, n).map(([l, k], i) => <div key={i} className={k}>{l}</div>)}<span className="caret">▍</span></pre>
+      <pre id="pytest-term" className="mono" tabIndex={0}>{PYTEST.slice(0, n).map(([l, k], i) => <div key={i} className={k}>{l}</div>)}<span className="caret">▍</span></pre>
     </Chrome>
   );
 }
