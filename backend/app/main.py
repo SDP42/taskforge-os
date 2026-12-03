@@ -51,7 +51,9 @@ async def lifespan(_: FastAPI):
         from app.factory.repos import restore
         restore()
     tasks = [asyncio.create_task(_autopilot()), asyncio.create_task(_simulation())]
-    yield
+    from app.business.mcp_server import http_lifespan
+    async with http_lifespan():   # the MCP Streamable HTTP session manager lives as long as the app
+        yield
     for t in tasks:
         t.cancel()
 
@@ -73,3 +75,8 @@ from app.api.judge import router as judge_router  # noqa: E402  (Judge Mode: rea
 app.include_router(judge_router)
 from app.story.api import router as story_router  # noqa: E402  (Story Mode Conductor)
 app.include_router(story_router)
+from app.business.api import router as biz_router, v1 as biz_v1  # noqa: E402  (Business Integration)
+app.include_router(biz_router)
+app.include_router(biz_v1)
+from app.business import mcp_server as _mcp  # noqa: E402  (MCP, Streamable HTTP at /mcp)
+app.mount("/mcp", _mcp.asgi)

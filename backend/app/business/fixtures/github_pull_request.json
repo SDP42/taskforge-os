@@ -1,0 +1,3 @@
+{"action": "opened", "number": 42, "pull_request": {"number": 42, "title": "tidy shipping threshold logic", "user": {"login": "ai-agent[bot]"},
+ "head": {"sha": "3f1c2a9b7e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b", "ref": "agent/shipping-tidy"}, "base": {"ref": "main"}},
+ "repository": {"full_name": "acme/storefront"}, "sender": {"login": "ai-agent[bot]"}}

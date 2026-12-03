@@ -40,3 +40,5 @@ backend/data/multiverse/
 backend/data/league.sqlite
 .venv-harbor/
 backend/data/reproduce.json
+backend/data/business.db*
+backend/data/.biz_secret_key
