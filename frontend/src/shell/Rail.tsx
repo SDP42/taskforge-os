@@ -43,6 +43,7 @@ export function ControlCenter({ onDirector, onLock, onPerf }: { onDirector: (m: 
       <div className="f-label" style={{ marginBottom: 4 }}>Control Center</div>
       <Seg<Skin> label="Skin" value={p.skin} onChange={p.setSkin} options={[["foundry", "Foundry"], ["blueprint", "Blueprint"], ["boardroom", "Boardroom"]]} />
       <div className="cc-row"><span className="f-label">Presenter</span><button className={`switch ${p.presenter ? "on" : ""}`} role="switch" aria-checked={p.presenter} onClick={() => p.setPresenter(!p.presenter)}>{p.presenter ? "On — Boardroom, larger type, cursor spotlight" : "Off"}</button></div>
+      <div className="cc-row"><span className="f-label">Eco</span><button className={`switch ${p.eco ? "on" : ""}`} role="switch" aria-checked={p.eco} data-testid="cc-eco" onClick={() => p.setEco(!p.eco)}>{p.eco ? "On — light on CPU: loops run once, tiles load one by one" : "Off — every animation and refresh at full rate"}</button></div>
       <Seg<Motion> label="Motion" value={p.motion} onChange={p.setMotion} options={[["full", "Full"], ["reduced", "Reduced"], ["off", "Off"]]} />
       <Seg<Tier | "auto"> label="Quality" value={q.auto ? "auto" : q.tier} onChange={(t) => q.pin(t)} options={[["auto", `Auto${q.auto ? ` · ${q.tier}` : ""}`], ["high", "High"], ["balanced", "Balanced"], ["performance", "Perf."]]} />
       <Seg<string> label="Density" value={density} onChange={setDens} options={[["calm", "Calm"], ["standard", "Standard"], ["mission", "Mission"]]} />

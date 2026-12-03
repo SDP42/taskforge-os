@@ -26,23 +26,36 @@ def _watched() -> bool:
     return ALWAYS_ON or STREAM_CLIENTS["n"] > 0
 
 
-async def _every(seconds: float, fn):
+# Sync endpoints run in AnyIO's thread pool (40 threads by default). Most of ours are CPU-bound Python, so 40 at once
+# only fight over the GIL and peg every core when the OS opens and many windows load together. 6 keeps the UI
+# responsive and leaves the laptop usable; TASKFORGE_THREADS overrides it.
+THREADS = max(2, int(os.getenv("TASKFORGE_THREADS", "6")))
+
+
+async def _every(seconds: float, fn, first_delay: float = 0.0):
     loop = asyncio.get_running_loop()
+    was = False
     while True:
         if _watched():
+            if not was and first_delay:      # a UI just connected: let its first page load finish before heavy work
+                was = True
+                await asyncio.sleep(first_delay)
+                continue
+            was = True
             with contextlib.suppress(Exception):
                 await loop.run_in_executor(None, fn)
             await asyncio.sleep(seconds)
         else:
+            was = False
             await asyncio.sleep(1)   # idle: check once a second whether a UI has connected
 
 
 async def _autopilot():
-    await _every(CYCLE_SECONDS, lambda: jarvis().cycle())
+    await _every(CYCLE_SECONDS, lambda: jarvis().cycle(), first_delay=12)
 
 
 async def _simulation():
-    await _every(SIM_SECONDS, lambda: orchestra.get().tick(jarvis()))
+    await _every(SIM_SECONDS, lambda: orchestra.get().tick(jarvis()), first_delay=6)
 
 
 @contextlib.asynccontextmanager
@@ -50,6 +63,9 @@ async def lifespan(_: FastAPI):
     with contextlib.suppress(Exception):
         from app.factory.repos import restore
         restore()
+    with contextlib.suppress(Exception):
+        import anyio.to_thread
+        anyio.to_thread.current_default_thread_limiter().total_tokens = THREADS
     tasks = [asyncio.create_task(_autopilot()), asyncio.create_task(_simulation())]
     from app.business.mcp_server import http_lifespan
     async with http_lifespan():   # the MCP Streamable HTTP session manager lives as long as the app

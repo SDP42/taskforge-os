@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useWindowVis } from "../kernel/query";
+import { ecoOn } from "../kernel/prefs";
 
 export type Preset = "aurora" | "plasma-grid" | "rain" | "strata" | "nebula";
 
@@ -64,18 +65,18 @@ export default function ShaderBackdrop({ preset = "aurora", paused = false, clas
     const scale = 0.5 * Math.min(devicePixelRatio, 2);
     const resize = () => { cv.width = Math.max(1, cv.clientWidth * scale); cv.height = Math.max(1, cv.clientHeight * scale); gl.viewport(0, 0, cv.width, cv.height); };
     resize(); const ro = new ResizeObserver(resize); ro.observe(cv);
-    let raf = 0; const t0 = performance.now();
+    let raf = 0, slowT: ReturnType<typeof setTimeout> | undefined; const t0 = performance.now();
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const draw = () => {
       raf = 0;
       if (!document.hidden) { gl.uniform1f(uT, still ? 12 : (performance.now() - t0) / 1000); gl.uniform2f(uR, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      if (!still && !stopRef.current && !document.hidden) raf = requestAnimationFrame(draw);
+      if (!still && !stopRef.current && !document.hidden) { if (ecoOn()) { raf = -1; slowT = setTimeout(() => { raf = requestAnimationFrame(draw); }, 40); } else raf = requestAnimationFrame(draw); }
     };
     kick.current = () => { if (!raf) raf = requestAnimationFrame(draw); };
     const onVis = () => { if (!document.hidden && !stopRef.current) kick.current(); };
     document.addEventListener("visibilitychange", onVis);
     draw();
-    return () => { cancelAnimationFrame(raf); kick.current = () => {}; document.removeEventListener("visibilitychange", onVis); ro.disconnect(); gl.deleteBuffer(buf); gl.deleteProgram(prog); };
+    return () => { if (raf > 0) cancelAnimationFrame(raf); clearTimeout(slowT); kick.current = () => {}; document.removeEventListener("visibilitychange", onVis); ro.disconnect(); gl.deleteBuffer(buf); gl.deleteProgram(prog); };
   }, [preset, visible]);
   if (!visible) return <div className={`shader-bg ${className}`} style={{ background: FALLBACK[preset] }} aria-hidden />;
   if (failed) return <div className={`shader-bg ${className}`} style={{ background: FALLBACK[preset] }} aria-hidden />;

@@ -208,3 +208,8 @@ body.tf-director .desktop.shell .win.fwin { top: 10px !important; height: calc(1
 .fmap-node { position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 5px; border-radius: var(--f-r-2);
   border: 1px solid var(--f-line-2); background: var(--f-plate); color: var(--f-ink-1); font: 500 var(--f-t12) var(--f-ui); cursor: pointer; text-align: left; transition: opacity var(--f-d1); }
 .fmap-node span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .fmap-node:hover { border-color: var(--f-molten); } .fmap-node.faded { opacity: .3; }
+
+/* Eco (default on, kernel/prefs.ts): decorative loops play once instead of forever (box-shadow pulses repaint every
+   frame), and the Rail/Anvil glass drops its blur (both are ~87% opaque, so it barely shows). */
+[data-eco="1"] *, [data-eco="1"] *::before, [data-eco="1"] *::after { animation-iteration-count: 1 !important; }
+[data-eco="1"] .desktop.shell .rail, [data-eco="1"] .desktop.shell .anvil, [data-eco="1"] .spot-bg { backdrop-filter: none !important; }

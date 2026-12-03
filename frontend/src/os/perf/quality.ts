@@ -62,7 +62,7 @@ let watching = false;
 export function startGovernor() {
   if (watching || typeof window === "undefined") return; watching = true;
   document.documentElement.dataset.quality = useQuality.getState().tier;
-  let frames = 0, t0 = 0, slow = 0, last = 0;
+  let frames = 0, t0 = 0, slow = 0, last = 0, samples = 0;
   const loop = (t: number) => {
     if (!t0) t0 = t;
     if (t - last > 500) { frames = 0; t0 = t; }   // tab was hidden or the thread stalled on a load: restart the window
@@ -70,11 +70,15 @@ export function startGovernor() {
     // never switch tiers in the middle of a window drag (a switch recompiles shaders = a visible hitch); count again after
     if (document.documentElement.dataset.dragging === "1") { frames = 0; t0 = t; slow = 0; requestAnimationFrame(loop); return; }
     if (t - t0 >= 1000) {
+      samples++;
       const fps = Math.round((frames * 1000) / (t - t0)); frames = 0; t0 = t;
       useQuality.setState({ fps });
       slow = fps < 45 ? slow + 1 : 0;
       if (slow >= 3) { useQuality.getState().drop(`fps ${fps} < 45 for 3 s`); slow = 0; }
     }
+    // sample in bursts (6 s on, 20 s off) instead of a rAF loop that never stops — an idle OS then wakes the main
+    // thread a few times a minute, not 60 times a second
+    if (samples >= 6) { samples = 0; frames = 0; t0 = 0; slow = 0; setTimeout(() => requestAnimationFrame(loop), 20_000); return; }
     requestAnimationFrame(loop);
   };
   setTimeout(() => requestAnimationFrame(loop), 2000);

@@ -11,7 +11,22 @@ import { useLive } from "../kernel/sse";
 import { useWM } from "../kernel/windows";
 import type { AppEntry } from "../kernel/registry";
 import { ALLOY, AppBadge, MaterialBadge, type Alloy } from "../design/foundry";
-import { motionOK } from "../kernel/prefs";
+import { ecoOn, motionOK } from "../kernel/prefs";
+
+/* Tile admission: opening the OS used to fire ~55 tile requests at once, and the Python backend computed them all in
+   parallel (100 %+ CPU, the laptop stalled). Tiles now join a queue and are let in one at a time, only once they are on
+   screen; hovering a tile lets it in at once. */
+const admitQueue: (() => void)[] = []; let admitTimer: ReturnType<typeof setTimeout> | null = null; let bootAt = 0;
+function pump() {
+  admitTimer = null; const next = admitQueue.shift(); if (next) next();
+  if (admitQueue.length) admitTimer = setTimeout(pump, ecoOn() ? 350 : 120);
+}
+function requestAdmit(cb: () => void): () => void {
+  if (!bootAt) bootAt = performance.now();
+  admitQueue.push(cb);
+  if (!admitTimer) admitTimer = setTimeout(pump, Math.max(0, 1500 - (performance.now() - bootAt)));
+  return () => { const i = admitQueue.indexOf(cb); if (i >= 0) admitQueue.splice(i, 1); };
+}
 
 type Level = "overview" | "tiles" | "detail";
 const levelOf = (s: number): Level => (s < 0.62 ? "overview" : s > 1.45 ? "detail" : "tiles");
@@ -21,20 +36,27 @@ const ago = (at?: number) => { if (!at) return ""; const s = Date.now() / 1000 -
 function TileMetric({ app, onState, wake }: { app: AppEntry; onState: (s: { ok: boolean; err: boolean; data: any }) => void; wake: boolean }) {
   // slow endpoints (embeddings, git history, doc scan) load only when the tile is hovered/focused or zoomed into,
   // so opening the Floor never ties up the backend
-  const m = app.liveMetric; const [ready, setReady] = useState(!HEAVY.has(app.id));
-  useEffect(() => { if (!ready && wake) setReady(true); }, [ready, wake]);
+  const m = app.liveMetric; const [ready, setReady] = useState(false); const span = useRef<HTMLSpanElement>(null);
   const ep = "endpoint" in m ? m.endpoint.replace(/^\/api/, "") : null;
-  // Floor tiles are glanceable: refresh at most once a minute (apps poll faster only while their window is open)
-  const q = usePoll<any>(ep, "endpoint" in m && m.every > 0 ? Math.max(m.every, 60_000) : 0, { enabled: !!ep && ready });
+  useEffect(() => { if (!ready && wake) setReady(true); }, [ready, wake]);
+  useEffect(() => {   // queue for a slot once the tile is on screen (heavy endpoints wait for hover/zoom instead)
+    if (ready || !ep || HEAVY.has(app.id)) return;
+    const node = span.current; let cancel = () => {};
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); cancel = requestAdmit(() => setReady(true)); } });
+    if (node) io.observe(node);
+    return () => { io.disconnect(); cancel(); };
+  }, [ready, ep, app.id]);
+  // Floor tiles are glanceable: refresh at most once a minute (every 3 min in Eco); apps poll faster only while open
+  const q = usePoll<any>(ep, "endpoint" in m && m.every > 0 ? Math.max(m.every, ecoOn() ? 180_000 : 60_000) : 0, { enabled: !!ep && ready });
   const sse = useLive((l) => ("sse" in m ? (l as any)[m.sse] : undefined));
   let text = "…", err = false;
   try {
     if ("sse" in m) text = sse == null || (Array.isArray(sse) && !sse.length) ? "waiting…" : String(m.pick(sse));
-    else if (!ready) text = "hover to load";
+    else if (!ready) text = HEAVY.has(app.id) ? "hover to load" : "…";
     else if (q.error) { text = "unavailable"; err = true; } else if (q.data !== undefined) text = String(m.pick(q.data));
   } catch { text = "unavailable"; err = true; }
   useEffect(() => { onState({ ok: q.data !== undefined || sse != null, err, data: q.data }); }, [q.data, sse, err]);
-  return <span className="tile-metric" title={`${m.label} — ${"endpoint" in m ? m.endpoint : `stream: ${m.sse}`}`}><span className="f-mono tile-val">{text}</span> <span className="f-label">{m.label}</span></span>;
+  return <span ref={span} className="tile-metric" title={`${m.label} — ${"endpoint" in m ? m.endpoint : `stream: ${m.sse}`}`}><span className="f-mono tile-val">{text}</span> <span className="f-label">{m.label}</span></span>;
 }
 
 const Tile = memo(function Tile({ app, level, alloy, hot, onHover }: { app: AppEntry; level: Level; alloy: Alloy; hot: boolean; onHover: (id: string | null) => void }) {
