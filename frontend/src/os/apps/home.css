@@ -1,0 +1,23 @@
+/* Home (Foundry kit) */
+.home { display: grid; gap: 16px; }
+.home-head { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(30px, 3.6vw, var(--f-t64)); line-height: 1.05; margin: 6px 0 8px; letter-spacing: -.01em; }
+.home-sub { max-width: 820px; font-size: var(--f-t14); line-height: 1.5; margin: 0; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+.home-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.home-t1-meta { font-size: var(--f-t12); margin: 10px 0; line-height: 1.5; }
+.home-actions, .home-stamps { display: flex; gap: 8px; flex-wrap: wrap; }
+.home-approvals, .home-missions { display: grid; gap: 8px; }
+.home-approval { display: grid; gap: 8px; padding: 10px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1); }
+.home-mission { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; text-align: left; padding: 9px 10px; border-radius: var(--f-r-2);
+  border: 1px solid var(--f-line-1); background: var(--f-bg-1); color: var(--f-ink-1); font: inherit; cursor: pointer; }
+.home-mission:hover { border-color: var(--f-molten); }
+.home-bar { grid-column: 1; height: 4px; border-radius: 2px; background: var(--f-bg-3); overflow: hidden; } .home-bar i { display: block; height: 100%; background: var(--f-molten); }
+.home-tours, .home-modes { display: grid; gap: 8px; } .home-modes { grid-template-columns: 1fr 1fr; }
+.home-tour, .home-mode { display: grid; gap: 3px; text-align: left; padding: 10px 12px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1);
+  color: var(--f-ink-1); font: inherit; cursor: pointer; }
+.home-tour span, .home-mode span { color: var(--f-ink-2); font-size: var(--f-t12); } .home-tour:hover, .home-mode:hover { border-color: var(--f-molten); }
+.home-spaces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.home-space { display: grid; gap: 4px; text-align: left; padding: 9px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1);
+  color: var(--f-ink-1); font: inherit; cursor: pointer; box-shadow: inset 0 2px 0 var(--alloy); }
+.home-space span:last-child { color: var(--f-ink-2); font-size: var(--f-t11); } .home-space-apps { display: flex; gap: 3px; }
+@media (max-width: 900px) { .home-metrics { grid-template-columns: 1fr 1fr; } }

@@ -49,8 +49,11 @@ export default function Shell() {
 
   useEffect(() => {
     applyPrefs(usePrefs.getState()); startGovernor(); startLive(); startActivity();
-    applyDeepLink();
+    const linked = applyDeepLink();
     if (params.get("passport")) useWM.getState().open("passport");   // QR deep link (N25)
+    else if (!linked && !params.get("director")) { useWM.getState().open("home"); useWM.getState().snap("home", "center"); }   // the OS opens on Home
+    const tour = (e: Event) => setDirector(((e as CustomEvent).detail as "hero" | "all") ?? "hero");
+    addEventListener("tf-director", tour);
     let lastToast = "";
     const unsub = useLive.subscribe((l) => {
       const hot = l.feed.find((m: any) => m.kind === "approval" && m.title?.startsWith("Awaiting approval") && Date.now() / 1000 - m.at < 4);
@@ -74,7 +77,7 @@ export default function Shell() {
     };
     const keyUp = (e: KeyboardEvent) => { if (e.key === "Control") setSwitcher((s) => { if (s !== null) { const ws = [...useWM.getState().wins].sort((a, b) => b.z - a.z); const w = ws[s % Math.max(ws.length, 1)]; if (w) useWM.getState().open(w.id); } return null; }); };
     addEventListener("keydown", key); addEventListener("keyup", keyUp);
-    return () => { unsub(); clearInterval(evict); removeEventListener("keydown", key); removeEventListener("keyup", keyUp); };
+    return () => { unsub(); clearInterval(evict); removeEventListener("keydown", key); removeEventListener("keyup", keyUp); removeEventListener("tf-director", tour); };
   }, []);
 
   // Presenter: a soft cursor spotlight (pointer position written to CSS vars, no React renders)

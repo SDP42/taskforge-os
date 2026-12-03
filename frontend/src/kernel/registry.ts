@@ -43,6 +43,10 @@ export type AppEntry = {
 };
 
 export const REGISTRY: AppEntry[] = [
+  { id: "home", title: "Home", space: "home", purpose: "What's happening, what needs your stamp, the Track 1 evidence and where to go", badgeGlyph: "home",
+    size: [1180, 820], load: () => import("../os/apps/Home"), liveMetric: { sse: "pending", pick: (d) => `${d} need${d === 1 ? "s" : ""} you`, label: "decisions waiting" },
+    produces: ["approval"], accepts: ["mission", "track1"], intents: ["approve", "judge"],
+    storyCameo: { caption: "Home says in one sentence what is molten and what needs a human stamp — every number live.", action: "Read the company's state and stamp a decision" }, hero: true },
   { id: "jarvis", title: "Ask JARVIS", space: "home", purpose: "Chat or talk to the AI operator; approve decisions", badgeGlyph: "jarvis",
     size: [720, 520], load: () => import("../os/apps/Jarvis"), liveMetric: { endpoint: "/api/jarvis/state", pick: (d) => d.pending.length, label: "decisions waiting", every: 8000 },
     produces: ["mission", "approval"], accepts: ["signal", "mission"], intents: ["ask", "approve"],

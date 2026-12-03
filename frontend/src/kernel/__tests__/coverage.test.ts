@@ -15,9 +15,9 @@ const LOADS = new Map([...fs.readFileSync(path.resolve(__dirname, "../registry.t
   .matchAll(/\{ id: "(\w+)", title: "[^"]*", space: [\s\S]*?load: \(\) => import\("([^"]+)"\)/g)].map((m) => [m[1], m[2]] as [string, string]));
 const ROUTES = fs.readFileSync(path.resolve(SRC, "../../backend/app/api/routes.py"), "utf8");
 
-/** docs/16 §5.6 — the exact Space for each of the 47 existing apps. */
+/** docs/16 §5.6 — the exact Space for each app (47 existing + new ones as they are built). */
 const MAPPING: Record<string, string[]> = {
-  home: ["jarvis"],
+  home: ["home", "jarvis"],
   forge: ["harbor", "factory", "families", "explorer", "proof", "ledwall", "galaxy", "monitor"],
   evaluate: ["arena", "evallab", "frontier", "agenthr", "router", "contextlab", "multiverse", "swarm"],
   guard: ["trust", "reqweb", "shadow", "gauntlet", "slopsquat", "vaccines", "docrings", "autopsy", "risk", "tectonics", "lab"],
@@ -32,7 +32,7 @@ const EXPECTED = Object.entries(MAPPING).flatMap(([space, ids]) => ids.map((id) 
 const GET_ROUTES = [...ROUTES.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => new RegExp(`^/api${m[1].replace(/\{[^}]+\}/g, "[^/]+")}$`));
 
 describe("registry", () => {
-  it("has all 47 existing apps, each once, in the Space docs/16 §5.6 gives it", () => {
+  it("has every app, each once, in the Space docs/16 §5.6 gives it", () => {
     expect(REGISTRY).toHaveLength(EXPECTED.length);
     expect(new Set(REGISTRY.map((a) => a.id)).size).toBe(REGISTRY.length);
     for (const { id, space } of EXPECTED) expect(REGISTRY.find((a) => a.id === id)?.space, id).toBe(space);
