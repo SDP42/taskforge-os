@@ -213,7 +213,7 @@ def graph():
     fn_ids = {n["id"] for n in nodes}
     for t in ts:
         nodes.append({"id": t["id"], "type": "task", "label": t["title"], "line": t["line"],
-                      "difficulty": t["difficulty"]["bucket"], "color": DEPARTMENTS[t["department"]].color})
+                      "difficulty": t["difficulty"]["bucket"], "color": DEPARTMENTS[t["department"]].color if t["department"] in DEPARTMENTS else "#8a8f98"})
         fid = f"{t['department']}:{t['target_symbol']}"
         links.append({"source": fid if fid in fn_ids else t["department"], "target": t["id"]})
     return {"nodes": nodes, "links": links}

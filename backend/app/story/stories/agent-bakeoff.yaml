@@ -1,0 +1,49 @@
+id: agent-bakeoff
+title: Agent Bake-off
+logline: Which coding agent should we hire, at what cost? Arena runs, IRT ability, cost routing and Agent HR decide.
+persona: [engineering lead]
+duration_hint_s: 70
+seed: 42
+default_mode: live
+baton: {kind: run, label: agent run}
+chapters:
+  - id: race
+    title: The race
+    space: evaluate
+    steps:
+      - app: arena
+        caption: "Every solver attempts the task bank in the sandbox; hidden tests grade them."
+        call: {method: GET, path: /api/runs}
+        extract: {n_runs: "#len", best: max(solved)}
+        contribution: {label: Runs graded, value: "{n_runs} runs · best {best} solved"}
+      - app: evallab
+        caption: "IRT turns raw scores into an ability scale with the oracle and null solvers as bounds."
+        call: {method: GET, path: /api/eval/irt}
+        extract: {oracle: solvers.oracle, local_agent: solvers.local_agent, nul: solvers.null}
+        contribution: {label: Ability, value: "oracle {oracle} · local agent {local_agent} · null {nul}"}
+      - app: frontier
+        caption: "The capability frontier shows where each agent stops coping."
+        call: {method: GET, path: /api/viz/frontier}
+        contribution: {label: Frontier, value: "{summary}"}
+  - id: hire
+    title: The hire
+    space: evaluate
+    steps:
+      - app: router
+        caption: "The cost router prices each kind of task per model."
+        call: {method: GET, path: /api/router/plan}
+        contribution: {label: Routing plan, value: "{summary}"}
+      - app: agenthr
+        caption: "Agent HR keeps a performance record for each agent."
+        call: {method: GET, path: /api/agents/hr}
+        contribution: {label: Agent records, value: "{summary}"}
+      - app: agenthr
+        caption: "Choose who gets the sales line."
+        decision:
+          prompt: "Hire which agent for the sales department's tasks?"
+          options:
+            - {label: Local agent (CPU, private)}
+            - {label: Cloud LLM (refused under the Vault)}
+          autoplay_choice: Local agent (CPU, private)
+endings:
+  - {id: hired, title: Agent hired, summary: "Hired on evidence: {n_runs} graded runs, ability scale anchored by oracle {oracle} and null {nul}."}

@@ -1,0 +1,62 @@
+id: track1-forge
+title: Forging Track 1
+logline: From a real open-source repo to six validated Harbor tasks — every gate and proof, live from the submission.
+persona: [judge, ML engineer]
+duration_hint_s: 80
+seed: 42
+default_mode: live
+baton: {kind: track1, label: Track 1 batch}
+chapters:
+  - id: repo
+    title: The repository
+    space: forge
+    steps:
+      - app: harbor
+        caption: "Harbor Factory reads the Track 1 submission: a real, pinned open-source repository."
+        call: {method: GET, path: /api/track1}
+        extract: {n_tasks: tasks.#len, repo: repository.repo_url, ref: repository.ref, baseline: baseline.passed, first: tasks.0.task_id, first_title: tasks.0.title}
+        contribution: {label: Tasks packaged, value: "{n_tasks} Harbor tasks from {repo} @ {ref} (baseline {baseline} tests pass)"}
+        highlight: harbor-packages
+        baton_out: {to: explorer, kind: task}
+      - app: explorer
+        caption: "One task up close: {first_title}."
+        call: {method: GET, path: "/api/track1/task/{first}"}
+        extract: {n_f2p: fail_to_pass.#len, p2p: pass_to_pass_count}
+        contribution: {label: Hidden tests, value: "{n_f2p} fail-to-pass + {p2p} pass-to-pass"}
+      - app: ledwall
+        caption: "The hidden tests light red on the starting code and green on the reference fix — the task is solvable and not trivially passing."
+        contribution: {label: Validation, value: "nop fails · oracle passes"}
+  - id: proof
+    title: The proof
+    space: forge
+    steps:
+      - app: proof
+        caption: "Two seeded runs give the same Merkle root: the batch is reproducible."
+        call: {method: GET, path: /api/evidence/merkle}
+        extract: {root: root, leaves: leaves}
+        contribution: {label: Merkle root, value: "{root} over {leaves} leaves"}
+      - app: monitor
+        caption: "Evidence health grades the whole factory: validity, diversity, difficulty, test strength."
+        call: {method: GET, path: /api/evidence/health}
+        extract: {grade: grade, score: score}
+        contribution: {label: Evidence health, value: "grade {grade} · {score}"}
+      - app: families
+        caption: "Task families give the bank its variety."
+        call: {method: GET, path: /api/families}
+        contribution: {label: Families, value: "{summary}"}
+  - id: hard
+    title: Is it hard enough?
+    space: evaluate
+    steps:
+      - app: evallab
+        caption: "Item-response theory checks every task actually separates strong solvers from weak ones."
+        call: {method: GET, path: /api/eval/irt}
+        extract: {n_items: n_items, nondisc: non_discriminating, oracle: solvers.oracle}
+        contribution: {label: Discriminating tasks, value: "{n_items} items, {nondisc} non-discriminating · oracle ability {oracle}"}
+      - app: arena
+        caption: "Arena runs are the receipts."
+        call: {method: GET, path: /api/runs}
+        extract: {n_runs: "#len"}
+        contribution: {label: Recorded runs, value: "{n_runs} graded runs on file"}
+endings:
+  - {id: done, title: Batch forged, summary: "{n_tasks} validated tasks from {repo}, reproducible (root {root}), evidence grade {grade}."}

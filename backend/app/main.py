@@ -71,3 +71,5 @@ async def _vault_header(request, call_next):
 app.include_router(router)
 from app.api.judge import router as judge_router  # noqa: E402  (Judge Mode: read-only submission/ files)
 app.include_router(judge_router)
+from app.story.api import router as story_router  # noqa: E402  (Story Mode Conductor)
+app.include_router(story_router)

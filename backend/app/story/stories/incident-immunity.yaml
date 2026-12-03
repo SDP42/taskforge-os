@@ -1,0 +1,52 @@
+id: incident-immunity
+title: Incident to Immunity
+logline: A production bug is replayed, autopsied, explained and turned into an antibody so it can never ship again.
+persona: [SRE, QA]
+duration_hint_s: 75
+seed: 42
+default_mode: live
+baton: {kind: incident, label: incident}
+chapters:
+  - id: replay
+    title: Replay the incident
+    space: evaluate
+    steps:
+      - app: multiverse
+        caption: "Multiverse Replay has recorded incidents ready to fork."
+        call: {method: GET, path: /api/replay/candidates}
+        extract: {inc: 0.id, inc_title: 0.title, n_inc: "#len"}
+        contribution: {label: Incident picked, value: "{inc_title} (1 of {n_inc})"}
+        baton_out: {to: autopsy, kind: incident}
+      - app: autopsy
+        caption: "The Vibe-Code Autopsy finds which code is fragile and why."
+        call: {method: GET, path: /api/autopsy/targets}
+        contribution: {label: Autopsy targets, value: "{summary}"}
+  - id: blast
+    title: Blast radius
+    space: guard
+    steps:
+      - app: risk
+        caption: "How far could a bug in sales tax spread? Tests, callers and tasks that touch it."
+        call: {method: GET, path: /api/x/blast/sales/sales_tax}
+        extract: {ms: mutation_score, n_tasks: tasks.#len}
+        contribution: {label: Blast radius, value: "mutation score {ms} · {n_tasks} tasks touch it"}
+  - id: immunise
+    title: Immunise
+    space: guard
+    steps:
+      - app: vaccines
+        caption: "Regression Vaccines turn fixed bugs into antibody tests."
+        call: {method: GET, path: /api/vaccines}
+        extract: {n_ab: antibodies.#len, vac_task: antibodies.0.task_id}
+        contribution: {label: Antibodies, value: "{n_ab} antibodies in the bank"}
+      - app: vaccines
+        caption: "Would an antibody have caught incident {vac_task} before it shipped?"
+        call: {method: GET, path: "/api/vaccines/check/{vac_task}"}
+        extract: {immune: immune, caught: caught_by.#len}
+        contribution: {label: Immune, value: "immune {immune} — caught by {caught} antibodies"}
+      - app: podcast
+        caption: "The fix is explained in plain words for the team."
+        call: {method: GET, path: /api/podcast/sources}
+        contribution: {label: Explainers, value: "{summary}"}
+endings:
+  - {id: immune, title: Immune, summary: "The incident became one of {n_ab} antibodies; immunity check says {immune}."}

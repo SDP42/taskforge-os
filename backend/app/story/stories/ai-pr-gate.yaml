@@ -1,0 +1,59 @@
+id: ai-pr-gate
+title: AI PR Gate
+logline: An AI-written pull request arrives; Trust Court, Slopsquat Shield and the vaccines rule on it before a human merges.
+persona: [engineering lead, security]
+duration_hint_s: 60
+seed: 42
+default_mode: live
+baton: {kind: pr, label: pull request}
+chapters:
+  - id: pr
+    title: The pull request
+    space: guard
+    steps:
+      - app: trust
+        caption: "An AI agent opens a pull request against the storefront."
+        call: {method: GET, path: /api/trust/samples}
+        extract: {pr_title: 0.title, pr_dept: 0.department, pr_module: 0.module, pr_src: 0.new_source}
+        contribution: {label: PR received, value: "{pr_title}"}
+        baton_out: {to: trust, kind: pr}
+      - app: trust
+        caption: "Trust Court runs the tests, mutants and behaviour diff on {pr_module}."
+        call: {method: POST, path: /api/trust/evaluate, body: {department: "{pr_dept}", module: "{pr_module}", new_source: "{pr_src}"}}
+        extract: {verdict: verdict, risk: risk_inr_per_hour, n_reg: regressions.#len}
+        contribution: {label: Verdict, value: "{verdict} — {n_reg} regressions, ₹{risk}/hour at risk"}
+        highlight: trust-seal
+  - id: supply
+    title: The dependencies
+    space: guard
+    steps:
+      - app: slopsquat
+        caption: "AI code often imports packages that do not exist — Slopsquat Shield checks every dependency."
+        call: {method: GET, path: /api/supply/samples}
+        extract: {sup_text: 0.text, sup_file: 0.filename}
+        contribution: {label: Diff loaded, value: "{sup_file}"}
+      - app: slopsquat
+        caption: "Scanning the diff's imports offline."
+        call: {method: POST, path: /api/supply/scan, body: {text: "{sup_text}", filename: "{sup_file}"}}
+        extract: {sup_verdict: verdict, risky: risky}
+        contribution: {label: Supply chain, value: "{sup_verdict} — {risky} risky dependencies"}
+  - id: rule
+    title: The ruling
+    space: guard
+    steps:
+      - app: vaccines
+        caption: "The pricing module's antibodies stand guard against old bugs coming back."
+        call: {method: GET, path: "/api/vaccines/immunity?department=sales&module=storefront/pricing.py"}
+        extract: {after: immunity_after}
+        contribution: {label: Immunity, value: "{after}"}
+      - app: trust
+        caption: "Trust Court says {verdict}. The human decides."
+        decision:
+          prompt: "Trust Court says {verdict} and the supply scan says {sup_verdict}. Merge?"
+          options:
+            - {label: Block the PR}
+            - {label: Override and merge, goto: overridden}
+          autoplay_choice: Block the PR
+endings:
+  - {id: blocked, title: PR blocked, summary: "The AI PR was blocked: {verdict}, {n_reg} regressions, supply verdict {sup_verdict}. ₹{risk}/hour of exposure never shipped."}
+  - {id: overridden, title: Merged by override, summary: "A human overrode a {verdict} verdict; the override is on the Evidence Bus."}
