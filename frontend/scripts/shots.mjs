@@ -24,11 +24,34 @@ for (const skin of ["foundry", "blueprint"]) {
     await p.screenshot({ path: `${out}inspector-${skin}.png` });
     await p.keyboard.press("Escape"); await p.keyboard.press("F3"); await p.waitForTimeout(900);
     await p.screenshot({ path: `${out}mission-control-${skin}.png` }); await p.keyboard.press("Escape");
-    await p.mouse.move(700, 450); await p.keyboard.press("-"); await p.keyboard.press("-"); await p.waitForTimeout(400);
+    // Feature Map
+    await p.evaluate(() => document.querySelector('[data-tile="atlas"]').click()); await p.waitForTimeout(2500);
+    await p.screenshot({ path: `${out}feature-map-${skin}.png` });
+    report.featureMapNodes = await p.evaluate(() => document.querySelectorAll("[data-map-node]").length);
+    // close every window, then zoom the Floor out and in (keys go to the Floor when no window has focus)
+    await p.evaluate(() => document.querySelectorAll('[data-testid^="win-close-"]').forEach((b) => b.click())); await p.waitForTimeout(800);
+    await p.mouse.click(720, 835); await p.keyboard.press("-"); await p.keyboard.press("-"); await p.waitForTimeout(500);
     report.zoomOutLevel = await p.evaluate(() => document.querySelector("[data-testid=floor]")?.getAttribute("data-level"));
     await p.screenshot({ path: `${out}floor-overview-${skin}.png` });
+    for (let i = 0; i < 5; i++) await p.keyboard.press("="); await p.waitForTimeout(500);
+    report.zoomInLevel = await p.evaluate(() => document.querySelector("[data-testid=floor]")?.getAttribute("data-level"));
+    await p.screenshot({ path: `${out}floor-detail-${skin}.png` });
+    await p.keyboard.press("0"); await p.waitForTimeout(300);
+    // Director on the new shell
+    await p.keyboard.press("g"); await p.waitForTimeout(2500);
+    report.director = await p.evaluate(() => ({ on: document.body.classList.contains("tf-director"), win: document.querySelector(".win:not(.is-min)")?.getAttribute("data-app") ?? null }));
+    await p.screenshot({ path: `${out}director-${skin}.png` }); await p.keyboard.press("Escape");
     report.errorsAfterInteraction = errs.slice(0, 8);
   }
+  await ctx.close();
+}
+// reduced motion: the OS preference must switch the shell to data-motion=reduced and windows must open without the pour
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  await ctx.addInitScript(() => sessionStorage.setItem("tf-unlocked", "1"));
+  const p = await ctx.newPage(); await p.goto("http://localhost:4173/os"); await p.waitForSelector("[data-testid=floor]");
+  await p.click('[data-tile="harbor"]'); await p.waitForTimeout(120);
+  report.reducedMotion = await p.evaluate(() => ({ motion: document.documentElement.dataset.motion, pouring: !!document.querySelector(".win.pouring"), animations: document.getAnimations().filter((a) => a.playState === "running" && a.effect?.target?.classList?.contains("win")).length }));
   await ctx.close();
 }
 console.log(JSON.stringify(report, null, 1));

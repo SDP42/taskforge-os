@@ -68,14 +68,15 @@ const scripts = [];
 page.on("response", async (r) => { if (r.request().resourceType() === "script" && r.url().startsWith(BASE)) { try { const b = await r.body(); scripts.push({ url: r.url().replace(BASE, ""), raw: b.length, gz: zlib.gzipSync(b).length, at: Date.now() }); } catch { /* */ } } });
 const tLoad = Date.now();
 await page.goto(`${BASE}/os`, { waitUntil: "load" });
-await page.waitForSelector(".win", { timeout: 20000 });
-const tPaint = Date.now();   // first window on screen = desktop first paint
+await page.waitForSelector("[data-testid=floor], .win", { timeout: 20000 });
+const tPaint = Date.now();   // the Floor (or first window) on screen = desktop first paint
 await page.waitForTimeout(300);
 const firstPaintJs = scripts.filter((s) => s.at <= tPaint + 50);
 await page.waitForTimeout(2500);
 const gpu = await page.evaluate(() => { const gl = document.createElement("canvas").getContext("webgl2"); const d = gl?.getExtension("WEBGL_debug_renderer_info"); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl ? "webgl2" : "none"; });
 
 const open_ms = {};
+if (!(await page.$('.win[data-app="command"]'))) open_ms.command = await openApp(page, "Command Center", "command");   // the Foundry shell opens on the Floor
 open_ms.harbor = await openApp(page, "Harbor Factory", "harbor");
 open_ms.city = await openApp(page, "Code City 3D", "city");
 await page.click('.win[data-app="city"] .l.y').catch(() => {});

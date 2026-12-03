@@ -24,7 +24,8 @@ function TileMetric({ app, onState, wake }: { app: AppEntry; onState: (s: { ok: 
   const m = app.liveMetric; const [ready, setReady] = useState(!HEAVY.has(app.id));
   useEffect(() => { if (!ready && wake) setReady(true); }, [ready, wake]);
   const ep = "endpoint" in m ? m.endpoint.replace(/^\/api/, "") : null;
-  const q = usePoll<any>(ep, "endpoint" in m ? m.every : 0, { enabled: !!ep && ready });
+  // Floor tiles are glanceable: refresh at most once a minute (apps poll faster only while their window is open)
+  const q = usePoll<any>(ep, "endpoint" in m && m.every > 0 ? Math.max(m.every, 60_000) : 0, { enabled: !!ep && ready });
   const sse = useLive((l) => ("sse" in m ? (l as any)[m.sse] : undefined));
   let text = "…", err = false;
   try {
