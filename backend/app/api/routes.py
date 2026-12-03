@@ -1397,10 +1397,22 @@ def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
 
 
+STREAM_CLIENTS = {"n": 0}   # how many UIs are connected; the background loops in main.py only run while > 0
+
+
 @router.get("/stream")
 async def stream(request: Request):
     """Server-sent events: JARVIS activity + KPI pulse every 2s (ends when the client disconnects)."""
     async def gen():
+        last = None
+        STREAM_CLIENTS["n"] += 1
+        try:
+            async for chunk in _stream_frames(request):
+                yield chunk
+        finally:
+            STREAM_CLIENTS["n"] -= 1
+
+    async def _stream_frames(request):
         last = None
         while not await request.is_disconnected():
             j = jarvis()

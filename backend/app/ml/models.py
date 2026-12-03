@@ -14,6 +14,7 @@ import numpy as np
 
 _lock = threading.Lock()
 DISABLED = os.getenv("TASKFORGE_NO_PRETRAINED", "0") == "1"
+EMBED_THREADS = int(os.getenv("TASKFORGE_EMBED_THREADS", "2"))
 
 
 @lru_cache(maxsize=1)
@@ -23,7 +24,8 @@ def embedder():
     try:
         from fastembed import TextEmbedding
         with _lock:
-            return TextEmbedding("BAAI/bge-small-en-v1.5")
+            # cap ONNX runtime threads: by default it takes every core and the laptop stalls during embedding
+            return TextEmbedding("BAAI/bge-small-en-v1.5", threads=EMBED_THREADS)
     except Exception:  # noqa: BLE001
         return None
 

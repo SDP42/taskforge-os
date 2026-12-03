@@ -13,26 +13,36 @@ from app.api.routes import router
 from app.intel import orchestra
 from app.intel.jarvis import get as jarvis
 
-CYCLE_SECONDS = int(os.getenv("JARVIS_CYCLE_SECONDS", "8"))
+# The company simulation and JARVIS only run while someone is looking (a UI connected to /api/stream), and at a
+# laptop-friendly pace — with nothing connected the backend idles at ~0 % CPU. TASKFORGE_ALWAYS_ON=1 restores the old
+# always-running behaviour (e.g. for a long unattended demo).
+CYCLE_SECONDS = int(os.getenv("JARVIS_CYCLE_SECONDS", "30"))
+SIM_SECONDS = float(os.getenv("SIM_TICK_SECONDS", "5"))
+ALWAYS_ON = os.getenv("TASKFORGE_ALWAYS_ON", "0") == "1"
+
+
+def _watched() -> bool:
+    from app.api.routes import STREAM_CLIENTS
+    return ALWAYS_ON or STREAM_CLIENTS["n"] > 0
+
+
+async def _every(seconds: float, fn):
+    loop = asyncio.get_running_loop()
+    while True:
+        if _watched():
+            with contextlib.suppress(Exception):
+                await loop.run_in_executor(None, fn)
+            await asyncio.sleep(seconds)
+        else:
+            await asyncio.sleep(1)   # idle: check once a second whether a UI has connected
 
 
 async def _autopilot():
-    loop = asyncio.get_running_loop()
-    while True:
-        with contextlib.suppress(Exception):
-            await loop.run_in_executor(None, jarvis().cycle)
-        await asyncio.sleep(CYCLE_SECONDS)
-
-
-SIM_SECONDS = float(os.getenv("SIM_TICK_SECONDS", "3"))
+    await _every(CYCLE_SECONDS, lambda: jarvis().cycle())
 
 
 async def _simulation():
-    loop = asyncio.get_running_loop()
-    while True:
-        with contextlib.suppress(Exception):
-            await loop.run_in_executor(None, orchestra.get().tick, jarvis())
-        await asyncio.sleep(SIM_SECONDS)
+    await _every(SIM_SECONDS, lambda: orchestra.get().tick(jarvis()))
 
 
 @contextlib.asynccontextmanager

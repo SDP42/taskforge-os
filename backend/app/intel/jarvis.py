@@ -19,6 +19,9 @@ from app.config import DATA_DIR, DEPARTMENTS
 from app.intel import calendar as bizcal
 from app.intel import detect, forecast, hitl, signals, synthetic
 from app.intel.prescribe import prescribe
+import os as _os
+
+FORECAST_TTL = float(_os.getenv("TASKFORGE_FORECAST_TTL", "120"))
 
 INTENTS = {
     "briefing": ["morning briefing", "daily brief", "brief me", "good morning jarvis", "what do i need to know today"],
@@ -60,6 +63,7 @@ class Jarvis:
         self.insights: list[dict] = []
         self.prescriptions: list[dict] = []
         self.forecasts: dict[str, dict] = {}
+        self._fc_at: dict[str, float] = {}
         self.external: dict = {}
         self.auto_actions: deque = deque(maxlen=100)
         self.factory_requests: deque = deque(maxlen=50)
@@ -142,8 +146,11 @@ class Jarvis:
             vals = list(values)
             flagged, z = detect.robust_z(vals, period=self._params["period"], threshold=self._params["threshold"])
             recent = [i for i in flagged if i >= len(vals) - 6]
-            fc = forecast.forecast(vals, horizon=24, model="holt_winters")
-            self.forecasts[m] = fc
+            # Holt-Winters fits are the costliest part of a cycle (29 KPIs): refit at most every FORECAST_TTL seconds
+            fc = self.forecasts.get(m)
+            if fc is None or time.time() - self._fc_at.get(m, 0) > FORECAST_TTL:
+                fc = forecast.forecast(vals, horizon=24, model="holt_winters")
+                self.forecasts[m] = fc; self._fc_at[m] = time.time()
             last24 = float(np.mean(vals[-24:]))
             delta = (float(np.mean(fc["values"])) - last24) / (last24 or 1) * 100
             if not recent and abs(delta) < 15:
