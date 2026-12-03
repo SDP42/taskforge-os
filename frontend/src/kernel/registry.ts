@@ -37,6 +37,7 @@ export type AppEntry = {
   produces: EntityType[]; accepts: EntityType[]; intents: string[];
   storyCameo: { caption: string; action: string };
   hero?: boolean;             // shown in Highlights tours and pinned on the launcher bar
+  ownHeader?: boolean;        // redesigned with the Foundry kit by hand: draws its own header (AppFrame skips it)
   props?: CtxProp[];          // which desktop context values the component takes
   staticProps?: Record<string, unknown>;
   hostClass?: string;         // wrapper class some apps expect
@@ -46,7 +47,7 @@ export const REGISTRY: AppEntry[] = [
   { id: "home", title: "Home", space: "home", purpose: "What's happening, what needs your stamp, the Track 1 evidence and where to go", badgeGlyph: "home",
     size: [1180, 820], load: () => import("../os/apps/Home"), liveMetric: { sse: "pending", pick: (d) => `${d} need${d === 1 ? "s" : ""} you`, label: "decisions waiting" },
     produces: ["approval"], accepts: ["mission", "track1"], intents: ["approve", "judge"],
-    storyCameo: { caption: "Home says in one sentence what is molten and what needs a human stamp — every number live.", action: "Read the company's state and stamp a decision" }, hero: true },
+    storyCameo: { caption: "Home says in one sentence what is molten and what needs a human stamp — every number live.", action: "Read the company's state and stamp a decision" }, hero: true , ownHeader: true },
   { id: "jarvis", title: "Ask JARVIS", space: "home", purpose: "Chat or talk to the AI operator; approve decisions", badgeGlyph: "jarvis",
     size: [720, 520], load: () => import("../os/apps/Jarvis"), liveMetric: { endpoint: "/api/jarvis/state", pick: (d) => d.pending.length, label: "decisions waiting", every: 8000 },
     produces: ["mission", "approval"], accepts: ["signal", "mission"], intents: ["ask", "approve"],
@@ -70,7 +71,7 @@ export const REGISTRY: AppEntry[] = [
   { id: "harbor", title: "Harbor Factory", space: "forge", purpose: "Track 1 submission: pallets/click → validated Harbor 0.25 feature tasks, validation matrix, mutation and variation evidence", badgeGlyph: "layers",
     size: [1200, 840], load: () => import("../os/apps/HarborFactory"), liveMetric: { endpoint: "/api/track1", pick: (d) => `${d.tasks.length} tasks · ${String(d.batch_hash).slice(0, 8)}`, label: "Track 1 packages", every: 0 },
     produces: ["track1", "batch"], accepts: ["track1"], intents: ["validate", "package"],
-    storyCameo: { caption: "The Track 1 factory turned pallets/click 8.5.1 into Harbor feature tasks: nop 0.0, oracle 1.0, same batch hash every run.", action: "Open the validation matrix" }, hero: true },
+    storyCameo: { caption: "The Track 1 factory turned pallets/click 8.5.1 into Harbor feature tasks: nop 0.0, oracle 1.0, same batch hash every run.", action: "Open the validation matrix" }, hero: true , ownHeader: true },
   { id: "explorer", title: "Task Explorer", space: "forge", purpose: "Every generated coding task with spec, patch, tests", badgeGlyph: "explorer",
     size: [1000, 600], load: () => import("../os/apps/Explorer"), liveMetric: { endpoint: "/api/tasks", pick: (d) => `${d.length} tasks`, label: "tasks in the bank", every: 30000 },
     produces: ["task"], accepts: ["task", "dept"], intents: ["inspect"],
@@ -114,7 +115,7 @@ export const REGISTRY: AppEntry[] = [
   { id: "arena", title: "Arena", space: "evaluate", purpose: "Benchmark solvers / AI models on the tasks", badgeGlyph: "arena",
     size: [860, 540], load: () => import("../os/apps/Arena"), liveMetric: { endpoint: "/api/runs", pick: (d) => `${d.length} benchmark runs`, label: "solver runs", every: 30000 },
     produces: ["run"], accepts: ["task", "batch", "agent"], intents: ["benchmark"],
-    storyCameo: { caption: "Agents and solvers attempt the tasks in the sandbox; pass@k and cost per fix are measured.", action: "Benchmark a solver on the tasks" }, hero: true },
+    storyCameo: { caption: "Agents and solvers attempt the tasks in the sandbox; pass@k and cost per fix are measured.", action: "Benchmark a solver on the tasks" }, hero: true , ownHeader: true },
   { id: "risk", title: "Risk & Test Gaps", space: "guard", purpose: "₹ at risk per function and auto-written tests", badgeGlyph: "risk",
     size: [1040, 620], load: () => import("../os/apps/RiskGaps"), liveMetric: { endpoint: "/api/intel/risk", pick: (d) => `₹${Math.round(d.reduce((a: number, r: any) => a + (r.impact_inr_per_hour ?? 0), 0)).toLocaleString('en-IN')}/h at risk`, label: "₹ at risk", every: 60000 },
     produces: ["fn"], accepts: ["fn", "dept"], intents: ["inspect"],
@@ -122,7 +123,7 @@ export const REGISTRY: AppEntry[] = [
   { id: "trust", title: "Trust Court", space: "guard", purpose: "Should I merge this AI PR? Tests, behaviour diff, planted bugs and ₹ risk into one verdict", badgeGlyph: "shield",
     size: [1180, 760], load: () => import("../os/apps/TrustCourt"), liveMetric: { endpoint: "/api/bus?type=trust.verdict&limit=1", pick: (d) => d[0]?.title?.replace('Trust Court: ', '') ?? 'no verdicts yet', label: "last verdict", every: 15000 },
     produces: ["verdict"], accepts: ["pr", "task"], intents: ["evaluate"],
-    storyCameo: { caption: "Trust Court weighs tests, behaviour changes, planted bugs and ₹ risk into one merge verdict.", action: "Bring the AI pull request to court" }, hero: true },
+    storyCameo: { caption: "Trust Court weighs tests, behaviour changes, planted bugs and ₹ risk into one merge verdict.", action: "Bring the AI pull request to court" }, hero: true , ownHeader: true },
   { id: "tectonics", title: "Code Tectonics", space: "guard", purpose: "Git history as rock strata: churn, hidden coupling (fault lines) and where the next bug is likely", badgeGlyph: "layers",
     size: [1100, 780], load: () => import("../os/viz/Strata"), liveMetric: { endpoint: "/api/tectonics", pick: (d) => `${d.commits} commits · ${d.coupling.length} fault lines`, label: "hidden coupling", every: 0 },
     produces: ["fn"], accepts: ["fn"], intents: ["inspect"],

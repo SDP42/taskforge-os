@@ -1,7 +1,7 @@
 /** The Foundry shell (docs/16 §5) — /os. Rail on top, the Floor behind everything (every app as a live tile), windows
  *  above it, the Anvil bar at the bottom; Spotlight (⌘K), Inspector (⌘I), Mission Control (F3), Workspaces, Control
  *  Center, Director (G). Window bodies stay memoised per app and keep the Phase 0 performance rules. */
-import React, { Suspense, lazy, memo, useEffect, useMemo, useState } from "react";
+import React, { lazy, memo, useEffect, useMemo, useState } from "react";
 import { REGISTRY, SPACES, appById, type AppEntry } from "../kernel/registry";
 import { useWM, applyDeepLink, RAIL_H, type Snap } from "../kernel/windows";
 import { applyPrefs, usePrefs } from "../kernel/prefs";
@@ -19,13 +19,13 @@ import Rail from "./Rail";
 import Anvil from "./Anvil";
 import Spotlight from "./Spotlight";
 import Inspector from "./Inspector";
+import AppFrame from "./AppFrame";
 import { ALLOY, AppBadge } from "../design/foundry";
 import "./shell.css";
 import "./interiors.css";
 
 /** lazy() + .preload(); one component per registry entry, created once. */
 const COMPONENTS: Record<string, React.LazyExoticComponent<any>> = Object.fromEntries(REGISTRY.map((r) => [r.id, lazy(r.load)]));
-const SKELETON = <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /><div className="skeleton" /></div>;
 
 /** P8: each body re-renders only when its own inputs change; missionId reaches only the Mission Viewer. */
 const AppBody = memo(function AppBody({ app, missionId }: { app: AppEntry; missionId: string | null }) {
@@ -33,7 +33,7 @@ const AppBody = memo(function AppBody({ app, missionId }: { app: AppEntry; missi
   const ctx: Record<string, unknown> = { open: wm.open, openMission: wm.openMission, missionId };
   const props: Record<string, unknown> = { ...(app.staticProps ?? {}) }; for (const k of app.props ?? []) props[k] = ctx[k];
   const el = <C {...props} />;
-  return <Suspense fallback={SKELETON}>{app.hostClass ? <div className={app.hostClass}>{el}</div> : el}</Suspense>;
+  return <AppFrame app={app}>{app.hostClass ? <div className={app.hostClass}>{el}</div> : el}</AppFrame>;
 });
 
 export default function Shell() {
