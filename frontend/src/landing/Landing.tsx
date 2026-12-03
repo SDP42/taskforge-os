@@ -8,8 +8,10 @@ import KernelScene from "../three/KernelScene";
 import BootSequence from "./BootSequence";
 import Cursor from "./Cursor";
 import { useTheme } from "../lib/theme";
+import { usePrefs } from "../kernel/prefs";
 import { JarvisHUD, LiveTicket, PytestTerminal, CodeCard } from "./Realistic";
 import Flywheel from "./Flywheel";
+import DeptModule from "./DeptModule";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -57,7 +59,21 @@ export default function Landing() {
   const [hash, setHash] = useState("2c07589fbbba1a1e");
   const [deptCounts, setDeptCounts] = useState<Record<string, number>>({});
   const navigate = useNavigate();
-  const [theme, toggleTheme] = useTheme();
+  const [theme] = useTheme();
+  // One switch for the landing and the OS: dark = Foundry skin (holo interiors), light = Blueprint skin (aurora interiors).
+  // The page used to force data-skin="foundry" while the light theme was on, which left ghost buttons unreadable.
+  const setSkin = usePrefs((s) => s.setSkin);
+  const skin = theme === "holo" ? "foundry" : "blueprint";
+  const toggleTheme = () => setSkin(theme === "holo" ? "blueprint" : "foundry");
+
+  // Spotlight: one pointer handler lights whichever [data-spot] surface is under the cursor (cards, modules, stats)
+  useEffect(() => {
+    const on = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-spot]"); if (!el) return;
+      const r = el.getBoundingClientRect(); el.style.setProperty("--mx", `${e.clientX - r.left}px`); el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    window.addEventListener("pointermove", on, { passive: true }); return () => window.removeEventListener("pointermove", on);
+  }, []);
 
   useEffect(() => {
     get("/metrics").then((m) => {
@@ -120,7 +136,7 @@ export default function Landing() {
   const boot = () => { pulse.current = 4; setBooting(true); };
 
   return (
-    <div className="landing" data-skin="foundry">
+    <div className="landing" data-skin={skin}>
       <Cursor />
       <div className="scene-fixed"><KernelScene key={theme} progress={progress} pulse={pulse} labels={false} light={theme !== "holo"} /></div>
       <div className="scrim" />
@@ -129,7 +145,8 @@ export default function Landing() {
         <div className="logo"><span className="hex" /> TaskForge <span className="slash">OS</span></div>
         <nav>
           <a href="#lines">Factory</a><a href="#gate">Validation</a><a href="#depts">Departments</a><a href="#jarvis">JARVIS</a>
-          <button className="btn-ghost sm" onClick={toggleTheme}>{theme === "holo" ? "☀ Aurora" : "◐ Holo"}</button>
+          <button className="btn-ghost sm" onClick={toggleTheme} title={theme === "holo" ? "Switch to the light theme (Aurora)" : "Switch to the dark theme (Holo)"}
+            aria-label={theme === "holo" ? "Switch to the light theme" : "Switch to the dark theme"}>{theme === "holo" ? "☀ Aurora" : "◐ Holo"}</button>
           <button className="btn-ghost sm magnetic" onClick={() => navigate("/os")}>Open the OS</button>
         </nav>
       </header>
@@ -138,7 +155,7 @@ export default function Landing() {
         <div className="hero-grid">
           <div className="hero-title">
             <div className="status-line mono"><span className="livedot" /> Innodata AI Hackathon · Track 1 · pallets/click 8.5.1 → Harbor 0.25</div>
-            <h1 className="display">The coding-task factory<br />for pallets/click,<br /><span className="accent">with an OS for a control room.</span></h1>
+            <h1 className="display">The coding-task factory<br />for pallets/click,<br /><span className="accent">with an OS<br />for a control room.</span></h1>
             <p className="lede">TaskForge turns a real repository into validated feature-development tasks. Each comes with a requirement,
               a reference patch and hidden tests that <b>provably fail before and pass after</b>: nop 0.0, oracle 1.0 in Docker, with mutation testing.
               The control room then shows every gate and benchmarks AI agents against the tasks.</p>
@@ -173,17 +190,17 @@ export default function Landing() {
           <div className="eyebrow mono" data-reveal="right">02 — Three factory lines</div>
           <h3 className="h-big narrow"><Split text="Mined from real code, not imagined." /></h3>
           <div className="cards">
-            <div className="card" data-reveal="up">
+            <div className="card" data-spot data-reveal="up">
               <div className="card-top"><span className="mono">L1</span><b>Feature excavation</b></div>
               <CodeCard file="people/leave.py" lines={[["def in_probation(joined, today, months=6):"], ['    """True while fewer than `months` have elapsed."""', "cm"], ['-   elapsed = (today.year - joined.year) * 12 + ...', "del"], ['+   raise NotImplementedError', "add"]]} />
               <p>Hollow out a real function; the spec is rebuilt from its docstring, call-sites and retrieved context.</p>
             </div>
-            <div className="card" data-reveal="up">
+            <div className="card" data-spot data-reveal="up">
               <div className="card-top"><span className="mono">L2</span><b>Bug injection</b></div>
               <CodeCard file="storefront/pricing.py" lines={[["def shipping_cost(subtotal, express=False):"], ["-   base = 0.0 if subtotal >= THRESHOLD else FLAT", "del"], ["+   base = 0.0 if subtotal > THRESHOLD else FLAT", "add"], ["    # mutant killed by 2 tests ✓", "cm"]]} />
               <p>Span-precise AST mutations. Only mutants that the test-suite actually catches become tasks.</p>
             </div>
-            <div className="card" data-reveal="up">
+            <div className="card" data-spot data-reveal="up">
               <div className="card-top"><span className="mono">L3</span><b>Feature blueprints</b></div>
               <CodeCard file="blueprints/discount_codes.yaml" lines={[["kind:      percent | fixed"], ["value:     {10, 15, 20, 25}"], ["min_order: {0, 30, 50, 75, 100}"], ["expires:   seeded date", "cm"]]} />
               <p>Parametric product features — discount codes, SLA ladders, late-fee policies — rendered with tests.</p>
@@ -211,13 +228,9 @@ export default function Landing() {
       <section id="depts" className="h-section" data-scene>
         <div className="h-head"><div className="eyebrow mono">04 — Departments as processes</div><h3 className="h-big">Fourteen codebases. One kernel.</h3></div>
         <div className="h-track">
+          <div className="kbus" aria-hidden><span className="kbus-label mono">KERNEL BUS · 14 × process · one scheduler · one evidence ledger</span></div>
           {DEPTS.map((d, i) => (
-            <div className="dept-card" key={d.key} style={{ ["--c" as any]: d.color }}>
-              <div className="dept-top mono"><span>PID {101 + i}</span><span className="run">● running</span></div>
-              <h4>{d.name}</h4>
-              <p>{DEPT_COPY[d.key]}</p>
-              <div className="dept-meta mono"><span>{d.key}.d</span><span>{deptCounts[d.key] ?? 6} tasks</span></div>
-            </div>
+            <DeptModule key={d.key} i={i} k={d.key} name={d.name} color={d.color} copy={DEPT_COPY[d.key]} tasks={deptCounts[d.key] ?? 6} />
           ))}
         </div>
       </section>
@@ -226,10 +239,10 @@ export default function Landing() {
         <div className="stack">
           <div className="eyebrow mono" data-reveal="up">05 — Evidence, not vibes</div>
           <div className="stats">
-            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.tasks} /></div><div>validated tasks</div></div>
-            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.rate} suffix="%" /></div><div>candidates pass the gate</div></div>
-            <div className="stat" data-reveal="up"><div className="num"><Counter to={100} suffix="%" /></div><div>reference solve rate · null 0%</div></div>
-            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.depts} /></div><div>demo department codebases (control-room data, not Track 1 tasks)</div></div>
+            <div className="stat" data-spot data-reveal="up"><div className="num"><Counter to={stats.tasks} /></div><div>validated tasks</div></div>
+            <div className="stat" data-spot data-reveal="up"><div className="num"><Counter to={stats.rate} suffix="%" /></div><div>candidates pass the gate</div></div>
+            <div className="stat" data-spot data-reveal="up"><div className="num"><Counter to={100} suffix="%" /></div><div>reference solve rate · null 0%</div></div>
+            <div className="stat" data-spot data-reveal="up"><div className="num"><Counter to={stats.depts} /></div><div>demo department codebases (control-room data, not Track 1 tasks)</div></div>
           </div>
           <div className="hash mono" data-reveal="up">batch sha256 {hash}… <span className="ok">identical across runs</span></div>
         </div>
@@ -262,9 +275,9 @@ export default function Landing() {
           <p className="sub" data-reveal="up">A story passes one piece of work from app to app — every hand-off is a real backend call, every decision a human stamp,
             every contribution in a ledger. The Business Space wires the same steps into GitHub, CI, Slack, Jira, webhooks and MCP.</p>
           <div className="land-cards" data-reveal="up">
-            <button className="land-card" onClick={() => navigate("/os?story=click-forge&mode=replay")}><b>▶ Forging Track 1</b><span>Repo → 6 validated Harbor tasks → Merkle proof, in about a minute</span></button>
-            <button className="land-card" onClick={() => navigate("/os?story=ai-pr-gate")}><b>▶ AI PR Gate</b><span>An AI pull request meets Trust Court, Slopsquat Shield and the vaccines</span></button>
-            <button className="land-card" onClick={() => navigate("/os?open=bizhome")}><b>Business Space</b><span>Gate · Benchmark · Operate · Grow — honest connector status, ROI with formulas</span></button>
+            <button className="land-card" data-spot onClick={() => navigate("/os?story=click-forge&mode=replay")}><b>▶ Forging Track 1</b><span>Repo → 6 validated Harbor tasks → Merkle proof, in about a minute</span></button>
+            <button className="land-card" data-spot onClick={() => navigate("/os?story=ai-pr-gate")}><b>▶ AI PR Gate</b><span>An AI pull request meets Trust Court, Slopsquat Shield and the vaccines</span></button>
+            <button className="land-card" data-spot onClick={() => navigate("/os?open=bizhome")}><b>Business Space</b><span>Gate · Benchmark · Operate · Grow — honest connector status, ROI with formulas</span></button>
           </div>
         </div>
       </section>

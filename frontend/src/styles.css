@@ -936,7 +936,7 @@ html, body, #root { background: linear-gradient(135deg, #e3ddff 0%, #d6efff 45%,
 .dt-fn.bad { fill: rgba(255, 77, 94, .2); stroke: #ff4d5e; } .dt-pulse { fill: rgba(255, 77, 94, .35); }
 
 /* ---------------------------------------------------------------- N22 Mentor */
-.mentor { position: relative; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .mentor > * { min-width: 0; }
+.mentor { position: relative; overflow: hidden; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .mentor > * { min-width: 0; }
 .mentor-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; } @media (max-width: 860px) { .mentor-grid { grid-template-columns: 1fr; } }
 .duck-follow { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: .9; }
 .mountain { width: 100%; height: auto; background: linear-gradient(180deg, #0b1630, #142347); border-radius: 10px; margin-bottom: 8px; }
@@ -1106,3 +1106,105 @@ body.tf-director .desktop { transition: transform 120ms linear; }
 .landing[data-skin] .cursor-dot { background: var(--f-molten); } .landing[data-skin] .cursor-ring { border-color: rgba(255,122,26,.5); }
 .landing[data-skin] .land-card { background: var(--f-bg-1); border-color: var(--f-line-2); }
 .landing[data-skin] ::selection { background: rgba(255,122,26,.25); }
+
+/* ---- Landing hero uplift (docs/20): the machine sits right of the headline, the ticket rests on its lower edge ---- */
+.landing .display { text-wrap: balance; }
+.landing .lede { text-wrap: pretty; max-width: 58ch; }
+@media (min-width: 981px) {
+  .landing .hero-grid { align-items: end; }
+  .landing .hero-ticket { max-width: 460px; justify-self: end; margin-bottom: 2vh; }
+}
+.landing[data-skin] .node-label { background: color-mix(in srgb, var(--f-bg-1) 88%, transparent); font-family: var(--f-mono);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35); letter-spacing: .02em; }
+/* window mocks on the Foundry landing: graphite plates, not the Holo navy */
+.landing[data-skin] .chrome { background: var(--f-bg-1); border-color: var(--f-line-2); color: var(--f-ink-1);
+  box-shadow: inset 0 1px 0 var(--f-plate-hi), 0 30px 70px rgba(0, 0, 0, .45); }
+.landing[data-skin] .chrome .chrome-bar { background: var(--f-bg-2); border-color: var(--f-line-1); }
+.landing[data-skin] .chrome .chrome-bar span { color: var(--f-ink-3); }
+/* the scrim follows the skin: dark graphite on Foundry, warm paper on Blueprint (was hard-coded dark on both) */
+.landing[data-skin] .scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--f-bg-0) 92%, transparent) 0%,
+  color-mix(in srgb, var(--f-bg-0) 80%, transparent) 40%, color-mix(in srgb, var(--f-bg-0) 30%, transparent) 56%, color-mix(in srgb, var(--f-bg-0) 4%, transparent) 74%, color-mix(in srgb, var(--f-bg-0) 35%, transparent) 100%); }
+.landing[data-skin] .nav { background: color-mix(in srgb, var(--f-bg-0) 80%, transparent); border-bottom: 1px solid var(--f-line-1); }
+.landing[data-skin] .nav nav { color: var(--f-ink-2); } .landing[data-skin] .nav nav a:hover { color: var(--f-molten); }
+.landing[data-skin] .logo { color: var(--f-ink-1); }
+
+/* ---- Landing surfaces, second pass (docs/20): instrument plates instead of rounded white boxes ----------------------
+   One material for every card on the page: a machined plate (hairline top highlight, inner shadow, 1px edge) that a
+   pointer spotlight warms from underneath. --mx/--my come from one pointermove handler in Landing.tsx. */
+.landing[data-skin] [data-spot] { position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--f-bg-1) 96%, var(--f-ink-1) 4%), var(--f-bg-1));
+  border: 1px solid var(--f-line-2); box-shadow: inset 0 1px 0 var(--f-plate-hi), 0 1px 0 color-mix(in srgb, var(--f-bg-0) 70%, transparent), 0 24px 48px -28px rgba(0,0,0,.55); }
+.landing[data-skin] [data-spot]::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c, var(--f-molten)) 16%, transparent), transparent 65%); }
+.landing[data-skin] [data-spot]:hover::after { opacity: 1; }
+.landing[data-skin] [data-spot]:hover { border-color: color-mix(in srgb, var(--c, var(--f-molten)) 45%, var(--f-line-2)); }
+.landing[data-skin] .card, .landing[data-skin] .stat { border-radius: var(--f-r-3); }
+.landing[data-skin] .card:hover { transform: translateY(-3px); }
+.landing[data-skin] .card-top span { color: var(--f-molten); font-family: var(--f-mono); letter-spacing: .08em; }
+/* stats read as gauges: a calibrated scale under each figure */
+.landing[data-skin] .stat { padding: 26px 22px 34px; color: var(--f-ink-2); }
+.landing[data-skin] .stat .num { font-family: var(--f-display); font-weight: 400; letter-spacing: -.02em; color: var(--f-ink-1); }
+.landing[data-skin] .stat::before { content: ""; position: absolute; left: 22px; right: 22px; bottom: 16px; height: 6px; opacity: .55;
+  background: repeating-linear-gradient(90deg, var(--f-line-3, var(--f-ink-3)) 0 1px, transparent 1px 10%), linear-gradient(var(--f-steel), var(--f-steel)) 0 100% / 100% 1px no-repeat; }
+/* the four problems as fault codes */
+.landing[data-skin] .problem-grid { counter-reset: fault; }
+.landing[data-skin] .problem-grid div { counter-increment: fault; position: relative; padding: 14px 14px 14px 58px; border-radius: var(--f-r-2);
+  background: color-mix(in srgb, var(--f-bg-2) 70%, transparent); border: 1px solid var(--f-line-2); }
+.landing[data-skin] .problem-grid div::before { content: "E0" counter(fault); position: absolute; left: 14px; top: 15px; font: 600 11px/1 var(--f-mono); letter-spacing: .06em;
+  color: var(--f-crack); padding: 4px 5px; border: 1px solid color-mix(in srgb, var(--f-crack) 45%, transparent); border-radius: 4px; }
+.landing[data-skin] .land-card { border-radius: var(--f-r-3); padding: 20px 20px 46px; }
+.landing[data-skin] .land-card::before { content: "→"; position: absolute; right: 18px; bottom: 14px; font: 500 16px/1 var(--f-mono); color: var(--f-ink-3); transition: transform .25s, color .25s; }
+.landing[data-skin] .land-card:hover::before { transform: translateX(4px); color: var(--f-molten); }
+
+/* ---- 04 Departments: process modules seated on the kernel bus ---- */
+.landing .h-track { position: relative; padding-bottom: 54px; align-items: stretch; }
+.kbus { position: absolute; left: 0; right: 0; bottom: 18px; height: 14px; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--f-molten, #ff7a1a) 90%, transparent) 50%, transparent) 0 50% / 220px 2px repeat-x,
+    linear-gradient(var(--f-line-2, #333), var(--f-line-2, #333)) 0 2px / 100% 1px no-repeat,
+    linear-gradient(var(--f-line-2, #333), var(--f-line-2, #333)) 0 6px / 100% 1px no-repeat,
+    linear-gradient(var(--f-line-2, #333), var(--f-line-2, #333)) 0 10px / 100% 1px no-repeat;
+  animation: kbus 3.2s linear infinite; }
+@keyframes kbus { to { background-position: 220px 50%, 0 2px, 0 6px, 0 10px; } }
+.kbus-label { position: absolute; left: clamp(16px, 6vw, 96px); top: 18px; font-size: 10.5px; letter-spacing: .12em; color: var(--f-ink-3, #888); white-space: nowrap; }
+.dmod { --c: #ff7a1a; position: relative; width: 300px; flex: none; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 20px; border-radius: 14px; }
+.landing[data-skin] .dmod { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 0 2px 0 color-mix(in srgb, var(--c) 70%, transparent), 0 30px 50px -30px rgba(0,0,0,.6); }
+.dmod:hover { transform: translateY(-4px); } .dmod { transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .25s; }
+.dmod-head { display: flex; align-items: center; gap: 10px; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--f-ink-3, #888); }
+.dmod-ref { color: var(--f-ink-1, #eee); font-weight: 600; }
+.dmod-led { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), 0 0 10px var(--c);
+  animation: dmod-led 2.4s ease-in-out infinite; }
+@keyframes dmod-led { 50% { opacity: .45; } }
+.dmod-state { color: color-mix(in srgb, var(--c) 75%, var(--f-ink-1, #fff)); }
+.dmod-trace { position: relative; height: 78px; border-radius: 8px; overflow: hidden; border: 1px solid var(--f-line-1, #2a2a2a);
+  background: color-mix(in srgb, var(--f-bg-0, #111) 75%, transparent); }
+.dmod-trace svg { position: absolute; inset: 4px 0 14px; width: 100%; height: calc(100% - 18px); }
+.dmod-grid { stroke: var(--f-line-1, #2a2a2a); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.dmod-line { fill: none; stroke: var(--c); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c) 60%, transparent)); }
+.dmod:hover .dmod-line { animation: dmod-draw 1.2s cubic-bezier(.2,.8,.2,1); }
+@keyframes dmod-draw { from { stroke-dashoffset: 1; } }
+.dmod-peak { fill: var(--f-bg-0, #111); stroke: var(--c); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.dmod-scan { position: absolute; top: 0; bottom: 14px; width: 40px; left: -40px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 22%, transparent)); border-right: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+  animation: dmod-scan 4.5s linear infinite; animation-delay: calc(var(--i, 0) * -0.3s); }
+@keyframes dmod-scan { to { left: 100%; } }
+.dmod-cap { position: absolute; left: 8px; bottom: 3px; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--f-ink-3, #888); }
+.dmod-name { font-family: var(--f-display, serif); font-weight: 400; font-size: 32px; line-height: 1; letter-spacing: -.01em; margin-top: 6px; color: var(--f-ink-1, #eee); }
+.dmod-copy { color: var(--f-ink-2, #bbb); font-size: 14px; line-height: 1.5; min-height: 42px; }
+.dmod-meta { display: grid; grid-template-columns: 1.2fr .8fr 1fr; margin-top: auto; border-top: 1px solid var(--f-line-1, #2a2a2a); }
+.dmod-meta div { padding: 10px 0 0; } .dmod-meta div + div { padding-left: 10px; border-left: 1px solid var(--f-line-1, #2a2a2a); }
+.dmod-meta dt { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--f-ink-3, #888); }
+.dmod-meta dd { margin: 3px 0 0; font-size: 12.5px; color: var(--f-ink-1, #eee); } .dmod-meta dd.ok { color: var(--f-steel, #9cc3e6); }
+/* edge connector: gold fingers where the module seats on the bus */
+.dmod-pins { position: absolute; left: 50%; bottom: -1px; width: 140px; height: 5px; transform: translateX(-50%);
+  background: repeating-linear-gradient(90deg, #c9a24a 0 5px, transparent 5px 9px); opacity: .85; border-radius: 1px; }
+.dmod::before { content: ""; position: absolute; left: 50%; bottom: -36px; width: 1px; height: 36px; background: linear-gradient(var(--c), transparent);
+  opacity: .5; pointer-events: none; }
+.landing .h-track > .dmod { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .kbus, .dmod-led, .dmod-scan { animation: none; } .dmod-scan { display: none; } .dmod, .dmod:hover { transform: none; transition: none; }
+  .dmod:hover .dmod-line { animation: none; } .landing[data-skin] [data-spot]::after { transition: none; } }
+/* panels behind section copy: graphite glass on Foundry / paper glass on Blueprint (the Holo navy leaked through) */
+.landing[data-skin] .glass { background: color-mix(in srgb, var(--f-bg-1) 86%, transparent); border: 1px solid var(--f-line-2); border-radius: var(--f-r-3);
+  box-shadow: inset 0 1px 0 var(--f-plate-hi), 0 40px 80px -40px rgba(0,0,0,.6); backdrop-filter: blur(14px) saturate(1.1); }
+.landing[data-skin] .land-card { text-align: left; }
