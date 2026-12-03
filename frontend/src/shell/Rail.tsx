@@ -1,6 +1,7 @@
 /** The Rail (docs/16 §5.2): Space plates (fly the Floor to a district + show only that Space's windows), ▶ Story,
  *  Spotlight, Control Center, and a live tray — approvals (stamped), Vault, Track 1 evidence, quality tier,
  *  notifications, clock (its own component). */
+import { startStory } from "../kernel/story";
 import { useEffect, useRef, useState } from "react";
 import Icon from "../lib/Icon";
 import { post } from "../lib/api";
@@ -65,7 +66,7 @@ export default function Rail({ onSpotlight, onDirector, onLock, onPerf, onBell }
   const space = useWM((s) => s.space); const setSpace = useWM((s) => s.setSpace); const open = useWM((s) => s.open);
   const pending = useLive((l) => l.pending); const connected = useLive((l) => l.connected); const cycles = useLive((l) => l.cycles);
   const t1 = usePoll<any>("/track1", 0).data; const vault = usePoll<any>("/vault", 15000).data; const tier = useQuality((q) => q.tier);
-  const [cc, setCc] = useState(false); const [story, setStory] = useState(false);
+  const [cc, setCc] = useState(false); const [story, setStory] = useState(false); const stories = usePoll<any[]>(story ? "/story/library" : null, 0).data;
   const pick = (id: string | null) => { const next = id === space ? null : id; setSpace(next as any); dispatchEvent(new CustomEvent("tf-floor-fly", { detail: next })); };
   return (
     <header className="rail" data-testid="rail">
@@ -79,10 +80,12 @@ export default function Rail({ onSpotlight, onDirector, onLock, onPerf, onBell }
       <span style={{ position: "relative" }}>
         <button className="rail-btn story" onClick={() => setStory((v) => !v)} aria-haspopup="dialog" aria-expanded={story} data-testid="rail-story"><Icon name="story" size={14} /> Story</button>
         <Pop open={story} onClose={() => setStory(false)} className="story-pop">
-          <div className="f-label">Play a tour</div>
+          <div className="f-label">Play a story · real backend calls</div>
+          {(stories ?? []).filter((s: any) => !s.error).map((s: any) => (
+            <button key={s.id} className="pop-item" data-testid={`rail-story-${s.id}`} onClick={() => { setStory(false); startStory(s.id); }}><b>▶ {s.title}</b><span>{s.steps} steps · {s.apps.length} apps · ~{Math.max(1, Math.round(s.duration_hint_s / 60))} min</span></button>))}
+          <div className="f-label" style={{ marginTop: 6 }}>Director tours · fixed timings</div>
           <button className="pop-item" onClick={() => { setStory(false); onDirector("hero"); }}><b>The 3-minute tour</b><span>Director Mode · fixed timings · hero apps</span></button>
           <button className="pop-item" onClick={() => { setStory(false); onDirector("all"); }}><b>Every app</b><span>Director Mode · one scene per app · ~7 min</span></button>
-          <div className="f-dim pop-note">Story Mode — one piece of work passed from app to app with real backend calls and a contribution ledger — arrives in Phase D.</div>
         </Pop>
       </span>
       <button className="rail-btn" onClick={onSpotlight} aria-label="Spotlight (⌘K)" data-testid="rail-spotlight"><Icon name="search" size={15} /><kbd className="f-kbd">⌘K</kbd></button>

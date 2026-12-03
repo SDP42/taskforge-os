@@ -1,6 +1,6 @@
 /** Coverage rule (docs/16 §5.1, §5.6, §7.6): every app is registered with everything the OS needs to show it, and
  *  appears on every surface that lists apps. Phase A covers the registry, palette, launcher and Director tour; the
- *  Floor, Feature Map and Grand Tour checks are added as those surfaces are built (todo below). */
+ *  Floor, the Feature Map and the Grand Tour story (backend/app/story/stories/grand-tour.yaml). */
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -17,7 +17,7 @@ const ROUTES = fs.readFileSync(path.resolve(SRC, "../../backend/app/api/routes.p
 
 /** docs/16 §5.6 — the exact Space for each app (47 existing + new ones as they are built). */
 const MAPPING: Record<string, string[]> = {
-  home: ["home", "jarvis"],
+  home: ["home", "jarvis", "stories"],
   forge: ["harbor", "factory", "families", "explorer", "proof", "ledwall", "galaxy", "monitor"],
   evaluate: ["arena", "evallab", "frontier", "agenthr", "router", "contextlab", "multiverse", "swarm"],
   guard: ["trust", "reqweb", "shadow", "gauntlet", "slopsquat", "vaccines", "docrings", "autopsy", "risk", "tectonics", "lab"],
@@ -29,7 +29,10 @@ const MAPPING: Record<string, string[]> = {
 const EXPECTED = Object.entries(MAPPING).flatMap(([space, ids]) => ids.map((id) => ({ id, space })));
 
 /** GET routes declared in the backend, as regexes ("/tasks/{task_id}" → /^\/api\/tasks\/[^/]+$/). */
-const GET_ROUTES = [...ROUTES.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => new RegExp(`^/api${m[1].replace(/\{[^}]+\}/g, "[^/]+")}$`));
+const route = (prefix: string, p: string) => new RegExp(`^${prefix}${p.replace(/\{[^}]+\}/g, "[^/]+")}$`);
+const STORY_API = fs.readFileSync(path.resolve(SRC, "../../backend/app/story/api.py"), "utf8");
+const GET_ROUTES = [...[...ROUTES.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api", m[1])), ...[...STORY_API.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api/story", m[1]))];
+const GRAND_TOUR = fs.readFileSync(path.resolve(SRC, "../../backend/app/story/stories/grand-tour.yaml"), "utf8");
 
 describe("registry", () => {
   it("has every app, each once, in the Space docs/16 §5.6 gives it", () => {
@@ -107,7 +110,11 @@ describe("every app is on every surface", () => {
     expect(fuzzy("merge", `${trust.title} ${trust.purpose}`)).toBeGreaterThan(8);
     expect(fuzzy("zzqx", `${trust.title} ${trust.purpose}`)).toBe(0);
   });
-  it.todo("the Grand Tour story (Phase D)");
+  it("the Grand Tour story visits every app (regenerate: python -m app.story.gen_grand_tour)", () => {
+    const visited = new Set([...GRAND_TOUR.matchAll(/^\s+- app: ([a-z0-9-]+)$/gm)].map((m) => m[1]));
+    for (const a of REGISTRY) expect(visited.has(a.id), a.id).toBe(true);
+    expect(visited.size).toBe(REGISTRY.length);
+  });
 });
 
 /** TF_LIVE=1 npx vitest run — every live metric against the running backend (:8077): 200, and pick() gives a value. */

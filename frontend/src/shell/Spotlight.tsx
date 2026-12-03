@@ -8,6 +8,8 @@ import { get, post } from "../lib/api";
 import Icon from "../lib/Icon";
 import { REGISTRY, SPACES, acceptsType, appById, type EntityType } from "../kernel/registry";
 import { useWM } from "../kernel/windows";
+import { startStory } from "../kernel/story";
+import { usePoll } from "../kernel/query";
 import { usePrefs } from "../kernel/prefs";
 import { ALLOY, AppBadge, type Entity } from "../design/foundry";
 
@@ -36,6 +38,7 @@ export default function Spotlight({ onClose, onDirector, onMissionControl, onLoc
   } });
 
   const select = (e: Entity) => { wm.select({ kind: "entity", entity: e }); onClose(); };
+  const stories = usePoll<any[]>("/story/library", 0);
   const items = useMemo((): Item[] => {
     const out: Item[] = [];
     for (const a of REGISTRY) out.push({ key: `app:${a.id}`, group: "Apps", label: a.title, hint: SPACES.find((s) => s.id === a.space)!.title, text: `${a.title} ${a.purpose} ${a.space}`,
@@ -57,6 +60,8 @@ export default function Spotlight({ onClose, onDirector, onMissionControl, onLoc
     for (const s of ["foundry", "blueprint", "boardroom"] as const) act(`skin-${s}`, `Skin: ${s[0].toUpperCase()}${s.slice(1)}`, () => prefs.setSkin(s), "skin");
     act("presenter", `Presenter mode: ${prefs.presenter ? "off" : "on"}`, () => prefs.setPresenter(!prefs.presenter));
     act("lock", "Lock screen", onLock); act("landing", "Go to the landing page", () => { location.href = "/"; }); act("kit", "Open the Foundry kit", () => { location.href = "/kit"; });
+    for (const s of stories.data ?? []) if (!s.error) out.push({ key: `story:${s.id}`, group: "Stories", label: `▶ ${s.title}`, hint: `Story · ${s.steps} steps`, text: `story play ${s.title} ${s.logline} ${s.apps.join(" ")}`, run: () => { startStory(s.id); onClose(); },
+      preview: () => <><b>{s.title}</b><p>{s.logline}</p><p className="f-dim">{s.chapters.map((c: any) => c.title).join(" → ")}</p></> });
     out.push({ key: "story:hero", group: "Stories", label: "The 3-minute tour", hint: "Director", text: "story tour director hero three minute", run: () => { onDirector("hero"); onClose(); } });
     out.push({ key: "story:all", group: "Stories", label: "Every app", hint: "Director · one scene per app", text: "story tour director every app all", run: () => { onDirector("all"); onClose(); } });
     const d = src.data;
@@ -73,7 +78,7 @@ export default function Spotlight({ onClose, onDirector, onMissionControl, onLoc
       for (const r of d.runs) E(ent("run", r.file, r.file), `run · ${r.solver} ${r.solved}/${r.total}`);
     }
     return out;
-  }, [src.data, prefs.presenter]);
+  }, [src.data, stories.data, prefs.presenter]);
 
   const mode = q.startsWith(">") ? "Actions" : q.startsWith("@") ? "Entities" : q.startsWith("?") ? "Ask" : q.startsWith("▶") || q.startsWith("!") ? "Stories" : null;
   const term = mode ? q.slice(1).trim() : q.trim();

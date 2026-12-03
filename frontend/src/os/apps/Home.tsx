@@ -6,6 +6,7 @@ import { usePoll } from "../../kernel/query";
 import { useLive } from "../../kernel/sse";
 import { useWM } from "../../kernel/windows";
 import { useIntents } from "../../kernel/intents";
+import { startStory } from "../../kernel/story";
 import { SPACES, REGISTRY } from "../../kernel/registry";
 import "./home.css";
 import { lazy, Suspense } from "react";
@@ -22,7 +23,7 @@ function Headline({ running, pending }: { running: number; pending: number }) {
 }
 
 export default function Home() {
-  const sim = usePoll<any>("/sim/state", 5000); const t1 = usePoll<any>("/track1", 0); const pend = usePoll<any[]>("/hitl/pending", 8000);
+  const sim = usePoll<any>("/sim/state", 5000); const t1 = usePoll<any>("/track1", 0); const pend = usePoll<any[]>("/hitl/pending", 8000); const stories = usePoll<any[]>("/story/library", 0);
   const cycles = useLive((l) => l.cycles); const connected = useLive((l) => l.connected);
   const open = useWM((s) => s.open); const send = useIntents((s) => s.send);
   const running = (sim.data?.missions ?? []).filter((m: any) => m.status !== "done" && m.status !== "cancelled");
@@ -84,8 +85,10 @@ export default function Home() {
               </button>))}</div>}
         </Plate>
 
-        <Plate title="Play a tour" purpose="Let the OS show itself — fixed-timing tours today; Story Mode (real data passed app to app) comes next." alloy="gold-leaf">
+        <Plate title="Play a story" purpose="Let the OS show itself: a story passes real work from app to app with live backend calls; Director tours use fixed timings." alloy="gold-leaf" data-story="home-stories">
           <div className="home-tours">
+            {(stories.data ?? []).filter((s: any) => !s.error).slice(0, 4).map((s: any) => (
+              <button key={s.id} className="home-tour" onClick={() => startStory(s.id)}><b>▶ {s.title}</b><span>{s.logline}</span></button>))}
             <button className="home-tour" onClick={() => dispatchEvent(new CustomEvent("tf-director", { detail: "hero" }))}><b>The 3-minute tour</b><span>Evidence Bus → Trust Court → Swarm → Gauntlet → Slopsquat → Tectonics → Passport → Vault</span></button>
             <button className="home-tour" onClick={() => dispatchEvent(new CustomEvent("tf-director", { detail: "all" }))}><b>Every app</b><span>{REGISTRY.length} scenes, one per app · ~{Math.round(REGISTRY.length * 7 / 60)} min</span></button>
           </div>

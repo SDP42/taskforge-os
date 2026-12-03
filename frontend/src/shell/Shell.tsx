@@ -20,6 +20,8 @@ import Anvil from "./Anvil";
 import Spotlight from "./Spotlight";
 import Inspector from "./Inspector";
 import AppFrame from "./AppFrame";
+import StoryPlayer from "./StoryPlayer";
+import { startStory } from "../kernel/story";
 import { ALLOY, AppBadge } from "../design/foundry";
 import "./shell.css";
 import "./interiors.css";
@@ -40,7 +42,7 @@ export default function Shell() {
   const wins = useWM((s) => s.wins); const space = useWM((s) => s.space); const missionId = useWM((s) => s.missionId);
   const params = useMemo(() => new URLSearchParams(location.search), []);
   const [director, setDirector] = useState<null | "hero" | "all">(() => { const d = params.get("director"); return d === "hero" || d === "all" ? d : null; });
-  const [locked, setLocked] = useState(() => { if (params.get("director") || params.get("open") || params.get("ws")) return false; try { return sessionStorage.getItem("tf-unlocked") !== "1"; } catch { return true; } });
+  const [locked, setLocked] = useState(() => { if (params.get("director") || params.get("story") || params.get("open") || params.get("ws")) return false; try { return sessionStorage.getItem("tf-unlocked") !== "1"; } catch { return true; } });
   const [spot, setSpot] = useState(false); const [mc, setMc] = useState(false); const [bell, setBell] = useState(false);
   const [switcher, setSwitcher] = useState<number | null>(null); const [toast, setToast] = useState<any>(null);
   const presenter = usePrefs((p) => p.presenter);
@@ -50,7 +52,9 @@ export default function Shell() {
   useEffect(() => {
     applyPrefs(usePrefs.getState()); startGovernor(); startLive(); startActivity();
     const linked = applyDeepLink();
-    if (params.get("passport")) useWM.getState().open("passport");   // QR deep link (N25)
+    const storyLink = params.get("story");
+    if (storyLink && /^[a-z0-9-]+$/.test(storyLink)) startStory(storyLink, params.get("mode") === "replay" ? "replay" : undefined);   // /os?story=<id>[&mode=replay]
+    else if (params.get("passport")) useWM.getState().open("passport");   // QR deep link (N25)
     else if (!linked && !params.get("director")) { useWM.getState().open("home"); useWM.getState().snap("home", "center"); }   // the OS opens on Home
     const tour = (e: Event) => setDirector(((e as CustomEvent).detail as "hero" | "all") ?? "hero");
     addEventListener("tf-director", tour);
@@ -125,7 +129,8 @@ export default function Shell() {
         </div>)}
       <Rail onSpotlight={() => setSpot(true)} onDirector={startDirector} onLock={() => { try { sessionStorage.removeItem("tf-unlocked"); } catch { /* */ } setLocked(true); }}
         onPerf={() => dispatchEvent(new KeyboardEvent("keydown", { key: "P", shiftKey: true }))} onBell={() => setBell((b) => !b)} />
-      <Anvil onMissionControl={() => setMc((v) => !v)} onStory={() => startDirector("hero")} />
+      <Anvil onMissionControl={() => setMc((v) => !v)} onStory={() => { const wm = useWM.getState(); wm.open("stories"); wm.snap("stories", "center"); }} />
+      <StoryPlayer />
       <Inspector />
       {spot && <Spotlight onClose={() => setSpot(false)} onDirector={startDirector} onMissionControl={() => setMc(true)} onLock={() => setLocked(true)} />}
       {bell && <Notifications onOpenMission={(id) => { useWM.getState().openMission(id); setBell(false); }} onClose={() => setBell(false)} />}
