@@ -10,7 +10,9 @@ import { use3D } from "../perf/use3D";
 
 type Bldg = { key: string; dept: string; fn: string; x: number; z: number; h: number; score: number; loss: number; tasks: number; burning: boolean; r: any };
 
-const scoreColor = (s: number) => new THREE.Color().setHSL(Math.max(0, Math.min(1, s)) * 0.33, 0.75, 0.52);
+// Foundry yard: cast blocks cool to steel when well tested (high mutation score) and glow molten when weakly tested
+const STEEL = new THREE.Color("#9cc3e6"), MOLTEN = new THREE.Color("#ff7a1a"), CRACK = new THREE.Color("#ea5257");
+const scoreColor = (s: number) => MOLTEN.clone().lerp(STEEL, Math.max(0, Math.min(1, s)));
 
 function Building({ b, onHover }: { b: Bldg; onHover: (b: Bldg | null) => void }) {
   const ref = useRef<THREE.Mesh>(null!);
@@ -22,18 +24,18 @@ function Building({ b, onHover }: { b: Bldg; onHover: (b: Bldg | null) => void }
     ref.current.scale.z = ref.current.scale.x;
     if (b.burning) (ref.current.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.6 + Math.sin(t * 9) * 0.5;
   });
-  const col = b.burning ? new THREE.Color("#ef4444") : scoreColor(b.score);
+  const col = b.burning ? CRACK : scoreColor(b.score);
   return (
     <group position={[b.x, 0, b.z]}>
       <mesh ref={ref} position={[0, b.h / 2, 0]} castShadow
         onPointerOver={(e) => { e.stopPropagation(); setHover(true); onHover(b); }} onPointerOut={() => { setHover(false); onHover(null); }}>
         <boxGeometry args={[0.7, b.h, 0.7]} />
-        <meshStandardMaterial color={col} emissive={col} emissiveIntensity={b.burning ? 1 : 0.18} roughness={0.35} metalness={0.15} />
+        <meshStandardMaterial color={col} emissive={col} emissiveIntensity={b.burning ? 1 : 0.12 + (1 - Math.min(1, b.score)) * 0.45} roughness={0.55} metalness={0.55} />
       </mesh>
       {b.tasks > 0 && (
         <mesh position={[0, b.h + 0.35, 0]}>
           <octahedronGeometry args={[0.16]} />
-          <meshStandardMaterial color="#7c3aed" emissive="#a78bfa" emissiveIntensity={1.2} />
+          <meshStandardMaterial color="#a78bfa" emissive="#a78bfa" emissiveIntensity={1.0} />
         </mesh>
       )}
       {b.loss > 0 && (
@@ -81,11 +83,11 @@ export default function CodeCity() {
   return (
     <div style={{ position: "relative", height: "100%", margin: -14 }}>
       {!g3.mounted ? <div className="app-loading small dim" style={{ padding: 16 }}>3D paused while minimised</div> : <Canvas shadows={g3.shadows} camera={{ position: [16, 17, 20], fov: 45 }} frameloop={g3.frameloop} dpr={g3.dpr}>
-        <color attach="background" args={[holo ? "#050a14" : "#efeaff"]} />
-        <fog attach="fog" args={[holo ? "#050a14" : "#efeaff", 60, 140]} />
+        <color attach="background" args={[holo ? "#121110" : "#f4f1ea"]} />
+        <fog attach="fog" args={[holo ? "#121110" : "#f4f1ea", 60, 140]} />
         <ambientLight intensity={0.7} />
         <directionalLight position={[10, 20, 8]} intensity={1.4} castShadow />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color={holo ? "#0b1526" : "#e4dcff"} /></mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[80, 80]} /><meshStandardMaterial color={holo ? "#24211e" : "#e2dccf"} roughness={0.95} /></mesh>
         {districts.map((d, di) => {
           const fx = (di % 4) - 1.5, fz = Math.floor(di / 4) - 1.5;
           return (

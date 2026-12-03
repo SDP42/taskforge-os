@@ -3,7 +3,7 @@
  * Foundry / Blueprint / Boardroom skins (data-skin on <html>) restyle the whole shell. */
 
 .desktop.shell { position: fixed; inset: 0; overflow: hidden; background: var(--f-bg-0); color: var(--f-ink-1); font-family: var(--f-ui); font-size: var(--f-t13);
-  font-variant-numeric: tabular-nums; --tile-w: 172px; --tile-h: 118px; }
+  font-variant-numeric: tabular-nums; --tile-w: 150px; --tile-h: 110px; }
 .desktop.shell::before { /* static grain + blueprint grid texture (CSS gradients, no per-frame cost) */
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--f-texture-opacity);
   background-image: linear-gradient(var(--f-line-1) 1px, transparent 1px), linear-gradient(90deg, var(--f-line-1) 1px, transparent 1px);
@@ -61,7 +61,7 @@
 .district-title { font-family: var(--f-display); font-size: 26px; line-height: 1; }
 .district-purpose { color: var(--f-ink-2); font-size: var(--f-t12); margin: 2px 0 8px; max-width: calc(var(--tile-w) * 3); }
 .district-tiles { display: grid; gap: 8px; }
-.tile { position: relative; width: var(--tile-w); height: var(--tile-h); display: grid; grid-template-rows: auto 1fr auto auto; gap: 3px; text-align: left; padding: 8px 9px;
+.tile { position: relative; width: var(--tile-w); height: var(--tile-h); display: grid; grid-template-rows: auto 1fr auto auto; gap: 2px; text-align: left; padding: 7px 8px;
   border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-plate); color: var(--f-ink-1); font: inherit; cursor: pointer; overflow: hidden;
   box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-1); transition: transform var(--f-d1) var(--f-ease-out), border-color var(--f-d1); }
 .tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--alloy); opacity: .7; }
@@ -80,10 +80,10 @@
 .tile-metric { font-size: var(--f-t11); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .tile-metric .f-label { font-size: 9px; }
 .tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; } .tile-foot .f-mat { font-size: 9px; padding: 1px 6px 1px 4px; }
 .tile-ago { font-size: 10px; white-space: nowrap; }
-.floor.level-detail .tile { --tile-h: 188px; }
+.floor.level-detail .tile { --tile-h: 180px; }
 .tile-detail { display: grid; gap: 4px; font-size: var(--f-t11); border-top: 1px solid var(--f-line-1); padding-top: 4px; }
 .tile-ev { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .tile-cameo { color: var(--f-molten); }
-.floor.level-detail .tile { height: 188px; }
+.floor.level-detail .tile { height: 180px; }
 .district-overview { position: absolute; inset: 0; border-radius: var(--f-r-3); display: grid; place-content: center; text-align: center; gap: 8px; padding: 20px;
   background: color-mix(in srgb, var(--f-bg-1) 92%, transparent); border: 2px solid var(--alloy); cursor: zoom-in; }
 .district-big { font-family: var(--f-display); font-size: 64px; font-style: italic; line-height: 1; }

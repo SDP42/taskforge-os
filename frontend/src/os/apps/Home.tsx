@@ -8,6 +8,8 @@ import { useWM } from "../../kernel/windows";
 import { useIntents } from "../../kernel/intents";
 import { SPACES, REGISTRY } from "../../kernel/registry";
 import "./home.css";
+import { lazy, Suspense } from "react";
+const Crucible = lazy(() => import("../../three/Crucible"));   // three.js only loads with Home
 import { ALLOY, AppBadge, Empty, ErrorPlate, MaterialBadge, Metric, Plate, Skeleton, StampButton } from "../../design/foundry";
 
 const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
@@ -32,6 +34,7 @@ export default function Home() {
   return (
     <div className="home f-root" data-testid="home">
       <div className="home-top">
+        <div className="home-crucible" data-story="home-crucible"><Suspense fallback={null}><Crucible /></Suspense></div>
         <div>
           <div className="f-label">{new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })} · {connected ? `JARVIS cycle ${cycles}` : "live stream connecting…"}</div>
           {sim.isLoading || pend.isLoading ? <Skeleton lines={2} /> : <Headline running={running.length} pending={pend.data?.length ?? 0} />}
