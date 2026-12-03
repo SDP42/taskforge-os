@@ -1,0 +1,68 @@
+/* Phase C — app interiors in the Foundry language, without rewriting 47 apps: inside a window, the legacy Holo/Aurora
+ * design variables point at the Foundry tokens (so every skin restyles them), and the most-used legacy classes get
+ * Foundry treatments. Apps that are redesigned with the kit (Home, Harbor Factory, Trust Court…) use foundry.css
+ * directly. Accent mapping: neutral highlight → steel, AI → etch, verified → steel, warning/decision → stamp,
+ * failure → crack, primary action → molten. */
+.desktop.shell .win-body {
+  --bg: var(--f-bg-1); --surface: var(--f-bg-2); --ink: var(--f-ink-1); --ink2: var(--f-ink-2); --dim: var(--f-ink-3);
+  --line: var(--f-line-1); --line2: var(--f-line-2);
+  --indigo: var(--f-steel); --cyan: var(--f-steel); --sky: var(--f-steel); --violet: var(--f-etch); --pink: var(--f-molten);
+  --green: var(--f-steel); --red: var(--f-crack); --amber: var(--f-stamp);
+  --st-verified: var(--f-steel); --st-uncertain: var(--f-stamp); --st-failed: var(--f-crack); --st-ai: var(--f-etch); --st-neutral: var(--f-steel);
+  --panel: var(--f-plate); --panel2: var(--f-bg-2); --shadow: var(--f-shadow-1); --shadow-lg: var(--f-shadow-2);
+  --sans: var(--f-ui); --display: var(--f-display); --mono: var(--f-mono);
+  font-family: var(--f-ui); color: var(--f-ink-1);
+}
+.desktop.shell .win-body .small { font-size: var(--f-t12); }
+.desktop.shell .win-body .dim { color: var(--f-ink-2); }
+.desktop.shell .win-body .mono { font-family: var(--f-mono); }
+
+/* buttons */
+.desktop.shell .win-body .btn { background: var(--f-bg-2); border: 1px solid var(--f-line-2); color: var(--f-ink-1); border-radius: var(--f-r-1);
+  font: 500 var(--f-t12) var(--f-ui); box-shadow: inset 0 1px 0 var(--f-plate-hi); }
+.desktop.shell .win-body .btn:hover { color: var(--f-ink-1); border-color: var(--f-ink-3); }
+.desktop.shell .win-body .btn.pri { background: var(--f-molten); border-color: var(--f-molten); color: var(--f-on-accent); font-weight: 600; }
+.desktop.shell .win-body .btn.pri:hover { background: var(--f-molten-2); color: var(--f-on-accent); }
+.desktop.shell .win-body .btn.ok { background: color-mix(in srgb, var(--f-steel) 14%, transparent); color: var(--f-steel); border-color: color-mix(in srgb, var(--f-steel) 50%, transparent); }
+.desktop.shell .win-body .btn.no { background: color-mix(in srgb, var(--f-crack) 12%, transparent); color: var(--f-crack); border-color: color-mix(in srgb, var(--f-crack) 50%, transparent); }
+.desktop.shell .win-body .btn:disabled { opacity: .5; }
+
+/* chips, kinds, tabs */
+.desktop.shell .win-body .chip, .desktop.shell .win-body .tb-btn { background: var(--f-bg-2); border: 1px solid var(--f-line-2); color: var(--f-ink-1); }
+.desktop.shell .win-body .kind { background: var(--f-bg-3); color: var(--f-ink-2); border-radius: 999px; font-family: var(--f-ui); letter-spacing: .04em; }
+.desktop.shell .win-body .kind.approval { background: color-mix(in srgb, var(--f-stamp) 16%, transparent); color: var(--f-stamp); }
+.desktop.shell .win-body .kind.code { background: color-mix(in srgb, var(--f-etch) 16%, transparent); color: var(--f-etch); }
+.desktop.shell .win-body .kind.kpi { background: color-mix(in srgb, var(--f-steel) 14%, transparent); color: var(--f-steel); }
+.desktop.shell .win-body .tab { color: var(--f-ink-2); border-radius: var(--f-r-1); }
+.desktop.shell .win-body .tab.on { background: var(--f-bg-3); color: var(--f-ink-1); box-shadow: inset 0 -2px 0 var(--f-molten); }
+
+/* panels, cards, rows */
+.desktop.shell .win-body .panel-box, .desktop.shell .win-body .cc-card, .desktop.shell .win-body .lib-card, .desktop.shell .win-body .msg,
+.desktop.shell .win-body .tk, .desktop.shell .win-body .ev, .desktop.shell .win-body .kpi, .desktop.shell .win-body .ba-card, .desktop.shell .win-body .dcard {
+  background: var(--f-plate); border: 1px solid var(--f-line-1); border-radius: var(--f-r-2); box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-1); color: var(--f-ink-1); backdrop-filter: none; }
+.desktop.shell .win-body .cc-card::after, .desktop.shell .win-body .dcard::after { content: none; }
+.desktop.shell .win-body .cc-head, .desktop.shell .win-body .panel-head { background: none; color: var(--f-ink-3); border-bottom: 1px solid var(--f-line-1);
+  font: 500 var(--f-t11) var(--f-ui); letter-spacing: .08em; text-transform: uppercase; }
+.desktop.shell .win-body .row:hover, .desktop.shell .win-body .row.sel, .desktop.shell .win-body .tl-item:hover, .desktop.shell .win-body .tl-item.on { background: var(--f-bg-3); border-color: var(--f-line-2); }
+.desktop.shell .win-body .progress { background: var(--f-bg-3); } .desktop.shell .win-body .progress div { background: var(--f-molten); box-shadow: none; }
+.desktop.shell .win-body .bar-track { background: var(--f-bg-3); } .desktop.shell .win-body .bar-fill { background: var(--f-steel); }
+.desktop.shell .win-body .tect-row { border-color: var(--f-line-1); }
+.desktop.shell .win-body .opt-table th { color: var(--f-ink-3); font: 500 var(--f-t11) var(--f-ui); letter-spacing: .06em; text-transform: uppercase; }
+.desktop.shell .win-body .opt-table td, .desktop.shell .win-body .opt-table th { border-color: var(--f-line-1); }
+
+/* HoloCard (lholo) → plate; its state edge becomes a material edge */
+.desktop.shell .win-body .lholo { background: var(--f-plate) !important; border: 1px solid var(--f-line-1) !important; border-radius: var(--f-r-2);
+  box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-1) !important; }
+.desktop.shell .win-body .lholo::before, .desktop.shell .win-body .lholo::after { opacity: 0 !important; animation: none !important; }
+.desktop.shell .win-body .lholo.s-verified { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-steel), var(--f-shadow-1) !important; }
+.desktop.shell .win-body .lholo.s-uncertain { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-stamp), var(--f-shadow-1) !important; }
+.desktop.shell .win-body .lholo.s-failed { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 3px 0 0 var(--f-crack), var(--f-shadow-1) !important; }
+.desktop.shell .win-body .lholo.s-ai { box-shadow: inset 0 1px 0 var(--f-plate-hi), inset 2px 0 0 var(--f-etch), var(--f-shadow-1) !important; }
+
+/* form controls */
+.desktop.shell .win-body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .desktop.shell .win-body select, .desktop.shell .win-body textarea {
+  background: var(--f-bg-0); color: var(--f-ink-1); border: 1px solid var(--f-line-2); border-radius: var(--f-r-1); font: var(--f-t13) var(--f-ui); }
+.desktop.shell .win-body pre, .desktop.shell .win-body code { font-family: var(--f-mono); }
+.desktop.shell .win-body pre { background: var(--f-bg-0); border-color: var(--f-line-1); }
+.desktop.shell .win-body h1, .desktop.shell .win-body h2, .desktop.shell .win-body h3 { font-family: var(--f-display); font-weight: 400; letter-spacing: -.01em; }
+.desktop.shell .win-body ::selection { background: color-mix(in srgb, var(--f-molten) 35%, transparent); }

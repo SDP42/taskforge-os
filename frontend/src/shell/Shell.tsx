@@ -21,6 +21,7 @@ import Spotlight from "./Spotlight";
 import Inspector from "./Inspector";
 import { ALLOY, AppBadge } from "../design/foundry";
 import "./shell.css";
+import "./interiors.css";
 
 /** lazy() + .preload(); one component per registry entry, created once. */
 const COMPONENTS: Record<string, React.LazyExoticComponent<any>> = Object.fromEntries(REGISTRY.map((r) => [r.id, lazy(r.load)]));
