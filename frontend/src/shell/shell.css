@@ -197,3 +197,13 @@ body.tf-director .desktop.shell .win.fwin { top: 10px !important; height: calc(1
 [data-motion="reduced"] .desktop.shell *, [data-motion="off"] .desktop.shell * { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 [data-motion="off"] .presenter-spot { display: none; }
 @media (max-width: 1100px) { .rail-spaces .plate { padding: 5px 7px; } .rail-clock, .tray-chip:nth-child(4) { display: none; } }
+
+/* Feature Map (atlas app) */
+.fmap { position: relative; } .fmap-nodes { position: absolute; left: 0; top: 0; pointer-events: none; }
+.fmap svg { position: absolute; left: 0; top: 0; } .fmap > div:last-child { position: relative; }
+.fmap-col { fill: color-mix(in srgb, var(--f-bg-2) 70%, transparent); stroke: var(--f-line-1); } .fmap-space { font-family: var(--f-display); font-size: 22px; fill: var(--f-ink-1); }
+.fmap-edge { fill: none; stroke: var(--f-ink-3); stroke-opacity: .18; stroke-width: 1; } .fmap-edge.on { stroke-opacity: .7; stroke-width: 1.6; }
+.fmap-edge.out { stroke: var(--f-molten); } .fmap-edge.in { stroke: var(--f-steel); }
+.fmap-node { position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 5px; border-radius: var(--f-r-2);
+  border: 1px solid var(--f-line-2); background: var(--f-plate); color: var(--f-ink-1); font: 500 var(--f-t12) var(--f-ui); cursor: pointer; text-align: left; transition: opacity var(--f-d1); }
+.fmap-node span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .fmap-node:hover { border-color: var(--f-molten); } .fmap-node.faded { opacity: .3; }

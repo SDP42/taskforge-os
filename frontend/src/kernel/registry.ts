@@ -227,7 +227,7 @@ export const REGISTRY: AppEntry[] = [
     size: [1000, 820], load: () => import("../os/apps/Vault"), liveMetric: { endpoint: "/api/vault", pick: (d) => (d.enabled ? 'sealed · 0 B out' : 'open'), label: "vault", every: 8000 },
     produces: [], accepts: [], intents: ["seal"],
     storyCameo: { caption: "Seal the machine: no network egress, local models only, signed hash-only exports.", action: "Seal the vault and run the self-test" }, hero: true },
-  { id: "atlas", title: "Feature Atlas", space: "business", purpose: "Every feature by name and where to find it", badgeGlyph: "library",
+  { id: "atlas", title: "Feature Map", space: "business", purpose: "Every app and how they connect — who produces what another app accepts — plus every feature by name", badgeGlyph: "library",
     size: [1080, 660], load: () => import("../os/apps/Atlas"), liveMetric: { endpoint: "/api/features", pick: (d) => `${d.count} features`, label: "feature map", every: 0 },
     produces: [], accepts: [], intents: ["inspect"],
     storyCameo: { caption: "Every feature, where it lives and how it connects.", action: "Show the whole map" }, props: ["open"] },

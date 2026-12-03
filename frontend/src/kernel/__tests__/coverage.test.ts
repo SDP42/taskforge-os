@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { appCommands, launcherGroups } from "../commands";
+import { featureMap, floorLayout } from "../floor";
+import { fuzzy } from "../../shell/Spotlight";
 import { ENTITY_TYPES, REGISTRY, SPACES } from "../registry";
 import { sceneFor } from "../../os/directorScenes";
 
@@ -87,8 +89,24 @@ describe("every app is on every surface", () => {
     const scenes = REGISTRY.map((a) => sceneFor({ id: a.id, title: a.title, desc: a.purpose }));
     expect(scenes.map((s) => s.app)).toEqual(REGISTRY.map((a) => a.id));
   });
-  it.todo("the Floor (Phase B)");
-  it.todo("the Feature Map (Phase B)");
+  it("the Floor (each app exactly once, in its own Space's district)", () => {
+    const bands = floorLayout(); const placed = bands.flat().flatMap((d) => d.apps.map((a) => ({ id: a.id, district: d.id })));
+    expect(placed.map((x) => x.id).sort()).toEqual(REGISTRY.map((a) => a.id).sort());
+    for (const x of placed) expect(REGISTRY.find((a) => a.id === x.id)!.space).toBe(x.district);
+  });
+  it("the Feature Map (every app is a node; edges only between real apps and real entity types)", () => {
+    const { nodes, edges } = featureMap();
+    expect(nodes.map((n) => n.id).sort()).toEqual(REGISTRY.map((a) => a.id).sort());
+    for (const e of edges) { expect(REGISTRY.some((a) => a.id === e.from)).toBe(true); expect(REGISTRY.some((a) => a.id === e.to)).toBe(true); expect(e.via.length).toBeGreaterThan(0); }
+    const connected = new Set(edges.flatMap((e) => [e.from, e.to]));
+    expect(connected.size).toBeGreaterThanOrEqual(REGISTRY.length - 4);   // only a few stand-alone apps (Vault, Feature Map itself)
+  });
+  it("Spotlight finds every app by its title, and by its purpose", () => {
+    for (const a of REGISTRY) expect(fuzzy(a.title, `${a.title} ${a.purpose} ${a.space}`), a.id).toBeGreaterThan(8);
+    const trust = REGISTRY.find((a) => a.id === "trust")!;
+    expect(fuzzy("merge", `${trust.title} ${trust.purpose}`)).toBeGreaterThan(8);
+    expect(fuzzy("zzqx", `${trust.title} ${trust.purpose}`)).toBe(0);
+  });
   it.todo("the Grand Tour story (Phase D)");
 });
 
