@@ -62,4 +62,5 @@ harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/orac
 [Research](docs/01-problem-research.md) · [Ideation](docs/02-ideation.md) · [Architecture](docs/03-architecture.md) ·
 [Taxonomy](docs/04-task-taxonomy.md) · [Roadmap](docs/05-roadmap.md) · [Decision log](docs/06-decision-log.md) ·
 [Data sources & APIs](docs/07-data-sources-and-apis.md) · [Business & market](docs/08-business-and-market.md) ·
-[Model report](docs/models/intel-models.md) · [Track 1 technical](docs/13-track1-technical.md)
+[Model report](docs/models/intel-models.md) · [Track 1 technical](docs/13-track1-technical.md) ·
+[Business integration](docs/17-business-integration.md) · [Story Mode](docs/18-story-mode.md) · [Remaining work](docs/19-remaining-work.md)

@@ -19,9 +19,13 @@ node scripts/perf.mjs <label>   # perf probe on `npx vite preview` → docs/perf
 |---|---|
 | v1 Phase 0 · Stabilise | ✅ done — see [`docs/15-frontend-perf-report.md`](../docs/15-frontend-perf-report.md) |
 | v2 Phase A · Foundation | ✅ done |
-| v2 Phase B · The Foundry shell | 🟢 **live on `/os`** — perf re-measure pending (see below) |
-| v2 Phase C · App redesign | 🟡 **priority apps done** (Home, Harbor Factory + Judge Mode, Trust Court, Command Center, Arena; all other interiors restyled through token mapping) |
-| v2 Phases D–F | ⬜ not started |
+| v2 Phase B · The Foundry shell | 🟢 **live on `/os`** — perf re-measure, window tabs and Stage view open |
+| v2 Phase C · App redesign | 🟢 **done** — app frame for every app; 3D Forge Line and Galaxy/Frontier/Campus restyle open |
+| v2 Phase D · Story Mode | ✅ **done** — 6 stories + Director story, Player, baton flight, Author tab |
+| v2 Phase E · Business Integration | 🟢 **done in Sandbox** — live connector tests with mocked APIs and Jira live send open |
+| v2 Phase F · Polish | 🟡 **partial** — landing, sound cues, a11y fixes, docs 17/18 done; axe re-run, Lighthouse, video, screenshots, README section open |
+
+**Everything still open, from this plan and the backend plan: [`docs/19-remaining-work.md`](../docs/19-remaining-work.md).**
 
 ### Done
 
@@ -81,36 +85,44 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
 - Cross-app intents store (`kernel/intents.ts`) — Home → Harbor opens straight into Judge Mode.
 - Screenshots: `docs/screens/phase-C/`.
 
+**Phase C (rest)** — every app body wrapped in `shell/AppFrame.tsx` (purpose + live metric with provenance, Foundry
+skeleton, error boundary with Retry, `data-story` hooks); the Crucible 3D on Home; Code City as a foundry yard; Floor
+tiles narrowed (150×110).
+
+**Phase D · Story Mode** — Conductor (`backend/app/story/`): YAML stories played live (in-process calls) or replayed
+from compact recordings, SSE events, controls, Contribution Ledger, PDF report, Evidence Bus events. Stories: Diwali
+Wholesale Rush, Forging Track 1, AI PR Gate, Agent Bake-off, Incident to Immunity, the Grand Tour (generated from the
+registry — all 58 apps, checked by both test suites) and `director-hero`. Story Player HUD (`shell/StoryPlayer.tsx`):
+chapters, captions, decisions, pause / next / speed, take over / rejoin, ledger, baton flight between windows, Impact
+Summary + PDF. Entry points: Rail ▶ Story, Home, Spotlight `▶`, Anvil, `/os?story=<id>[&mode=replay]`. Director Mode
+(G, `?director=hero`) now plays the `director-hero` story in replay with fixed timings. Stories app with an Author tab
+(GET-only, saved as `custom-…`, never over a built-in). Docs: [`docs/18-story-mode.md`](../docs/18-story-mode.md).
+
+**Phase E · Business Integration** — `/api/biz` (SQLite, scrypt API keys, Fernet secrets, RBAC, audit + bus),
+connectors (GitHub webhook HMAC + check run, `taskforge gate` CLI + CI YAML, Slack and Teams signed approvals, Jira
+from tickets, signed outbound webhooks with retries, CSV KPI upload), workflow engine + 5 templates, Story → Workflow,
+ROI with formulas and measured/assumed inputs, public API v1, MCP server (stdio + `/mcp`). Business Space: Business
+Home, Onboard, Integrations, Workflows (node-graph canvas), ROI, API Keys, MCP, Audit, Admin. Vault-sealed refuses live
+sends. Docs: [`docs/17-business-integration.md`](../docs/17-business-integration.md).
+
+**Phase F (so far)** — landing in the Foundry skin with a Stories & Business section; opt-in sound cues
+(`kernel/sound.ts`); axe audit script (`scripts/axe.mjs`, axe-core MPL-2.0) and fixes for its 7 serious findings.
+
 ### Left to do
 
-**Phase B (open items)**
-1. Re-run `scripts/perf.mjs` on a quiet machine (the last run was taken while the backend was busy embedding and is
-   not valid); budgets: ≥ 58 fps idle with 4 windows + Floor, no long tasks while dragging at 6×, first-paint JS ≤ 300 KB
-   (it was 107 KB). Run it niced: `nice -n 15 node scripts/perf.mjs phase-B`.
-2. Floor readability: at 1440×900 the fitted scale is ~0.71 (tile text ~9–10 px). Consider a third band or smaller
-   tiles in Phase C.
-3. Deferred (decision D25): window tabs and Stage view.
-
-**Phase C (remaining)**
-1. The remaining ~40 apps: per-app header / loading / empty / error states with the kit primitives and `data-story`
-   hooks (their colours, plates, buttons and inputs are already Foundry through the token mapping).
-2. The Crucible 3D on Home (replaces the Kernel wallpaper) and a 3D Forge Line (the 2D rail is live); Code City as a
-   foundry yard; Galaxy/Frontier/Campus material restyle.
-3. Floor readability at 1440×900 (fitted scale ~0.71).
-4. Judge Mode "< 90 s for a new person" — needs a person to time it.
-
-**Phase D · Story Mode** — Conductor backend (`backend/app/story/`, YAML stories, SSE run stream, ledger, report PDF,
-recordings + replay), 6 stories incl. the Grand Tour (coverage test: every app has a cameo), Story Player HUD, baton
-flight, Contribution Ledger, decisions, take over/rejoin; Director rebuilt on top of Story replay.
-
-**Phase E · Business Integration** — `/api/biz` (SQLite store, API keys, RBAC, audit), connectors (GitHub webhook +
-check run, CI `taskforge gate`, Slack, Jira, outbound webhooks, CSV data upload), workflow engine + 5 templates,
-Story → Workflow, ROI from real ledgers, public API v1, MCP server; Business Space apps (Onboard, Integrations,
-Workflows, ROI, API Keys, MCP, Audit, Admin). Live / Sandbox / Planned labelled honestly; Vault-sealed refuses Live.
-
-**Phase F · Polish** — landing in Foundry/Blueprint, sound cues, axe a11y audit, Lighthouse ≥ 85 on `/os`,
-re-record the walkthrough via Director/Story replay, docs (`docs/17-business-integration.md`, `docs/18-story-mode.md`,
-README section).
+Kept in one place for both master prompts: **[`docs/19-remaining-work.md`](../docs/19-remaining-work.md)**. In short:
+- **Open:**
+  - perf re-measure
+  - window tabs + Stage view
+  - 3D Forge Line
+  - Galaxy/Frontier/Campus restyle
+  - mocked live-connector tests + Jira live send
+  - axe re-run
+  - Lighthouse ≥ 85
+  - video re-record
+  - D/E/F screenshots
+  - root README section
+- **Needs a person:** Judge Mode < 90 s timing; trying Live connectors with real credentials.
 
 ## Layout
 ```

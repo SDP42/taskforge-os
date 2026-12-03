@@ -1,0 +1,94 @@
+# Remaining work (as of 3 Dec 2026)
+
+One list of everything not finished, from both plans:
+- **Frontend + product plan:** v2 master prompt, [`docs/16`](16-master-prompt-v2.md) (and v1, [`docs/14`](14-frontend-master-prompt.md)).
+- **Backend features plan:** master prompt N01–N31, notes in [`docs/12`](12-beyond-the-factory.md).
+
+What *is* done is in [`frontend/README.md`](../frontend/README.md#status-3-dec-2026), [`docs/17`](17-business-integration.md) and [`docs/18`](18-story-mode.md).
+
+How to read the tables:
+- **Status** is one of: not started · partial (what exists is said) · needs a person.
+- **Heavy** means it needs the backend + a browser running. On this laptop, run heavy items one at a time, niced, and stop the servers after each.
+
+---
+
+## A · v2 master prompt (docs/16)
+
+### Phase B — shell
+| # | Item | Status | Notes |
+|---|---|---|---|
+| B1 | Perf re-measure against the budgets (≥ 58 fps idle with 4 windows + Floor, no long tasks dragging at 6× CPU, first-paint JS ≤ 300 KB) | not started · heavy | Last run was invalid (backend was busy). `nice -n 15 node scripts/perf.mjs phase-B` on `vite preview`. |
+| B2 | Window tabs (§5.4) | not started | Deferred in D25. Snap layouts, Workspaces and Mission Control cover arranging windows today. |
+| B3 | Stage view (§5.4) | not started | Deferred in D25. |
+| B4 | Floor readability at 1440×900 | partial | Tiles narrowed to 150×110 (Phase C). Not re-measured after that. |
+
+### Phase C — app redesign
+| # | Item | Status | Notes |
+|---|---|---|---|
+| C1 | 3D Forge Line | not started | The 2D Forge Line (PipelineRail driven by the job log) is live in Harbor Factory. |
+| C2 | Galaxy / Frontier / Campus material restyle | not started | They get Foundry colours through the token mapping only. |
+| C3 | Judge Mode explains Track 1 in < 90 s to a new person | needs a person | 12/12 claims verified automatically; the timing needs a first-time viewer with a stopwatch. |
+
+### Phase D — Story Mode
+| # | Item | Status | Notes |
+|---|---|---|---|
+| D1 | Story Author (§7.7, stretch) | partial | Author tab + `POST/DELETE /api/story/library` are done. Limits, some deliberate: one chapter; GET-only calls (by design, for safety); no decisions in authored stories. |
+
+### Phase E — Business Integration
+| # | Item | Status | Notes |
+|---|---|---|---|
+| E1 | Live connector tests | partial (in progress when stopped) | Sandbox paths are fully tested. Live GitHub / Slack / Teams code exists but has only been read, not run. Next step: tests with mocked provider APIs (monkeypatched `httpx.post`) plus a real local HTTP receiver for signed webhooks. |
+| E2 | Jira live send | not started | Jira builds the exact issue payload; Live mode still does not POST it. Needs `site`, `email` + API token (Basic auth) and a mocked test. |
+| E3 | Try Live with real credentials | needs a person | Needs the user's own GitHub token / App, Slack bot token, Teams incoming-webhook URL, Jira token. Vault must be open. Secrets are entered write-only in Integrations. |
+| E4 | Data connectors (Shopify, Zoho Books, Freshdesk, GA4) | Planned by design | Cards only. CSV upload is the real path today (docs/16 §8.3 lists them as Planned). |
+
+### Phase F — polish and demo
+| # | Item | Status | Notes |
+|---|---|---|---|
+| F1 | axe re-run after the fixes | partial · heavy | First run found 7 serious issues. Fixes are committed (b31b23f) but not re-verified. `node frontend/scripts/axe.mjs` needs backend + `vite preview` on :4173. |
+| F2 | Lighthouse ≥ 85 on `/os` (desktop, prod build) | not started · heavy | Skipped at the user's request (perf checks hang the laptop). |
+| F3 | Re-record the walkthrough video via Director replay | not started · heavy | Director now runs the `director-hero` story in replay (deterministic). `docs/video/record.mjs` still needs switching to `data-story` selectors and `?director=hero`. |
+| F4 | Screenshots for Phases D, E, F in `docs/screens/` (both skins) | not started · heavy | — |
+| F5 | Root README "Design, Stories & Business" section | not started | `docs/17` and `docs/18` exist; the README only needs a short section linking them. |
+| F6 | Per-phase report (§12) for D, E, F | partial | Commit messages + docs/06 D26–D33 cover it; no separate report file. |
+
+### Done in the last session, for reference
+- Story Mode: 6 stories + Director story, Player, baton flight, Author.
+- Business backend: `/api/biz`, public API v1, MCP server, Teams.
+- Business Space: 9 apps.
+- Landing in the Foundry skin, sound cues, the accessibility fixes.
+
+---
+
+## B · Backend master prompt (N01–N31) — honest gaps
+
+Every N-feature is built, tested and in the OS. These are the limits written down while building (docs/12), still open:
+
+| # | Feature | Not built yet |
+|---|---|---|
+| G1 | Local models (`app/llm.py`) | `qwen2.5-coder:1.5b` (Apache-2.0) is not pulled, so every LLM path shows "not installed" and the deterministic agents run. No real LLM results in the ledgers (N07, N12, N13). |
+| G2 | N25 Skill Passport | Issuer key rotation; gyro tilt on the card. |
+| G3 | N09 Swarm Arena | Per-agent git worktrees and LLM agents (today: 3 scripted coordination agents; merges and the final test run are real). |
+| G4 | N07 Injection Gauntlet | The "test names" injection vector. A real LLM agent run (the `obedient` control is scripted). |
+| G5 | N05 Requirement Web | Using the mutation kill-matrix signal; 3D force graph (SVG today). |
+| G6 | N06 Production Shadow | Streaming over `/stream` (results are JSON, animated client-side). |
+| G7 | N11 Multiverse Replay | Full sandbox tar snapshots (today: the edited file per step); 3D river view. |
+| G8 | N14 merge-conflict family | "Clean merge but tests fail" and rename-vs-edit variants. |
+| G9 | N15 flaky-test family | Timing / race flakiness (order and unseeded randomness are built). |
+| G10 | N16 pipeline family | actionlint / hadolint / Terraform verifiers (not installed; the offline PyYAML checker is used). |
+| G11 | N17 upgrade family | More downgrade kinds beyond f-strings and index loops. |
+| G12 | N26 Code Tectonics | Full r3f 3D strata (SVG cross-section over a WebGL2 shader today). |
+| G13 | Batch hash vs imported repos | The RAG index behind "related" requirements covers imported repos, so registering one changes the batch hash. `reproduce` works around it by running repeatability first; the index should ignore imported repos. |
+| G14 | Test suite | `tests/test_kernel.py::test_jarvis_scenario_creates_prescriptions` failed once in a full run and passed alone and on rerun — intermittent, not yet diagnosed. |
+
+---
+
+## Suggested order
+1. Light, no servers:
+   - E1 + E2 (mocked live tests, Jira live send)
+   - F5 (README section)
+   - B2/B3 (tabs, Stage view)
+   - C1 (3D Forge Line)
+   - G13, G14
+2. Heavy, one at a time, servers stopped after each: F1 axe → F4 screenshots → B1 perf → F2 Lighthouse → F3 video.
+3. Needs a person: C3 (Judge Mode timing), E3 (real credentials), G1 (pull the local model if wanted — ~1 GB download).
