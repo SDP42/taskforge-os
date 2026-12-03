@@ -20,7 +20,8 @@ node scripts/perf.mjs <label>   # perf probe on `npx vite preview` → docs/perf
 | v1 Phase 0 · Stabilise | ✅ done — see [`docs/15-frontend-perf-report.md`](../docs/15-frontend-perf-report.md) |
 | v2 Phase A · Foundation | ✅ done |
 | v2 Phase B · The Foundry shell | 🟢 **live on `/os`** — perf re-measure pending (see below) |
-| v2 Phases C–F | ⬜ not started |
+| v2 Phase C · App redesign | 🟡 **priority apps done** (Home, Harbor Factory + Judge Mode, Trust Court, Command Center, Arena; all other interiors restyled through token mapping) |
+| v2 Phases D–F | ⬜ not started |
 
 ### Done
 
@@ -61,6 +62,25 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
 - Backend CPU: loops only while a UI is connected, slower defaults, cached forecasts, 2 embedding threads
   (~0.1 % CPU idle, was 110 %).
 
+**Phase C (so far)**
+- `GET /api/track1/file` and `/api/track1/files` (backend/app/api/judge.py): read-only `submission/` text files;
+  traversal, absolute paths, symlinks out and binaries refused (tests).
+- All 47 app interiors restyled at once (`shell/interiors.css`): inside windows the legacy Holo/Aurora variables point
+  at Foundry tokens and common legacy classes get plate/material treatments — every skin restyles every app.
+- **Home** (new, the OS opens on it): live headline sentence, stampable HITL approvals, Track 1 card (tasks, nop/oracle,
+  mutants, batch hash, Judge Mode), running missions, tours, business modes, Spaces.
+- **Harbor Factory**: packages list (6 submitted + 4 variants) with materials, Forge Line (stages of
+  `track1/pipeline.py`, driven by job log lines during a regenerate), validation matrix (nop / oracle / mutants /
+  novelty / F2P / P2P), package viewer showing the exact `submission/` files (base_commit highlighted, copy the harbor
+  command), **Judge Mode**: 12 claims under the three judging criteria, each computed from evidence and one click from
+  its file (12/12 verified); variant sweep, gate failure cases and agent evaluation kept.
+- **Trust Court** as a case file: lettered exhibits linked to the producing tool + a live Slopsquat scan of the PR,
+  Foundry scales, forged verdict seal (MERGE-SAFE score / NEEDS WORK stamped / REJECT cracked).
+- **Command Center**: packets as ember trails on one canvas; foundry floor-plan styling.
+- **Arena**: leaderboard as race lanes, live run log (CPU warning), results by department and line, virtualised inspector.
+- Cross-app intents store (`kernel/intents.ts`) — Home → Harbor opens straight into Judge Mode.
+- Screenshots: `docs/screens/phase-C/`.
+
 ### Left to do
 
 **Phase B (open items)**
@@ -71,10 +91,13 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
    tiles in Phase C.
 3. Deferred (decision D25): window tabs and Stage view.
 
-**Phase C · App redesign** — Home (new), Harbor Factory (+ Forge Line 3D, validation matrix, Package Viewer,
-Judge Mode with `GET /api/track1/file`), Trust Court as a case file, Command Center on a canvas, Arena; then every
-other app with the Foundry kit (header / loading / empty / error / provenance / `data-story` hooks). The Crucible 3D
-replaces the Kernel wallpaper on Home.
+**Phase C (remaining)**
+1. The remaining ~40 apps: per-app header / loading / empty / error states with the kit primitives and `data-story`
+   hooks (their colours, plates, buttons and inputs are already Foundry through the token mapping).
+2. The Crucible 3D on Home (replaces the Kernel wallpaper) and a 3D Forge Line (the 2D rail is live); Code City as a
+   foundry yard; Galaxy/Frontier/Campus material restyle.
+3. Floor readability at 1440×900 (fitted scale ~0.71).
+4. Judge Mode "< 90 s for a new person" — needs a person to time it.
 
 **Phase D · Story Mode** — Conductor backend (`backend/app/story/`, YAML stories, SSE run stream, ledger, report PDF,
 recordings + replay), 6 stories incl. the Grand Tour (coverage test: every app has a cameo), Story Player HUD, baton
