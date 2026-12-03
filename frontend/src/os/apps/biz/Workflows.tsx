@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePoll } from "../../../kernel/query";
 import { startStory } from "../../../kernel/story";
+import { cue } from "../../../kernel/sound";
 import { DataTable, Empty, ErrorPlate, MaterialBadge, Plate, Skeleton, Tabs, type Material } from "../../../design/foundry";
 import { get, post, when } from "./api";
 import "./biz.css";
@@ -49,7 +50,7 @@ function Canvas({ dag, status, editable, onChange }: { dag: Dag; status?: Record
 
 function LiveRun({ rid, onClose }: { rid: string; onClose: () => void }) {
   const [r, setR] = useState<any>(null);
-  useEffect(() => { let on = true; const tick = () => get(`/biz/workflows/runs/${rid}`).then((x) => { if (!on) return; setR(x); if (x.status === "running") setTimeout(tick, 1000); }).catch(() => {}); tick(); return () => { on = false; }; }, [rid]);
+  useEffect(() => { let on = true, was = false; const tick = () => get(`/biz/workflows/runs/${rid}`).then((x) => { if (!on) return; setR(x); if (x.status === "running") { was = true; setTimeout(tick, 1000); } else if (was) cue(x.status === "done" ? "verified" : "fail"); }).catch(() => {}); tick(); return () => { on = false; }; }, [rid]);
   if (!r) return <Skeleton lines={3} />;
   return (
     <Plate title={`Run ${r.id} · ${r.trigger}`} purpose={`${r.status} · started ${when(r.started)}`} material={MAT[r.status] ?? "steel"} alloy="gold" right={<button className="f-btn" onClick={onClose}>Close</button>}>

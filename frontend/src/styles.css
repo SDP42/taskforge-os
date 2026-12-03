@@ -1077,3 +1077,10 @@ body.tf-director .desktop { transition: transform 120ms linear; }
 .perf-hud { max-width: min(980px, calc(100vw - 32px)); }
 .packet-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .win.dragging { backdrop-filter: none !important; }
+
+/* Landing · Stories & Business (Phase F) */
+.land-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 28px; text-align: left; }
+.land-card { display: grid; gap: 6px; padding: 18px; border-radius: 14px; border: 1px solid var(--line, rgba(255,255,255,.12)); background: var(--glass, rgba(255,255,255,.04)); color: inherit; font: inherit; cursor: pointer; transition: border-color .2s, transform .2s; }
+.land-card b { font-size: 17px; } .land-card span { color: var(--ink2); font-size: 14px; line-height: 1.5; }
+.land-card:hover, .land-card:focus-visible { border-color: var(--indigo, #ff7a1a); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .land-card { transition: none; } .land-card:hover { transform: none; } }

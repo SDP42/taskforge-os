@@ -254,6 +254,20 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="stories" className="panel center" data-scene>
+        <div className="stack">
+          <div className="eyebrow mono" data-reveal="up">07 — Stories &amp; Business</div>
+          <h3 className="h-big narrow center-t"><Split text="Watch real work move across the OS. Then plug it into yours." /></h3>
+          <p className="sub" data-reveal="up">A story passes one piece of work from app to app — every hand-off is a real backend call, every decision a human stamp,
+            every contribution in a ledger. The Business Space wires the same steps into GitHub, CI, Slack, Jira, webhooks and MCP.</p>
+          <div className="land-cards" data-reveal="up">
+            <button className="land-card" onClick={() => navigate("/os?story=track1-forge&mode=replay")}><b>▶ Forging Track 1</b><span>Repo → 6 validated Harbor tasks → Merkle proof, in about a minute</span></button>
+            <button className="land-card" onClick={() => navigate("/os?story=ai-pr-gate")}><b>▶ AI PR Gate</b><span>An AI pull request meets Trust Court, Slopsquat Shield and the vaccines</span></button>
+            <button className="land-card" onClick={() => navigate("/os?open=bizhome")}><b>Business Space</b><span>Gate · Benchmark · Operate · Grow — honest connector status, ROI with formulas</span></button>
+          </div>
+        </div>
+      </section>
+
       <section className="panel center final" data-scene>
         <div className="stack">
           <h2 className="display big" data-reveal="up">Ready to boot?</h2>
