@@ -19,7 +19,7 @@ node scripts/perf.mjs <label>   # perf probe on `npx vite preview` → docs/perf
 |---|---|
 | v1 Phase 0 · Stabilise | ✅ done — see [`docs/15-frontend-perf-report.md`](../docs/15-frontend-perf-report.md) |
 | v2 Phase A · Foundation | ✅ done |
-| v2 Phase B · The Foundry shell | 🟡 **in progress — components written, not wired in yet** |
+| v2 Phase B · The Foundry shell | 🟢 **live on `/os`** — perf re-measure pending (see below) |
 | v2 Phases C–F | ⬜ not started |
 
 ### Done
@@ -44,35 +44,32 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
   EntityChip, Tabs, Split, DataTable (virtualised), CodeView, PipelineRail, StampButton, ContributionCard,
   Empty/Skeleton/ErrorPlate/Toast/Tooltip/Kbd. `/kit` shows them all on live data.
 
-**Phase B (written, not yet connected — `/os` still runs the previous desktop)**
-- Kernel stores: `kernel/windows.ts` (window manager, snap layouts, Space filter, selection, workspaces + deep links
-  `/os?open=…&space=…&ws=…`), `kernel/activity.ts` (Evidence Bus → per-app material + hand-offs),
-  `kernel/prefs.ts` (skin, motion, presenter), `kernel/floor.ts` (Floor bands/districts, Feature Map graph).
-- `shell/Floor.tsx` — every app as a live tile in its Space district; semantic zoom (overview / tiles / detail) on a
-  ref-driven CSS transform; hover shows designed relations; live hand-off pulses on a canvas.
-- `shell/Rail.tsx` (Space plates, Story menu, tray, Control Center), `shell/Anvil.tsx` (running/pinned chips,
-  approvals, batch hash, Mission Control, Workspaces), `shell/Spotlight.tsx` (apps, Spaces, entities, actions,
-  `> @ ? ▶` prefixes, preview pane), `shell/Inspector.tsx` (provenance, relations, "Open in…", story so far),
-  `shell/FWindow.tsx` (forged-plate window: pour/close/minimise animations, quench/crack, snap picker, ⋯ menu),
-  `shell/Shell.tsx` (assembly, Mission Control, keyboard).
-- New shell icons in `lib/Icon.tsx`.
+**Phase B (live on `/os`)**
+- The Floor: all 47 apps as live tiles in their Space districts, visible at default zoom on 1440×900 (checked in both
+  skins, `scripts/shots.mjs`); semantic zoom (overview / tiles / detail, `+ − 0`, ⌘/Ctrl-scroll, drag to pan); hover
+  shows designed relations; live hand-off pulses from the Evidence Bus.
+- Rail (Space plates fly the Floor and filter windows, Story menu, tray: approvals, Vault, Track 1, stream, tier),
+  Control Center (skin, presenter, motion, quality, density, sound, Vault, Director, Perf HUD), Anvil bar (running and
+  pinned apps with material, approvals, batch hash, Mission Control, Workspaces with share links).
+- Forged window frame (`os/Window.tsx`): pour from the tile, fly back on close/minimise, quench/crack, breadcrumb,
+  ⓘ → Inspector, ⋯ menu, snap picker on the green light, drag-to-edge/corner snapping, ⌘/Ctrl + arrows.
+- Spotlight (⌘K: apps, Spaces, entities, actions, `> @ ? ▶`), Inspector (⌘I), Mission Control (F3, grouped by Space).
+- Feature Map (the atlas app): registry graph of every app and its produce/accept connections.
+- Coverage test now checks the Floor, the Feature Map and Spotlight for every app (174 tests).
+- Director runs on the new shell; reduced motion (OS setting or Control Center) disables the pour and animations.
+- Old desktop removed (Desktop, MenuBar, Palette, Widgets, parallax).
+- Backend CPU: loops only while a UI is connected, slower defaults, cached forecasts, 2 embedding threads
+  (~0.1 % CPU idle, was 110 %).
 
 ### Left to do
 
-**Phase B (finish)**
-1. Write `src/shell/shell.css` (currently a placeholder): Floor/districts/tiles, Rail, Anvil, forged window frame
-   (alloy top edge, rivets, pour outline), snap picker, Spotlight, Inspector, Control Center, Mission Control,
-   presenter spotlight, Director hide rules for the new chrome; all three skins + reduced motion.
-2. Route `/os` to `shell/Shell.tsx` (in `main.tsx`); then delete the old `os/Desktop.tsx`, `os/MenuBar.tsx`,
-   `os/Palette.tsx`, `os/Widgets.tsx`, `os/perf/parallax.ts`; make `os/Window.tsx` the new frame (`shell/FWindow.tsx`).
-3. Feature Map: turn the `atlas` app into the registry-driven graph (`featureMap()`), title "Feature Map".
-4. Coverage test: replace the `todo`s for the Floor and Feature Map with real checks (`floorLayout()`, `featureMap()`);
-   add a Spotlight index check.
-5. Verify in the production preview: all 47 tiles visible at default zoom on 1440×900, any app opens in ≤ 2
-   interactions, Director still runs, reduced-motion path, both skins; re-run `scripts/perf.mjs` (budgets: ≥ 58 fps
-   idle with 4 windows + Floor, no long tasks while dragging at 6×, first-paint JS ≤ 300 KB); screenshots in
-   `docs/screens/phase-B/`.
-6. Deferred from §5.4 (not in Phase B scope): window tabs (drop a title bar onto another) and Stage view.
+**Phase B (open items)**
+1. Re-run `scripts/perf.mjs` on a quiet machine (the last run was taken while the backend was busy embedding and is
+   not valid); budgets: ≥ 58 fps idle with 4 windows + Floor, no long tasks while dragging at 6×, first-paint JS ≤ 300 KB
+   (it was 107 KB). Run it niced: `nice -n 15 node scripts/perf.mjs phase-B`.
+2. Floor readability: at 1440×900 the fitted scale is ~0.71 (tile text ~9–10 px). Consider a third band or smaller
+   tiles in Phase C.
+3. Deferred (decision D25): window tabs and Stage view.
 
 **Phase C · App redesign** — Home (new), Harbor Factory (+ Forge Line 3D, validation matrix, Package Viewer,
 Judge Mode with `GET /api/track1/file`), Trust Court as a case file, Command Center on a canvas, Arena; then every
