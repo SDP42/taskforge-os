@@ -1,14 +1,18 @@
 /* Home (Foundry kit) */
-.home { display: grid; gap: 16px; }
+.home { display: grid; gap: 16px; container-type: inline-size; container-name: home; }
 .home-top { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }
-.home-top > div:last-child { position: relative; z-index: 1; max-width: 64%; }
+.home-top > div:last-child { position: relative; z-index: 1; max-width: 58%; }
 .home-crucible { position: absolute; right: -8px; top: -14px; width: 40%; height: 230px; z-index: 0; pointer-events: none; }
 .home-crucible canvas, .crucible-poster { width: 100%; height: 100%; display: block; }
-@media (max-width: 1000px) { .home-crucible { display: none; } .home-top > div:last-child { max-width: none; } }
+/* sized by the window Home lives in, not the browser: a narrow window drops the art instead of running text under it */
+@container home (max-width: 820px) { .home-crucible { display: none; } .home-top > div:last-child { max-width: none; } }
 .home-head { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(30px, 3.6vw, var(--f-t64)); line-height: 1.05; margin: 6px 0 8px; letter-spacing: -.01em; }
 .home-sub { max-width: 820px; font-size: var(--f-t14); line-height: 1.5; margin: 0; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }
-.home-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.home-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }   /* values share a baseline even when a label wraps */
+.home-legend { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--f-r-2); background: var(--f-bg-1); border: 1px solid var(--f-line-1);
+  font-size: var(--f-t12); line-height: 1.5; color: var(--f-ink-2); }
+.home-legend b { color: var(--f-ink-1); font-weight: 600; }
 .home-t1-meta { font-size: var(--f-t12); margin: 10px 0; line-height: 1.5; }
 .home-actions, .home-stamps { display: flex; gap: 8px; flex-wrap: wrap; }
 .home-approvals, .home-missions { display: grid; gap: 8px; }
@@ -25,4 +29,23 @@
 .home-space { display: grid; gap: 4px; text-align: left; padding: 9px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1);
   color: var(--f-ink-1); font: inherit; cursor: pointer; box-shadow: inset 0 2px 0 var(--alloy); }
 .home-space span:last-child { color: var(--f-ink-2); font-size: var(--f-t11); } .home-space-apps { display: flex; gap: 3px; }
-@media (max-width: 900px) { .home-metrics { grid-template-columns: 1fr 1fr; } }
+@container home (max-width: 560px) { .home-metrics { grid-template-columns: 1fr 1fr; } .home-spaces { grid-template-columns: 1fr 1fr; } .home-modes { grid-template-columns: 1fr; } }
+/* first visit: three ways in, in the order a judge would want them */
+.home-start { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: stretch; padding: 12px;
+  border-radius: var(--f-r-3, 14px); border: 1px solid color-mix(in srgb, var(--f-molten) 45%, var(--f-line-2));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--f-molten) 10%, var(--f-bg-1)), var(--f-bg-1) 60%); }
+.home-start-lead { display: grid; align-content: center; gap: 2px; padding: 0 6px; min-width: 120px; }
+.home-start-lead b { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: var(--f-t20, 20px); line-height: 1.1; }
+.home-step { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: start; text-align: left; padding: 10px 12px;
+  border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-2); color: var(--f-ink-1); font: inherit; cursor: pointer;
+  transition: border-color var(--f-d1, 120ms), transform var(--f-d1, 120ms); }
+.home-step:hover { border-color: var(--f-molten); transform: translateY(-1px); }
+.home-step:focus-visible { outline: 2px solid var(--f-steel); outline-offset: 2px; }
+.home-step i { grid-row: span 2; font-style: normal; font-family: var(--f-mono); font-size: var(--f-t12); width: 24px; height: 24px; display: grid;
+  place-items: center; border-radius: 50%; background: var(--f-molten); color: var(--f-on-accent, #1b1612); font-weight: 700; }
+.home-step span { color: var(--f-ink-2); font-size: var(--f-t12); line-height: 1.4; }
+.home-start-x { align-self: start; border: 0; background: none; color: var(--f-ink-3); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 6px; }
+.home-start-x:hover { color: var(--f-ink-1); background: var(--f-bg-2); }
+@container home (max-width: 760px) { .home-start { grid-template-columns: 1fr auto; } .home-start-lead { grid-column: 1; } .home-start-x { grid-column: 2; grid-row: 1; }
+  .home-step { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .home-step { transition: none; } .home-step:hover { transform: none; } }

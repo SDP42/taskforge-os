@@ -9,12 +9,31 @@ import { useIntents } from "../../kernel/intents";
 import { startStory } from "../../kernel/story";
 import { SPACES, REGISTRY } from "../../kernel/registry";
 import "./home.css";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 const Crucible = lazy(() => import("../../three/Crucible"));   // three.js only loads with Home
 import { ALLOY, AppBadge, Empty, ErrorPlate, MaterialBadge, Metric, Plate, Skeleton, StampButton } from "../../design/foundry";
 
 const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const n2w = (n: number) => (n < words.length ? words[n] : String(n));
+
+const START_KEY = "tf-home-start-dismissed";
+const readDismissed = () => { try { return localStorage.getItem(START_KEY) === "1"; } catch { return false; } };
+
+/** First visit: three ways in, in the order a judge wants them. Dismissed once, it stays gone (per browser). */
+function StartHere({ judge, factory }: { judge: () => void; factory: () => void }) {
+  const [gone, setGone] = useState(readDismissed);
+  if (gone) return null;
+  const close = () => { try { localStorage.setItem(START_KEY, "1"); } catch { /* private mode: hide for this session only */ } setGone(true); };
+  return (
+    <section className="home-start" aria-label="Start here" data-story="home-start">
+      <div className="home-start-lead"><span className="f-label">New here?</span><b>Start here</b></div>
+      <button className="home-step" onClick={judge}><i>1</i><b>Judge Mode</b><span>The Track 1 deliverable, checked claim by claim against the evidence files.</span></button>
+      <button className="home-step" onClick={factory}><i>2</i><b>Harbor Factory</b><span>How one click task is made: every pipeline stage, package and check.</span></button>
+      <button className="home-step" onClick={() => startStory("click-forge", "replay")}><i>3</i><b>Watch it forge</b><span>A story: repository → validated Harbor tasks → proof, in about a minute.</span></button>
+      <button className="home-start-x" onClick={close} aria-label="Hide the start-here guide" title="Hide">✕</button>
+    </section>
+  );
+}
 
 function Headline({ running, pending }: { running: number; pending: number }) {
   const a = running ? `${n2w(running)} mission${running === 1 ? " is" : "s are"} molten` : "Nothing is molten right now";
@@ -43,6 +62,8 @@ export default function Home() {
         </div>
       </div>
 
+      <StartHere judge={() => send("harbor", "judge")} factory={() => open("harbor")} />
+
       <div className="home-grid">
         <Plate title="Track 1 · pallets/click → Harbor tasks" purpose="The hackathon deliverable: feature tasks generated, validated and packaged by the factory." material={tasks.length && oracleOk === tasks.length ? "steel" : "raw"} alloy="copper" data-story="home-track1">
           {t1.isLoading ? <Skeleton lines={4} /> : t1.error ? <ErrorPlate message="No Track 1 output found (python -m taskfactory run)." onRetry={() => t1.refetch()} /> : (<>
@@ -52,6 +73,8 @@ export default function Home() {
               <Metric label="oracle 1.0" value={`${oracleOk}/${tasks.length}`} material={oracleOk === tasks.length ? "steel" : "cracked"} prov={{ endpoint: "GET /api/track1 → tasks[].harbor.oracle.reward", note: "reference solution must score 1" }} />
               <Metric label="mutants killed" value={`${Math.round(kill * 100)}%`} prov={{ endpoint: "GET /api/track1 → tasks[].mutation.score", note: "mean over tasks: bugs planted in the reference that the tests catch" }} />
             </div>
+            <p className="home-legend"><b>tasks</b> packaged for Harbor · <b>nop 0.0</b>: the untouched repository fails every task ·
+              {" "}<b>oracle 1.0</b>: the reference solution passes · <b>mutants killed</b>: bugs planted in the reference that the hidden tests catch.</p>
             <div className="home-t1-meta f-dim">
               <span className="f-mono">{t1.data.repository.ref} · {String(t1.data.repository.commit).slice(0, 7)}</span> · baseline {t1.data.baseline.passed} tests green ·
               batch <span className="f-mono">{String(t1.data.batch_hash).slice(0, 12)}</span> (same commit + seed ⇒ same hash)

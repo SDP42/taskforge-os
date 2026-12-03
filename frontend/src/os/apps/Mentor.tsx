@@ -24,7 +24,7 @@ function Duck({ mood }: { mood: string }) {
 export default function Mentor() {
   const [tasks, setTasks] = useState<any[]>([]); const [tid, setTid] = useState(""); const [L, setL] = useState<any>(null);
   const [shown, setShown] = useState(0); const [src, setSrc] = useState(""); const [path, setPath] = useState("");
-  const [duck, setDuck] = useState<any>(null); const [busy, setBusy] = useState(false); const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [duck, setDuck] = useState<any>(null); const [busy, setBusy] = useState(false); const [pos, setPos] = useState({ x: 0, y: 0 }); const [inside, setInside] = useState(false);
   const reduce = useReducedMotion(); const [polish, setPolish] = useState(false); const [llm, setLlm] = useState<any>(null); const [pol, setPol] = useState<any>(null);
   useEffect(() => { get("/llm/status").then(setLlm).catch(() => {}); }, []);
   useEffect(() => { get("/mentor/tasks").then((t) => { setTasks(t); if (t[0]) setTid(t[0].id); }).catch(() => {}); }, []);
@@ -39,8 +39,9 @@ export default function Mentor() {
   const ledgeXY = (i: number) => ({ x: 40 + (i / (ledges - 1)) * (W - 80) * (i % 2 ? 0.75 : 1), y: H - 30 - (i + 1) * ((H - 60) / (ledges + 1)) });
   const climber = shown === 0 ? { x: 30, y: H - 24 } : ledgeXY(shown - 1);
   return (
-    <div className="mentor" onMouseMove={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setPos({ x: e.clientX - r.left, y: e.clientY - r.top }); }}>
-      {!reduce && <motion.div className="duck-follow" animate={{ x: pos.x + 18, y: pos.y + 14 }} transition={{ type: "spring", stiffness: 120, damping: 18 }}><Duck mood={duck?.mood ?? "thinking"} /></motion.div>}
+    <div className="mentor" onMouseLeave={() => setInside(false)} onMouseMove={(e) => { setInside(true); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setPos({ x: e.clientX - r.left, y: e.clientY - r.top }); }}>
+      {/* the duck only tags along once you've asked it something, and only inside this window */}
+      {!reduce && duck && inside && <motion.div className="duck-follow" animate={{ x: pos.x + 18, y: pos.y + 14 }} transition={{ type: "spring", stiffness: 120, damping: 18 }}><Duck mood={duck?.mood ?? "thinking"} /></motion.div>}
       <HoloCard state="ai" title="Mentor · climb only as far as you need" right={
         <select value={tid} onChange={(e) => setTid(e.target.value)} aria-label="task">{tasks.map((t) => <option key={t.id} value={t.id}>{t.line} · {t.title.slice(0, 60)}</option>)}</select>}>
         <label className="small" title={llm?.available ? `${llm.model}, CPU only` : llm?.reason ?? ""}><input type="checkbox" checked={polish} disabled={!llm?.available} onChange={(e) => setPolish(e.target.checked)} /> ✦ reword hints and duck with the local model {llm?.available ? `(${llm.model}, CPU)` : "(not installed)"}</label>

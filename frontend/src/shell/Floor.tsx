@@ -84,10 +84,12 @@ const Tile = memo(function Tile({ app, level, alloy, hot, onHover }: { app: AppE
   );
 });
 
-function DistrictBlock({ d, level, hover, setHover, dimmed }: { d: District; level: Level; hover: string | null; setHover: (id: string | null) => void; dimmed: boolean }) {
+function DistrictBlock({ d, n, total, level, hover, setHover, dimmed }: { d: District; n: number; total: number; level: Level; hover: string | null; setHover: (id: string | null) => void; dimmed: boolean }) {
   const alloy = ALLOY[d.id];
   const rel = useMemo(() => (hover ? relations(hover) : null), [hover]);
   const hot = (id: string) => !!rel && (rel.feeds.some((e) => e.to === id) || rel.fedBy.some((e) => e.from === id));
+  const openHere = useWM((s) => s.wins.filter((w) => d.apps.some((a) => a.id === w.id)).length);
+  const shown = d.apps.slice(0, 6), more = d.apps.length - shown.length;
   return (
     <section className={`district ${dimmed ? "dimmed" : ""}`} data-district={d.id} style={{ ["--alloy" as any]: `var(--f-alloy-${alloy})` }} aria-label={`${d.title}: ${d.purpose}`}>
       <header className="district-head"><span className="district-title">{d.title}</span><span className="f-label">{d.alloy} · {d.apps.length}</span></header>
@@ -96,8 +98,19 @@ function DistrictBlock({ d, level, hover, setHover, dimmed }: { d: District; lev
         {d.apps.map((a) => <Tile key={a.id} app={a} level={level} alloy={alloy} hot={hot(a.id)} onHover={setHover} />)}
       </div>
       {level === "overview" && (
+        /* Overview module. The layer is scaled down here, so everything inside is laid out at 1/zoom and scaled back by --s, so it
+           reads at true screen size whatever the zoom. */
         <div className="district-overview" aria-hidden>
-          <span className="district-big">{d.title}</span><span>{d.purpose}</span><span className="f-label">{d.apps.length} apps · click to zoom in</span>
+          <i className="dov-crop tl" /><i className="dov-crop tr" /><i className="dov-crop bl" /><i className="dov-crop br" />
+          <div className="dov-in">
+            <div className="dov-meta"><span>{String(n + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span><span>{d.alloy}</span>
+              <span className={`dov-live ${openHere ? "on" : ""}`}>{openHere ? `${openHere} open` : `${d.apps.length} apps`}</span></div>
+            <div className="dov-title">{d.title}</div>
+            <div className="dov-purpose">{d.purpose}</div>
+            <div className="dov-apps">{shown.map((a) => <span key={a.id} className="dov-app"><AppBadge glyph={a.badgeGlyph} alloy={alloy} size={16} />{a.title}</span>)}
+              {more > 0 && <span className="dov-app dov-more">+{more}</span>}</div>
+            <div className="dov-go">Zoom in <span aria-hidden>→</span></div>
+          </div>
         </div>)}
     </section>
   );
@@ -109,12 +122,14 @@ export default function Floor() {
   const cam = useRef({ x: 0, y: 0, s: 1 }); const fitted = useRef(true);
   const [level, setLevel] = useState<Level>("tiles"); const [hover, setHover] = useState<string | null>(null);
   const districts = useMemo(floorLayout, []);
+  const order = useMemo(() => districts.flat().map((d) => d.id), [districts]);
   const anyWin = useWM((s) => s.wins.some((w) => !w.min)); const anyMax = useWM((s) => s.wins.some((w) => w.max && !w.min));
   const space = useWM((s) => s.space);
 
   const apply = useCallback(() => {
     const L = layer.current; if (!L) return; const c = cam.current;
     L.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+    L.style.setProperty("--s", Math.max(c.s, 0.05).toFixed(4));   // overview modules lay out in screen pixels (see .dov-in)
     const lv = levelOf(c.s); setLevel((p) => (p === lv ? p : lv));
   }, []);
   const fit = useCallback(() => {
@@ -177,13 +192,18 @@ export default function Floor() {
   }, []);
 
   // hover: designed relationships as faint curves
-  const [lines, setLines] = useState<{ d: string; dir: "in" | "out" }[]>([]);
+  // drawn as node-editor wires: horizontal tangents at both ends, a flowing dash that shows direction, a socket at each end
+  type Wire = { d: string; dir: "in" | "out"; a: { x: number; y: number }; b: { x: number; y: number } };
+  const [lines, setLines] = useState<Wire[]>([]);
   useEffect(() => {
     if (!hover || level === "overview") { setLines([]); return; }
     const r = relations(hover); const c = centre(hover); if (!c) return;
-    const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => `M${a.x},${a.y} Q${(a.x + b.x) / 2},${Math.min(a.y, b.y) - 60} ${b.x},${b.y}`;
+    const wire = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const k = Math.max(Math.abs(b.x - a.x) * 0.5, 90), sx = b.x >= a.x ? 1 : -1;
+      return `M${a.x},${a.y} C${a.x + k * sx},${a.y} ${b.x - k * sx},${b.y} ${b.x},${b.y}`;
+    };
     setLines([...r.feeds.map((e) => ({ to: centre(e.to), dir: "out" as const })), ...r.fedBy.map((e) => ({ to: centre(e.from), dir: "in" as const }))]
-      .filter((x) => x.to).map((x) => ({ d: x.dir === "out" ? curve(c, x.to!) : curve(x.to!, c), dir: x.dir })));
+      .filter((x) => x.to).map((x) => { const a = x.dir === "out" ? c : x.to!, b = x.dir === "out" ? x.to! : c; return { d: wire(a, b), dir: x.dir, a, b }; }));
   }, [hover, level, centre]);
 
   // live hand-offs: ember pulses on a canvas, rAF only while any pulse is alive
@@ -218,8 +238,12 @@ export default function Floor() {
       <div ref={viewport} className={`floor level-${level} ${anyWin ? "dim" : ""}`} data-testid="floor" data-level={level}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={onDistrictClick}>
         <div ref={layer} className="floor-layer">
-          {districts.map((band, i) => <div key={i} className="floor-band">{band.map((d) => <DistrictBlock key={d.id} d={d} level={level} hover={hover} setHover={setHover} dimmed={!!space && space !== d.id} />)}</div>)}
-          <svg ref={svg} className="floor-lines" aria-hidden>{lines.map((l, i) => <path key={i} d={l.d} className={`rel ${l.dir}`} />)}</svg>
+          {districts.map((band, i) => <div key={i} className="floor-band">{band.map((d) => <DistrictBlock key={d.id} d={d} n={order.indexOf(d.id)} total={order.length} level={level} hover={hover} setHover={setHover} dimmed={!!space && space !== d.id} />)}</div>)}
+          <svg ref={svg} className="floor-lines" aria-hidden>{lines.map((l, i) => (
+            <g key={i} className={`rel ${l.dir}`} style={{ ["--n" as any]: i }}>
+              <path d={l.d} className="rel-glow" /><path d={l.d} className="rel-core" /><path d={l.d} className="rel-flow" />
+              <circle cx={l.a.x} cy={l.a.y} r="4" className="rel-sock" /><circle cx={l.b.x} cy={l.b.y} r="5.5" className="rel-sock end" />
+            </g>))}</svg>
           <canvas ref={canvas} className="floor-flow" aria-hidden />
         </div>
         <div className="floor-hint f-dim" aria-hidden>{level === "overview" ? "Overview — click a district" : level === "detail" ? "Detail" : "Every app, live"} · ⌘/Ctrl + scroll or +/− to zoom · 0 to fit · drag to pan</div>
