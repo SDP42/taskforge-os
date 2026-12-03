@@ -18,19 +18,22 @@ const levelOf = (s: number): Level => (s < 0.62 ? "overview" : s > 1.45 ? "detai
 const HEAVY = new Set(["galaxy", "tectonics", "docrings"]);   // slow endpoints: load after the Floor has settled
 const ago = (at?: number) => { if (!at) return ""; const s = Date.now() / 1000 - at; return s < 60 ? "just now" : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
 
-function TileMetric({ app, onState }: { app: AppEntry; onState: (s: { ok: boolean; err: boolean; data: any }) => void }) {
+function TileMetric({ app, onState, wake }: { app: AppEntry; onState: (s: { ok: boolean; err: boolean; data: any }) => void; wake: boolean }) {
+  // slow endpoints (embeddings, git history, doc scan) load only when the tile is hovered/focused or zoomed into,
+  // so opening the Floor never ties up the backend
   const m = app.liveMetric; const [ready, setReady] = useState(!HEAVY.has(app.id));
-  useEffect(() => { if (ready) return; const t = setTimeout(() => setReady(true), 3500); return () => clearTimeout(t); }, [ready]);
+  useEffect(() => { if (!ready && wake) setReady(true); }, [ready, wake]);
   const ep = "endpoint" in m ? m.endpoint.replace(/^\/api/, "") : null;
   const q = usePoll<any>(ep, "endpoint" in m ? m.every : 0, { enabled: !!ep && ready });
   const sse = useLive((l) => ("sse" in m ? (l as any)[m.sse] : undefined));
   let text = "…", err = false;
   try {
     if ("sse" in m) text = sse == null || (Array.isArray(sse) && !sse.length) ? "waiting…" : String(m.pick(sse));
+    else if (!ready) text = "hover to load";
     else if (q.error) { text = "unavailable"; err = true; } else if (q.data !== undefined) text = String(m.pick(q.data));
   } catch { text = "unavailable"; err = true; }
   useEffect(() => { onState({ ok: q.data !== undefined || sse != null, err, data: q.data }); }, [q.data, sse, err]);
-  return <span className="tile-metric" title={"endpoint" in m ? m.endpoint : `stream: ${m.sse}`}><span className="f-label">{m.label}</span> <span className="f-mono">{text}</span></span>;
+  return <span className="tile-metric" title={`${m.label} — ${"endpoint" in m ? m.endpoint : `stream: ${m.sse}`}`}><span className="f-mono tile-val">{text}</span> <span className="f-label">{m.label}</span></span>;
 }
 
 const Tile = memo(function Tile({ app, level, alloy, hot, onHover }: { app: AppEntry; level: Level; alloy: Alloy; hot: boolean; onHover: (id: string | null) => void }) {
@@ -39,15 +42,15 @@ const Tile = memo(function Tile({ app, level, alloy, hot, onHover }: { app: AppE
   const [ms, setMs] = useState({ ok: false, err: false, data: undefined as any });
   const material = materialFor(app.id, { pending, metricError: ms.err, t1ok: app.id === "harbor" && !!ms.data?.tasks?.length });
   const open = useWM((s) => s.open); const isOpen = useWM((s) => s.wins.some((w) => w.id === app.id && !w.min));
-  const el = useRef<HTMLButtonElement>(null);
+  const el = useRef<HTMLButtonElement>(null); const [hovered, setHovered] = useState(false);
   const go = () => { const r = el.current?.getBoundingClientRect(); open(app.id, r ? { x: r.left, y: r.top, w: r.width, h: r.height } : undefined); };
   return (
     <button ref={el} className={`tile ${hot ? "hot" : ""} ${isOpen ? "is-open" : ""}`} data-tile={app.id} data-material={material} data-story={`tile-${app.id}`}
-      style={{ ["--alloy" as any]: `var(--f-alloy-${alloy})` }} onClick={go} onMouseEnter={() => onHover(app.id)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(app.id)} onBlur={() => onHover(null)}
+      style={{ ["--alloy" as any]: `var(--f-alloy-${alloy})` }} onClick={go} onMouseEnter={() => { setHovered(true); onHover(app.id); }} onMouseLeave={() => onHover(null)} onFocus={() => { setHovered(true); onHover(app.id); }} onBlur={() => onHover(null)}
       aria-label={`${app.title}: ${app.purpose}. Open.`}>
       <span className="tile-head"><AppBadge glyph={app.badgeGlyph} alloy={alloy} size={30} /><span className="tile-title">{app.title}</span>{isOpen && <span className="tile-open" aria-label="open">●</span>}</span>
       <span className="tile-purpose">{app.purpose}</span>
-      {level !== "overview" && <TileMetric app={app} onState={setMs} />}
+      {level !== "overview" && <TileMetric app={app} onState={setMs} wake={hot || hovered || level === "detail"} />}
       <span className="tile-foot"><MaterialBadge material={material} label={material === "raw" ? "idle" : undefined} /><span className="f-dim tile-ago">{last ? ago(last.at) : ""}</span></span>
       {level === "detail" && (
         <span className="tile-detail">

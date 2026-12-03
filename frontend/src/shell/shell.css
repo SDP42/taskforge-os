@@ -33,7 +33,7 @@
 .tray-chip.cracked { color: var(--f-crack); border-color: var(--f-crack); }
 .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--f-ore); } .pulse.on { background: var(--f-steel); box-shadow: 0 0 0 0 var(--f-steel); animation: railpulse 2s infinite; }
 @keyframes railpulse { 70% { box-shadow: 0 0 0 6px transparent; } }
-.rail-clock { color: var(--f-ink-2); padding: 0 4px; font-size: var(--f-t12); }
+.rail-clock { color: var(--f-ink-2); padding: 0 4px; font-size: var(--f-t12); white-space: nowrap; }
 .rail-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 7100; min-width: 260px; padding: 12px; border-radius: var(--f-r-2); background: var(--f-bg-2);
   color: var(--f-ink-1); border: 1px solid var(--f-line-2); box-shadow: var(--f-shadow-3); display: grid; gap: 8px; }
 .story-pop { width: 320px; } .cc-pop { width: 440px; }
@@ -76,6 +76,7 @@
 .tile-title { font-weight: 600; font-size: var(--f-t13); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .tile-open { margin-left: auto; color: var(--alloy); font-size: 9px; }
 .tile-purpose { color: var(--f-ink-2); font-size: var(--f-t11); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tile-val { color: var(--f-ink-1); font-weight: 500; }
 .tile-metric { font-size: var(--f-t11); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .tile-metric .f-label { font-size: 9px; }
 .tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; } .tile-foot .f-mat { font-size: 9px; padding: 1px 6px 1px 4px; }
 .tile-ago { font-size: 10px; white-space: nowrap; }
@@ -95,7 +96,8 @@
 .desktop.shell .win.fwin { position: absolute; display: flex; flex-direction: column; border-radius: var(--f-r-3); overflow: hidden; background: var(--f-bg-1);
   border: 1px solid var(--f-line-2); box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-3); animation: none; transition: box-shadow var(--f-d2), opacity var(--f-d2);
   backdrop-filter: none !important; will-change: auto; }
-.desktop.shell .win.fwin::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--alloy); z-index: 3; }
+.desktop.shell .win.fwin::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--alloy); z-index: 3; animation: none; opacity: 1; }
+.desktop.shell .win.fwin::after { content: none; background: none; }   /* no Holo corner brackets / scanline on the forged frame */
 .desktop.shell .win.fwin.unfocused { box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-2); }
 .desktop.shell .win.fwin.unfocused::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--f-bg-0) 18%, transparent); z-index: 50; border-radius: inherit; }
 .desktop.shell .win.fwin.pouring { box-shadow: 0 0 0 2px var(--f-molten), 0 0 40px color-mix(in srgb, var(--f-molten) 45%, transparent), var(--f-shadow-3); transition: box-shadow 420ms var(--f-ease-out); }
