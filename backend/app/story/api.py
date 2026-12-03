@@ -6,7 +6,7 @@ import json
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from app.story import conductor
 
@@ -36,6 +36,32 @@ def story_detail(story_id: str):
         return conductor.get_story(story_id).model_dump()
     except KeyError as e:
         raise HTTPException(404, f"no story {story_id}") from e
+
+
+@router.post("/library")
+def story_save(story: dict):
+    """Story Author: validate and save a story (GET calls only; saved as custom-<id>, never over a built-in)."""
+    try:
+        st = conductor.save_custom(story)
+    except (ValueError, ValidationError) as e:
+        raise HTTPException(422, str(e)[:500]) from e
+    _bus_audit(st.id)
+    return {"id": st.id, "steps": sum(len(c.steps) for c in st.chapters)}
+
+
+@router.delete("/library/{story_id}")
+def story_delete(story_id: str):
+    if not conductor.delete_custom(story_id):
+        raise HTTPException(404, "only authored (custom-) stories can be deleted")
+    return {"ok": True}
+
+
+def _bus_audit(sid: str):
+    try:
+        from app import bus
+        bus.emit("story.authored", f"Story authored: {sid}", "info", data={"story": sid})
+    except Exception:  # noqa: BLE001
+        pass
 
 
 @router.post("/runs")

@@ -86,3 +86,22 @@ def test_pick_path_language():
     d = {"a": [{"k": "x", "v": 2}, {"k": "y", "v": 5}], "n": {"m": 1}}
     assert conductor.pick(d, "a.#len") == 2 and conductor.pick(d, "a.[k=y].v") == 5 and conductor.pick(d, "n.m") == 1
     assert conductor.pick(d["a"], "max(v)") == 5 and conductor.pick(d["a"], "count(k=x)") == 1 and conductor.pick(d, "a.9") is None
+
+
+def test_story_author_saves_safely(tmp_path, monkeypatch):
+    monkeypatch.setattr(conductor, "CUSTOM", tmp_path)
+    good = {"title": "My demo", "logline": "x", "chapters": [{"id": "a", "title": "A", "steps": [
+        {"app": "harbor", "caption": "Track 1", "call": {"method": "GET", "path": "/api/track1"}, "extract": {"n": "tasks.#len"}, "contribution": {"label": "tasks", "value": "{n}"}}]}],
+        "endings": [{"id": "e", "title": "Done", "summary": "{n} tasks"}]}
+    r = c.post("/api/story/library", json=good).json()
+    assert r["id"] == "custom-my-demo" and (tmp_path / "custom-my-demo.yaml").exists()
+    run = conductor.start("custom-my-demo", "live", background=False)
+    assert run.state == "done" and run.ending["summary"] == "6 tasks"
+    assert any(s["id"] == "custom-my-demo" and s["custom"] for s in c.get("/api/story/library").json())
+    for bad_call in [{"method": "POST", "path": "/api/factory/generate"}, {"method": "GET", "path": "/api/../etc"}, {"method": "GET", "path": "http://evil.example/x"},
+                     {"method": "GET", "path": "/api/biz/v1/tasks"}, {"method": "GET", "path": "/api/x", "body": {"a": 1}}]:
+        b = {**good, "title": "bad one", "chapters": [{"id": "a", "title": "A", "steps": [{"app": "x", "caption": "c", "call": bad_call}]}]}
+        assert c.post("/api/story/library", json=b).status_code == 422, bad_call
+    assert c.post("/api/story/library", json={**good, "id": "grand-tour"}).json()["id"] == "custom-grand-tour"   # never overwrites a built-in
+    assert c.delete("/api/story/library/grand-tour").status_code == 404
+    assert c.delete("/api/story/library/custom-my-demo").json()["ok"] is True

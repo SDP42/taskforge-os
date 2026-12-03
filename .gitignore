@@ -42,3 +42,4 @@ backend/data/league.sqlite
 backend/data/reproduce.json
 backend/data/business.db*
 backend/data/.biz_secret_key
+backend/data/stories/

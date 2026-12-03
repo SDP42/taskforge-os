@@ -12,8 +12,6 @@ import PerfHud from "../os/perf/PerfHud";
 import Window from "../os/Window";
 import LockScreen from "../os/LockScreen";
 import Notifications from "../os/Notifications";
-import Director from "../os/Director";
-import { HERO, sceneFor } from "../os/directorScenes";
 import Floor from "./Floor";
 import Rail from "./Rail";
 import Anvil from "./Anvil";
@@ -21,7 +19,7 @@ import Spotlight from "./Spotlight";
 import Inspector from "./Inspector";
 import AppFrame from "./AppFrame";
 import StoryPlayer from "./StoryPlayer";
-import { startStory } from "../kernel/story";
+import { startStory, stopStory, useStory } from "../kernel/story";
 import { ALLOY, AppBadge } from "../design/foundry";
 import "./shell.css";
 import "./interiors.css";
@@ -84,6 +82,15 @@ export default function Shell() {
     return () => { unsub(); clearInterval(evict); removeEventListener("keydown", key); removeEventListener("keyup", keyUp); removeEventListener("tf-director", tour); };
   }, []);
 
+  // Director Mode (docs/16 §7.8) runs on Story Mode: replay + fixed timings, deterministic for the walkthrough video.
+  useEffect(() => {
+    if (!director) return;
+    const playing = useStory.getState().state === "running";
+    if (playing && (useStory.getState().storyId === "director-hero" || useStory.getState().storyId === "grand-tour")) stopStory();
+    else { useWM.getState().closeAll(); startStory(director === "hero" ? "director-hero" : "grand-tour", "replay"); }
+    setDirector(null);
+  }, [director]);
+
   // Presenter: a soft cursor spotlight (pointer position written to CSS vars, no React renders)
   useEffect(() => {
     if (!presenter) return;
@@ -137,8 +144,6 @@ export default function Shell() {
       {switcher !== null && order.length > 0 && (
         <div className="switcher">{order.map((w, i) => { const a = appById(w.id)!; return (
           <div key={w.id} className={`sw-item ${i === switcher % order.length ? "on" : ""}`}><AppBadge glyph={a.badgeGlyph} alloy={ALLOY[a.space]} size={34} /><span>{a.title}</span></div>); })}</div>)}
-      {director && <Director key={director} label={director === "hero" ? "3-minute tour" : "every app"} scenes={director === "hero" ? HERO : REGISTRY.map((a) => sceneFor({ id: a.id, title: a.title, desc: a.purpose }))}
-        show={(id) => useWM.getState().showOnly(id)} onExit={() => setDirector(null)} />}
       <PerfHud />
       {locked && <LockScreen onUnlock={() => { setLocked(false); try { sessionStorage.setItem("tf-unlocked", "1"); } catch { /* */ } }} />}
       {toast && <button className="toast" onClick={() => useWM.getState().openMission(toast.mission)}><b>Approval needed</b> — {toast.title.replace("Awaiting approval: ", "")}<div className="f-dim">{toast.mission_title} · click to review</div></button>}

@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 HERE = Path(__file__).resolve().parent
 STORIES = HERE / "stories"
+CUSTOM = Path(__import__("os").getenv("TASKFORGE_STORY_DIR", str(HERE.parents[1] / "data" / "stories")))   # authored stories (gitignored)
 RECORDINGS = HERE / "recordings"
 
 
@@ -96,7 +97,7 @@ def load_story(path: Path) -> Story:
 
 def library() -> list[dict]:
     out = []
-    for p in sorted(STORIES.glob("*.yaml")):
+    for p in sorted(STORIES.glob("*.yaml")) + sorted(CUSTOM.glob("custom-*.yaml")):
         try:
             s = load_story(p)
         except (ValidationError, yaml.YAMLError) as e:
@@ -105,13 +106,15 @@ def library() -> list[dict]:
         apps = [st.app for c in s.chapters for st in c.steps]
         out.append({"id": s.id, "title": s.title, "logline": s.logline, "persona": s.persona, "duration_hint_s": s.duration_hint_s,
                     "default_mode": s.default_mode, "chapters": [{"id": c.id, "title": c.title, "space": c.space, "steps": len(c.steps)} for c in s.chapters],
-                    "apps": list(dict.fromkeys(apps)), "steps": len(apps), "recorded": (RECORDINGS / f"{s.id}.json").exists()})
+                    "apps": list(dict.fromkeys(apps)), "steps": len(apps), "recorded": (RECORDINGS / f"{s.id}.json").exists(), "custom": p.parent == CUSTOM})
     return out
 
 
 def get_story(story_id: str) -> Story:
-    p = STORIES / f"{story_id}.yaml"
-    if not re.fullmatch(r"[a-z0-9-]+", story_id) or not p.exists():
+    if not re.fullmatch(r"[a-z0-9-]+", story_id):
+        raise KeyError(story_id)
+    p = (CUSTOM if story_id.startswith("custom-") else STORIES) / f"{story_id}.yaml"
+    if not p.exists():
         raise KeyError(story_id)
     return load_story(p)
 
@@ -395,3 +398,42 @@ def report_markdown(r: Run) -> str:
         lines += ["", f"## Ending: {r.ending['title']}", "", r.ending.get("summary", "")]
     lines += ["", "Every value above came from a real backend call in this OS (or its recording, marked replayed)."]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- authoring (docs/16 §7.7)
+SAFE_PATH = re.compile(r"^/api/(?!biz/v1/|story/runs)[A-Za-z0-9/_\-.]+(\?[A-Za-z0-9_\-.=&%]*)?$")
+
+
+def save_custom(data: dict) -> Story:
+    """Validate and save an authored story. Guardrails: id gets a `custom-` prefix (built-ins can never be overwritten),
+    only GET calls to /api/* (no writes, no traversal), bounded size, YAML written with safe_dump."""
+    raw = re.sub(r"[^a-z0-9-]", "-", str(data.get("id") or data.get("title") or "").lower()).strip("-")[:40]
+    if len(raw) < 3:
+        raise ValueError("give the story a title of at least 3 letters")
+    data = {**data, "id": raw if raw.startswith("custom-") else f"custom-{raw}", "default_mode": "live"}
+    st = Story.model_validate(data)
+    steps = [x for c in st.chapters for x in c.steps]
+    if len(steps) > 40 or len(st.chapters) > 8:
+        raise ValueError("at most 8 chapters and 40 steps")
+    for x in steps:
+        if len(x.caption) > 400:
+            raise ValueError("captions are at most 400 characters")
+        for c in [x.call] + ([o.call for o in x.decision.options] if x.decision else []):
+            if c is None:
+                continue
+            if c.method.upper() != "GET" or c.body:
+                raise ValueError("authored stories may only make GET calls")
+            if ".." in c.path or not SAFE_PATH.match(c.path):
+                raise ValueError(f"call path not allowed: {c.path}")
+    CUSTOM.mkdir(parents=True, exist_ok=True)
+    (CUSTOM / f"{st.id}.yaml").write_text(yaml.safe_dump(st.model_dump(exclude_none=True), sort_keys=False, allow_unicode=True))
+    return st
+
+
+def delete_custom(story_id: str) -> bool:
+    if not re.fullmatch(r"custom-[a-z0-9-]+", story_id):
+        return False
+    p = CUSTOM / f"{story_id}.yaml"
+    if not p.exists():
+        return False
+    p.unlink(); return True
