@@ -1,0 +1,15 @@
+/* Arena (Foundry kit) */
+.arena { display: grid; gap: 12px; }
+.ar-run { display: flex; gap: 8px; align-items: center; } .ar-run .f-input { max-width: 300px; }
+.ar-log { margin: 8px 0 0; padding: 8px 10px; background: var(--f-bg-0); border-radius: var(--f-r-1); font-size: var(--f-t11); color: var(--f-ink-2); max-height: 150px; overflow: auto; white-space: pre-wrap; }
+.ar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; align-items: start; }
+.ar-lanes { display: grid; gap: 6px; }
+.ar-lane { display: grid; grid-template-columns: 26px 110px 1fr auto auto; gap: 10px; align-items: center; padding: 7px 9px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1); color: var(--f-ink-1); font: inherit; cursor: pointer; text-align: left; }
+.ar-lane:hover { border-color: var(--f-molten); } .ar-pos { font-size: 22px; font-style: italic; color: var(--f-ink-3); }
+.ar-lane-track, .ar-track { height: 8px; border-radius: 4px; background: var(--f-bg-3); overflow: hidden; display: block; }
+.ar-lane-track i, .ar-track i { display: block; height: 100%; border-radius: 4px; }
+[data-m="steel"] { --m: var(--f-steel); } [data-m="molten"] { --m: var(--f-molten); } [data-m="stamped"] { --m: var(--f-stamp); } [data-m="cracked"] { --m: var(--f-crack); }
+.ar-lane-track i, .ar-track i { background: var(--m, var(--f-ore)); }
+.ar-bars { display: grid; gap: 4px; font-size: var(--f-t12); } .ar-bar { display: grid; grid-template-columns: 110px 1fr 60px; gap: 8px; align-items: center; }
+.ar-metrics { display: flex; gap: 16px; }
+.ar-traj { margin-top: 10px; display: grid; gap: 4px; font-size: var(--f-t12); }
