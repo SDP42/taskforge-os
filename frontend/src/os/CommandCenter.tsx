@@ -16,7 +16,7 @@ const short = (k: string, name: string) => (k === "jarvis" ? "JARVIS" : name.rep
 type Packet = { id: string; from: string; to: string; born: number };
 
 export default function CommandCenter({ openMission }: { openMission: (id: string) => void }) {
-  // P6: one shared, visibility-gated query per endpoint (the same /sim/state cache serves Widgets and Code City)
+  // P6: one shared, visibility-gated query per endpoint (the same /sim/state cache serves the Floor tiles, Theatre Wall and Code City)
   const sim = usePoll<any>("/sim/state", 2000).data ?? null;
   const kpis: any[] = usePoll<any[]>("/intel/kpis", 15000).data ?? [];
   const bus: any[] = usePoll<any[]>("/bus?limit=4", 6000).data ?? [];

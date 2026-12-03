@@ -9,7 +9,7 @@ import { startLive, useLive } from "../kernel/sse";
 import { startActivity } from "../kernel/activity";
 import { startGovernor } from "../os/perf/quality";
 import PerfHud from "../os/perf/PerfHud";
-import Window from "./FWindow";
+import Window from "../os/Window";
 import LockScreen from "../os/LockScreen";
 import Notifications from "../os/Notifications";
 import Director from "../os/Director";
