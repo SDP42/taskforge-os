@@ -8,6 +8,7 @@ Examples
   python -m taskfactory sweep                            # every variant validated; cross-variant behaviour check
   python -m taskfactory evaluate --agent terminus-2 --model ollama_chat/qwen2.5-coder:1.5b --api-base http://localhost:11434
   python -m taskfactory gates                            # failure cases: bad candidates rejected, cheating agents score 0
+  python -m taskfactory propose --model ollama/qwen2.5-coder:7b --n 10   # a model proposes tasks, the gates decide
 """
 from __future__ import annotations
 
@@ -50,6 +51,16 @@ def main() -> None:
     g.add_argument("--repo", default="https://github.com/pallets/click.git")
     g.add_argument("--ref", default="8.5.1")
     g.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
+    pr = sub.add_parser("propose", help="a model proposes feature tasks; the factory's gates accept or reject each one")
+    pr.add_argument("--model", default="fake", help="fake | ollama/<model> | anthropic/<model> | openai/<model> | replay:<proposals.json>")
+    pr.add_argument("--n", type=int, default=10, help="number of proposals (0 = all, for fake/replay)")
+    pr.add_argument("--api-base", default=None, help="e.g. http://localhost:11434 for Ollama")
+    pr.add_argument("--seed", type=int, default=42)
+    pr.add_argument("--no-preflight", action="store_true", help="skip the nop/oracle pre-flight of accepted proposals")
+    pr.add_argument("--repo", default="https://github.com/pallets/click.git")
+    pr.add_argument("--ref", default="8.5.1")
+    pr.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
+    pr.add_argument("--submission", default=str(pipeline.ROOT / "submission"))
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
@@ -85,6 +96,12 @@ def main() -> None:
         from . import evaluate
         evaluate.run(Path(a.tasks), a.agent, a.model, a.api_base, a.timeout_multiplier, a.only)
         print(report.build(Path(a.tasks).parent))
+        return
+    if a.cmd == "propose":
+        from . import propose
+        s = propose.run(a.repo, a.ref, Path(a.work), Path(a.submission), a.model, a.n, a.api_base, a.seed, not a.no_preflight)
+        print(json.dumps({k: s[k] for k in ("model", "proposed", "accepted", "acceptance_rate", "rejected_by_stage", "accepted_tasks")}, indent=1))
+        print(report.build(Path(a.submission)))
         return
     if a.cmd == "gates":
         from . import gates

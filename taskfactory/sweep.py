@@ -61,17 +61,21 @@ def run(repo_url: str, ref: str, work: Path, sub: Path, log=print) -> dict:
                 rows.append({**row, "status": "rejected", "reason": str(e)})
                 continue
             log(f"variant {feat.slug} {params}")
-            d = pipeline.derive(info, py, base["passed"], feat, work, log, 0, 0)
+            task_id = f"click-{feat.slug}"
+            # mutation testing for the extra variants too (the submitted ones already have it from `run`)
+            d = pipeline.derive(info, py, base["passed"], feat, work, log, 0 if task_id in shipped else 25, 42)
             if d["problems"]:
                 rows.append({**row, "task_id": f"click-{feat.slug}", "status": "rejected", "reason": "; ".join(d["problems"])})
                 continue
-            task_id = f"click-{feat.slug}"
             in_tasks = task_id in shipped
             root = pipeline.package(info, feat, d, work / "sweep-pkg" if in_tasks else out, i)
             pre = pipeline.preflight(info, py, root, work)
             log(f"  preflight {task_id}: nop={pre['nop']['reward']} oracle={pre['oracle']['reward']}")
+            mu = {k: v for k, v in d["mutation"].items() if k != "mutants"} if d["mutation"]["total"] else None
+            if mu:
+                (sub / "evidence" / f"mutation-{task_id}.json").write_text(json.dumps(d["mutation"], indent=1))
             rows.append({**row, "task_id": task_id, "status": "valid" if pre["ok"] else "invalid", "f2p": len(d["f2p"]), "p2p": len(d["p2p"]),
-                         "preflight": {k: pre[k]["reward"] for k in ("nop", "oracle")},
+                         "preflight": {k: pre[k]["reward"] for k in ("nop", "oracle")}, "mutation": mu,
                          "packaged_in": "submission/tasks" if in_tasks else "submission/variants"})
             by_bp.setdefault(bp.slug, []).append(feat)
     cross = []

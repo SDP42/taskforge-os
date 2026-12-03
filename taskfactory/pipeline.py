@@ -131,7 +131,7 @@ def _pinned(repo: Path, name: str) -> str | None:
 
 def environment(info: dict, work: Path, log: Log) -> Path:
     venv = work / f"venv-{info['commit'][:10]}"
-    py = venv / "bin" / "python"
+    py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")   # Windows hosts: local checks only
     if not py.exists():
         log(f"create virtualenv {venv.name}")
         if shutil.which("uv"):
@@ -553,6 +553,13 @@ def run(repo_url: str, ref: str, out: Path, work: Path, seed: int = 42, only: li
                       "preflight": pre, "lint": lint, "harbor": hv, "content_hash": next(
                           (ln.split("=", 1)[1].strip().strip('"') for ln in (root / "task.toml").read_text().splitlines() if ln.startswith("content_hash")), "")})
         (ev / f"mutation-{root.name}.json").write_text(json.dumps(d["mutation"], indent=1))
+    if not only:   # a full run owns `out`: packages (and their evidence) from earlier runs that this run did not produce go
+        produced = {t["task_id"] for t in tasks}
+        for old in sorted(p for p in out.iterdir() if (p / "task.toml").exists() and p.name not in produced):
+            shutil.rmtree(old)
+            shutil.rmtree(ev / "harbor" / old.name, ignore_errors=True)
+            (ev / f"mutation-{old.name}.json").unlink(missing_ok=True)
+            log(f"removed stale package {old.name} (not produced by this run)")
     var = variation(built)
     manifest = {"generator": GENERATOR, "seed": seed, "repository": info, "baseline": {"passed": len(base["passed"]), "skipped": len(base["skipped"])},
                 "tasks": tasks, "skipped": skipped, "variation": {k: v for k, v in var.items() if k != "pairs"},

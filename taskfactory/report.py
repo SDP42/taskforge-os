@@ -74,14 +74,18 @@ def build(sub: Path) -> Path:
         L += ["", "## Variant sweep: the factory keeps producing (`python -m taskfactory sweep`)", "",
               f"Every variant of every blueprint generated and validated: **{w['valid']}/{w['total']} valid** (pre-flight nop 0.0 / oracle 1.0). "
               "Variants not in `tasks/` are packaged in `variants/`.", "",
-              "| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |", "|---|---|---|---|---|---|---|---|"]
+              "| Blueprint | Variant | Task | Status | F2P | Mutants killed | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |",
+              "|---|---|---|---|---|---|---|---|---|"]
         hv = json.loads((ev / "harbor-matrix-variants.json").read_text()) if (ev / "harbor-matrix-variants.json").exists() else {}
         for r in w["variants"]:
             pf = r.get("preflight") or {}
             h = hv.get(r.get("task_id")) or harbor.get(r.get("task_id")) or {}
             hs = f"{h['nop'].get('reward')} / {h['oracle'].get('reward')}" if h.get("nop", {}).get("ran") and h.get("oracle", {}).get("ran") else "—"
+            mf = ev / f"mutation-{r.get('task_id')}.json"
+            mu = r.get("mutation") or (json.loads(mf.read_text()) if mf.exists() else None)
+            ms = f"{mu['killed']}/{mu['total']}" if mu else "—"
             L.append(f"| {r['blueprint']} | `{json.dumps(r['params'], ensure_ascii=False)}` | `{r.get('task_id', '—')}` | {r['status']} | {r.get('f2p', '—')} | "
-                     f"{pf.get('nop', '—')} / {pf.get('oracle', '—')} | {hs} | {r.get('packaged_in', r.get('reason', '—'))} |")
+                     f"{ms} | {pf.get('nop', '—')} / {pf.get('oracle', '—')} | {hs} | {r.get('packaged_in', r.get('reason', '—'))} |")
         L += ["", "**Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another "
               "variant's tests would mean the variants are rewordings; every pair must fail some tests: "
               f"**{'all pairs behaviourally distinct' if w['behaviourally_distinct'] else 'NOT all distinct'}**.", "",
@@ -100,6 +104,27 @@ def build(sub: Path) -> Path:
             wo = (c.get("detail") or {}).get("without_scope_filter") if isinstance(c.get("detail"), dict) else None
             L.append(f"| {c['id']} {'✅' if c['ok'] else '❌'} | {c['gate']} | {c['case']} | {c['expected']} | {c['outcome']} | "
                      f"{('reward ' + str(wo['reward'])) if wo else '—'} |")
+    pp = ev / "proposals.json"
+    if pp.exists():
+        P = json.loads(pp.read_text(encoding="utf-8"))
+        L += ["", "## Model-proposed tasks: the gates decide (`python -m taskfactory propose`)", "",
+              "A language model proposes a feature task (instruction, anchored code edits, hidden tests, novelty symbols); every proposal "
+              "goes through schema → scope → apply → grounding → novelty → derive (F2P/P2P by execution) → quality (≥ "
+              f"{next(iter(P['runs'].values()))['gates']['min_tests']} hidden tests, ≥ "
+              f"{next(iter(P['runs'].values()))['gates']['min_mutation_score']:.0%} of mutants killed) → package + pre-flight. "
+              "Accepted proposals are packaged in `proposed/`; the full replies are kept, so `--model replay:evidence/proposals.json#<run>` "
+              "re-judges a run without the model.", "",
+              f"**Overall: {P['total_accepted']}/{P['total_proposed']} proposals accepted ({P['acceptance_rate']:.0%}).**", "",
+              "| Model | Proposed | Accepted | Acceptance | Rejected at (stage: count) | Accepted tasks |", "|---|---|---|---|---|---|"]
+        for run in P["runs"].values():
+            rej = ", ".join(f"{k}: {v}" for k, v in run["rejected_by_stage"].items()) or "—"
+            acc = ", ".join(f"`{t}`" for t in run["accepted_tasks"]) or "—"
+            L.append(f"| `{run['model']}` | {run['proposed']} | {run['accepted']} | {run['acceptance_rate']:.0%} | {rej} | {acc} |")
+        L += ["", "| Model | # | Proposal | Verdict | Reason |", "|---|---|---|---|---|"]
+        for run in P["runs"].values():
+            for p in run["proposals"]:
+                why = str(p.get("reason", "")).replace("|", "\\|").replace("\n", " ")[:180]
+                L.append(f"| `{run['model']}` | {p['index']} | `{p.get('slug') or '—'}` | {'✅ accepted' if p['accepted'] else '❌ ' + p['stage']} | {why} |")
     if m["skipped"]:
         L += ["", "## Rejected candidates", ""] + [f"- `{s['blueprint']}`: {s['reason']}" for s in m["skipped"]]
     L += ["", "## Logs", "", "- `evidence/pipeline.log` — full pipeline log", "- `evidence/mutation-*.json` — every mutant and its outcome",
@@ -107,6 +132,82 @@ def build(sub: Path) -> Path:
     out = sub / "EVIDENCE.md"
     out.write_text("\n".join(L) + "\n")
     catalogue(sub)
+    scorecard(sub)
+    return out
+
+
+def _load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def scorecard(sub: Path) -> Path:
+    """submission/SCORECARD.md — each judging criterion next to the evidence file that proves it. Every number is read from
+    the evidence folder when the report is built, so the scorecard cannot drift from the evidence."""
+    ev = sub / "evidence"
+    m, var = _load(ev / "manifest.json"), _load(ev / "variation.json") or {}
+    sweep, gates, rep = _load(ev / "sweep.json"), _load(ev / "gates.json"), _load(ev / "repeatability.json")
+    props = _load(ev / "proposals.json")
+    harbor = _load(ev / "harbor-matrix.json") or {}
+    hv = _load(ev / "harbor-matrix-variants.json") or {}
+    tasks = m["tasks"]
+    mut = [_load(ev / f"mutation-{t['task_id']}.json") for t in tasks]
+    killed, total = sum(x["killed"] for x in mut), sum(x["total"] for x in mut)
+
+    def reward(h: dict, agent: str):
+        r = (h.get(agent) or {})
+        return r.get("reward") if r.get("ran") else None
+    hb = [(reward(harbor.get(t["task_id"], {}), "nop"), reward(harbor.get(t["task_id"], {}), "oracle")) for t in tasks]
+    hb_ok = sum(1 for n, o in hb if n == 0.0 and o == 1.0)
+    hvv = [(reward(h, "nop"), reward(h, "oracle")) for h in hv.values()]
+    pre_ok = sum(1 for t in tasks if t["preflight"]["ok"])
+    f2p = sum(t["f2p"] for t in tasks)
+    evals = [_load(f) for f in sorted((ev / "agent-eval").glob("*.json"))] if (ev / "agent-eval").exists() else []
+    no = "not run yet"
+    rows = [
+        ("Working implementation", "One command regenerates every package from a fresh clone, in a standard container; same commit + seed ⇒ same bytes",
+         [f"`python -m taskfactory run` builds **{len(tasks)}** tasks in {m['seconds']} s from `{m['repository']['repo_url']}` @ "
+          f"`{m['repository']['ref']}` ({m['baseline']['passed']} existing tests green at the base commit)",
+          f"Repeatability: {('two runs from an empty work folder → batch hash **' + ('identical' if rep['identical'] else 'DIFFERENT') + '** (`' + rep['run1_batch_hash'][:16] + '…`, ' + rep.get('platform', '') + ')') if rep else no}",
+          "`taskfactory/judge.sh run` (also `repeat`, `gates`, `sweep`) — only Docker needed on the host"],
+         "`evidence/manifest.json`, `evidence/repeatability.json`, `evidence/pipeline.log`"),
+        ("Accuracy and validation", "Every task is proven valid by execution; the verifier cannot be gamed",
+         [f"Harbor in Docker: **{hb_ok}/{len(tasks)}** submitted tasks nop 0.0 / oracle 1.0"
+          + (f"; variants **{sum(1 for n, o in hvv if n == 0.0 and o == 1.0)}/{len(hvv)}**" if hvv else ""),
+          f"Pre-flight (shipped verifier): **{pre_ok}/{len(tasks)}**; {f2p} hidden feature tests, all FAIL_TO_PASS; "
+          f"{tasks[0]['p2p'] if tasks else 0} PASS_TO_PASS regression tests per task",
+          (f"Mutation testing: **{killed}/{total}** mutants killed ({killed / total:.0%}) in the submitted tasks"
+           + (f"; **{vk}/{vt}** in the extra variants" if (vt := sum(r["mutation"]["total"] for r in (sweep or {}).get("variants", []) if r.get("mutation")))
+              and (vk := sum(r["mutation"]["killed"] for r in sweep["variants"] if r.get("mutation"))) is not None else ""))
+          if total else f"Mutation testing: {no}",
+          f"Gate self-test: **{sum(c['ok'] for c in gates['cases'])}/{len(gates['cases'])}** failure cases behave as expected "
+          "(defective candidates rejected, cheating agents score 0)" if gates else f"Gate self-test: {no}"],
+         "`evidence/harbor-matrix*.json`, `evidence/mutation-*.json`, `evidence/gates.json`"),
+        ("Meaningful variation", "Tasks differ in behaviour, rules and interactions, not wording",
+         [f"**{len(var.get('families', []))}** families across {len(tasks)} tasks; no two tasks share a public API or behaviour rule: "
+          f"**{'yes' if var.get('distinct') else 'no'}**; highest instruction overlap (Jaccard) {var.get('max_instruction_jaccard')}",
+          (f"Variant sweep: **{sweep['valid']}/{sweep['total']}** variants valid; cross-variant check (A's reference vs B's tests): "
+           f"**{'every pair behaviourally distinct' if sweep['behaviourally_distinct'] else 'NOT all distinct'}** "
+           f"({len(sweep['cross_variant'])} directed pairs)") if sweep else f"Variant sweep: {no}"],
+         "`evidence/variation.json`, `evidence/sweep.json`, `TASKS.md`"),
+        ("Originality", "Beyond hand-written generators: a model-pluggable proposal stage judged by the same gates",
+         [(f"`python -m taskfactory propose`: **{props['total_accepted']}/{props['total_proposed']}** model proposals accepted "
+           f"({props['acceptance_rate']:.0%}) across {len(props['runs'])} run(s): "
+           + "; ".join(f"`{r['model']}` {r['accepted']}/{r['proposed']}" for r in props["runs"].values())) if props else f"Proposal stage: {no}",
+          "Novelty proven against upstream `main`, not just the base commit; hardened separate-container verifier (source-only patch)"],
+         "`evidence/proposals.json`, `proposed/`, `taskfactory/propose.py`"),
+        ("Practical impact", "The tasks separate agents: solvable, but not trivial",
+         [(f"`{e['agent']}` + `{e['model']}`: mean reward **{e['mean_reward']}**, solved {e['solved']}/{len(e['tasks'])}") for e in evals]
+         or [f"AI agent evaluation: {no}"],
+         "`evidence/agent-eval/*.json`"),
+    ]
+    L = ["# Scorecard", "", "Each judging criterion, the claim we make, and the evidence that proves it. Generated by "
+         "`python -m taskfactory report` from `evidence/` (never hand-edited).", "",
+         "| Criterion | Claim | Evidence | Proof files |", "|---|---|---|---|"]
+    for name, claim, facts, files in rows:
+        L.append(f"| **{name}** | {claim} | {'<br>'.join(facts)} | {files} |")
+    L += ["", f"Batch hash `{m['batch_hash']}` · generator `{m['generator']}` · seed {m['seed']} · base commit `{m['repository']['commit']}`"]
+    out = sub / "SCORECARD.md"
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
     return out
 
 
@@ -119,7 +220,8 @@ def catalogue(sub: Path) -> Path:
     """submission/TASKS.md — every package with the starting commit it is tagged to (read from each task.toml)."""
     L = ["# Task catalogue", "", "Generated from each package's `task.toml` (never hand-edited). Every task starts from the unmodified "
          "starting commit recorded under `base_commit`; `instruction.md` is the only file the agent sees.", ""]
-    for folder, heading in (("tasks", "Submitted tasks (seed 42)"), ("variants", "Additional validated variants (`python -m taskfactory sweep`)")):
+    for folder, heading in (("tasks", "Submitted tasks (seed 42)"), ("variants", "Additional validated variants (`python -m taskfactory sweep`)"),
+                            ("proposed", "Accepted model proposals (`python -m taskfactory propose`)")):
         roots = sorted(p for p in (sub / folder).iterdir() if (p / "task.toml").exists()) if (sub / folder).exists() else []
         if not roots:
             continue
