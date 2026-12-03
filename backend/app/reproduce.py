@@ -141,7 +141,7 @@ def frontend_tests() -> dict:
 
 
 def track1_repeat() -> dict:
-    code, tail = _run([sys.executable, "-m", "track1", "repeat"], ROOT, 3600)
+    code, tail = _run([sys.executable, "-m", "taskfactory", "repeat"], ROOT, 3600)
     return {"summary": (tail.strip().splitlines() or [""])[-1][:200], "_status": "ok" if code == 0 else "failed"}
 
 
@@ -158,7 +158,7 @@ def run(quick: bool = False, tests: bool = True, frontend: bool = True, track1: 
         steps.append(_step("frontend build (tsc + vite)", frontend_build, log))
         steps.append(_step("frontend tests (vitest: app registry coverage)", frontend_tests, log))
     if track1:
-        steps.append(_step("Track 1 repeatability (python -m track1 repeat)", track1_repeat, log))
+        steps.append(_step("Track 1 repeatability (python -m taskfactory repeat)", track1_repeat, log))
     ok = all(s["status"] != "failed" for s in steps)
     rep = {"ok": ok, "mode": "quick" if quick else "full", "commit": _git(), "platform": f"{platform.system()} {platform.machine()} · Python {platform.python_version()}",
            "started": t0, "seconds": round(time.time() - t0, 1), "steps": steps}

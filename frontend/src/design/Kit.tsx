@@ -60,7 +60,7 @@ function Sheet({ skin }: { skin: Skin }) {
         </div>
       </Plate>
 
-      <Plate title="Forge Line (2D rail)" purpose="The real Track 1 stages from track1/pipeline.py; Phase C drives it from job logs." alloy="copper">
+      <Plate title="Forge Line (2D rail)" purpose="The real Track 1 stages from taskfactory/pipeline.py; Phase C drives it from job logs." alloy="copper">
         <PipelineRail label="Track 1 pipeline" stages={T1_STAGES.map((s, i) => ({ id: s, label: s, material: (i < 9 ? "steel" : i === 9 ? "molten" : "raw") as Material }))} />
       </Plate>
 

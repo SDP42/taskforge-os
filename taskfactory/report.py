@@ -12,6 +12,8 @@ def build(sub: Path) -> Path:
     harbor = json.loads((ev / "harbor-matrix.json").read_text()) if (ev / "harbor-matrix.json").exists() else {}
     repo = m["repository"]
     L = [f"# Validation evidence — {repo['repo_url']} @ {repo['ref']}", "",
+         "> Note: the pipeline package was renamed from `track1` to `taskfactory` on 3 Dec 2026 (no code change). Raw logs in "
+         "`evidence/` keep the command names they were recorded with.", "",
          f"- Base commit: `{repo['commit']}` ({repo['commit_date']}), licence {repo['license']}",
          f"- Upstream `main` checked for novelty: `{repo['upstream_main']}`",
          f"- Baseline at the base commit: **{m['baseline']['passed']} tests passed, 0 failed** ({m['baseline']['skipped']} skipped by the repository's own markers)",
@@ -55,7 +57,7 @@ def build(sub: Path) -> Path:
               f"({sum(t['identical'] for t in r['tasks'])}/{len(r['tasks'])} task content hashes identical)."]
     evals = sorted((ev / "agent-eval").glob("*.json")) if (ev / "agent-eval").exists() else []
     if evals:
-        L += ["", "## AI agent evaluation (`python -m track1 evaluate`)", "",
+        L += ["", "## AI agent evaluation (`python -m taskfactory evaluate`)", "",
               "Real coding agents run on the packages through Harbor, graded by the same hardened verifier. Reward: 0.0 if any "
               "regression test fails, otherwise the share of hidden feature tests passed.", "",
               "| Agent | Model | Task | Reward | Feature tests | Regressions | Seconds |", "|---|---|---|---|---|---|---|"]
@@ -69,7 +71,7 @@ def build(sub: Path) -> Path:
     sp = ev / "sweep.json"
     if sp.exists():
         w = json.loads(sp.read_text())
-        L += ["", "## Variant sweep: the factory keeps producing (`python -m track1 sweep`)", "",
+        L += ["", "## Variant sweep: the factory keeps producing (`python -m taskfactory sweep`)", "",
               f"Every variant of every blueprint generated and validated: **{w['valid']}/{w['total']} valid** (pre-flight nop 0.0 / oracle 1.0). "
               "Variants not in `tasks/` are packaged in `variants/`.", "",
               "| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |", "|---|---|---|---|---|---|---|---|"]
@@ -89,7 +91,7 @@ def build(sub: Path) -> Path:
     gp = ev / "gates.json"
     if gp.exists():
         g = json.loads(gp.read_text())
-        L += ["", "## Failure cases: gate self-test (`python -m track1 gates`)", "",
+        L += ["", "## Failure cases: gate self-test (`python -m taskfactory gates`)", "",
               "Deliberately defective task candidates and cheating agents are fed through the same functions the pipeline uses. "
               f"**{sum(c['ok'] for c in g['cases'])}/{len(g['cases'])} behaved as expected.** The verifier only takes the agent's "
               f"changes under `{g['agent_scope']}`; the last column shows the same attack against a verifier without that filter.", "",
@@ -117,7 +119,7 @@ def catalogue(sub: Path) -> Path:
     """submission/TASKS.md — every package with the starting commit it is tagged to (read from each task.toml)."""
     L = ["# Task catalogue", "", "Generated from each package's `task.toml` (never hand-edited). Every task starts from the unmodified "
          "starting commit recorded under `base_commit`; `instruction.md` is the only file the agent sees.", ""]
-    for folder, heading in (("tasks", "Submitted tasks (seed 42)"), ("variants", "Additional validated variants (`python -m track1 sweep`)")):
+    for folder, heading in (("tasks", "Submitted tasks (seed 42)"), ("variants", "Additional validated variants (`python -m taskfactory sweep`)")):
         roots = sorted(p for p in (sub / folder).iterdir() if (p / "task.toml").exists()) if (sub / folder).exists() else []
         if not roots:
             continue

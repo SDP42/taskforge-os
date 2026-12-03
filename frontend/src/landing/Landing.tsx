@@ -137,10 +137,11 @@ export default function Landing() {
       <section className="hero" data-scene>
         <div className="hero-grid">
           <div className="hero-title">
-            <div className="status-line mono"><span className="livedot" /> kernel online · {stats.depts} departments · {stats.tasks} validated tasks</div>
-            <h1 className="display">The coding-task factory<br />that runs your company<br /><span className="accent">like an operating system.</span></h1>
-            <p className="lede">TaskForge mines real department codebases into fresh coding challenges — each with requirements,
-              a reference solution and hidden tests that <b>provably fail before and pass after</b>. Then it benchmarks any AI against them.</p>
+            <div className="status-line mono"><span className="livedot" /> Innodata AI Hackathon · Track 1 · pallets/click 8.5.1 → Harbor 0.25</div>
+            <h1 className="display">The coding-task factory<br />for pallets/click,<br /><span className="accent">with an OS for a control room.</span></h1>
+            <p className="lede">TaskForge turns a real repository into validated feature-development tasks. Each comes with a requirement,
+              a reference patch and hidden tests that <b>provably fail before and pass after</b>: nop 0.0, oracle 1.0 in Docker, with mutation testing.
+              The control room then shows every gate and benchmarks AI agents against the tasks.</p>
             <div className="cta-row">
               <button className="btn-primary magnetic" onClick={boot}>Boot TaskForge OS</button>
               <a className="btn-ghost" href="#gate">See a task get validated</a>
@@ -228,7 +229,7 @@ export default function Landing() {
             <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.tasks} /></div><div>validated tasks</div></div>
             <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.rate} suffix="%" /></div><div>candidates pass the gate</div></div>
             <div className="stat" data-reveal="up"><div className="num"><Counter to={100} suffix="%" /></div><div>reference solve rate · null 0%</div></div>
-            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.depts} /></div><div>department codebases</div></div>
+            <div className="stat" data-reveal="up"><div className="num"><Counter to={stats.depts} /></div><div>demo department codebases (control-room data, not Track 1 tasks)</div></div>
           </div>
           <div className="hash mono" data-reveal="up">batch sha256 {hash}… <span className="ok">identical across runs</span></div>
         </div>
@@ -261,7 +262,7 @@ export default function Landing() {
           <p className="sub" data-reveal="up">A story passes one piece of work from app to app — every hand-off is a real backend call, every decision a human stamp,
             every contribution in a ledger. The Business Space wires the same steps into GitHub, CI, Slack, Jira, webhooks and MCP.</p>
           <div className="land-cards" data-reveal="up">
-            <button className="land-card" onClick={() => navigate("/os?story=track1-forge&mode=replay")}><b>▶ Forging Track 1</b><span>Repo → 6 validated Harbor tasks → Merkle proof, in about a minute</span></button>
+            <button className="land-card" onClick={() => navigate("/os?story=click-forge&mode=replay")}><b>▶ Forging Track 1</b><span>Repo → 6 validated Harbor tasks → Merkle proof, in about a minute</span></button>
             <button className="land-card" onClick={() => navigate("/os?story=ai-pr-gate")}><b>▶ AI PR Gate</b><span>An AI pull request meets Trust Court, Slopsquat Shield and the vaccines</span></button>
             <button className="land-card" onClick={() => navigate("/os?open=bizhome")}><b>Business Space</b><span>Gate · Benchmark · Operate · Grow — honest connector status, ROI with formulas</span></button>
           </div>

@@ -37,8 +37,8 @@ How to read the tables:
 ### Phase E — Business Integration
 | # | Item | Status | Notes |
 |---|---|---|---|
-| E1 | Live connector tests | partial (in progress when stopped) | Sandbox paths are fully tested. Live GitHub / Slack / Teams code exists but has only been read, not run. Next step: tests with mocked provider APIs (monkeypatched `httpx.post`) plus a real local HTTP receiver for signed webhooks. |
-| E2 | Jira live send | not started | Jira builds the exact issue payload; Live mode still does not POST it. Needs `site`, `email` + API token (Basic auth) and a mocked test. |
+| E1 | Live connector tests | **done** | `tests/test_connectors_live.py`: GitHub / Slack / Teams / Jira live paths against mocked provider APIs, signed webhooks to a real local receiver with retries. |
+| E2 | Jira live send | **done** | Basic auth, ADF description, site-slug guard, Vault refusal; `POST /api/biz/jira/issue {"send": true}`. |
 | E3 | Try Live with real credentials | needs a person | Needs the user's own GitHub token / App, Slack bot token, Teams incoming-webhook URL, Jira token. Vault must be open. Secrets are entered write-only in Integrations. |
 | E4 | Data connectors (Shopify, Zoho Books, Freshdesk, GA4) | Planned by design | Cards only. CSV upload is the real path today (docs/16 §8.3 lists them as Planned). |
 
@@ -49,7 +49,7 @@ How to read the tables:
 | F2 | Lighthouse ≥ 85 on `/os` (desktop, prod build) | not started · heavy | Skipped at the user's request (perf checks hang the laptop). |
 | F3 | Re-record the walkthrough video via Director replay | not started · heavy | Director now runs the `director-hero` story in replay (deterministic). `docs/video/record.mjs` still needs switching to `data-story` selectors and `?director=hero`. |
 | F4 | Screenshots for Phases D, E, F in `docs/screens/` (both skins) | not started · heavy | — |
-| F5 | Root README "Design, Stories & Business" section | not started | `docs/17` and `docs/18` exist; the README only needs a short section linking them. |
+| F5 | Root README "Design, Stories & Business" section | **done** | README now opens with the Track 1 deliverables; the OS is the control room. |
 | F6 | Per-phase report (§12) for D, E, F | partial | Commit messages + docs/06 D26–D33 cover it; no separate report file. |
 
 ### Done in the last session, for reference
@@ -78,10 +78,15 @@ Every N-feature is built, tested and in the OS. These are the limits written dow
 | G10 | N16 pipeline family | actionlint / hadolint / Terraform verifiers (not installed; the offline PyYAML checker is used). |
 | G11 | N17 upgrade family | More downgrade kinds beyond f-strings and index loops. |
 | G12 | N26 Code Tectonics | Full r3f 3D strata (SVG cross-section over a WebGL2 shader today). |
-| G13 | Batch hash vs imported repos | The RAG index behind "related" requirements covers imported repos, so registering one changes the batch hash. `reproduce` works around it by running repeatability first; the index should ignore imported repos. |
-| G14 | Test suite | `tests/test_kernel.py::test_jarvis_scenario_creates_prescriptions` failed once in a full run and passed alone and on rerun — intermittent, not yet diagnosed. |
+| G13 | **done** — Batch hash vs imported repos | The RAG index behind "related" requirements covers imported repos, so registering one changes the batch hash. `reproduce` works around it by running repeatability first; the index should ignore imported repos. |
+| G14 | **done** (clock pinned; root cause: per-minute 0.4× incident) — Test suite | `tests/test_kernel.py::test_jarvis_scenario_creates_prescriptions` failed once in a full run and passed alone and on rerun — intermittent, not yet diagnosed. |
 
 ---
+
+## Done on 3 Dec (second pass)
+- E1, E2, F5, G13, G14 above.
+- Repo consistency: `track1/` → `taskfactory/`, no Track-1-named paths (D34).
+- Laptop smoothness: Eco mode, staggered Floor loads, backend thread cap, `run-light.sh` (D35).
 
 ## Suggested order
 1. Light, no servers:

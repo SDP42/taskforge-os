@@ -1,6 +1,6 @@
 """Variant sweep: the factory keeps producing — every variant of every blueprint, validated and packaged.
 
-`python -m track1 sweep` generates ALL variants (not only the one the seed picks), runs the same gates as `run`
+`python -m taskfactory sweep` generates ALL variants (not only the one the seed picks), runs the same gates as `run`
 (novelty, F2P/P2P derived by execution, package, pre-flight nop 0.0 / oracle 1.0) and packages the variants that are not
 already in submission/tasks into submission/variants/.
 

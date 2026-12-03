@@ -1,8 +1,8 @@
 # TaskForge Track 1 — the factory itself in a standard container (judges: no host Python setup needed).
-#   docker build -f track1/docker/Dockerfile -t taskforge-track1 .
-#   track1/judge.sh run        # or: gates | sweep | harbor | report
+#   docker build -f taskfactory/docker/Dockerfile -t taskforge-factory .
+#   taskfactory/judge.sh run        # or: gates | sweep | harbor | report
 # Harbor needs Docker: the host's Docker socket is mounted and the repository is mounted at the SAME absolute path, so
-# the task containers Harbor starts see the same files (see track1/judge.sh).
+# the task containers Harbor starts see the same files (see taskfactory/judge.sh).
 FROM docker:27-cli AS dockercli
 
 FROM python:3.12-slim
@@ -16,10 +16,10 @@ RUN pip install --no-cache-dir "uv==0.9.*" "harbor==0.25.*" \
  && harbor --version
 ENV PYTHONUNBUFFERED=1 UV_PYTHON_PREFERENCE=only-system
 WORKDIR /opt/taskforge
-COPY track1 ./track1
+COPY taskfactory ./taskfactory
 COPY submission ./submission
 RUN git config --global --add safe.directory '*' \
  && git config --global user.email factory@taskforge.local \
  && git config --global user.name "TaskForge factory"
-ENTRYPOINT ["python", "-m", "track1"]
+ENTRYPOINT ["python", "-m", "taskfactory"]
 CMD ["--help"]

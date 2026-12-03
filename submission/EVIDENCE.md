@@ -1,5 +1,7 @@
 # Validation evidence — https://github.com/pallets/click.git @ 8.5.1
 
+> Note: the pipeline package was renamed from `track1` to `taskfactory` on 3 Dec 2026 (no code change). Raw logs in `evidence/` keep the command names they were recorded with.
+
 - Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (2026-11-05T22:25:43-08:00), licence BSD-3-Clause
 - Upstream `main` checked for novelty: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
 - Baseline at the base commit: **2434 tests passed, 0 failed** (25 skipped by the repository's own markers)
@@ -61,7 +63,7 @@ Single-token mutants are planted only in the lines the reference solution adds (
 
 Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `61330c55e6c77435…`, run 2 `61330c55e6c77435…` → **identical** (6/6 task content hashes identical).
 
-## AI agent evaluation (`python -m track1 evaluate`)
+## AI agent evaluation (`python -m taskfactory evaluate`)
 
 Real coding agents run on the packages through Harbor, graded by the same hardened verifier. Reward: 0.0 if any regression test fails, otherwise the share of hidden feature tests passed.
 
@@ -75,7 +77,7 @@ Real coding agents run on the packages through Harbor, graded by the same harden
 | terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-prompt-max-attempts` | 0.0 | 0/5 | 0 | 307.3 |
 | **terminus-2** | `ollama_chat/qwen2.5-coder:1.5b` | **mean of graded** | **0.0** | solved 0/6 · graded 5 | | |
 
-## Variant sweep: the factory keeps producing (`python -m track1 sweep`)
+## Variant sweep: the factory keeps producing (`python -m taskfactory sweep`)
 
 Every variant of every blueprint generated and validated: **10/10 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
 
@@ -105,7 +107,7 @@ Every variant of every blueprint generated and validated: **10/10 valid** (pre-f
 | `command-examples-prompt` | `command-examples-plain` | 2 | 2 |
 | `command-examples-plain` | `command-examples-prompt` | 2 | 2 |
 
-## Failure cases: gate self-test (`python -m track1 gates`)
+## Failure cases: gate self-test (`python -m taskfactory gates`)
 
 Deliberately defective task candidates and cheating agents are fed through the same functions the pipeline uses. **13/13 behaved as expected.** The verifier only takes the agent's changes under `src/click/*`; the last column shows the same attack against a verifier without that filter.
 

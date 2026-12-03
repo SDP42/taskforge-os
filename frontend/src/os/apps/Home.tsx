@@ -45,7 +45,7 @@ export default function Home() {
 
       <div className="home-grid">
         <Plate title="Track 1 · pallets/click → Harbor tasks" purpose="The hackathon deliverable: feature tasks generated, validated and packaged by the factory." material={tasks.length && oracleOk === tasks.length ? "steel" : "raw"} alloy="copper" data-story="home-track1">
-          {t1.isLoading ? <Skeleton lines={4} /> : t1.error ? <ErrorPlate message="No Track 1 output found (python -m track1 run)." onRetry={() => t1.refetch()} /> : (<>
+          {t1.isLoading ? <Skeleton lines={4} /> : t1.error ? <ErrorPlate message="No Track 1 output found (python -m taskfactory run)." onRetry={() => t1.refetch()} /> : (<>
             <div className="home-metrics">
               <Metric label="tasks" value={tasks.length} material="steel" prov={{ endpoint: "GET /api/track1", seed: t1.data.seed, file: "submission/evidence/manifest.json" }} />
               <Metric label="nop 0.0" value={`${nopOk}/${tasks.length}`} material={nopOk === tasks.length ? "steel" : "cracked"} prov={{ endpoint: "GET /api/track1 → tasks[].harbor.nop.reward", note: "Harbor 0.25 in Docker: untouched repo must score 0" }} />

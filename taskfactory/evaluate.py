@@ -1,6 +1,6 @@
 """Evaluate an AI coding agent on the generated task packages — the purpose of the factory.
 
-`python -m track1 evaluate --agent terminus-2 --model ollama_chat/qwen2.5-coder:1.5b --api-base http://localhost:11434`
+`python -m taskfactory evaluate --agent terminus-2 --model ollama_chat/qwen2.5-coder:1.5b --api-base http://localhost:11434`
 
 Runs `harbor run -a <agent> -m <model>` on every package (same hardened verifier as nop/oracle: the agent's changes are
 collected from its container and graded in a clean one, library source only). Per task it records the reward, how many

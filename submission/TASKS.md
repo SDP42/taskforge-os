@@ -61,7 +61,7 @@ Generated from each package's `task.toml` (never hand-edited). Every task starts
 - Behaviours tested: interactive retry loop; abort semantics; default handling; argument validation
 - Validate: `harbor run -p submission/tasks/click-prompt-max-attempts -a oracle -k 1 -o out/oracle --no-delete -y`
 
-## Additional validated variants (`python -m track1 sweep`)
+## Additional validated variants (`python -m taskfactory sweep`)
 
 | Task | Family | Starting commit | F2P | P2P | Mutation score | Difficulty |
 |---|---|---|---|---|---|---|

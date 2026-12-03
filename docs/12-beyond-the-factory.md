@@ -197,7 +197,7 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
 - Reproduce: steps are backend tests, seed-42 repeatability (full mode regenerates the batch and compares it with the
   published `batch_hash`; quick mode generates a small batch twice), oracle 100% / null 0% (full: every validated task;
   quick: 20), feature checks (Trust Court verdicts, podcast determinism, Vault egress block + signed export, doc
-  freshness, flywheel), frontend build, and optionally `python -m track1 repeat`. It writes nothing into the task store
+  freshness, flywheel), frontend build, and optionally `python -m taskfactory repeat`. It writes nothing into the task store
   or run ledger.
 - Found while building the reproduce script: the batch hash depends on whether imported repos (Repo Importer) are
   registered, because the RAG index behind each requirement's “related” field covers every registered department.

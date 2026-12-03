@@ -42,7 +42,7 @@ COLLECT = ("mkdir -p /logs/artifacts && cd /app && git add -A && "
 
 # What the verifier takes from the agent: only the library's source. Tests, pytest configuration (pytest.ini, tox.ini,
 # setup.cfg, pyproject.toml), a root conftest.py or a sitecustomize.py on the import path are never applied, so an agent
-# cannot change how it is graded. (Found by `python -m track1 gates`: before this, a root conftest.py that rewrote every
+# cannot change how it is graded. (Found by `python -m taskfactory gates`: before this, a root conftest.py that rewrote every
 # test report to "passed" scored 1.0 without implementing anything.)
 AGENT_SCOPE = "src/click/*"
 TEST_SH = """#!/bin/bash
@@ -464,7 +464,7 @@ def harbor_run(root: Path, agent: str, out: Path, extra: list[str] | None = None
         return {"ran": False, "reason": "Docker is not running" if hb else "harbor not installed"}
     free_gb = shutil.disk_usage(ROOT).free / 1e9
     if free_gb < 2:   # a full disk corrupts Docker's state mid-build; stop cleanly instead
-        return {"ran": False, "reason": f"only {free_gb:.1f} GB free on the host disk — free space and re-run `python -m track1 harbor`"}
+        return {"ran": False, "reason": f"only {free_gb:.1f} GB free on the host disk — free space and re-run `python -m taskfactory harbor`"}
     shutil.rmtree(out, ignore_errors=True)   # evidence shows only the latest job for this package
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

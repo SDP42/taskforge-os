@@ -1343,7 +1343,7 @@ def track1_summary():
     sub = _track1_root()
     ev = sub / "evidence"
     if not (ev / "manifest.json").exists():
-        raise HTTPException(404, "run `python -m track1 run` first")
+        raise HTTPException(404, "run `python -m taskfactory run` first")
     m = json.loads((ev / "manifest.json").read_text())
     var = json.loads((ev / "variation.json").read_text()) if (ev / "variation.json").exists() else {}
     harbor = json.loads((ev / "harbor-matrix.json").read_text()) if (ev / "harbor-matrix.json").exists() else {}
@@ -1383,7 +1383,7 @@ def track1_run(harbor: bool = False):
     root = _track1_root().parent
 
     def go(log):
-        p = subprocess.Popen([_sys.executable, "-m", "track1", "run", *([] if harbor else ["--no-harbor"])], cwd=root,
+        p = subprocess.Popen([_sys.executable, "-m", "taskfactory", "run", *([] if harbor else ["--no-harbor"])], cwd=root,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
             log(line.rstrip())

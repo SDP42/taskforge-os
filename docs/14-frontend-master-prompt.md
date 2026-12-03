@@ -44,7 +44,7 @@ that failed or that you stubbed.
 |---|---|
 | `README.md` | Overall product: 14 department codebases, factory, JARVIS simulation, eval science |
 | `submission/README.md`, `submission/TASKS.md`, `submission/EVIDENCE.md` | **The actual Track 1 deliverable**: pallets/click 8.5.1 → Harbor 0.25 task packages |
-| `docs/13-track1-technical.md` | Pipeline design, variation strategy, gates, mutation testing |
+| `docs/13-technical-explanation.md` | Pipeline design, variation strategy, gates, mutation testing |
 | `docs/03-architecture.md`, `docs/12-beyond-the-factory.md` | Architecture and the N01–N31 features behind the apps |
 | `docs/08-business-and-market.md` | Existing business thinking (buyers, pricing, honest gaps) |
 | `frontend/src/os/Desktop.tsx` | The window manager, the `APPS` registry (47 apps), dock, menus, palette |
@@ -62,7 +62,7 @@ Judging: implementation & repeatability (run in Docker), validity & validation e
 Deliverables include a walkthrough demo video and a live finalist presentation.
 
 ### 1.2 What the team already built
-* `track1/` — the real pipeline (click @ `cf19179…`, 6 submitted tasks + variants, mutation testing, novelty check,
+* `taskfactory/` — the real pipeline (click @ `cf19179…`, 6 submitted tasks + variants, mutation testing, novelty check,
   gate self-test, sweep, repeatability hash, AI-agent evaluation via Harbor, `judge.sh` Docker-only path).
 * `backend/` — FastAPI app on :8077 with the factory over 14 seed department codebases, JARVIS company simulation
   (29 KPIs, 104 missions, HITL approvals), eval science (IRT, overfit hunter, HOMs), and features N01–N31
@@ -74,7 +74,7 @@ Deliverables include a walkthrough demo video and a live finalist presentation.
 
 ## 2 · Non-negotiable guardrails
 
-1. **Do not touch** `track1/`, `submission/`, `backend/seed_codebases/`, or the evidence files. The Track 1 score
+1. **Do not touch** `taskfactory/`, `submission/`, `backend/seed_codebases/`, or the evidence files. The Track 1 score
    depends on them being byte-identical (batch hash). Frontend work must never change a task package.
 2. **Backend changes are additive only**: new routes in a new module (e.g. `backend/app/api/business.py`) mounted
    alongside the existing router; never change the response shape of an existing endpoint. Add pytest tests for every
@@ -313,7 +313,7 @@ rule for the whole OS.
    = live department health from SSE `pulse`. Approvals pending → a satellite pulses amber. Cheap: instanced meshes,
    one bloom pass on High only.
 2. **Forge Line (Forge Space hero, inside Harbor Factory)** — a 3D assembly line that visualises the *real* Track 1
-   pipeline stages, named after the functions in `track1/pipeline.py`: `prepare` (clone, pin base commit) →
+   pipeline stages, named after the functions in `taskfactory/pipeline.py`: `prepare` (clone, pin base commit) →
    `environment` → `baseline` (existing suite green) → `novelty` (feature must not exist upstream) → generate from
    blueprint → `derive` (F2P/P2P by execution) → `mutants` (kill rate) → `package` → `preflight` (nop 0.0 / oracle 1.0)
    → `harbor_lint` → `harbor_run` (nop, oracle) → batch hash. Parse these stage names from the job log lines

@@ -38,8 +38,8 @@ Before each phase: read the files you'll touch, write a short plan, implement, v
 
 ## 1 · Context you must read first
 
-* `README.md`, `submission/README.md`, `submission/TASKS.md`, `submission/EVIDENCE.md`, `docs/13-track1-technical.md`
-  — the Track 1 deliverable: `track1/` turns **pallets/click 8.5.1** (`cf19179e…`) into Harbor 0.25 feature tasks
+* `README.md`, `submission/README.md`, `submission/TASKS.md`, `submission/EVIDENCE.md`, `docs/13-technical-explanation.md`
+  — the Track 1 deliverable: `taskfactory/` turns **pallets/click 8.5.1** (`cf19179e…`) into Harbor 0.25 feature tasks
   (6 submitted + variants), F2P/P2P by execution, mutation testing, novelty vs upstream, gate self-test, nop 0.0 /
   oracle 1.0, repeatable batch hash.
 * `docs/08-business-and-market.md`, `docs/12-beyond-the-factory.md` — buyers, pricing, features N01–N31.
@@ -56,7 +56,7 @@ Before each phase: read the files you'll touch, write a short plan, implement, v
 
 ## 2 · Guardrails (non-negotiable)
 
-1. Never modify `track1/`, `submission/`, `backend/seed_codebases/`, evidence files. Batch hash must stay identical.
+1. Never modify `taskfactory/`, `submission/`, `backend/seed_codebases/`, evidence files. Batch hash must stay identical.
 2. Backend: **additive only** — new packages `backend/app/business/` and `backend/app/story/`, new routers mounted in
    `main.py`. Do not change existing response shapes. Every new endpoint has pytest tests.
    `cd backend && .venv/bin/pytest -q` stays green; `./reproduce.sh --quick` still passes.
@@ -146,7 +146,7 @@ This replaces the cyan/violet neon "holo" look. Holo-era components keep working
   satellites are ingots around it whose temperature = live department activity (SSE `pulse`). Pending approvals →
   that ingot gets a breathing stamp ring. Instanced meshes, one bloom pass on High only, `frameloop="demand"` at 30 fps.
 * **Forge Line** (Forge Space, Harbor Factory, and Story Mode Track 1 chapter): a 3D conveyor of the real Track 1
-  pipeline stages named after `track1/pipeline.py`: `prepare → environment → baseline → novelty → generate →
+  pipeline stages named after `taskfactory/pipeline.py`: `prepare → environment → baseline → novelty → generate →
   derive (F2P/P2P) → mutants → package → preflight (nop 0.0 / oracle 1.0) → harbor_lint → harbor_run → batch hash`.
   Task packages are crates that glow molten while processing and quench to steel when they pass a gate; rejected
   ones crack and drop off. Driven by `/api/track1` and real job log lines (`derive …`, `mutate …`, `preflight …`,

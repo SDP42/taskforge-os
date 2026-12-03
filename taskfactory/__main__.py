@@ -1,13 +1,13 @@
-"""CLI: python -m track1 run [--repo URL] [--ref TAG] [--out submission/tasks] [--seed 42]
+"""CLI: python -m taskfactory run [--repo URL] [--ref TAG] [--out submission/tasks] [--seed 42]
 
 Examples
-  python -m track1 run                              # pallets/click @ 8.5.1 → submission/tasks + submission/evidence
-  python -m track1 run --only option-conflicts      # one blueprint
-  python -m track1 run --no-harbor                  # skip `harbor run` (pre-flight + lint still run)
-  python -m track1 harbor submission/tasks          # official validation matrix for existing packages (needs Docker)
-  python -m track1 sweep                            # every variant validated; cross-variant behaviour check
-  python -m track1 evaluate --agent terminus-2 --model ollama_chat/qwen2.5-coder:1.5b --api-base http://localhost:11434
-  python -m track1 gates                            # failure cases: bad candidates rejected, cheating agents score 0
+  python -m taskfactory run                              # pallets/click @ 8.5.1 → submission/tasks + submission/evidence
+  python -m taskfactory run --only option-conflicts      # one blueprint
+  python -m taskfactory run --no-harbor                  # skip `harbor run` (pre-flight + lint still run)
+  python -m taskfactory harbor submission/tasks          # official validation matrix for existing packages (needs Docker)
+  python -m taskfactory sweep                            # every variant validated; cross-variant behaviour check
+  python -m taskfactory evaluate --agent terminus-2 --model ollama_chat/qwen2.5-coder:1.5b --api-base http://localhost:11434
+  python -m taskfactory gates                            # failure cases: bad candidates rejected, cheating agents score 0
 """
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ from . import pipeline
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(prog="track1", description="TaskForge Track 1: repository → validated Harbor feature tasks")
+    ap = argparse.ArgumentParser(prog="taskfactory", description="TaskForge Track 1: repository → validated Harbor feature tasks")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="generate, validate and package tasks")
     r.add_argument("--repo", default="https://github.com/pallets/click.git")
     r.add_argument("--ref", default="8.5.1")
     r.add_argument("--out", default=str(pipeline.ROOT / "submission" / "tasks"))
-    r.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
+    r.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
     r.add_argument("--seed", type=int, default=42)
     r.add_argument("--only", nargs="*")
     r.add_argument("--mutants", type=int, default=25)
@@ -34,11 +34,11 @@ def main() -> None:
     rp = sub.add_parser("repeat", help="repeatability: the whole pipeline twice from an empty work folder; hashes must match")
     rp.add_argument("--repo", default="https://github.com/pallets/click.git")
     rp.add_argument("--ref", default="8.5.1")
-    rp.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
+    rp.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
     w = sub.add_parser("sweep", help="every variant of every blueprint: validate, package extras into submission/variants")
     w.add_argument("--repo", default="https://github.com/pallets/click.git")
     w.add_argument("--ref", default="8.5.1")
-    w.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
+    w.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
     e = sub.add_parser("evaluate", help="run an AI coding agent (any Harbor agent/model) on the task packages")
     e.add_argument("--agent", default="terminus-2")
     e.add_argument("--model", default="ollama_chat/qwen2.5-coder:1.5b")
@@ -49,7 +49,7 @@ def main() -> None:
     g = sub.add_parser("gates", help="self-test: defective candidates and cheating agents must be rejected / scored 0")
     g.add_argument("--repo", default="https://github.com/pallets/click.git")
     g.add_argument("--ref", default="8.5.1")
-    g.add_argument("--work", default=str(pipeline.ROOT / ".work" / "track1-pipeline"))
+    g.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()

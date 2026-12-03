@@ -1,6 +1,6 @@
 /** Harbor Factory (docs/16 §6) — the Track 1 deliverable in the Foundry kit.
  *  Left: the packaged tasks (6 submitted + variants) with their material. Centre: the Forge Line (the real pipeline
- *  stages of track1/pipeline.py, driven by job log lines during a regenerate) and the validation matrix
+ *  stages of taskfactory/pipeline.py, driven by job log lines during a regenerate) and the validation matrix
  *  (task × nop / oracle / mutants / novelty / F2P / P2P). Right: the Package Viewer — the exact files of the package
  *  (instruction.md, solution/feature.patch, tests/ + F2P/P2P JSON, environment/Dockerfile, task.toml with base_commit
  *  highlighted) read from submission/ via GET /api/track1/file. Judge Mode: the three judging criteria as a checklist,
@@ -70,7 +70,7 @@ function JudgeMode({ d, open, onClose }: { d: any; open: (path: string) => void;
     { title: "Implementation & repeatability", items: [
       { claim: "Same commit + seed ⇒ byte-identical packages (two runs from an empty folder)", ok: rep ? !!rep.identical : rep === false ? false : null, value: rep ? `batch ${String(rep.run1_batch_hash).slice(0, 12)} = ${String(rep.run2_batch_hash).slice(0, 12)}` : "…", path: "evidence/repeatability.json" },
       { claim: "Starts from a real release commit where the whole suite is green", ok: d.baseline.passed > 0, value: `${d.repository.ref} · ${String(d.repository.commit).slice(0, 7)} · ${d.baseline.passed} tests pass`, path: `tasks/${tasks[0]?.task_id}/task.toml` },
-      { claim: "Judges need only Docker: track1/judge.sh run", ok: true, value: "see “Run the factory in a standard container”", path: "README.md" }] },
+      { claim: "Judges need only Docker: taskfactory/judge.sh run", ok: true, value: "see “Run the factory in a standard container”", path: "README.md" }] },
     { title: "Validity & validation evidence", items: [
       { claim: "Harbor 0.25 in Docker: nop scores 0.0 on every task", ok: nop === n, value: `${nop}/${n}`, path: "evidence/manifest.json" },
       { claim: "Harbor 0.25 in Docker: oracle scores 1.0 on every task", ok: oracle === n, value: `${oracle}/${n}`, path: "evidence/manifest.json" },
@@ -107,7 +107,7 @@ export default function HarborFactory() {
   const [busy, setBusy] = useState(false); const [log, setLog] = useState<string[]>([]);
   const intent = useIntents((s) => s.pending.harbor);
   useEffect(() => { if (intent) { useIntents.getState().take("harbor"); if (intent.action === "judge") setJudge(true); } }, [intent]);
-  const load = () => get<any>("/track1").then((x) => { setD(x); setSel((s) => s || x.tasks[0]?.task_id); setErr(""); }).catch(() => setErr("No Track 1 output yet — run the pipeline: python -m track1 run"));
+  const load = () => get<any>("/track1").then((x) => { setD(x); setSel((s) => s || x.tasks[0]?.task_id); setErr(""); }).catch(() => setErr("No Track 1 output yet — run the pipeline: python -m taskfactory run"));
   useEffect(() => { load(); }, []);
   const rerun = async () => { setBusy(true); setLog([]); try { const j = await post<any>("/track1/run"); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-200))); await load(); } finally { setBusy(false); } };
 
@@ -133,7 +133,7 @@ export default function HarborFactory() {
     <div className="hf2 f-root" data-testid="harbor">
       <Plate title="Harbor Factory · pallets/click → Harbor 0.25 feature tasks" purpose="An automated factory: it reads the repository at a green release commit and produces validated, packaged feature-development tasks — nothing hand-fixed."
         alloy="copper" right={<div className="hf2-actions"><button className="f-btn primary" onClick={() => setJudge((v) => !v)} data-story="judge-mode">{judge ? "Hide" : "Judge Mode"}</button>
-          <button className="f-btn" disabled={busy} onClick={rerun} title="Runs python -m track1 run (minutes; uses Docker for the Harbor stage)">{busy ? "regenerating…" : "↻ Regenerate"}</button></div>}>
+          <button className="f-btn" disabled={busy} onClick={rerun} title="Runs python -m taskfactory run (minutes; uses Docker for the Harbor stage)">{busy ? "regenerating…" : "↻ Regenerate"}</button></div>}>
         <div className="hf2-metrics">
           <Metric label="base commit" value={<span className="f-mono" style={{ fontSize: "var(--f-t20)" }}>{d.repository.ref} · {String(d.repository.commit).slice(0, 7)}</span>} prov={{ endpoint: "GET /api/track1 → repository", note: `${d.repository.repo_url} · ${d.repository.license}` }} />
           <Metric label="tasks · families" value={`${d.tasks.length} · ${new Set(d.tasks.map((x: any) => x.family)).size}`} material="steel" prov={{ endpoint: "GET /api/track1", file: "submission/evidence/manifest.json" }} onReproduce={load} />
@@ -143,7 +143,7 @@ export default function HarborFactory() {
         </div>
       </Plate>
 
-      <Plate title="Forge Line" purpose={busy ? "Live: the stage the running job has reached, from its log lines." : "The pipeline stages of track1/pipeline.py — all passed in the last run."} alloy="copper" material={busy ? "molten" : "steel"} data-story="forge-line">
+      <Plate title="Forge Line" purpose={busy ? "Live: the stage the running job has reached, from its log lines." : "The pipeline stages of taskfactory/pipeline.py — all passed in the last run."} alloy="copper" material={busy ? "molten" : "steel"} data-story="forge-line">
         <PipelineRail label="Track 1 pipeline" stages={stages} />
         {busy && <pre className="hf2-log f-mono">{log.slice(-8).join("\n") || "starting…"}</pre>}
       </Plate>
@@ -192,11 +192,11 @@ export default function HarborFactory() {
         </Plate>)}
 
       {d.agent_eval?.length > 0 ? (
-        <Plate title="AI agents on the tasks" purpose="Real coding agents run through Harbor on the packages (python -m track1 evaluate)." alloy="steel" material="etched">
+        <Plate title="AI agents on the tasks" purpose="Real coding agents run through Harbor on the packages (python -m taskfactory evaluate)." alloy="steel" material="etched">
           {d.agent_eval.map((r: any) => (
             <div key={`${r.agent}-${r.model}`} className="hf2-agent"><div><b>{r.agent}</b> · <span className="f-mono">{r.model}</span> · mean reward <b>{r.mean_reward ?? "—"}</b> · solved {r.solved}/{r.tasks.length}</div>
               <div className="hf2-table">{r.tasks.map((x: any) => <div key={x.task_id} className="hf2-trow"><span className="f-mono">{x.task_id.replace("click-", "")}</span><span>reward {x.reward ?? "error"}</span><span>features {x.feature_total ? `${x.feature_passed}/${x.feature_total}` : "—"}</span><span>regressions {x.regression_failures ?? "—"}</span><span className="f-dim">{x.seconds}s</span></div>)}</div></div>))}
-        </Plate>) : <Empty title="No agent evaluation yet" hint="python -m track1 evaluate runs a coding agent through Harbor on every package." />}
+        </Plate>) : <Empty title="No agent evaluation yet" hint="python -m taskfactory evaluate runs a coding agent through Harbor on every package." />}
     </div>
   );
 }

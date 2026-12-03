@@ -1,15 +1,85 @@
-# TaskForge OS
+# TaskForge — Coding Task Factory (Innodata AI Hackathon · Track 1)
 
-**A Coding Task Factory that runs your company like an operating system.**
-Fourteen department codebases (Sales, Marketing, HR, Finance, Operations, Support, Legal, Engineering, Data, Procurement,
-Security, Customer Success, Product, Facilities) are mined into realistic coding challenges, each with requirements, a
-reference solution and hidden tests that provably **fail before and pass after**. Around the factory, a live multi-agent
-company simulation (JARVIS) detects patterns, forecasts, prescribes, asks humans when risk is high, ships validated code
-and measures before/after impact.
+**An automated pipeline that turns [pallets/click](https://github.com/pallets/click) into validated Harbor 0.25
+feature-development tasks.**
+- **Source:** click 8.5.1, base commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (release tag; all 2433 existing tests
+  pass).
+- **Output:** 6 tasks in 5 distinct families, plus a variant sweep.
+- **Quality:** every task scores nop 0.0 / oracle 1.0 in Docker, with mutation testing. Two runs from scratch give an
+  identical batch hash.
+- **No hand-fixing:** every candidate passes the gates or is rejected.
+
+This repository is our Track 1 entry and nothing else. Everything in it serves the factory.
+- `taskfactory/` is the pipeline. `submission/` holds what it produced.
+- `backend/` + `frontend/` form **TaskForge OS**, the factory's control room: a UI that drives the pipeline, shows the
+  validation evidence and plays the demo stories. The tasks don't need it, and neither do the judges.
+
+## Submission deliverables (guide → where)
+
+| Deliverable | Where |
+|---|---|
+| Runnable source code + setup | [`taskfactory/`](taskfactory/) · [`submission/README.md`](submission/README.md) · [`taskfactory/judge.sh`](taskfactory/judge.sh) (needs only Docker) |
+| Sample outputs, tagged to the starting commit | [`submission/tasks/`](submission/tasks/) (6 tasks, `base_commit` in each `task.toml`) · [`submission/variants/`](submission/variants/) · catalogue [`submission/TASKS.md`](submission/TASKS.md) |
+| Validation evidence | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases, variant sweep, repeatability, AI-agent evaluation · raw logs in [`submission/evidence/`](submission/evidence/) |
+| Technical explanation | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools declared, variation strategy, manual fixes, limitations |
+| Walkthrough demo | [`submission/TaskForge-Walkthrough.mp4`](submission/TaskForge-Walkthrough.mp4) · script [`submission/DEMO.md`](submission/DEMO.md) |
+
+**Judges, start here.** You need Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`):
+
+```bash
+harbor run -p submission/tasks/click-option-conflicts -a nop -k 1 -o out/nop --no-delete -y
+```
+
+```bash
+harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
+```
+
+```bash
+taskfactory/judge.sh run      # the whole pipeline from a fresh clone of click, inside Docker
+```
+
+## Repository layout
+
+| Path | What it is | Part of the Track 1 deliverable? |
+|---|---|---|
+| `taskfactory/` | The task factory: clone → blueprints → F2P/P2P by execution → mutation testing → novelty check → Harbor packaging → nop/oracle matrix. Also `sweep`, `gates`, `evaluate`, `repeat` | **Yes — the pipeline** |
+| `submission/` | Generated task packages, variants, evidence, catalogue, brief, video | **Yes — the outputs** |
+| `docs/13-technical-explanation.md` | Technical explanation | **Yes** |
+| `backend/`, `frontend/` | TaskForge OS, the control room: the Harbor Factory app runs and inspects the pipeline; Trust Court, Arena and the Evidence views read its results | Supporting UI |
+| `backend/seed_codebases/` | 14 small synthetic "department" codebases used only to demo the control room's live screens | **No** — demo data, not Track 1 tasks (the guide allows only click / zod / jsoncpp) |
+| `docs/` (other files) | Research, architecture, decision log, design plans | Background |
+
+## Track 1 pipeline commands
+
+`python -m taskfactory run` turns **pallets/click 8.5.1** into validated Harbor 0.25 feature-development task packages
+(`submission/tasks/`):
+- F2P/P2P are derived by execution.
+- Mutation testing.
+- A novelty check against upstream `main`.
+- The official nop/oracle matrix in Docker.
+
+Other subcommands:
+- `sweep`: every variant validated, with a cross-variant behaviour check.
+- `gates`: failure cases (defective candidates are rejected, cheating agents score 0).
+- `evaluate`: AI coding agents run on the tasks through Harbor.
+- `repeat`: two clean runs, identical batch hash.
+
+In the control room, open the **Harbor Factory** app.
+
+## The control room — TaskForge OS (optional UI)
+
+A browser OS around the factory. It is not needed to run or grade the tasks.
+- **Harbor Factory:** the Track 1 pipeline, live.
+- **Trust Court and Arena:** for agents.
+- **Stories:** guided demos.
+- **Business Space:** CI gate, webhooks, MCP.
+
+Its live company simulation (JARVIS) runs on the synthetic department codebases in `backend/seed_codebases/`. Those
+codebases are demo data, not Track 1 submissions.
 
 | | |
 |---|---|
-| Validated tasks (seed 42) | 84 across 14 departments · oracle 100% / null 0% · identical batch hash across runs |
+| Demo factory (synthetic data) | 84 tasks over the 14 demo department codebases · oracle 100% / null 0% · drives the live screens; the Track 1 tasks are the 6 click packages above |
 | Factory lines | feature excavation · AST bug injection · 10 parametric feature blueprints |
 | Live simulation | 29 KPIs · 104 mission scenarios (auto-triggered) · 7 world events · festival/sports/statutory calendar |
 | Design | **Holo Command** HUD theme (default) + Aurora light theme · **Spatial OS** 3D window arc · Overview (F3) · Launchpad · ⌘K palette |
@@ -21,7 +91,7 @@ and measures before/after impact.
 📘 **Scenario book (PDF):** [`docs/TaskForge-Scenarios.pdf`](docs/TaskForge-Scenarios.pdf) — regenerate with
 `backend/.venv/bin/python docs/tools/build_scenarios_pdf.py`.
 
-## Run it
+### Run the control room
 
 ```bash
 cd backend && uv venv .venv --python 3.12 && uv pip install -p .venv/bin/python -r requirements.txt
@@ -37,28 +107,11 @@ CLI: `python -m app.cli generate --seed 42 --limit 84` · `python -m app.cli eva
 
 Reproduce everything (tests, seed-42 batch hash, oracle/null, feature checks, frontend build) and write
 [`docs/reproduce-report.md`](docs/reproduce-report.md): `./reproduce.sh` (add `--quick` for ~5 min, `--track1` for the Track 1 repeat).
-Director Mode: press **G** in the OS, or open `/os?director=hero` for the 3-minute tour.
+Lightest on a laptop: `./run-light.sh` (both servers niced, one Ctrl-C stops them). Director Mode: press **G** in the OS, or open `/os?director=hero` for the 3-minute tour.
 
 Optional env: `ANTHROPIC_API_KEY` (LLM solver), `NEWSAPI_KEY`, `COMPANY_LAT/LON/CITY`, `TASKFORGE_OFFLINE=1`.
 
-## Track 1 submission (Coding Task Factory)
-
-`python -m track1 run` turns **pallets/click 8.5.1** into validated Harbor 0.25 feature-development task packages
-(`submission/tasks/`): F2P/P2P derived by execution, mutation testing, novelty check against upstream `main`, official
-nop/oracle matrix in Docker. Also: `sweep` (every variant validated, cross-variant behaviour check), `gates` (failure
-cases: defective candidates rejected, cheating agents score 0), `evaluate` (AI coding agents on the tasks through Harbor).
-Judges need only Docker: `track1/judge.sh run`.
-
-Start here: [`submission/README.md`](submission/README.md) · evidence [`submission/EVIDENCE.md`](submission/EVIDENCE.md) ·
-catalogue [`submission/TASKS.md`](submission/TASKS.md) · technical explanation
-[`docs/13-track1-technical.md`](docs/13-track1-technical.md) · demo [`submission/DEMO.md`](submission/DEMO.md).
-In the OS, open the **Harbor Factory** app.
-
-```bash
-harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
-```
-
-## Design, Stories & Business
+### Design, Stories & Business
 
 - **Design: Foundry skin.** Molten and alloy colours, Instrument Serif headings and Geist UI text. The landing page and
   the OS share the same `--f-*` tokens. Holo Command and Aurora are still available. Reduced motion is respected
@@ -85,5 +138,5 @@ harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/orac
 [Research](docs/01-problem-research.md) · [Ideation](docs/02-ideation.md) · [Architecture](docs/03-architecture.md) ·
 [Taxonomy](docs/04-task-taxonomy.md) · [Roadmap](docs/05-roadmap.md) · [Decision log](docs/06-decision-log.md) ·
 [Data sources & APIs](docs/07-data-sources-and-apis.md) · [Business & market](docs/08-business-and-market.md) ·
-[Model report](docs/models/intel-models.md) · [Track 1 technical](docs/13-track1-technical.md) ·
+[Model report](docs/models/intel-models.md) · [Track 1 technical](docs/13-technical-explanation.md) ·
 [Business integration](docs/17-business-integration.md) · [Story Mode](docs/18-story-mode.md) · [Remaining work](docs/19-remaining-work.md)

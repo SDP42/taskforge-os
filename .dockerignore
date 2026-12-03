@@ -1,5 +1,5 @@
 # Only what the Track 1 factory image needs
 *
-!track1
+!taskfactory
 !submission
-track1/**/__pycache__
+taskfactory/**/__pycache__

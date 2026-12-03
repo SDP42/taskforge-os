@@ -24,7 +24,7 @@ def test_lists_a_package():
 
 
 def test_refuses_path_traversal_and_absolute_paths():
-    for bad in ("../README.md", "../../backend/app/config.py", "tasks/../../track1/pipeline.py", "/etc/passwd", "%2e%2e/README.md"):
+    for bad in ("../README.md", "../../backend/app/config.py", "tasks/../../taskfactory/pipeline.py", "/etc/passwd", "%2e%2e/README.md"):
         assert c.get("/api/track1/file", params={"path": bad}).status_code in (403, 404), bad
     assert c.get("/api/track1/files", params={"dir": ".."}).status_code == 403
 
@@ -38,6 +38,6 @@ def test_refuses_symlinks_out_of_submission(tmp_path, monkeypatch):
 
 
 def test_refuses_binaries_and_missing_files():
-    assert c.get("/api/track1/file", params={"path": "TaskForge-Track1-Walkthrough.mp4"}).status_code == 415
+    assert c.get("/api/track1/file", params={"path": "TaskForge-Walkthrough.mp4"}).status_code == 415
     assert c.get("/api/track1/file", params={"path": "nope.md"}).status_code == 404
     assert c.get("/api/track1/file", params={"path": ""}).status_code == 400

@@ -1,6 +1,6 @@
 """Gate self-test: proof that the factory's gates reject bad tasks and that the verifier cannot be gamed.
 
-`python -m track1 gates` feeds the real pipeline deliberately defective inputs and records what each gate did:
+`python -m taskfactory gates` feeds the real pipeline deliberately defective inputs and records what each gate did:
 
 Generation gates (a candidate task must be rejected, never packaged)
   G1 novelty     a "new" feature that already exists in click            → rejected by the upstream novelty check

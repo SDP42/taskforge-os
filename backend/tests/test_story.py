@@ -24,14 +24,14 @@ def fast(monkeypatch, tmp_path):
 def test_library_lists_valid_stories():
     lib = c.get("/api/story/library").json()
     ids = {s["id"] for s in lib}
-    assert {"grand-tour", "diwali-rush", "track1-forge", "agent-bakeoff", "incident-immunity", "ai-pr-gate"} <= ids
+    assert {"grand-tour", "diwali-rush", "click-forge", "agent-bakeoff", "incident-immunity", "ai-pr-gate"} <= ids
     assert not [s for s in lib if "error" in s]
     assert c.get("/api/story/library/diwali-rush").json()["chapters"]
     assert c.get("/api/story/library/nope").status_code == 404
     assert c.get("/api/story/library/..%2Fx").status_code == 404
 
 
-@pytest.mark.parametrize("sid", ["diwali-rush", "track1-forge", "agent-bakeoff", "incident-immunity", "ai-pr-gate", "grand-tour"])
+@pytest.mark.parametrize("sid", ["diwali-rush", "click-forge", "agent-bakeoff", "incident-immunity", "ai-pr-gate", "grand-tour"])
 def test_story_plays_live_without_failures(sid):
     r = conductor.start(sid, "live", presenter=True, speed=4, background=False)
     assert r.state == "done", r.events[-1]

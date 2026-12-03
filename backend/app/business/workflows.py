@@ -200,7 +200,7 @@ TEMPLATES = {
     "agent-bakeoff": {"name": "Agent Bake-off", "mode": "Benchmark", "story": "agent-bakeoff", "trigger": "schedule.cron",
                       "dag": _dag(("cron", "trigger.schedule.cron", {"cron": "0 3 * * 1"}), ("arena", "tf.arena.leaderboard"), ("irt", "tf.eval.irt"), ("route", "tf.router.plan"),
                                   ("mail", "email.preview", {"subject": "Weekly bake-off: best {best_solver} at {score}"}))},
-    "fresh-benchmark": {"name": "Fresh Private Benchmark", "mode": "Benchmark", "story": "track1-forge", "trigger": "schedule.cron",
+    "fresh-benchmark": {"name": "Fresh Private Benchmark", "mode": "Benchmark", "story": "click-forge", "trigger": "schedule.cron",
                         "dag": _dag(("cron", "trigger.schedule.cron", {"cron": "0 2 1 * *"}), ("gaps", "tf.factory.gaps"), ("health", "tf.evidence.health"), ("t1", "tf.track1.validate"),
                                     ("ok", "condition", {"expr": "score >= 0.8"}), ("hook", "webhook.emit", {"event": "batch.completed"}))},
     "incident-vaccine": {"name": "Incident → Vaccine", "mode": "Operate", "story": "incident-immunity", "trigger": "incident.closed",

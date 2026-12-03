@@ -74,7 +74,7 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
 - **Home** (new, the OS opens on it): live headline sentence, stampable HITL approvals, Track 1 card (tasks, nop/oracle,
   mutants, batch hash, Judge Mode), running missions, tours, business modes, Spaces.
 - **Harbor Factory**: packages list (6 submitted + 4 variants) with materials, Forge Line (stages of
-  `track1/pipeline.py`, driven by job log lines during a regenerate), validation matrix (nop / oracle / mutants /
+  `taskfactory/pipeline.py`, driven by job log lines during a regenerate), validation matrix (nop / oracle / mutants /
   novelty / F2P / P2P), package viewer showing the exact `submission/` files (base_commit highlighted, copy the harbor
   command), **Judge Mode**: 12 claims under the three judging criteria, each computed from evidence and one click from
   its file (12/12 verified); variant sweep, gate failure cases and agent evaluation kept.

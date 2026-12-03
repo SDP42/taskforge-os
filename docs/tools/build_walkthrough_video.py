@@ -1,8 +1,8 @@
-"""Build the Track 1 walkthrough video from a REAL run: the captured output of `track1/demo.sh` plus the pipeline's
+"""Build the Track 1 walkthrough video from a REAL run: the captured output of `taskfactory/demo.sh` plus the pipeline's
 own evidence files. Nothing on screen is typed by hand — every terminal line comes from those files.
 
-    DEMO_PAUSE=0 track1/demo.sh > .work/demo-run.log 2>&1      # capture a real run first
-    python3 docs/tools/build_track1_video.py                    # → submission/TaskForge-Track1-Walkthrough.mp4
+    DEMO_PAUSE=0 taskfactory/demo.sh > .work/demo-run.log 2>&1      # capture a real run first
+    python3 docs/tools/build_walkthrough_video.py                    # → submission/TaskForge-Walkthrough.mp4
 
 Narration: macOS `say` (voice Tara, en-IN). Needs Pillow and ffmpeg.
 """
@@ -19,8 +19,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 SUB = ROOT / "submission"
 EV = SUB / "evidence"
-WORK = ROOT / ".work" / "track1-video"
-OUT = SUB / "TaskForge-Track1-Walkthrough.mp4"
+WORK = ROOT / ".work" / "walkthrough-video"
+OUT = SUB / "TaskForge-Walkthrough.mp4"
 W, H, FS, LH, MAXL = 1600, 900, 19, 27, 26
 VOICE = "Tara"
 BG, PANEL, FG, DIM = (9, 13, 26), (16, 22, 40), (220, 228, 240), (120, 135, 160)
@@ -93,12 +93,12 @@ def scenes() -> list[dict]:
     rep = json.loads((EV / "repeatability.json").read_text())
     ev = json.loads(next((EV / "agent-eval").glob("*.json")).read_text())
     repo = m["repository"]
-    matrix = ["$ python -m track1 harbor submission/tasks        # harbor run -a nop|oracle -k 1 --no-delete -y", ""]
+    matrix = ["$ python -m taskfactory harbor submission/tasks        # harbor run -a nop|oracle -k 1 --no-delete -y", ""]
     matrix += [f"{'task':<38}{'family':<26}{'F2P':>4}{'P2P':>6}   nop   oracle" , "─" * 92]
     for t in m["tasks"]:
         h = harbor[t["task_id"]]
         matrix.append(f"{t['task_id']:<38}{t['family']:<26}{t['f2p']:>4}{t['p2p']:>6}   {h['nop']['reward']}   {h['oracle']['reward']}   ✓")
-    matrix += ["", "$ python -m track1 harbor submission/variants", ""]
+    matrix += ["", "$ python -m taskfactory harbor submission/variants", ""]
     for k, h in hv.items():
         matrix.append(f"{k:<38}{'(extra variant)':<26}{'':>10}   {h['nop']['reward']}   {h['oracle']['reward']}   ✓")
     mut = ["$ cat submission/evidence/mutation-*.json   # single-token bugs planted in the reference's added lines", ""]
@@ -109,18 +109,18 @@ def scenes() -> list[dict]:
         surv = [x["mutation"] for x in mu["mutants"] if not x["killed"]]
         mut.append(f"{t['task_id']:<38} {mu['killed']:>2}/{mu['total']:<3} killed   " + (f"survivor: {surv[0]} (equivalent mutant)" if surv else "✓ all caught"))
     mut += ["", f"overall: {kil}/{tot} mutants killed"]
-    var = ["$ python -m track1 sweep        # every variant of every blueprint, validated", ""]
+    var = ["$ python -m taskfactory sweep        # every variant of every blueprint, validated", ""]
     var += [f"{r['task_id']:<38} {json.dumps(r['params'])[:44]:<46} {r['status']}  ✓" for r in sweep["variants"]]
     var += ["", "cross-variant check: variant A's reference vs variant B's hidden tests (must FAIL some)", ""]
     var += [f"  {c['reference_of']:<32} × {c['tests_of']:<32} → {c['failed']} failing" for c in sweep["cross_variant"]]
     var += ["", f"all pairs behaviourally distinct: {sweep['behaviourally_distinct']}  ✓"]
-    rp = ["$ track1/judge.sh repeat        # whole pipeline twice from an empty work folder, in the judge container", "",
+    rp = ["$ taskfactory/judge.sh repeat        # whole pipeline twice from an empty work folder, in the judge container", "",
           f"platform: {rep['platform']}",
           f"run 1 batch hash  {rep['run1_batch_hash'][:32]}…", f"run 2 batch hash  {rep['run2_batch_hash'][:32]}…", ""]
     rp += [f"  {t['task_id']:<38} {t['run1'][:16]}  {'identical ✓' if t['identical'] else 'DIFFERENT'}" for t in rep["tasks"]]
     rp += ["", f"repeatability: {'IDENTICAL' if rep['identical'] else 'DIFFERENT'}", "",
-           "$ track1/judge.sh run | harbor | sweep | gates | repeat      # judges need only Docker"]
-    ag = [f"$ python -m track1 evaluate --agent {ev['agent']} --model {ev['model']}", ""]
+           "$ taskfactory/judge.sh run | harbor | sweep | gates | repeat      # judges need only Docker"]
+    ag = [f"$ python -m taskfactory evaluate --agent {ev['agent']} --model {ev['model']}", ""]
     for t in ev["tasks"]:
         r = t["reward"] if t["reward"] is not None else f"not graded ({t.get('error')})"
         ft = f"{t['feature_passed']}/{t['feature_total']}" if t.get("feature_total") else "—"
@@ -131,12 +131,12 @@ def scenes() -> list[dict]:
         dict(title="TaskForge · Track 1 — Coding Task Factory", lines=[
             "", "Innodata AI Hackathon · Track 1", "", f"repository   {repo['repo_url']}",
             f"release      {repo['ref']}", f"base_commit  {repo['commit']}", f"licence      {repo['license']}", "",
-            "pipeline     python -m track1 run        (standard-library Python + git + uv + Harbor 0.25)",
-            "judges       track1/judge.sh run         (only Docker needed)", "",
+            "pipeline     python -m taskfactory run        (standard-library Python + git + uv + Harbor 0.25)",
+            "judges       taskfactory/judge.sh run         (only Docker needed)", "",
             "output       6 Harbor task packages + 4 extra variants, all validated in Docker"],
          say="TaskForge, Track 1. A coding task factory. It reads a real repository, pallets click at release eight point five point one, "
              "and produces validated, Harbor point twenty-five feature development tasks. Not handcrafted tasks: a pipeline. Let's run it end to end."),
-        dict(title="1 · Input → generation → gates", lines=["$ track1/demo.sh", ""] + s[1],
+        dict(title="1 · Input → generation → gates", lines=["$ taskfactory/demo.sh", ""] + s[1],
          say="Step one. The factory clones click, checks out the release commit, and runs click's own two thousand four hundred tests. "
              "The base must be green. A blueprint then reads the real source and generates the reference implementation, the hidden tests, "
              "and the instruction, all from one seeded variant. Fail to pass and pass to pass are derived by running the suite. "
@@ -156,7 +156,7 @@ def scenes() -> list[dict]:
         dict(title="6 · Mutation testing — do the tests catch bugs?", lines=mut,
          say="Mutation testing. Single token bugs are planted in the lines the reference adds. Fifty-seven of fifty-eight are caught. "
              "The one survivor is an equivalent mutant: the code only ever uses the first match."),
-        dict(title="7 · Failure cases — gate self-test", lines=["$ python -m track1 gates", ""] + s[6],
+        dict(title="7 · Failure cases — gate self-test", lines=["$ python -m taskfactory gates", ""] + s[6],
          say="Failure cases. We feed the gates things that must fail. Features that already exist, tests that already pass, references that break regressions: "
              "all rejected. Then cheating agents. A conftest file that marks every test passed scored one point zero on our first verifier. "
              "Now the verifier applies only the library source, and every cheat scores zero."),
@@ -175,8 +175,8 @@ def scenes() -> list[dict]:
             "submission/TASKS.md        catalogue, each tagged to base_commit cf19179e8e2f…",
             "submission/EVIDENCE.md     matrix · mutation · failure cases · sweep · repeatability · agent evaluation",
             "submission/evidence/       raw Harbor job logs, JSON for every number",
-            "docs/13-track1-technical.md  design, assumptions, reused components, models & tools, fixes",
-            "track1/                    the pipeline     ·   track1/judge.sh   one-command judge run", "",
+            "docs/13-technical-explanation.md  design, assumptions, reused components, models & tools, fixes",
+            "taskfactory/                    the pipeline     ·   taskfactory/judge.sh   one-command judge run", "",
             "github.com/SDP42/taskforge-os   ·   tag track1-click-8.5.1-submission"],
          say="Everything is in the repository: the task packages, the evidence, the technical explanation, and the one-command judge run. Thank you."),
     ]
@@ -195,7 +195,7 @@ def build() -> Path:
         n = max(1, len(lines))
         reveal = min(dur * 0.7, 0.18 * n)     # lines appear progressively, then hold
         step = f"{i + 1}/{len(allsc)}"
-        foot = "Every line on screen is real output: track1/demo.sh run + submission/evidence (TaskForge Track 1)"
+        foot = "Every line on screen is real output: taskfactory/demo.sh run + submission/evidence (TaskForge Track 1)"
         concat, shown_t = [], 0.0
         k_vals = sorted({max(1, round(n * j / 20)) for j in range(1, 21)}) if n > 1 else [1]
         for idx, k in enumerate(k_vals):

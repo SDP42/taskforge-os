@@ -5,7 +5,7 @@
 **Repository:** pallets/click @ 8.5.1 (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) · **Harbor:** 0.25.x · **Code:** https://github.com/SDP42/taskforge-os
 
 TaskForge is an automated factory that turns a real repository into validated, Harbor-0.25 feature-development tasks for
-evaluating AI coding agents. One command (`python -m track1 run`, or `track1/judge.sh run` with only Docker) clones
+evaluating AI coding agents. One command (`python -m taskfactory run`, or `taskfactory/judge.sh run` with only Docker) clones
 pallets/click at the 8.5.1 release and checks that all 2433 existing tests pass. Seeded feature blueprints then generate
 the requirement (`instruction.md`), a reference implementation (`solution/` patch) and hidden tests from the same
 parameters, anchored on click's real code. Each task is packaged in the standard five-part layout with `base_commit`
@@ -28,11 +28,11 @@ in `task.toml`.
 - It applies only the agent's library source.
 - It restores the original tests.
 
-Our gate self-test feeds the pipeline defective candidates and cheating agents. It found and closed a real reward hack (a `conftest.py` forcing every test to pass). Finally, `python -m track1 evaluate` runs actual AI coding agents (any Harbor agent and model, local or cloud) on the tasks.
+Our gate self-test feeds the pipeline defective candidates and cheating agents. It found and closed a real reward hack (a `conftest.py` forcing every test to pass). Finally, `python -m taskfactory evaluate` runs actual AI coding agents (any Harbor agent and model, local or cloud) on the tasks.
 
 **Deliverables:**
 - `submission/tasks` and `submission/variants`
 - `EVIDENCE.md`: matrix, mutation testing, failure cases, sweep, repeatability, agent evaluation
 - `TASKS.md`
-- `docs/13-track1-technical.md`
-- `TaskForge-Track1-Walkthrough.mp4` (narrated walkthrough), `DEMO.md`, `track1/demo.sh`
+- `docs/13-technical-explanation.md`
+- `TaskForge-Walkthrough.mp4` (narrated walkthrough), `DEMO.md`, `taskfactory/demo.sh`
