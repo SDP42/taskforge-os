@@ -1,0 +1,43 @@
+"""Judge Mode file endpoint: serves submission/ text files only; refuses traversal, binaries and missing files."""
+import os
+
+from fastapi.testclient import TestClient
+
+from app.api import judge
+from app.main import app
+
+c = TestClient(app)
+
+
+def test_reads_evidence_and_task_files():
+    r = c.get("/api/track1/file", params={"path": "EVIDENCE.md"})
+    assert r.status_code == 200 and "nop" in r.text.lower()
+    r = c.get("/api/track1/file", params={"path": "tasks/click-option-conflicts/task.toml"})
+    assert r.status_code == 200 and "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1" in r.text
+
+
+def test_lists_a_package():
+    r = c.get("/api/track1/files", params={"dir": "tasks/click-option-conflicts"}).json()
+    paths = {f["path"] for f in r["files"]}
+    for want in ("instruction.md", "task.toml", "solution/feature.patch", "tests/fail_to_pass.json", "tests/pass_to_pass.json", "environment/Dockerfile"):
+        assert f"tasks/click-option-conflicts/{want}" in paths
+
+
+def test_refuses_path_traversal_and_absolute_paths():
+    for bad in ("../README.md", "../../backend/app/config.py", "tasks/../../track1/pipeline.py", "/etc/passwd", "%2e%2e/README.md"):
+        assert c.get("/api/track1/file", params={"path": bad}).status_code in (403, 404), bad
+    assert c.get("/api/track1/files", params={"dir": ".."}).status_code == 403
+
+
+def test_refuses_symlinks_out_of_submission(tmp_path, monkeypatch):
+    sub = tmp_path / "submission"; sub.mkdir()
+    (tmp_path / "secret.txt").write_text("nope")
+    os.symlink(tmp_path / "secret.txt", sub / "link.txt")
+    monkeypatch.setattr(judge, "SUBMISSION", sub.resolve())
+    assert c.get("/api/track1/file", params={"path": "link.txt"}).status_code == 403
+
+
+def test_refuses_binaries_and_missing_files():
+    assert c.get("/api/track1/file", params={"path": "TaskForge-Track1-Walkthrough.mp4"}).status_code == 415
+    assert c.get("/api/track1/file", params={"path": "nope.md"}).status_code == 404
+    assert c.get("/api/track1/file", params={"path": ""}).status_code == 400

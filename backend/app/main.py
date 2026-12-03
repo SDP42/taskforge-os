@@ -69,3 +69,5 @@ async def _vault_header(request, call_next):
     response.headers["X-TaskForge-Vault"] = "sealed" if vault.enabled() else "open"
     return response
 app.include_router(router)
+from app.api.judge import router as judge_router  # noqa: E402  (Judge Mode: read-only submission/ files)
+app.include_router(judge_router)
