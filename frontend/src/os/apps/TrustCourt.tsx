@@ -51,9 +51,9 @@ function Seal({ verdict, score }: { verdict: string; score: number }) {
       initial={reduce ? { opacity: 0 } : { scale: 1.8, rotate: -14, opacity: 0 }} animate={{ scale: 1, rotate: -6, opacity: 1 }} transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 18 }}>
       <circle cx="100" cy="100" r="92" className="seal-ring" /><circle cx="100" cy="100" r="78" className="seal-inner" />
       {Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * Math.PI * 2; return <line key={i} x1={100 + Math.cos(a) * 84} y1={100 + Math.sin(a) * 84} x2={100 + Math.cos(a) * 90} y2={100 + Math.sin(a) * 90} className="seal-tick" />; })}
-      <text x="100" y="92" className="seal-word">{label}</text>
-      <text x="100" y="128" className="seal-score">{score.toFixed(2)}</text>
-      <text x="100" y="148" className="seal-cap">TRUST COURT</text>
+      <text x="100" y="74" className="seal-word">{label}</text>
+      <text x="100" y="122" className="seal-score">{score.toFixed(2)}</text>
+      <text x="100" y="146" className="seal-cap">TRUST COURT</text>
       {kind === "cracked" && <path d="M40 60 L80 92 L70 110 L118 132 L108 150 L160 170" className="f-crackline seal-crack" />}
     </motion.svg>
   );

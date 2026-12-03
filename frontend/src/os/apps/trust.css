@@ -5,7 +5,7 @@
 .case-ruling { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
 .seal { width: 168px; height: 168px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
 .seal-ring { fill: none; stroke-width: 6; } .seal-inner { fill: color-mix(in srgb, var(--f-bg-1) 85%, transparent); stroke-width: 1.5; } .seal-tick { stroke-width: 2; }
-.seal-word { text-anchor: middle; font: 700 15px var(--f-ui); letter-spacing: .14em; } .seal-score { text-anchor: middle; font: italic 40px var(--f-display); }
+.seal-word { text-anchor: middle; font: 700 13px var(--f-ui); letter-spacing: .12em; } .seal-score { text-anchor: middle; font: italic 36px var(--f-display); }
 .seal-cap { text-anchor: middle; font: 600 8px var(--f-ui); letter-spacing: .3em; }
 .seal-steel .seal-ring, .seal-steel .seal-inner, .seal-steel .seal-tick { stroke: var(--f-steel); } .seal-steel text { fill: var(--f-steel); }
 .seal-stamped .seal-ring, .seal-stamped .seal-inner, .seal-stamped .seal-tick { stroke: var(--f-stamp); } .seal-stamped text { fill: var(--f-stamp); }

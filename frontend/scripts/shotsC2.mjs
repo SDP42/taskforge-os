@@ -1,0 +1,25 @@
+/* Phase C screenshots: Trust Court case file (one evaluation), Arena, Command Center. */
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? new URL("../../.work/video/node_modules/playwright-core", import.meta.url).pathname);
+const out = new URL("../../docs/screens/phase-C/", import.meta.url).pathname;
+const b = await chromium.launch({ headless: true }); const report = {};
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+await ctx.addInitScript(() => { sessionStorage.setItem("tf-unlocked", "1"); });
+const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(String(e).slice(0, 200))); p.on("console", (m) => m.type() === "error" && errs.push(m.text().slice(0, 200)));
+await p.goto("http://localhost:4173/os?open=trust"); await p.waitForSelector("[data-story=trust-bring]"); await p.waitForTimeout(1500);
+await p.evaluate(() => document.querySelector('[data-testid="win-max-trust"]')?.click());
+await p.click("[data-story=trust-bring]"); await p.waitForSelector(".seal", { timeout: 90000 }); await p.waitForTimeout(1500);
+await p.screenshot({ path: `${out}trust-case-foundry.png` });
+report.trust = await p.evaluate(() => ({ seal: document.querySelector(".seal")?.getAttribute("aria-label"), exhibits: document.querySelectorAll(".exhibit").length }));
+await p.goto("http://localhost:4173/os?open=arena"); await p.waitForSelector("[data-testid=arena]"); await p.waitForTimeout(2000);
+await p.evaluate(() => document.querySelector('[data-testid="win-max-arena"]')?.click()); await p.waitForTimeout(600);
+await p.click(".ar-lane"); await p.waitForTimeout(1500);
+await p.screenshot({ path: `${out}arena-foundry.png` });
+report.arena = await p.evaluate(() => ({ lanes: document.querySelectorAll(".ar-lane").length, inspectorRows: document.querySelectorAll(".f-table-row").length }));
+await p.goto("http://localhost:4173/os?open=command"); await p.waitForSelector(".net"); await p.waitForTimeout(5000);
+await p.evaluate(() => document.querySelector('[data-testid="win-max-command"]')?.click()); await p.waitForTimeout(3000);
+await p.screenshot({ path: `${out}command-foundry.png` });
+report.command = await p.evaluate(() => ({ nodes: document.querySelectorAll(".node").length, canvas: !!document.querySelector("canvas.packet-layer") }));
+report.errors = errs.slice(0, 6);
+console.log(JSON.stringify(report, null, 1)); await b.close();
