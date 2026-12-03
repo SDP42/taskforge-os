@@ -16,6 +16,7 @@ import hashlib
 import hmac
 import io
 import json
+import re
 import time
 from urllib.parse import urlparse
 
@@ -90,18 +91,35 @@ def github_check_payload(repo: str, sha: str, verdict: dict, threshold: float = 
     }
 
 
+def _post(url: str, **kw):
+    """The one place live connectors leave the machine (tests monkeypatch this or httpx.post)."""
+    import httpx
+    return httpx.post(url, timeout=10, **kw)
+
+
+def _ok(code: int) -> bool:
+    return 200 <= code < 300
+
+
+GH_PATH = re.compile(r"^/repos/[\w.-]+/[\w.-]+/(check-runs|issues/\d+/comments)$")
+
+
 def github_send(org: str, payload: dict, pr: int | None = None) -> dict:
     mode = mode_for(org, "github"); touch(org, "github")
     if mode != "live":
         return {"mode": "sandbox", "sent": False, "would_send": payload}
-    import httpx
     tok = store.unseal(integration(org, "github")["secret"])
-    h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     out = []
     for part in ("check_run", "comment"):
-        p = payload[part]; url = p["url"].replace("{pr}", str(pr or 0))
-        r = httpx.post(url, json=p["body"], headers=h, timeout=10); out.append({"part": part, "status": r.status_code})
-    return {"mode": "live", "sent": True, "responses": out}
+        if part == "comment" and not pr:
+            out.append({"part": part, "skipped": "no pull request number"}); continue
+        p = payload[part]; url = p["url"].replace("{pr}", str(int(pr or 0)))
+        u = urlparse(url)
+        if u.scheme != "https" or u.hostname != "api.github.com" or not GH_PATH.match(u.path):
+            raise ValueError(f"refusing to send GitHub {part} to {url!r}")
+        r = _post(url, json=p["body"], headers=h); out.append({"part": part, "status": r.status_code})
+    return {"mode": "live", "sent": True, "ok": all(_ok(o["status"]) for o in out if "status" in o), "responses": out}
 
 
 # ---------------------------------------------------------------- Slack
@@ -120,9 +138,13 @@ def slack_send(org: str, item: dict) -> dict:
     mode = mode_for(org, "slack"); touch(org, "slack"); msg = slack_blocks(item)
     if mode != "live":
         return {"mode": "sandbox", "sent": False, "would_send": msg}
-    import httpx
-    r = httpx.post("https://slack.com/api/chat.postMessage", json=msg, headers={"Authorization": f"Bearer {store.unseal(integration(org, 'slack')['secret'])}"}, timeout=10)
-    return {"mode": "live", "sent": True, "status": r.status_code}
+    r = _post("https://slack.com/api/chat.postMessage", json=msg, headers={"Authorization": f"Bearer {store.unseal(integration(org, 'slack')['secret'])}"})
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    # Slack answers 200 with {"ok": false, "error": ...} for most failures
+    return {"mode": "live", "sent": True, "status": r.status_code, "ok": _ok(r.status_code) and bool(body.get("ok")), "error": body.get("error")}
 
 
 # ---------------------------------------------------------------- Microsoft Teams
@@ -156,27 +178,56 @@ def teams_send(org: str, item: dict) -> dict:
     mode = mode_for(org, "teams"); touch(org, "teams"); card = teams_card(item)
     if mode != "live":
         return {"mode": "sandbox", "sent": False, "would_send": card}
-    import httpx
     url = store.unseal(integration(org, "teams")["secret"])           # the Teams Workflows / incoming-webhook URL is the secret
-    if not url or not url.startswith("https://"):
+    if not url or urlparse(url).scheme != "https" or not urlparse(url).hostname:
         raise ValueError("Teams live mode needs an https:// incoming-webhook URL as its secret")
-    r = httpx.post(url, json=card, timeout=10)
-    return {"mode": "live", "sent": True, "status": r.status_code}
+    r = _post(url, json=card)
+    return {"mode": "live", "sent": True, "status": r.status_code, "ok": _ok(r.status_code)}
 
 
 # ---------------------------------------------------------------- Jira (tickets from tasks via factory/tickets.py)
-def jira_issue(org: str, task_id: str | None = None) -> dict:
+SITE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+
+
+def adf(text: str) -> dict:
+    """Jira Cloud REST v3 wants descriptions in Atlassian Document Format, not plain strings."""
+    paras = [p.strip() for p in str(text or "").split("\n\n") if p.strip()] or ["(no description)"]
+    return {"type": "doc", "version": 1, "content": [{"type": "paragraph", "content": [{"type": "text", "text": p[:32000]}]} for p in paras[:50]]}
+
+
+def jira_issue(org: str, task_id: str | None = None, send: bool = False) -> dict:
+    """Build the Jira issue for a task. With `send=True` and Live mode (site + email in config, API token as the
+    write-only secret, Vault open) it is POSTed with Basic auth; otherwise the exact payload is returned."""
     from app.factory import store as tstore, tickets
     tasks = tstore.load_all()
-    t = next((x for x in tasks if x["id"] == task_id), None) if task_id else next((x for x in tasks if x["line"] == "mutation"), tasks[0])
+    t = next((x for x in tasks if x["id"] == task_id), None) if task_id else next((x for x in tasks if x["line"] == "mutation"), tasks[0] if tasks else None)
     if not t:
         raise KeyError(task_id)
     tk = tickets.render(t)
-    proj = (integration(org, "jira") or {}).get("config", {}).get("project", "TF")
+    cfg = (integration(org, "jira") or {}).get("config", {}) or {}
+    proj = cfg.get("project", "TF")
     issue = {"fields": {"project": {"key": proj}, "issuetype": {"name": "Bug" if t["line"] == "mutation" else "Story"},
-                        "summary": tk.get("title") or t["title"], "description": tk.get("body") or tk.get("markdown") or "", "labels": ["taskforge", t["department"], t["line"]]}}
+                        "summary": (tk.get("title") or t["title"])[:254], "description": adf(tk.get("body") or tk.get("markdown") or ""),
+                        "labels": ["taskforge", re.sub(r"\s+", "-", str(t["department"])), t["line"]]}}
     mode = mode_for(org, "jira"); touch(org, "jira")
-    return {"mode": mode if mode == "live" else "sandbox", "sent": False, "task_id": t["id"], "would_send": {"method": "POST", "url": "https://{site}.atlassian.net/rest/api/3/issue", "body": issue}}
+    site = str(cfg.get("site", "")).strip().lower()
+    url = f"https://{site if SITE.match(site) else '{site}'}.atlassian.net/rest/api/3/issue"
+    base = {"task_id": t["id"], "would_send": {"method": "POST", "url": url, "body": issue}}
+    if mode != "live" or not send:
+        return {"mode": "live" if mode == "live" else "sandbox", "sent": False, **base}
+    email = str(cfg.get("email", "")).strip()
+    if not SITE.match(site) or "@" not in email:
+        raise ValueError("Jira live mode needs config.site (the <site> in <site>.atlassian.net) and config.email")
+    import base64
+    auth = base64.b64encode(f"{email}:{store.unseal(integration(org, 'jira')['secret'])}".encode()).decode()
+    r = _post(url, json=issue, headers={"Authorization": f"Basic {auth}", "Accept": "application/json"})
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    return {"mode": "live", "sent": True, "ok": _ok(r.status_code), "status": r.status_code, "task_id": t["id"],
+            "key": body.get("key"), "issue_url": f"https://{site}.atlassian.net/browse/{body['key']}" if body.get("key") else None,
+            "error": None if _ok(r.status_code) else str(body.get("errors") or body.get("errorMessages") or r.status_code)[:300]}
 
 
 # ---------------------------------------------------------------- outbound webhooks (HMAC-SHA256, retries with backoff)
@@ -213,11 +264,10 @@ def deliver(org: str, event: str, data: dict, only: str | None = None, sleep=tim
         elif vault_sealed() and u.hostname not in ("127.0.0.1", "localhost", "::1"):
             status, err = "refused", "Private Vault sealed: outbound webhook refused (0 B egress)"
         else:
-            import httpx
             for i in range(len(BACKOFF) + 1):
                 attempts = i + 1
                 try:
-                    r = httpx.post(h["url"], content=body, headers={"content-type": "application/json", "X-TaskForge-Event": event, "X-TaskForge-Signature-256": sig}, timeout=5)
+                    r = _post(h["url"], content=body, headers={"content-type": "application/json", "X-TaskForge-Event": event, "X-TaskForge-Signature-256": sig})
                     code = r.status_code
                     if r.status_code < 300:
                         status = "delivered"; err = None; break

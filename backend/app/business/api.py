@@ -81,7 +81,7 @@ def integration_update(type_: str, req: IntegrationReq):
         raise HTTPException(422, "mode must be live, sandbox or planned")
     if it["mode"] == "planned" and req.mode and req.mode != "planned":
         raise HTTPException(409, f"{type_} is Planned: no connector exists yet")
-    if req.mode == "live" and connectors.vault_sealed() and type_ in ("github", "slack", "jira"):
+    if req.mode == "live" and connectors.vault_sealed() and type_ in ("github", "slack", "jira", "teams"):
         raise HTTPException(423, "Private Vault is sealed: live connectors are refused (0 B egress)")
     store.x("update integrations set mode=coalesce(?, mode), config=coalesce(?, config), secret=coalesce(?, secret), updated=? where id=?",
             (req.mode, json.dumps(req.config) if req.config is not None else None, store.seal(req.secret) if req.secret else None, time.time(), it["id"]))
@@ -177,12 +177,18 @@ def slack_preview(item: dict):
 # ---------------------------------------------------------------- Jira
 class JiraReq(BaseModel):
     task_id: str | None = None
+    send: bool = False             # True: POST it when Jira is Live (Vault open); otherwise the payload is returned
 
 
 @router.post("/jira/issue")
 def jira_issue(req: JiraReq):
-    r = _404(connectors.jira_issue, ORG, req.task_id)
-    store.audit(ORG, ME, "jira.issue", r["task_id"], {"mode": r["mode"]})
+    try:
+        r = _404(connectors.jira_issue, ORG, req.task_id, req.send)
+    except connectors.VaultRefused as e:
+        raise HTTPException(423, str(e)) from e
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    store.audit(ORG, ME, "jira.issue", r["task_id"], {"mode": r["mode"], "sent": r["sent"], "key": r.get("key")})
     return r
 
 

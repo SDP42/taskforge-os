@@ -141,7 +141,7 @@ def a_teams(ctx, p, org):
 
 
 def a_jira(ctx, p, org):
-    return connectors.jira_issue(org, ctx.get("task_id") if p.get("use_task") else None)
+    return connectors.jira_issue(org, ctx.get("task_id") if p.get("use_task") else None, send=True)
 
 
 def a_webhook(ctx, p, org):

@@ -15,6 +15,14 @@ const ABOUT: Record<string, string> = {
   shopify: "Orders and inventory into Operate", "zoho-books": "Invoices and cash into Finance KPIs", freshdesk: "Tickets into Support KPIs", ga4: "Traffic and conversion into Marketing KPIs",
 };
 
+/** What Live mode needs for each connector (the secret is always write-only). */
+const LIVE_NEEDS: Record<string, string> = {
+  github: "Secret: a token with checks:write + pull_requests:write. Config: {\"repo\": \"owner/name\", \"threshold\": 0}.",
+  slack: "Secret: a bot token (xoxb-…) with chat:write.",
+  teams: "Secret: the https:// incoming-webhook / Workflows URL.",
+  jira: "Secret: an Atlassian API token. Config: {\"site\": \"<site> in <site>.atlassian.net\", \"email\": \"you@…\", \"project\": \"KEY\"}.",
+};
+
 function Drawer({ it, onDone }: { it: any; onDone: () => void }) {
   const [cfg, setCfg] = useState(JSON.stringify(it.config ?? {}, null, 1)); const [secret, setSecret] = useState(""); const [msg, setMsg] = useState(""); const [payload, setPayload] = useState<any>(null);
   const save = (mode?: string) => { let c: any; try { c = JSON.parse(cfg || "{}"); } catch { setMsg("config must be JSON"); return; }
@@ -23,6 +31,7 @@ function Drawer({ it, onDone }: { it: any; onDone: () => void }) {
     <div className="biz-card" style={{ gridColumn: "1 / -1" }}>
       <h4>Set up {it.type}<MaterialBadge material={MODE_MAT[it.mode]} label={it.mode} /></h4>
       <div className="biz-form">
+        {LIVE_NEEDS[it.type] && <p className="f-dim small">Live needs — {LIVE_NEEDS[it.type]} The Private Vault must be open.</p>}
         <label>Config (JSON)<textarea className="f-input f-mono" rows={3} value={cfg} onChange={(e) => setCfg(e.target.value)} /></label>
         <label>Secret / token — write-only, encrypted at rest{it.has_secret ? " (one is set)" : ""}<input className="f-input" type="password" autoComplete="off" value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={it.has_secret ? "•••••• (leave empty to keep)" : "paste to set"} /></label>
         <div className="biz-row">
