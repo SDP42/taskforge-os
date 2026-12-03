@@ -143,6 +143,9 @@ def environment(info: dict, work: Path, log: Log) -> Path:
     return py
 
 
+IMPORT_ERROR = "@import-error"   # key in a run_suite outcome when `import click` fails with the code under test
+
+
 def run_suite(py: Path, app: Path, f2p: list[str], p2p: list[str], logs: Path) -> dict:
     """Run the shipped verifier against a checkout (identical logic to the container)."""
     tests = logs / "_tests"
@@ -156,13 +159,22 @@ import grade, pytest
 c = grade.Collector()
 os.chdir(os.environ["TF_APP_DIR"])
 pytest.main(["-q", "-p", "no:cacheprovider", "--continue-on-collection-errors", "tests"], plugins=[c])
-import click
-print("@@OUTCOMES@@" + json.dumps({"outcome": c.outcome, "click_file": click.__file__}))
+try:
+    import click
+    where, error = click.__file__, None
+except BaseException as e:   # the code under test does not import: every test errors, report why
+    where, error = None, f"{type(e).__name__}: {e}"[:300]
+print("@@OUTCOMES@@" + json.dumps({"outcome": c.outcome, "click_file": where, "import_error": error}))
 '''
     env = {**os.environ, "PYTHONPATH": str(app / "src"), "TF_APP_DIR": str(app), "TF_GRADE_DIR": str(HERE), "PYTHONDONTWRITEBYTECODE": "1"}
     p = sh([str(py), "-c", probe], cwd=app, env=env, check=False, timeout=900)
-    raw = p.stdout.split("@@OUTCOMES@@")[-1].strip().splitlines()[0]
-    data = json.loads(raw)
+    if "@@OUTCOMES@@" not in p.stdout:
+        raise RuntimeError(f"the test run produced no results (exit {p.returncode}): {(p.stderr or p.stdout).strip()[-300:]}")
+    data = json.loads(p.stdout.split("@@OUTCOMES@@")[-1].strip().splitlines()[0])
+    if data.get("import_error"):
+        # Not an infrastructure error: the code under test is broken. Every test is then a failure (so nothing built on
+        # it can pass a gate) and the reason travels with the outcome for the caller to report.
+        return {**data["outcome"], IMPORT_ERROR: data["import_error"]}
     if not data["click_file"].startswith(str(app)):
         raise RuntimeError(f"wrong click imported: {data['click_file']}")
     return data["outcome"]
@@ -170,6 +182,8 @@ print("@@OUTCOMES@@" + json.dumps({"outcome": c.outcome, "click_file": click.__f
 
 def baseline(info: dict, py: Path, log: Log) -> dict:
     outcome = run_suite(py, Path(info["path"]), [], [], Path(info["path"]).parent / "_baseline")
+    if IMPORT_ERROR in outcome:
+        raise SystemExit(f"click does not import at the base commit: {outcome[IMPORT_ERROR]}")
     failed = sorted(n for n, o in outcome.items() if o in ("failed", "collection-error"))
     passed = sorted(n for n, o in outcome.items() if o == "passed")
     log(f"baseline: {len(passed)} passed, {len(failed)} failed, {sum(o == 'skipped' for o in outcome.values())} skipped")
@@ -254,6 +268,9 @@ def derive(info: dict, py: Path, base_pass: list[str], feat: Feature, work: Path
     broken = [n for n in base_pass if ref_out.get(n) != "passed"]
     p2p = [n for n in base_pass if ref_out.get(n) == "passed" and base_out.get(n) == "passed"]
     problems = []
+    if IMPORT_ERROR in ref_out:
+        problems.append(f"click does not import with the reference ({ref_out[IMPORT_ERROR]})")
+        mut_limit = 0   # nothing to mutate: every mutant would "fail" for the same reason
     if not feature_ids:
         problems.append("no feature tests collected")
     if set(f2p) != set(feature_ids):

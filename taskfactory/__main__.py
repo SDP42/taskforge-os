@@ -56,6 +56,8 @@ def main() -> None:
     pr.add_argument("--n", type=int, default=10, help="number of proposals (0 = all, for fake/replay)")
     pr.add_argument("--api-base", default=None, help="e.g. http://localhost:11434 for Ollama")
     pr.add_argument("--seed", type=int, default=42)
+    pr.add_argument("--reply-format", choices=("json", "tagged"), default=None,
+                    help="reply format asked of the model (default: tagged for ollama/, json otherwise)")
     pr.add_argument("--no-preflight", action="store_true", help="skip the nop/oracle pre-flight of accepted proposals")
     pr.add_argument("--repo", default="https://github.com/pallets/click.git")
     pr.add_argument("--ref", default="8.5.1")
@@ -99,9 +101,11 @@ def main() -> None:
         return
     if a.cmd == "propose":
         from . import propose
-        s = propose.run(a.repo, a.ref, Path(a.work), Path(a.submission), a.model, a.n, a.api_base, a.seed, not a.no_preflight)
+        s = propose.run(a.repo, a.ref, Path(a.work), Path(a.submission), a.model, a.n, a.api_base, a.seed, not a.no_preflight,
+                         reply_format=a.reply_format)
         print(json.dumps({k: s[k] for k in ("model", "proposed", "accepted", "acceptance_rate", "rejected_by_stage", "accepted_tasks")}, indent=1))
-        print(report.build(Path(a.submission)))
+        if (Path(a.submission) / "evidence" / "manifest.json").exists():   # a scratch --submission has no batch to report on
+            print(report.build(Path(a.submission)))
         return
     if a.cmd == "gates":
         from . import gates

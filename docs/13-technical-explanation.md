@@ -138,19 +138,20 @@ in the environment). Results: `submission/evidence/agent-eval/*.json` and the "A
 
 ## 4d. Model-proposed tasks: the gates decide
 
-`python -m taskfactory propose --model <backend> --n <count>` asks a model for new feature tasks as JSON
-(`slug, family, title, instruction, edits, test_source, symbols`). Edits are anchored find/replace pairs (the
+`python -m taskfactory propose --model <backend> --n <count>` asks a model for new feature tasks
+(`slug, family, title, instruction, edits, test_source, symbols`). Cloud models reply in JSON; local models reply
+in a tagged text format (`=== field ===` sections), which keeps code verbatim instead of escaped inside JSON strings. Edits are anchored find/replace pairs (the
 blueprints' own mechanism), so the factory derives the patch itself. Nothing the model says is trusted; each proposal
 goes through:
 
 | Gate | Rejects |
 |---|---|
-| schema | not JSON, missing fields, bad slug |
+| schema | unparseable reply, missing fields, bad slug, test module that is not valid Python |
 | scope | edits outside `src/click/*.py`, files that do not exist |
 | apply | anchors not found exactly once, result is not valid Python |
 | grounding | declared symbols that the edits never add (a made-up symbol always passes `git grep`) |
-| novelty | features click already has, at the base or upstream `main` |
-| derive | feature tests that are not all fail-to-pass, or a reference that breaks existing tests |
+| novelty | features click already has (at the base or upstream `main`), or that re-implement one of the factory's own blueprints |
+| derive | feature tests that are not all fail-to-pass, a reference that breaks existing tests or stops `import click` working |
 | quality | fewer than 3 hidden tests, or under 50 % of mutants killed |
 | package + pre-flight | nop not 0.0 or oracle not 1.0 |
 
@@ -159,6 +160,12 @@ Backends: `fake` (canned good and bad proposals, used by the tests and the gate 
 re-judges recorded replies without the model. Model output is not repeatable, so every raw reply is stored in
 `submission/evidence/proposals.json` with its verdict and the acceptance rate; a run made on a GPU laptop can be
 re-judged with pre-flight inside the judge container. Proposed tasks are kept apart from the submitted nine.
+
+**What a small local model achieves.** With qwen2.5-coder:7b on an 8 GB laptop GPU, the first trial got 0 of 5
+proposals past the schema gate: 4 replies were invalid JSON. With the tagged format, 4 of 5 parsed and 3 reached
+execution. Their tests did not all go from failing to passing, or the code did not import, so the gates rejected them
+for stated reasons. The pipeline is meant to accept few proposals; the acceptance rate and every reason are
+recorded, so a stronger model can be compared on the same gates.
 
 ## 4e. Running it the way judges do
 

@@ -61,11 +61,66 @@ class Rejected(Exception):
         self.stage, self.reason = stage, reason
 
 
+TAG = re.compile(r"^=== *([a-z_]+)(?: +(\S+))? *===[ \t]*$", re.M)
+FIND_REPLACE = re.compile(r"^--- *find *---[ \t]*\n(.*?)^--- *replace *---[ \t]*\n?(.*)\Z", re.S | re.M)
+LIST_FIELDS = ("symbols", "behaviours", "public_api")
+
+
+def _trim(body: str) -> str:
+    """Drop the blank lines before the next tag (keep code's final newline) and an optional Markdown code fence."""
+    body = re.sub(r"\n[ \t]*\n+\Z", "\n", body)
+    return re.sub(r"\A```[a-z]*\n(.*?)```[ \t]*\n?\Z", r"\1", body, flags=re.S)
+
+
+def parse_tagged(text: str) -> dict:
+    """The tagged reply format: `=== field ===` sections of raw text, so code needs no JSON escaping.
+
+    `=== edit src/click/x.py ===` sections hold `--- find ---` and `--- replace ---` parts; list fields hold one item
+    per line; `=== end ===` stops parsing. Small local models get code-heavy JSON wrong (unescaped quotes, strings cut
+    off), but can write this."""
+    parts = list(TAG.finditer(text))
+    obj: dict = {"edits": []}
+    for i, m in enumerate(parts):
+        field = m.group(1)
+        if field == "end":
+            break
+        body = text[m.end():parts[i + 1].start() if i + 1 < len(parts) else len(text)]
+        body = body[1:] if body.startswith("\n") else body
+        if field == "edit":
+            fr = FIND_REPLACE.search(body)
+            if not fr or not m.group(2):
+                raise Rejected("schema", "an edit section needs a file name and '--- find ---' / '--- replace ---' parts")
+            obj["edits"].append({"file": m.group(2), "find": fr.group(1), "replace": _trim(fr.group(2))})
+        elif field in LIST_FIELDS:
+            obj[field] = [ln.strip().removeprefix("- ").strip() for ln in body.splitlines() if ln.strip()]
+        elif field in ("instruction", "test_source"):
+            obj[field] = _trim(body)
+        else:
+            obj[field] = body.strip()
+    return obj
+
+
+def to_tagged(p: dict) -> str:
+    """A proposal written in the tagged format (the prompt's example, and the round-trip test)."""
+    out = []
+    for k in ("slug", "family", "title", "summary", "difficulty", "instruction"):
+        if p.get(k):
+            out += [f"=== {k} ===", p[k].rstrip("\n")]
+    for e in p["edits"]:
+        out += [f"=== edit {e['file']} ===", "--- find ---", e["find"].rstrip("\n"), "--- replace ---", e["replace"].rstrip("\n")]
+    out += ["=== test_source ===", p["test_source"].rstrip("\n")]
+    for k in LIST_FIELDS:
+        out += [f"=== {k} ===", *p.get(k, [])]
+    return "\n".join(out + ["=== end ==="]) + "\n"
+
+
 def parse_reply(reply: str | dict) -> dict:
-    """The JSON object in a model reply (code fences and chatter around it are tolerated)."""
+    """The proposal in a model reply: the tagged format, or a JSON object (code fences and chatter tolerated)."""
     if isinstance(reply, dict):
         return reply
     text = reply.strip()
+    if re.search(r"^=== *slug *===", text, re.M):
+        return parse_tagged(reply.replace("\r\n", "\n"))
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
     if fence:
         text = fence.group(1)
@@ -208,14 +263,41 @@ Rules (a proposal that breaks any of them is rejected automatically):
 - instruction: Markdown with "# <title>", a short motivation, "## Requirements" (precise, testable: names, signatures,
   exact messages, edge cases), "## Example" and "## Constraints". It must specify everything the tests check.
 - symbols: regular expressions for the new public names your edits introduce (used to prove novelty).
-Reply with ONE JSON object and nothing else."""
+Reply in the format shown and nothing else."""
+
+TAGGED = """=== slug ===
+lower-case-words
+=== family ===
+kind of change, e.g. new-param-type
+=== title ===
+...
+=== summary ===
+one line
+=== difficulty ===
+easy|medium|hard
+=== instruction ===
+Markdown, as many lines as needed
+=== edit src/click/<file>.py ===
+--- find ---
+existing lines copied exactly (one edit section per anchor; repeat the section for more edits)
+--- replace ---
+the lines that take their place
+=== test_source ===
+a complete pytest module
+=== symbols ===
+one regular expression per line
+=== behaviours ===
+one per line
+=== public_api ===
+one per line
+=== end ==="""
 
 SCHEMA = """{"slug": "lower-case-words", "family": "kind of change, e.g. new-param-type", "title": "...", "summary": "one line",
  "instruction": "markdown", "edits": [{"file": "src/click/....py", "find": "exact existing text", "replace": "new text"}],
  "test_source": "python", "symbols": ["regex"], "behaviours": ["..."], "public_api": ["..."], "difficulty": "easy|medium|hard"}"""
 
 
-def user_prompt(repo: Path, index: int, seed: int, taken: list[str]) -> str:
+def user_prompt(repo: Path, index: int, seed: int, taken: list[str], fmt: str = "json") -> str:
     code = ""
     for k in range(len(FOCUS)):   # the first focus area (from this proposal's slot onwards) that exists in the repository
         rel, name = FOCUS[(index + seed + k) % len(FOCUS)]
@@ -226,8 +308,8 @@ def user_prompt(repo: Path, index: int, seed: int, taken: list[str]) -> str:
     return (f"Library map (click {_version(repo)}):\n{source_map(repo)}\n\n"
             f"Already covered by other tasks (do NOT propose these): {', '.join(taken)}.\n\n"
             f"Extend this code — copy your `find` anchors from it exactly:\n# {rel}\n{code}\n\n"
-            f"Reply format:\n{SCHEMA}\n\nA complete example of a good proposal (different area — do not copy it):\n"
-            f"{json.dumps(example, indent=1)}\n\nPropose one new feature task for the code above.")
+            f"Reply format:\n{TAGGED if fmt == 'tagged' else SCHEMA}\n\nA complete example of a good proposal (different area — do not copy it):\n"
+            f"{to_tagged(example) if fmt == 'tagged' else json.dumps(example, indent=1)}\n\nPropose one new feature task for the code above.")
 
 
 def _version(repo: Path) -> str:
@@ -238,13 +320,14 @@ def _version(repo: Path) -> str:
 # ============================================================================================================ backends
 class Proposer:
     name = "base"
+    fmt = "json"   # reply format asked for; "tagged" (raw code, no escaping) suits small local models
 
     def replies(self, repo: Path, n: int, seed: int, taken: list[str], log=print) -> list[str | dict]:
         out = []
         for i in range(n):
             t0 = time.time()
             try:
-                out.append(self.chat(SYSTEM, user_prompt(repo, i, seed, taken), seed + i))
+                out.append(self.chat(SYSTEM, user_prompt(repo, i, seed, taken, self.fmt), seed + i))
             except Exception as e:  # a failed call is a rejected proposal, never a crash
                 out.append({"_error": f"{type(e).__name__}: {e}"[:300]})
             log(f"  proposal {i + 1}/{n} from {self.name} ({time.time() - t0:.0f}s)")
@@ -264,13 +347,19 @@ def _post(url: str, body: dict, headers: dict, timeout: int = 900) -> dict:
 
 
 class OllamaProposer(Proposer):
+    fmt = "tagged"   # in a 5-proposal trial qwen2.5-coder:7b wrote invalid JSON 4 times (unescaped code, cut-off strings)
+
     def __init__(self, model: str, api_base: str | None):
         self.model, self.base, self.name = model, (api_base or "http://localhost:11434").rstrip("/"), f"ollama/{model}"
 
     def chat(self, system, user, seed):
-        r = _post(f"{self.base}/api/chat", {"model": self.model, "stream": False, "format": "json",
-                                           "options": {"temperature": 0.4, "seed": seed, "num_ctx": 16384, "num_predict": 4096},
-                                           "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, {})
+        # num_predict caps a runaway reply (a 7B model can loop for many minutes); a full proposal is ~2-4k tokens
+        body = {"model": self.model, "stream": False,
+                "options": {"temperature": 0.4, "seed": seed, "num_ctx": 16384, "num_predict": 6144},
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if self.fmt == "json":
+            body["format"] = "json"
+        r = _post(f"{self.base}/api/chat", body, {})
         return r["message"]["content"]
 
 
@@ -340,6 +429,25 @@ def make_proposer(model: str, api_base: str | None = None) -> Proposer:
     raise SystemExit(f"unknown model {model!r}: use fake, ollama/<model>, anthropic/<model>, openai/<model> or replay:<file>")
 
 
+def duplicates_blueprint(repo: Path, files: dict[str, str], slug: str) -> str | None:
+    """The blueprint a proposal re-implements, if any: same slug, or its lines add a blueprint's novelty symbols.
+
+    Novelty against click alone would let a model re-propose a task the factory already ships (a small model offered
+    `Duration` and `ByteSize` types in its first trial), so the factory's own blueprints count as existing too."""
+    import difflib
+    added = []
+    for rel, content in files.items():
+        old = (repo / rel).read_text(encoding="utf-8").splitlines()
+        for tag, _, _, j1, j2 in difflib.SequenceMatcher(None, old, content.splitlines(), autojunk=False).get_opcodes():
+            if tag in ("replace", "insert"):
+                added += content.splitlines()[j1:j2]
+    text = "\n".join(added)
+    for bp in BLUEPRINTS:
+        if slug == bp.slug or any(re.search(pat, text) for pat in bp.symbols):
+            return bp.slug
+    return None
+
+
 # ============================================================================================================== gating
 def judge(info: dict, py: Path, base_pass: list[str], reply: str | dict, model: str, work: Path, out: Path, log,
           mut_limit: int = 25, seed: int = 42, do_preflight: bool = True) -> dict:
@@ -360,6 +468,9 @@ def judge(info: dict, py: Path, base_pass: list[str], reply: str | dict, model: 
         nov = pipeline.novelty(repo, _Symbols(p["slug"], p["symbols"]), info["commit"])
         if not nov["novel"]:
             raise Rejected("novelty", f"already exists: {nov['hits']}")
+        dup = duplicates_blueprint(repo, files, p["slug"])
+        if dup:
+            raise Rejected("novelty", f"duplicates the factory's own {dup!r} task")
         feat = to_feature(p, files, model)
         rec["stage"] = "derive"
         d = pipeline.derive(info, py, base_pass, feat, work, log, mut_limit, seed)
@@ -409,12 +520,14 @@ def summarise(model: str, recs: list[dict], seconds: float, seed: int) -> dict:
 
 
 def run(repo_url: str, ref: str, work: Path, submission: Path, model: str, n: int, api_base: str | None = None,
-        seed: int = 42, preflight: bool = True, log=None) -> dict:
+        seed: int = 42, preflight: bool = True, log=None, reply_format: str | None = None) -> dict:
     work, submission = Path(work).resolve(), Path(submission).resolve()
     ev = submission / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
     log = log or pipeline.Log(ev / "propose.log")
     proposer = make_proposer(model, api_base)
+    if reply_format:
+        proposer.fmt = reply_format
     t0 = time.time()
     info = pipeline.prepare(repo_url, ref, work, log)
     py = pipeline.environment(info, work, log)
@@ -430,6 +543,7 @@ def run(repo_url: str, ref: str, work: Path, submission: Path, model: str, n: in
         log(f"  [{i}] {rec.get('slug') or '?'}: {'ACCEPTED → ' + rec['task_id'] if rec['accepted'] else 'rejected at ' + rec['stage'] + ' — ' + rec['reason'][:160]}")
         recs.append(rec)
     summary = summarise(proposer.name, recs, time.time() - t0, seed)
+    summary["reply_format"] = proposer.fmt
     record(ev / "proposals.json", summary)
     log(f"propose: {summary['accepted']}/{summary['proposed']} accepted ({summary['acceptance_rate']:.0%}); rejected by stage {summary['rejected_by_stage']}")
     return summary

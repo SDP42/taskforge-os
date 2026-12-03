@@ -232,10 +232,46 @@ def test_ollama_request_and_prompt(monkeypatch, repo):
     replies = p.replies(repo, 2, 42, ["option-conflicts"], log=lambda m: None)
     assert len(replies) == 2 and propose.parse_reply(replies[0])["slug"] == "regex-param-type"
     assert sent["url"] == "http://127.0.0.1:11434/api/chat"
-    assert sent["body"]["format"] == "json" and sent["body"]["options"]["seed"] == 43 and sent["headers"] == {}
-    assert sent["body"]["options"]["num_predict"] == 4096   # a runaway reply cannot block the batch
+    assert "format" not in sent["body"] and sent["body"]["options"]["seed"] == 43 and sent["headers"] == {}
+    assert sent["body"]["options"]["num_predict"] == 6144   # a runaway reply cannot block the batch
     user = sent["body"]["messages"][1]["content"]
     assert "option-conflicts" in user and "src/click/types.py" in user and "regex-param-type" in user
+    assert "=== edit src/click/types.py ===" in user and "--- find ---" in user   # local models get the tagged format
+    p.fmt = "json"
+    p.replies(repo, 1, 42, [], log=lambda m: None)
+    assert sent["body"]["format"] == "json" and '"edits": [' in sent["body"]["messages"][1]["content"]
+
+
+# ------------------------------------------------------------------------------------------------ tagged reply format
+def test_tagged_format_round_trips_the_good_proposal():
+    p = good()
+    back = propose.parse_reply("Sure, here it is:\n\n" + propose.to_tagged(p))
+    assert back["edits"] == p["edits"] and back["test_source"] == p["test_source"]
+    assert back["instruction"].rstrip() == p["instruction"].rstrip()
+    for k in ("slug", "family", "title", "symbols", "behaviours", "public_api"):
+        assert back[k] == p[k], k
+    propose.check_schema(back)
+
+
+def test_tagged_format_keeps_code_verbatim(repo):
+    reply = ('=== slug ===\nquote-heavy\n=== family ===\nx\n=== title ===\nT\n=== instruction ===\n# T\n\n'
+             '=== edit src/click/core.py ===\n--- find ---\nclass Command:\n    pass\n--- replace ---\n'
+             'class Command:\n    s = "a \\"b\\" \\\\n"\n\n'
+             '=== test_source ===\n```python\ndef test_x():\n    assert "\\n" != \'\\t\'\n```\n\n'
+             '=== symbols ===\n- \\bquote\\b\n\n=== end ===\nignored chatter\n=== title ===\nnot this\n')
+    p = propose.parse_reply(reply)
+    assert p["edits"] == [{"file": "src/click/core.py", "find": "class Command:\n    pass\n",
+                           "replace": 'class Command:\n    s = "a \\"b\\" \\\\n"\n'}]
+    assert p["test_source"] == "def test_x():\n    assert \"\\n\" != '\\t'\n"   # fence dropped, escapes untouched
+    assert p["symbols"] == ["\\bquote\\b"] and p["title"] == "T"
+    files = propose.apply_edits(repo, p["edits"])
+    assert '"a \\"b\\" \\\\n"' in files["src/click/core.py"]
+
+
+def test_tagged_edit_without_replace_part_is_rejected():
+    with pytest.raises(Rejected) as e:
+        propose.parse_reply("=== slug ===\nabc\n=== edit src/click/core.py ===\nclass Command:\n")
+    assert e.value.stage == "schema" and "--- replace ---" in e.value.reason
 
 
 def test_a_failing_model_call_becomes_a_recorded_error(monkeypatch, repo):
@@ -250,3 +286,12 @@ def test_anthropic_key_comes_only_from_the_environment(monkeypatch):
     monkeypatch.setattr(propose, "_post", lambda url, body, headers, timeout=900: sent.update(h=headers, b=body) or {"content": [{"text": "{}"}]})
     assert propose.make_proposer("anthropic/claude-x").chat("s", "u", 1) == "{}"
     assert sent["h"]["x-api-key"] == "sk-test" and "sk-test" not in json.dumps(sent["b"])
+
+
+def test_a_proposal_that_reimplements_a_factory_blueprint_is_not_novel(repo):
+    files = propose.apply_edits(repo, [{"file": "src/click/types.py", "find": "class UUIDParameterType(ParamType[uuid.UUID]):\n",
+                                        "replace": "class Duration(ParamType[int]):\n    pass\n\n\nclass UUIDParameterType(ParamType[uuid.UUID]):\n"}])
+    assert propose.duplicates_blueprint(repo, files, "time-span-type") == "duration-param-type"
+    assert propose.duplicates_blueprint(repo, files, "x") is not None
+    assert propose.duplicates_blueprint(repo, propose.apply_edits(repo, good()["edits"]), good()["slug"]) is None
+    assert propose.duplicates_blueprint(repo, {}, "no-color") == "no-color"
