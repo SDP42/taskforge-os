@@ -24,14 +24,15 @@ const MAPPING: Record<string, string[]> = {
   operate: ["command", "missions", "library", "theatre", "wall", "signals", "bus"],
   world: ["campus", "city", "twin"],
   grow: ["passport", "gate", "mentor", "anatomy", "league", "talent", "podcast"],
-  business: ["vault", "atlas"],
+  business: ["bizhome", "onboard", "integrations", "workflows", "roi", "apikeys", "mcp", "audit", "admin", "vault", "atlas"],
 };
 const EXPECTED = Object.entries(MAPPING).flatMap(([space, ids]) => ids.map((id) => ({ id, space })));
 
 /** GET routes declared in the backend, as regexes ("/tasks/{task_id}" → /^\/api\/tasks\/[^/]+$/). */
 const route = (prefix: string, p: string) => new RegExp(`^${prefix}${p.replace(/\{[^}]+\}/g, "[^/]+")}$`);
 const STORY_API = fs.readFileSync(path.resolve(SRC, "../../backend/app/story/api.py"), "utf8");
-const GET_ROUTES = [...[...ROUTES.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api", m[1])), ...[...STORY_API.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api/story", m[1]))];
+const BIZ_API = fs.readFileSync(path.resolve(SRC, "../../backend/app/business/api.py"), "utf8");
+const GET_ROUTES = [...[...ROUTES.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api", m[1])), ...[...STORY_API.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api/story", m[1])), ...[...BIZ_API.matchAll(/@router\.get\("([^"]+)"/g)].map((m) => route("/api/biz", m[1]))];
 const GRAND_TOUR = fs.readFileSync(path.resolve(SRC, "../../backend/app/story/stories/grand-tour.yaml"), "utf8");
 
 describe("registry", () => {
