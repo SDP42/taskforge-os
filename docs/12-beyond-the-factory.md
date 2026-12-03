@@ -201,5 +201,6 @@ Rules R1–R9 from the master prompt apply. All dependencies are free and OSI-li
   or run ledger.
 - Found while building the reproduce script: the batch hash depends on whether imported repos (Repo Importer) are
   registered, because the RAG index behind each requirement's “related” field covers every registered department.
-  The script runs repeatability before loading imported repos. Making the index ignore imported repos is not done yet.
+  Fixed (3 Dec 2026): the shared index covers only the seed departments (`BUILTIN_DEPARTMENTS`); each imported repo
+  gets its own index, so importing a repo no longer changes the batch hash (`tests/test_rag_isolation.py`).
 

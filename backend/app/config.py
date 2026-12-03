@@ -57,3 +57,7 @@ DEPARTMENTS: dict[str, Department] = {
         Department("facilities", "Facilities", 114, "workplace", "workplace", "#94a3b8", "building", "Rooms, energy"),
     ]
 }
+
+# The seed departments, fixed at import time. Repos added later by the Repo Importer are registered in DEPARTMENTS
+# too, but anything that feeds the batch hash (e.g. the RAG index) must only look at these.
+BUILTIN_DEPARTMENTS: tuple[str, ...] = tuple(DEPARTMENTS)

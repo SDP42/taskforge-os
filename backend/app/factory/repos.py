@@ -33,8 +33,9 @@ def _register(name: str, package: str, idx: int) -> Department:
     pid = 200 + idx
     dept = Department(name, name.replace("-", " ").title(), pid, package, package, PALETTE[idx % len(PALETTE)], "code", "Imported repository")
     DEPARTMENTS[name] = dept
+    from app.factory import rag
     from app.factory.scanner import scan_department
-    scan_department.cache_clear()
+    scan_department.cache_clear(); rag._index.cache_clear()
     return dept
 
 
