@@ -6,12 +6,18 @@
  *  highlighted) read from submission/ via GET /api/track1/file. Judge Mode: the three judging criteria as a checklist,
  *  each claim checked against live evidence and one click from the file that proves it. Below: variation sweep, gate
  *  self-test failure cases and the AI agent evaluation. */
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useWindowVis } from "../../kernel/query";
+import { motionOK, usePrefs } from "../../kernel/prefs";
+import { useQuality } from "../perf/quality";
 import { get, pollJob, post } from "../../lib/api";
 import { useIntents } from "../../kernel/intents";
 import { Md } from "../ui";
 import { CodeView, Empty, ErrorPlate, MaterialBadge, Metric, PipelineRail, Plate, Skeleton, Tabs, type Material } from "../../design/foundry";
 import "./harbor.css";
+
+/** 3D Forge Line (three.js loads only when it is shown). Eco and the Performance tier start on the 2D rail. */
+const ForgeLine3D = lazy(() => import("../../three/ForgeLine3D"));
 
 const STAGES: [string, RegExp][] = [["prepare", /clone|prepare|checkout|fetch/i], ["environment", /environment|docker|image|uv /i], ["baseline", /baseline/i],
   ["novelty", /novelty|upstream/i], ["generate", /generate|blueprint|variant/i], ["derive", /derive|f2p|p2p|fail_to_pass/i], ["mutants", /mutat/i],
@@ -105,6 +111,8 @@ export default function HarborFactory() {
   const [d, setD] = useState<any>(null); const [err, setErr] = useState(""); const [sel, setSel] = useState("");
   const [view, setView] = useState<View>({ kind: "pkg", tab: "instruction" }); const [judge, setJudge] = useState(false);
   const [busy, setBusy] = useState(false); const [log, setLog] = useState<string[]>([]);
+  const eco = usePrefs((p) => p.eco); const tier = useQuality((q) => q.tier); const { focused } = useWindowVis();
+  const [show3d, setShow3d] = useState(() => !eco && tier !== "performance");
   const intent = useIntents((s) => s.pending.harbor);
   useEffect(() => { if (intent) { useIntents.getState().take("harbor"); if (intent.action === "judge") setJudge(true); } }, [intent]);
   const load = () => get<any>("/track1").then((x) => { setD(x); setSel((s) => s || x.tasks[0]?.task_id); setErr(""); }).catch(() => setErr("No Track 1 output yet — run the pipeline: python -m taskfactory run"));
@@ -144,7 +152,11 @@ export default function HarborFactory() {
       </Plate>
 
       <Plate title="Forge Line" purpose={busy ? "Live: the stage the running job has reached, from its log lines." : "The pipeline stages of taskfactory/pipeline.py — all passed in the last run."} alloy="copper" material={busy ? "molten" : "steel"} data-story="forge-line">
-        <PipelineRail label="Track 1 pipeline" stages={stages} />
+        {show3d && <div className="hf2-forge3d"><Suspense fallback={<Skeleton lines={3} />}>
+          <ForgeLine3D stages={stages} crates={d.tasks.length} rejects={busy ? log.filter((l) => /reject/i.test(l)).length : 0} busy={busy} run={busy && focused && motionOK()} />
+        </Suspense></div>}
+        <div className="hf2-forge-row"><PipelineRail label="Track 1 pipeline" stages={stages} />
+          <button className="f-btn" aria-pressed={show3d} onClick={() => setShow3d((v) => !v)} data-testid="forge-3d-toggle">{show3d ? "2D only" : "View in 3D"}</button></div>
         {busy && <pre className="hf2-log f-mono">{log.slice(-8).join("\n") || "starting…"}</pre>}
       </Plate>
 

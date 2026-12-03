@@ -18,14 +18,14 @@ How to read the tables:
 | # | Item | Status | Notes |
 |---|---|---|---|
 | B1 | Perf re-measure against the budgets (≥ 58 fps idle with 4 windows + Floor, no long tasks dragging at 6× CPU, first-paint JS ≤ 300 KB) | not started · heavy | Last run was invalid (backend was busy). `nice -n 15 node scripts/perf.mjs phase-B` on `vite preview`. |
-| B2 | Window tabs (§5.4) | not started | Deferred in D25. Snap layouts, Workspaces and Mission Control cover arranging windows today. |
-| B3 | Stage view (§5.4) | not started | Deferred in D25. |
+| B2 | Window tabs (§5.4) | **done** | Drop a title bar onto another window, or ⋯ → Add as a tab. The tab strip has move-to-own-window. A group moves, snaps and maximises together and is saved in Workspaces. Store tests in `kernel/__tests__/windows.test.ts`. |
+| B3 | Stage view (§5.4) | **done** | ⌥S, the Anvil bar's Stage button or ⌘K. The focused window goes centre stage (scaled to fit, still usable); the others become clickable thumbnails. Transforms only. |
 | B4 | Floor readability at 1440×900 | partial | Tiles narrowed to 150×110 (Phase C). Not re-measured after that. |
 
 ### Phase C — app redesign
 | # | Item | Status | Notes |
 |---|---|---|---|
-| C1 | 3D Forge Line | not started | The 2D Forge Line (PipelineRail driven by the job log) is live in Harbor Factory. |
+| C1 | 3D Forge Line | **done** | `three/ForgeLine3D.tsx`: a conveyor through the 12 pipeline stages; crates ride to the live stage while a job runs, rejected ones crack and drop. Renders on demand at ≤ 30 fps (20 in Eco), only while a job runs and the window is focused. Eco and the Performance tier start on the 2D rail (a "View in 3D" button switches); the rail stays as labels and for screen readers. |
 | C2 | Galaxy / Frontier / Campus material restyle | not started | They get Foundry colours through the token mapping only. |
 | C3 | Judge Mode explains Track 1 in < 90 s to a new person | needs a person | 12/12 claims verified automatically; the timing needs a first-time viewer with a stopwatch. |
 
@@ -87,13 +87,12 @@ Every N-feature is built, tested and in the OS. These are the limits written dow
 - E1, E2, F5, G13, G14 above.
 - Repo consistency: `track1/` → `taskfactory/`, no Track-1-named paths (D34).
 - Laptop smoothness: Eco mode, staggered Floor loads, backend thread cap, `run-light.sh` (D35).
+- B2 window tabs, B3 Stage view, C1 3D Forge Line; Docker judge check after the rename (image rebuilt; nop 0.0 / oracle 1.0 on click-option-conflicts).
 
 ## Suggested order
 1. Light, no servers:
    - E1 + E2 (mocked live tests, Jira live send)
    - F5 (README section)
-   - B2/B3 (tabs, Stage view)
-   - C1 (3D Forge Line)
    - G13, G14
 2. Heavy, one at a time, servers stopped after each: F1 axe → F4 screenshots → B1 perf → F2 Lighthouse → F3 video.
 3. Needs a person: C3 (Judge Mode timing), E3 (real credentials), G1 (pull the local model if wanted — ~1 GB download).

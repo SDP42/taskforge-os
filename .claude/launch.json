@@ -3,41 +3,20 @@
   "configurations": [
     {
       "name": "frontend",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "frontend",
-        "run",
-        "dev"
-      ],
+      "runtimeExecutable": "nice",
+      "runtimeArgs": ["-n", "10", "npm", "--prefix", "frontend", "run", "dev"],
       "port": 5173
     },
     {
       "name": "backend",
-      "runtimeExecutable": "backend/.venv/bin/uvicorn",
-      "runtimeArgs": [
-        "--app-dir",
-        "backend",
-        "app.main:app",
-        "--port",
-        "8077",
-        "--reload",
-        "--reload-dir",
-        "backend/app",
-        "--timeout-graceful-shutdown",
-        "2"
-      ],
+      "runtimeExecutable": "nice",
+      "runtimeArgs": ["-n", "10", "backend/.venv/bin/uvicorn", "--app-dir", "backend", "app.main:app", "--port", "8077", "--timeout-graceful-shutdown", "2", "--log-level", "warning"],
       "port": 8077
     },
     {
       "name": "frontend-preview",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "frontend",
-        "run",
-        "preview"
-      ],
+      "runtimeExecutable": "nice",
+      "runtimeArgs": ["-n", "10", "npm", "--prefix", "frontend", "run", "preview"],
       "port": 4173
     }
   ]
