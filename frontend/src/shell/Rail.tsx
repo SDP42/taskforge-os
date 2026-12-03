@@ -90,8 +90,8 @@ export default function Rail({ onSpotlight, onDirector, onLock, onPerf, onBell }
         <button className={`tray-chip ${pending ? "stamped" : ""}`} onClick={() => open("jarvis")} title="Decisions waiting for a human" data-testid="tray-approvals"><Icon name="stamp" size={14} />{pending}</button>
         <button className={`tray-chip ${vault?.enabled ? "steel" : ""}`} onClick={() => open("vault")} title={vault?.enabled ? "Private Vault sealed — 0 B egress" : "Private Vault open"}><Icon name="vault" size={14} />vault {vault?.enabled ? "sealed" : "open"}</button>
         <button className={`tray-chip ${t1?.tasks?.length ? "steel" : ""}`} onClick={() => open("harbor")} title={t1 ? `Track 1: ${t1.tasks.length} Harbor packages · batch ${String(t1.batch_hash).slice(0, 8)}` : "Track 1 evidence loading"} data-testid="tray-track1">T1 {t1?.tasks?.length ? `✓ ${t1.tasks.length}` : "…"}</button>
-        <span className={`tray-chip ${connected ? "" : "cracked"}`} title={connected ? `Live stream connected · JARVIS cycle ${cycles}` : "Live stream disconnected"}><i className={`pulse ${connected ? "on" : ""}`} />{cycles}</span>
-        <button className="tray-chip" onClick={() => setCc(true)} title="Quality tier">{tier}</button>
+        <span className={`tray-chip stream ${connected ? "" : "cracked"}`} title={connected ? `Live stream connected · JARVIS cycle ${cycles}` : "Live stream disconnected"}><i className={`pulse ${connected ? "on" : ""}`} />{cycles}</span>
+        <button className="tray-chip tier" onClick={() => setCc(true)} title="Quality tier">{tier}</button>
         <button className="rail-btn icon" onClick={onBell} aria-label="Notifications"><Icon name="bell" size={15} /></button>
         <span style={{ position: "relative" }}>
           <button className="rail-btn icon" onClick={() => setCc((v) => !v)} aria-label="Control Center" aria-expanded={cc} data-testid="rail-cc"><Icon name="gear" size={15} /></button>

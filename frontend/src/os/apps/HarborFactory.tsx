@@ -114,7 +114,7 @@ export default function HarborFactory() {
   const pkgs = useMemo((): Pkg[] => {
     if (!d) return [];
     const sub = d.tasks.map((t: any) => ({ id: t.task_id, where: "tasks" as const, title: t.title, family: t.family, data: t }));
-    const vars = (d.sweep?.variants ?? []).filter((v: any) => v.task_id && v.packaged_in === "variants" && !sub.some((s: Pkg) => s.id === v.task_id))
+    const vars = (d.sweep?.variants ?? []).filter((v: any) => v.task_id && String(v.packaged_in ?? "").endsWith("variants") && !sub.some((s: Pkg) => s.id === v.task_id))
       .map((v: any) => ({ id: v.task_id, where: "variants" as const, title: v.title ?? v.task_id, family: v.blueprint, data: { harbor: d.variants_harbor?.[v.task_id], preflight: { ok: v.preflight?.nop === 0 && v.preflight?.oracle === 1 } } }));
     return [...sub, ...vars];
   }, [d]);

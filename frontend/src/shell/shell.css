@@ -196,7 +196,8 @@ body.tf-director .rail, body.tf-director .anvil, body.tf-director .floor, body.t
 body.tf-director .desktop.shell .win.fwin { top: 10px !important; height: calc(100vh - 128px) !important; }
 [data-motion="reduced"] .desktop.shell *, [data-motion="off"] .desktop.shell * { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 [data-motion="off"] .presenter-spot { display: none; }
-@media (max-width: 1100px) { .rail-spaces .plate { padding: 5px 7px; } .rail-clock, .tray-chip:nth-child(4) { display: none; } }
+@media (max-width: 1500px) { .rail-tray .tray-chip.tier, .rail-tray .tray-chip.stream { display: none; } .plate { padding: 5px 8px; } }
+@media (max-width: 1100px) { .rail-spaces .plate { padding: 5px 6px; } .rail-clock { display: none; } }
 
 /* Feature Map (atlas app) */
 .fmap { position: relative; } .fmap-nodes { position: absolute; left: 0; top: 0; pointer-events: none; }
