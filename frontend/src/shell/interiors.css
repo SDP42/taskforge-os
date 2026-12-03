@@ -66,3 +66,13 @@
 .desktop.shell .win-body pre { background: var(--f-bg-0); border-color: var(--f-line-1); }
 .desktop.shell .win-body h1, .desktop.shell .win-body h2, .desktop.shell .win-body h3 { font-family: var(--f-display); font-weight: 400; letter-spacing: -.01em; }
 .desktop.shell .win-body ::selection { background: color-mix(in srgb, var(--f-molten) 35%, transparent); }
+
+/* Command Center: the company network as a foundry floor plan */
+.desktop.shell .win-body .net .edge { stroke: var(--f-line-2); } .desktop.shell .win-body .net .edge.hot { stroke: var(--f-molten); stroke-width: 2; filter: none; }
+.desktop.shell .win-body .node .bub { background: var(--f-bg-2); border: 1.5px solid color-mix(in srgb, var(--c) 70%, var(--f-line-2)); border-radius: var(--f-r-2);
+  color: var(--f-ink-1); box-shadow: inset 0 1px 0 var(--f-plate-hi), var(--f-shadow-1); font-family: var(--f-mono); }
+.desktop.shell .win-body .node.talking .bub { box-shadow: 0 0 0 5px color-mix(in srgb, var(--f-molten) 22%, transparent), 0 0 18px color-mix(in srgb, var(--f-molten) 35%, transparent); border-color: var(--f-molten); }
+.desktop.shell .win-body .node.core .bub { background: radial-gradient(circle at 40% 35%, var(--f-molten-2), var(--f-molten) 55%, color-mix(in srgb, var(--f-molten) 50%, #000)); color: var(--f-on-accent);
+  font-family: var(--f-display); font-style: italic; font-size: 16px; letter-spacing: .02em; border: 0; box-shadow: 0 0 30px color-mix(in srgb, var(--f-molten) 40%, transparent); }
+.desktop.shell .win-body .node .nm, .desktop.shell .win-body .node .doing { background: var(--f-bg-1); color: var(--f-ink-2); border: 1px solid var(--f-line-1); }
+.desktop.shell .win-body .packet-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }

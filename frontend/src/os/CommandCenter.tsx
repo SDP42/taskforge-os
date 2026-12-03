@@ -21,7 +21,7 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
   const kpis: any[] = usePoll<any[]>("/intel/kpis", 15000).data ?? [];
   const bus: any[] = usePoll<any[]>("/bus?limit=4", 6000).data ?? [];
   const seen = useRef<Set<string>>(new Set());
-  const layer = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 520 });
 
@@ -53,32 +53,34 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
     return p;
   }, [agents.length, size.w, size.h]);
 
-  // P2: packets are created, moved and removed imperatively (DOM nodes in one layer, one rAF loop that runs only while
-  // packets are in flight). React never renders for them — a data tick is one commit.
+  // P2 (Phase C): packets are ember dots with short trails on one canvas, drawn by one rAF loop that runs only while
+  // packets are in flight; React never renders for them — a data tick is one commit.
+  const flying = useRef<{ a: { x: number; y: number }; b: { x: number; y: number }; born: number; c: string }[]>([]); const raf = useRef(0);
   useEffect(() => {
-    const host = layer.current; const batch = newPackets.current; newPackets.current = [];
-    if (!host || !batch.length) return;
-    const live = batch.flatMap((pk) => {
-      const a = pos[pk.from], b = pos[pk.to]; if (!a || !b) return [];
-      const el = document.createElement("div"); el.className = "packet"; el.style.left = "0"; el.style.top = "0";
-      el.style.setProperty("--c", colorOf(pk.from)); el.style.transform = `translate(${a.x}px, ${a.y}px)`; host.appendChild(el);
-      return [{ el, a, b, born: pk.born }];
-    });
-    let raf = 0;
-    const anim = () => {
-      let alive = false;
-      for (const p of live) {
-        const t = Math.min((Date.now() - p.born) / 1400, 1);
-        if (t >= 1) { p.el.remove(); continue; }
-        alive = true;
-        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        p.el.style.transform = `translate(${p.a.x + (p.b.x - p.a.x) * e}px, ${p.a.y + (p.b.y - p.a.y) * e}px)`; p.el.style.opacity = String(1 - t * 0.3);
+    const cv = layer.current; const batch = newPackets.current; newPackets.current = [];
+    if (!cv || !batch.length) return;
+    for (const pk of batch) { const a = pos[pk.from], b = pos[pk.to]; if (a && b) flying.current.push({ a, b, born: pk.born, c: colorOf(pk.from) }); }
+    if (raf.current) return;
+    const dpr = Math.min(devicePixelRatio, 1.5); cv.width = size.w * dpr; cv.height = size.h * dpr; const g = cv.getContext("2d")!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion !== "full";
+    const draw = () => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, size.w, size.h); const now = Date.now();
+      flying.current = flying.current.filter((p) => now - p.born < 1400);
+      for (const p of flying.current) {
+        const t = Math.min((now - p.born) / 1400, 1);
+        for (let k = reduce ? 0 : 5; k >= 0; k--) {   // trail
+          const u = Math.max(0, t - k * 0.03), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          const x = p.a.x + (p.b.x - p.a.x) * e, y = p.a.y + (p.b.y - p.a.y) * e;
+          g.globalAlpha = (1 - k / 6) * (1 - t * 0.35); g.fillStyle = k === 0 ? p.c : "#ff9a3c"; g.beginPath(); g.arc(x, y, k === 0 ? 5 : 3.2 - k * 0.4, 0, Math.PI * 2); g.fill();
+        }
       }
-      raf = alive ? requestAnimationFrame(anim) : 0;
+      g.globalAlpha = 1;
+      raf.current = flying.current.length ? requestAnimationFrame(draw) : 0;
+      if (!raf.current) g.clearRect(0, 0, size.w, size.h);
     };
-    raf = requestAnimationFrame(anim);
-    return () => { cancelAnimationFrame(raf); live.forEach((p) => p.el.remove()); };
+    raf.current = requestAnimationFrame(draw);
   }, [sim, pos]);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   const hotEdges = new Set((sim?.feed ?? []).slice(0, 3).map((m: any) => `${m.from}>${m.to}`));
   const running = (sim?.missions ?? []).filter((m: any) => m.status !== "done" && m.status !== "cancelled");
@@ -103,7 +105,7 @@ export default function CommandCenter({ openMission }: { openMission: (id: strin
               return <line key={e as string} className="edge hot" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
             })}
           </svg>
-          <div ref={layer} className="packet-layer" aria-hidden />
+          <canvas ref={layer} className="packet-layer" aria-hidden />
           {agents.map((a) => {
             const p = pos[a.key]; if (!p) return null;
             return (
