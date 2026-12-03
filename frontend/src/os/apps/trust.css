@@ -1,0 +1,24 @@
+/* Trust Court as a case file (Foundry kit) */
+.court { display: grid; gap: 12px; }
+.case-title { font-family: var(--f-display); font-size: var(--f-t28); font-weight: 400; } .case-title i { font-style: italic; }
+.case-session { display: flex; gap: 10px; align-items: center; margin-top: 8px; color: var(--f-ink-2); font-size: var(--f-t12); }
+.case-ruling { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.seal { width: 168px; height: 168px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+.seal-ring { fill: none; stroke-width: 6; } .seal-inner { fill: color-mix(in srgb, var(--f-bg-1) 85%, transparent); stroke-width: 1.5; } .seal-tick { stroke-width: 2; }
+.seal-word { text-anchor: middle; font: 700 15px var(--f-ui); letter-spacing: .14em; } .seal-score { text-anchor: middle; font: italic 40px var(--f-display); }
+.seal-cap { text-anchor: middle; font: 600 8px var(--f-ui); letter-spacing: .3em; }
+.seal-steel .seal-ring, .seal-steel .seal-inner, .seal-steel .seal-tick { stroke: var(--f-steel); } .seal-steel text { fill: var(--f-steel); }
+.seal-stamped .seal-ring, .seal-stamped .seal-inner, .seal-stamped .seal-tick { stroke: var(--f-stamp); } .seal-stamped text { fill: var(--f-stamp); }
+.seal-cracked .seal-ring, .seal-cracked .seal-inner, .seal-cracked .seal-tick { stroke: var(--f-crack); } .seal-cracked text { fill: var(--f-crack); }
+.seal-crack { stroke-width: 2.5; stroke-dasharray: 260; stroke-dashoffset: 260; }
+.court .scales .post { fill: var(--f-bg-3); } .court .scales .pivot { fill: var(--f-molten); } .court .scales .beam, .court .scales .chain { stroke: var(--f-ink-3); }
+.court .scales .pan.for { fill: color-mix(in srgb, var(--f-steel) 30%, transparent); stroke: var(--f-steel); }
+.court .scales .pan.against { fill: color-mix(in srgb, var(--f-crack) 25%, transparent); stroke: var(--f-crack); } .court .scales .pan-l { fill: var(--f-ink-2); font: 600 11px var(--f-ui); }
+.exhibits { display: grid; gap: 8px; }
+.exhibit { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: start; padding: 9px 10px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1); }
+.exhibit.for { box-shadow: inset 3px 0 0 var(--f-steel); } .exhibit.against { box-shadow: inset 3px 0 0 var(--f-crack); } .exhibit.context { box-shadow: inset 3px 0 0 var(--f-ore); }
+.exhibit-tag { font: 600 var(--f-t11) var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); white-space: nowrap; padding-top: 1px; }
+.exhibit-text { font-size: var(--f-t13); } .exhibit-side { font: 600 10px var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--f-ink-3); margin-right: 4px; }
+.exhibit.for .exhibit-side { color: var(--f-steel); } .exhibit.against .exhibit-side { color: var(--f-crack); }
+.exhibit-w { color: var(--f-ink-2); font-size: var(--f-t12); } .exhibit-src { grid-column: 2 / 4; justify-self: start; border: 0; background: none; color: var(--f-molten); font: 500 var(--f-t12) var(--f-ui); cursor: pointer; padding: 0; }
+.case-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
