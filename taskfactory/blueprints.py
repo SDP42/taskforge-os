@@ -9,7 +9,8 @@ just wording. Each blueprint also declares the public symbols it introduces, whi
 
 Families (each touches a different part of click and a different kind of behaviour):
   new-param-type (ByteSize, Duration) · changed-error-behaviour (Choice suggestions) · option-interaction (conflicts)
-  · help-output (Examples section) · interactive-input (prompt attempt limit)
+  · help-output (Examples section) · interactive-input (prompt attempt limit) · command-dispatch (command aliases)
+  · environment-behaviour (NO_COLOR) · configuration-sources (envvar separator)
 """
 from __future__ import annotations
 
@@ -408,9 +409,9 @@ class Duration:
 
                                 if known[0] in seen:
                                     self.fail(
-                                        _("{value!r} uses the unit {unit!r} more than once.").format(
-                                            value=value, unit=unit
-                                        ),
+                                        _(
+                                            "{value!r} uses the unit {unit!r} more than once."
+                                        ).format(value=value, unit=unit),
                                         param,
                                         ctx,
                                     )
@@ -811,9 +812,9 @@ class OptionConflicts:
                 if __OTHER_GIVEN__:
                     other_label = other_param.opts[0] if other_param else other
                     raise UsageError(
-                        _("Option {name!r} cannot be used __WORD__ {other!r}.").format(
-                            name=self.opts[0], other=other_label
-                        ),
+                        _(
+                            "Option {name!r} cannot be used __WORD__ {other!r}."
+                        ).format(name=self.opts[0], other=other_label),
                         ctx=ctx,
                     )
 
@@ -1018,7 +1019,7 @@ class CommandExamples:
                            "        self.hidden = hidden\n        self.deprecated = deprecated\n        #: Usage examples shown in an \"Examples\" help section. Each item is a\n"
                            "        #: command line (without the program name) or a\n        #: ``(description, command line)`` tuple.\n"
                            "        self.examples = list(examples or [])\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:", "Command.__init__ body")
-        new = replace_once(new, '            "epilog": self.epilog,\n', '            "epilog": self.epilog,\n            **(\n                {"examples": [list(e) if isinstance(e, tuple) else e for e in self.examples]}\n                if self.examples\n                else {}\n            ),\n', "Command.to_info_dict")
+        new = replace_once(new, '            "epilog": self.epilog,\n', '            "epilog": self.epilog,\n            **(\n                {\n                    "examples": [\n                        list(e) if isinstance(e, tuple) else e for e in self.examples\n                    ]\n                }\n                if self.examples\n                else {}\n            ),\n', "Command.to_info_dict")
         new = replace_once(new, "        self.format_options(ctx, formatter)\n        self.format_epilog(ctx, formatter)\n",
                            "        self.format_options(ctx, formatter)\n        self.format_examples(ctx, formatter)\n        self.format_epilog(ctx, formatter)\n", "Command.format_help")
         method = '''    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
@@ -1029,6 +1030,8 @@ class CommandExamples:
         if not self.examples:
             return
 
+        prefix = f"__PROMPT__{ctx.command_path} "
+
         with formatter.section(_("Examples")):
             for example in self.examples:
                 if isinstance(example, tuple):
@@ -1036,11 +1039,11 @@ class CommandExamples:
                     formatter.write(f"{'':>{formatter.current_indent}}{description}\\n")
                     with formatter.indentation():
                         formatter.write(
-                            f"{'':>{formatter.current_indent}}__PROMPT__{ctx.command_path} {line}\\n"
+                            f"{'':>{formatter.current_indent}}{prefix}{line}\\n"
                         )
                 else:
                     formatter.write(
-                        f"{'':>{formatter.current_indent}}__PROMPT__{ctx.command_path} {example}\\n"
+                        f"{'':>{formatter.current_indent}}{prefix}{example}\\n"
                     )
 '''.replace("__PROMPT__", p["prompt"])
         new = insert_method_before(new, "Command", "format_epilog", method)
@@ -1236,8 +1239,8 @@ class PromptAttempts:
     def build(self, repo: Path, p: dict) -> Feature:
         termui = _read(repo, "src/click/termui.py")
         give_up = ('if max_attempts is not None and attempts >= max_attempts:\n'
-                   '__I__    echo(\n__I__        _("Error: __MSG__").format(count=attempts),\n__I__        err=err,\n__I__    )\n'
-                   '__I__    raise Abort()\n').replace("__MSG__", p["message"])
+                   '__I__    echo(\n__I__        _("Error: __MSG__").format(\n__I__            count=attempts\n__I__        ),\n__I__        err=err,\n__I__    )\n'
+                   '__I__    raise Abort()__FROM__\n').replace("__MSG__", p["message"])
         new = replace_in_region(termui, "def prompt(", "def confirm(", "    err: bool = False,\n", "    err: bool = False,\n    max_attempts: int | None = None,\n", 3, "prompt signatures")
         new = replace_in_region(new, "def prompt(", "def confirm(", "    if confirmation_prompt:\n        if confirmation_prompt is True:\n",
                                 "    if max_attempts is not None and max_attempts < 1:\n        raise ValueError(\"max_attempts must be at least 1.\")\n\n"
@@ -1245,12 +1248,13 @@ class PromptAttempts:
         new = replace_in_region(new, "def prompt(", "def confirm(",
                                 '            echo(_("Error: {message}").format(message=message), err=err)\n            continue\n',
                                 '            echo(_("Error: {message}").format(message=message), err=err)\n            attempts += 1\n\n'
-                                '            ' + give_up.replace("__I__", "            ") + '\n            continue\n', 1, "prompt retry loop")
+                                '            ' + give_up.replace("__I__", "            ").replace("__FROM__", " from None") + '\n            continue\n', 1,
+                                "prompt retry loop")
         if p["count_mismatch"]:
             new = replace_in_region(new, "def prompt(", "def confirm(",
                                     '        echo(_("Error: The two entered values do not match."), err=err)\n',
                                     '        echo(_("Error: The two entered values do not match."), err=err)\n        attempts += 1\n\n'
-                                    '        ' + give_up.replace("__I__", "        "), 1, "prompt confirmation mismatch")
+                                    '        ' + give_up.replace("__I__", "        ").replace("__FROM__", ""), 1, "prompt confirmation mismatch")
         tests = _dedent(r'''
             import pytest
 
@@ -1413,7 +1417,751 @@ class PromptAttempts:
                        ["click.prompt(..., max_attempts=None)"], p, "medium")
 
 
-BLUEPRINTS = [ByteSize(), Duration(), ChoiceSuggestions(), OptionConflicts(), CommandExamples(), PromptAttempts()]
+# =====================================================================================================================
+class CommandAliases:
+    slug, family = "command-aliases", "command-dispatch"
+    symbols = [r"\baliases\b", r"_resolve_alias"]
+
+    def variants(self):
+        # Rule change between variants: is `tool D` the same as the alias `d`?
+        return [{"ignore_case": False}, {"ignore_case": True}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        fold = ".casefold()" if p["ignore_case"] else ""
+        core = _read(repo, "src/click/core.py")
+        new = replace_once(core, "        hidden: bool = False,\n        deprecated: bool | str = False,\n    ) -> None:\n        #: the name the command thinks it has.",
+                           "        hidden: bool = False,\n        deprecated: bool | str = False,\n        aliases: cabc.Sequence[str] | str | None = None,\n"
+                           "    ) -> None:\n        #: the name the command thinks it has.", "Command.__init__ signature")
+        new = replace_once(new, "        self.hidden = hidden\n        self.deprecated = deprecated\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+                           "        self.hidden = hidden\n        self.deprecated = deprecated\n\n        if isinstance(aliases, str):\n            aliases = (aliases,)\n\n"
+                           "        #: Alternative names a :class:`Group` also accepts for this command.\n"
+                           "        self.aliases: tuple[str, ...] = tuple(aliases or ())\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+                           "Command.__init__ body")
+        new = replace_once(new, '            "deprecated": self.deprecated,\n        }\n\n    def __repr__(self) -> str:',
+                           '            "deprecated": self.deprecated,\n            **({"aliases": list(self.aliases)} if self.aliases else {}),\n'
+                           '        }\n\n    def __repr__(self) -> str:', "Command.to_info_dict")
+        new = replace_once(new, "        _check_nested_chain(self, name, cmd, register=True)\n        self.commands[name] = cmd\n",
+                           "        _check_nested_chain(self, name, cmd, register=True)\n        self._check_aliases(name, cmd)\n        self.commands[name] = cmd\n",
+                           "Group.add_command")
+        new = replace_once(new, '        object if it exists or returns ``None``.\n        """\n        return self.commands.get(cmd_name)\n',
+                           '        object if it exists or returns ``None``. A name that is not registered\n'
+                           '        is also looked up among the commands\' :attr:`~Command.aliases`.\n        """\n'
+                           "        cmd = self.commands.get(cmd_name)\n\n        if cmd is None:\n            name = self._resolve_alias(cmd_name)\n\n"
+                           "            if name is not None:\n                cmd = self.commands[name]\n\n        return cmd\n", "Group.get_command")
+        new = replace_once(new, "            if cmd.hidden:\n                continue\n\n            commands.append((subcommand, cmd))\n",
+                           "            if cmd.hidden:\n                continue\n\n            if cmd.aliases:\n"
+                           "                subcommand = f\"{subcommand} ({', '.join(cmd.aliases)})\"\n\n            commands.append((subcommand, cmd))\n",
+                           "Group.format_commands")
+        new = replace_once(new, "            cmd_name = ctx.token_normalize_func(cmd_name)\n            cmd = self.get_command(ctx, cmd_name)\n\n",
+                           "            cmd_name = ctx.token_normalize_func(cmd_name)\n            cmd = self.get_command(ctx, cmd_name)\n\n"
+                           "        # An alias resolves to the name the command is registered under, so\n"
+                           "        # ``ctx.invoked_subcommand`` and the sub-context use the real name.\n"
+                           "        if cmd_name not in self.commands:\n"
+                           "            cmd_name = self._resolve_alias(cmd_name) or cmd_name\n\n", "Group.resolve_command")
+        methods = '''    def _resolve_alias(self, cmd_name: str) -> str | None:
+        """Return the registered name of the command that has ``cmd_name`` as
+        an alias, or ``None``.
+        """
+        for name, command in self.commands.items():
+            for alias in getattr(command, "aliases", ()):
+                if alias__F__ == cmd_name__F__:
+                    return name
+
+        return None
+
+    def _check_aliases(self, name: str, cmd: Command) -> None:
+        """Raise :exc:`ValueError` if registering ``cmd`` as ``name`` would make
+        a command name or alias ambiguous.
+        """
+        for other_name, other in self.commands.items():
+            if other_name == name:
+                continue
+
+            other_aliases = __OTHER_ALIASES__
+
+            for alias in getattr(cmd, "aliases", ()):
+                if __CLASH__:
+                    raise ValueError(
+                        f"Alias {alias!r} of command {name!r} is already used"
+                        f" by command {other_name!r}."
+                    )
+
+            if name__F__ in other_aliases:
+                raise ValueError(
+                    f"Command name {name!r} is already an alias of command"
+                    f" {other_name!r}."
+                )
+'''.replace("__OTHER_ALIASES__", (
+            "[\n                alias.casefold() for alias in getattr(other, \"aliases\", ())\n            ]" if p["ignore_case"]
+            else "list(getattr(other, \"aliases\", ()))")).replace("__CLASH__", (
+            "(\n                    alias.casefold() == other_name.casefold()\n                    or alias.casefold() in other_aliases\n                )"
+            if p["ignore_case"] else "alias == other_name or alias in other_aliases")).replace("__F__", fold)
+        new = insert_method_before(new, "Group", "get_command", methods)
+        tests = _dedent(r'''
+            import click
+            import pytest
+            from click.testing import CliRunner
+
+
+            def make_cli():
+                @click.group()
+                def cli():
+                    pass
+
+                @cli.command(aliases=["d", "dep"])
+                @click.option("--env", default="staging")
+                def deploy(env):
+                    """Deploy the application."""
+                    click.echo(f"deploying to {env}")
+
+                @cli.command()
+                def status():
+                    """Show the status."""
+                    click.echo("all good")
+
+                return cli
+
+
+            def test_every_alias_runs_the_command():
+                for name in ("deploy", "d", "dep"):
+                    result = CliRunner().invoke(make_cli(), [name, "--env", "prod"])
+                    assert result.exit_code == 0, result.output
+                    assert result.output == "deploying to prod\n"
+
+
+            def test_commands_without_aliases_work_as_before():
+                cli = make_cli()
+                assert cli.commands["status"].aliases == ()
+                assert CliRunner().invoke(cli, ["status"]).output == "all good\n"
+                assert sorted(cli.commands) == ["deploy", "status"]
+
+
+            def test_unknown_names_are_still_errors():
+                result = CliRunner().invoke(make_cli(), ["depl"])
+                assert result.exit_code == 2
+                assert "No such command 'depl'" in result.output
+
+
+            def test_invoked_subcommand_is_the_real_name():
+                seen = []
+
+                @click.group()
+                @click.pass_context
+                def cli(ctx):
+                    seen.append(ctx.invoked_subcommand)
+
+                @cli.command(aliases=["b"])
+                @click.pass_context
+                def build(ctx):
+                    seen.append(ctx.info_name)
+
+                result = CliRunner().invoke(cli, ["b"])
+                assert result.exit_code == 0, result.output
+                assert seen == ["build", "build"]
+
+
+            def test_help_through_an_alias_shows_the_real_command_path():
+                result = CliRunner().invoke(make_cli(), ["d", "--help"])
+                assert result.exit_code == 0
+                assert result.output.startswith("Usage: cli deploy [OPTIONS]")
+
+
+            def test_group_help_lists_aliases_after_the_name():
+                result = CliRunner().invoke(make_cli(), ["--help"])
+                assert "  deploy (d, dep)  Deploy the application.\n" in result.output
+                assert "  status           Show the status.\n" in result.output
+                rows = [line.split()[0] for line in result.output.split("Commands:")[1].splitlines() if line.strip()]
+                assert rows == ["deploy", "status"]
+
+
+            def test_aliases_work_in_chained_groups():
+                @click.group(chain=True)
+                def cli():
+                    pass
+
+                @cli.command(aliases=["b"])
+                def build():
+                    click.echo("build")
+
+                @cli.command("test", aliases=["t"])
+                def run_tests():
+                    click.echo("test")
+
+                result = CliRunner().invoke(cli, ["b", "t", "build"])
+                assert result.exit_code == 0, result.output
+                assert result.output == "build\ntest\nbuild\n"
+
+
+            def test_alias_clashing_with_a_command_name_is_rejected():
+                cli = make_cli()
+                with pytest.raises(ValueError) as exc:
+                    cli.add_command(click.Command("destroy", aliases=["status"]))
+                assert str(exc.value) == "Alias 'status' of command 'destroy' is already used by command 'status'."
+                assert "destroy" not in cli.commands
+
+
+            def test_alias_clashing_with_another_alias_is_rejected():
+                cli = make_cli()
+                with pytest.raises(ValueError) as exc:
+
+                    @cli.command(aliases=["dep"])
+                    def depot():
+                        pass
+
+                assert str(exc.value) == "Alias 'dep' of command 'depot' is already used by command 'deploy'."
+                assert "depot" not in cli.commands
+
+
+            def test_name_clashing_with_an_alias_is_rejected():
+                cli = make_cli()
+                with pytest.raises(ValueError) as exc:
+                    cli.add_command(click.Command("d"))
+                assert str(exc.value) == "Command name 'd' is already an alias of command 'deploy'."
+
+
+            def test_re_registering_a_name_replaces_the_command_and_its_aliases():
+                cli = make_cli()
+                cli.add_command(click.Command("deploy", aliases=["d"], callback=lambda: click.echo("v2")))
+                assert CliRunner().invoke(cli, ["d"]).output == "v2\n"
+                result = CliRunner().invoke(cli, ["dep"])
+                assert result.exit_code == 2
+                assert "No such command 'dep'" in result.output
+
+
+            def test_a_single_string_is_one_alias():
+                assert click.Command("deploy", aliases="dep").aliases == ("dep",)
+                assert click.Command("deploy", aliases=["d", "dep"]).aliases == ("d", "dep")
+
+
+            def test_info_dict_lists_aliases_only_when_set():
+                cli = make_cli()
+                with click.Context(cli) as ctx:
+                    info = cli.to_info_dict(ctx)
+                assert info["commands"]["deploy"]["aliases"] == ["d", "dep"]
+                assert "aliases" not in info["commands"]["status"]
+                assert sorted(info["commands"]) == ["deploy", "status"]
+            __CASETESTS__''')
+        if p["ignore_case"]:
+            case_tests = r'''
+
+            def test_aliases_ignore_case():
+                result = CliRunner().invoke(make_cli(), ["DEP", "--env", "prod"])
+                assert result.exit_code == 0, result.output
+                assert result.output == "deploying to prod\n"
+                assert CliRunner().invoke(make_cli(), ["D"]).output == "deploying to staging\n"
+
+
+            def test_command_names_stay_case_sensitive():
+                result = CliRunner().invoke(make_cli(), ["DEPLOY"])
+                assert result.exit_code == 2
+                assert "No such command 'DEPLOY'" in result.output
+
+
+            def test_clashes_are_detected_ignoring_case():
+                cli = make_cli()
+                with pytest.raises(ValueError) as exc:
+                    cli.add_command(click.Command("destroy", aliases=["D"]))
+                assert str(exc.value) == "Alias 'D' of command 'destroy' is already used by command 'deploy'."
+                with pytest.raises(ValueError) as exc:
+                    cli.add_command(click.Command("dEp"))
+                assert str(exc.value) == "Command name 'dEp' is already an alias of command 'deploy'."
+'''
+        else:
+            case_tests = r'''
+
+            def test_aliases_are_case_sensitive():
+                result = CliRunner().invoke(make_cli(), ["DEP"])
+                assert result.exit_code == 2
+                assert "No such command 'DEP'" in result.output
+
+
+            def test_aliases_differing_only_in_case_are_distinct():
+                cli = make_cli()
+                cli.add_command(click.Command("destroy", aliases=["D"], callback=lambda: click.echo("destroying")))
+                cli.add_command(click.Command("dEp", callback=lambda: click.echo("dep command")))
+                assert CliRunner().invoke(cli, ["D"]).output == "destroying\n"
+                assert CliRunner().invoke(cli, ["d"]).output == "deploying to staging\n"
+                assert CliRunner().invoke(cli, ["dEp"]).output == "dep command\n"
+'''
+        tests = tests.replace("__CASETESTS__", textwrap.dedent(case_tests))
+        case_rule = ("Alias matching **ignores case**: `tool DEP` and `tool D` run `deploy` too. Clash detection uses the same "
+                     "rule, so an alias `D` clashes with an existing alias `d`. Command **names** stay case-sensitive "
+                     "(`tool DEPLOY` is still an unknown command)." if p["ignore_case"] else
+                     "Alias matching is **case-sensitive**, exactly like command names: `tool DEP` is an unknown command, "
+                     "and aliases (or names) that differ only in case, such as `D` and `d`, do not clash.")
+        instruction = _dedent(f'''
+            # Command aliases
+
+            Large command-line tools give their most used subcommands short names — `git co`, `kubectl get po`. In click
+            today an author has to subclass `Group` and override `get_command` to get that. Add first-class aliases.
+
+            ## Requirements
+
+            - `click.Command` (and therefore `@click.command`, `@group.command` and `click.Group`) accepts a new keyword
+              argument `aliases: Sequence[str] | str | None = None`. A single string means one alias. Store it on the
+              command as a **tuple** attribute `aliases` (an empty tuple when not given).
+            - A `Group` resolves a subcommand name that is not registered by looking it up among the aliases of its
+              commands (`Group.get_command` returns that command). This works in chained groups too.
+            - {case_rule}
+            - After resolution the command behaves as if it had been called by its **registered name**:
+              `ctx.invoked_subcommand` and the sub-context's `info_name` are the registered name, so `tool d --help`
+              prints `Usage: tool deploy [OPTIONS]`.
+            - In the group's help, the "Commands" section lists each command once, with its aliases after the name:
+              `deploy (d, dep)` (comma-separated, in declaration order). Commands without aliases look exactly as
+              before. Aliases are not listed as separate commands, and `Group.list_commands` is unchanged.
+            - `Group.add_command` (used by `@group.command`) rejects ambiguous registrations with `ValueError`, leaving
+              the group unchanged:
+              - an alias equal to the name or an alias of another command in the group:
+                `Alias '<alias>' of command '<name>' is already used by command '<other name>'.`
+              - a command name equal to an alias of another command:
+                `Command name '<name>' is already an alias of command '<other name>'.`
+              Registering a command under a name that is already registered still replaces that command (and its
+              aliases), as before.
+            - When aliases are set, `Command.to_info_dict()` includes `"aliases"` as a list. When they are not, the
+              dictionary is exactly as before (no new key).
+
+            ## Example
+
+            ```python
+            @click.group()
+            def tool(): ...
+
+            @tool.command(aliases=["d", "dep"])
+            def deploy():
+                """Deploy the application."""
+            ```
+
+            `tool d` and `tool dep` run `deploy`; `tool --help` shows `deploy (d, dep)  Deploy the application.`
+
+            ## Constraints
+
+            Do not change how commands are resolved otherwise; all existing tests must keep passing.
+        ''')
+        ic = p["ignore_case"]
+        return Feature(self.slug + ("-icase" if ic else ""), self.family,
+                       f"Command aliases ({'case-insensitive' if ic else 'case-sensitive'} matching)",
+                       "Subcommands can be invoked by short alternative names",
+                       {"src/click/core.py": new}, instruction, "test_tf_command_aliases", tests,
+                       ["subcommand resolution", "canonical-name rewrite", "help listing", "clash detection (ValueError)",
+                        "chained groups", "case-matching rule", "aliases listed in info dict when set"],
+                       ["click.Command(..., aliases=None)", "click.Group.get_command (alias lookup)"], p, "hard")
+
+
+# =====================================================================================================================
+class NoColor:
+    slug, family = "no-color", "environment-behaviour"
+    symbols = [r"NO_COLOR", r"FORCE_COLOR"]
+
+    def variants(self):
+        # Rule change between variants: does FORCE_COLOR (force-color.org) force colour on non-terminals?
+        return [{"force_color": False}, {"force_color": True}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        fc = p["force_color"]
+        glob = _read(repo, "src/click/globals.py")
+        new = replace_once(glob, "from __future__ import annotations\n\nimport typing as t\n",
+                           "from __future__ import annotations\n\nimport os\nimport typing as t\n", "globals imports")
+        doc_extra = (" A\n    non-empty ``NO_COLOR`` environment variable (https://no-color.org) then\n    turns color off, and a "
+                     "non-empty ``FORCE_COLOR`` turns it on.\n" if fc else
+                     " A\n    non-empty ``NO_COLOR`` environment variable (https://no-color.org) then\n    turns color off.\n")
+        new = replace_once(new, "    value is passed it's returned unchanged, otherwise it's looked up from\n    the current context.\n    \"\"\"\n",
+                           "    value is passed it's returned unchanged, otherwise it's looked up from\n    the current context." + doc_extra + "    \"\"\"\n",
+                           "resolve_color_default docstring")
+        force = "    if os.environ.get(\"FORCE_COLOR\"):\n        return True\n\n" if fc else ""
+        new = replace_once(new, "    if ctx is not None:\n        return ctx.color\n\n    return None\n",
+                           "    if ctx is not None and ctx.color is not None:\n        return ctx.color\n\n"
+                           "    if os.environ.get(\"NO_COLOR\"):\n        return False\n\n" + force + "    return None\n",
+                           "resolve_color_default body")
+        tests = _dedent(r'''
+            import io
+
+            import click
+            import pytest
+            from click.testing import CliRunner
+
+            RED = click.style("alert", fg="red")
+            PLAIN = "alert\nnote\n"
+
+
+            class Terminal(io.StringIO):
+                def isatty(self):
+                    return True
+
+
+            @pytest.fixture(autouse=True)
+            def clean_environment(monkeypatch):
+                monkeypatch.delenv("NO_COLOR", raising=False)
+                monkeypatch.delenv("FORCE_COLOR", raising=False)
+
+
+            def make_cli(**settings):
+                @click.command(context_settings=settings)
+                def cli():
+                    click.echo(RED)
+                    click.secho("note", fg="blue")
+
+                return cli
+
+
+            def run(env=None, **settings):
+                result = CliRunner().invoke(make_cli(**settings), [], color=True, env=env or {})
+                assert result.exit_code == 0, result.output
+                return result.output
+
+
+            def echo_to(stream, **kwargs):
+                click.echo(RED, file=stream, **kwargs)
+                return stream.getvalue()
+
+
+            def test_no_color_strips_styles():
+                assert run({"NO_COLOR": "1"}) == PLAIN
+
+
+            def test_any_non_empty_value_disables_color():
+                for value in ("1", "true", "0", "no", "anything"):
+                    assert run({"NO_COLOR": value}) == PLAIN
+
+
+            def test_unset_or_empty_no_color_keeps_color():
+                assert run() == f"{RED}\n" + click.style("note", fg="blue") + "\n"
+                assert run({"NO_COLOR": ""}) == run()
+                assert run({"NO_COLOR": "1"}) == PLAIN
+
+
+            def test_explicit_color_argument_wins():
+                @click.command()
+                def cli():
+                    click.echo(RED, color=True)
+                    click.echo(RED)
+
+                result = CliRunner().invoke(cli, [], color=True, env={"NO_COLOR": "1"})
+                assert result.output == f"{RED}\nalert\n"
+
+
+            def test_context_color_setting_wins():
+                assert run({"NO_COLOR": "1"}, color=True) == run()
+                assert run({"NO_COLOR": "1"}, color=False) == PLAIN
+                assert run({"NO_COLOR": "1"}, color=None) == PLAIN
+
+
+            def test_outside_a_command_on_a_terminal(monkeypatch):
+                assert echo_to(Terminal()) == f"{RED}\n"
+                monkeypatch.setenv("NO_COLOR", "1")
+                assert echo_to(Terminal()) == "alert\n"
+                assert echo_to(Terminal(), color=True) == f"{RED}\n"
+
+
+            def test_style_itself_is_unchanged(monkeypatch):
+                monkeypatch.setenv("NO_COLOR", "1")
+                assert click.style("x", fg="red") == "\x1b[31mx\x1b[0m"
+                assert echo_to(Terminal()) == "alert\n"
+
+
+            def test_error_output_and_prompts_are_stripped_too():
+                @click.command()
+                def cli():
+                    click.echo(RED, err=True)
+                    name = click.prompt(click.style("Name", fg="green"))
+                    click.echo(name)
+
+                result = CliRunner().invoke(cli, [], input="ada\n", color=True, env={"NO_COLOR": "1"})
+                assert result.exit_code == 0, result.output
+                assert result.stderr == "alert\n"
+                assert result.stdout == "Name: ada\nada\n"
+
+
+            def test_environment_is_read_each_time(monkeypatch):
+                @click.command()
+                def cli():
+                    click.echo(RED)
+                    monkeypatch.setenv("NO_COLOR", "1")
+                    click.echo(RED)
+
+                result = CliRunner().invoke(cli, [], color=True)
+                assert result.output == f"{RED}\nalert\n"
+            __FORCETESTS__''')
+        if fc:
+            force_tests = r'''
+
+            def test_force_color_keeps_styles_on_non_terminals(monkeypatch):
+                assert echo_to(io.StringIO()) == "alert\n"
+                monkeypatch.setenv("FORCE_COLOR", "1")
+                assert echo_to(io.StringIO()) == f"{RED}\n"
+
+
+            def test_empty_force_color_is_ignored(monkeypatch):
+                monkeypatch.setenv("FORCE_COLOR", "")
+                assert echo_to(io.StringIO()) == "alert\n"
+                monkeypatch.setenv("FORCE_COLOR", "0")
+                assert echo_to(io.StringIO()) == f"{RED}\n"
+
+
+            def test_no_color_wins_over_force_color():
+                assert run({"NO_COLOR": "1", "FORCE_COLOR": "1"}) == PLAIN
+
+
+            def test_explicit_settings_win_over_force_color(monkeypatch):
+                monkeypatch.setenv("FORCE_COLOR", "1")
+                assert echo_to(io.StringIO(), color=False) == "alert\n"
+                assert run({"FORCE_COLOR": "1"}, color=False) == PLAIN
+                assert echo_to(io.StringIO()) == f"{RED}\n"
+'''
+        else:
+            force_tests = r'''
+
+            def test_force_color_is_not_supported(monkeypatch):
+                monkeypatch.setenv("FORCE_COLOR", "1")
+                assert echo_to(io.StringIO()) == "alert\n"
+                assert run({"NO_COLOR": "1", "FORCE_COLOR": "1"}) == PLAIN
+'''
+        tests = tests.replace("__FORCETESTS__", textwrap.dedent(force_tests))
+        force_rule = (
+            "**`FORCE_COLOR`** ([force-color.org](https://force-color.org)) is supported too: when nothing above decided "
+            "and `NO_COLOR` is not set (or empty), a non-empty `FORCE_COLOR` (any value, even `0`) keeps styles even when "
+            "writing to a file or pipe that is not a terminal. An empty `FORCE_COLOR` is ignored. `NO_COLOR` wins when "
+            "both are set." if fc else
+            "`FORCE_COLOR` and other colour variables are **not** part of this change: they must have no effect.")
+        priority = ("1. an explicit `color=` argument (`echo(..., color=True)`), 2. the context's `color` setting "
+                    "(`context_settings={'color': ...}`) when it is not `None`, 3. `NO_COLOR`"
+                    + (", 4. `FORCE_COLOR`, 5. click's existing automatic behaviour." if fc else ", 4. click's existing automatic behaviour."))
+        instruction = _dedent(f'''
+            # Honour the `NO_COLOR` convention
+
+            [no-color.org](https://no-color.org) asks command-line programs to stop emitting ANSI colour when the
+            `NO_COLOR` environment variable is set. click programs currently ignore it, so users who set it still get
+            coloured output from `click.echo` / `click.secho`.
+
+            ## Requirements
+
+            - When `NO_COLOR` is set to a **non-empty** value (any value, including `0`), click strips ANSI styles from
+              what `click.echo` and `click.secho` write, even on a terminal. An unset or empty `NO_COLOR` changes nothing.
+            - Explicit choices still win. Whether output is coloured is decided in this order (first match wins):
+              {priority}
+            - {force_rule}
+            - The environment is read each time output is written (not cached at import time).
+            - `click.style` itself is unchanged: it still returns the styled string; only the output functions decide
+              whether to strip it.
+            - The decision belongs in click's colour-default resolution (`click.globals.resolve_color_default`), which
+              `echo`, `echo_via_pager`, `progressbar` and `prompt` already share.
+
+            ## Example
+
+            ```console
+            $ NO_COLOR=1 mytool status     # styled output from click.secho(...) is printed without colour
+            ```
+
+            ## Constraints
+
+            Do not change any other output behaviour; all existing tests must keep passing.
+        ''')
+        return Feature(self.slug + ("-force-color" if fc else ""), self.family,
+                       f"Honour NO_COLOR{' and FORCE_COLOR' if fc else ''}", "Colour output respects the NO_COLOR convention",
+                       {"src/click/globals.py": new}, instruction, "test_tf_no_color", tests,
+                       ["environment-driven output", "precedence rules (argument > context > environment)",
+                        "empty-value semantics", "terminal vs non-terminal streams"],
+                       ["NO_COLOR environment variable" + (" + FORCE_COLOR" if fc else "")], p, "easy")
+
+
+# =====================================================================================================================
+class EnvvarSeparator:
+    slug, family = "envvar-separator", "configuration-sources"
+    symbols = [r"envvar_separator"]
+
+    def variants(self):
+        # Rule change between variants: are the split items cleaned up or kept exactly as written?
+        return [{"strip": True}, {"strip": False}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        strip = p["strip"]
+        core = _read(repo, "src/click/core.py")
+        new = replace_once(core, "        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n",
+                           "        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        envvar_separator: str | None = None,\n"
+                           "        **attrs: t.Any,\n    ) -> None:\n", "Option.__init__ signature")
+        new = insert_after(new, "        self.show_envvar = show_envvar\n",
+                           "\n        if envvar_separator is not None:\n            if not envvar_separator:\n"
+                           "                raise ValueError(\"'envvar_separator' cannot be an empty string.\")\n\n"
+                           "            if self.is_flag or (self.nargs == 1 and not self.multiple):\n"
+                           "                raise TypeError(\n                    \"'envvar_separator' is only valid for options that take\"\n"
+                           "                    \" several values ('multiple' or 'nargs' > 1).\"\n                )\n\n"
+                           "        #: Splits a value read from an environment variable into items, instead\n"
+                           "        #: of the type's :attr:`~click.ParamType.envvar_list_splitter`.\n"
+                           "        self.envvar_separator = envvar_separator\n", "Option.__init__ body")
+        new = replace_once(new, "            count=self.count,\n            hidden=self.hidden,\n        )\n        return info_dict\n",
+                           "            count=self.count,\n            hidden=self.hidden,\n        )\n        if self.envvar_separator is not None:\n"
+                           "            info_dict[\"envvar_separator\"] = self.envvar_separator\n        return info_dict\n", "Option.to_info_dict")
+        split = ("[\n                    item.strip()\n                    for item in rv.split(self.envvar_separator)\n"
+                 "                    if item.strip()\n                ]" if strip else "rv.split(self.envvar_separator)")
+        new = replace_once(new, "        if value_depth > 0:\n            multi_rv = self.type.split_envvar_value(rv)\n",
+                           "        if value_depth > 0:\n            if self.envvar_separator is not None:\n"
+                           f"                multi_rv = {split}\n            else:\n                multi_rv = self.type.split_envvar_value(rv)\n",
+                           "Option.value_from_envvar")
+        tests = _dedent(r'''
+            import click
+            import pytest
+            from click.testing import CliRunner
+
+
+            def make_cli(**settings):
+                @click.command(context_settings=settings)
+                @click.option("--tag", "tags", multiple=True, envvar="APP_TAGS", envvar_separator=",")
+                @click.option("--size", nargs=2, type=int, envvar="APP_SIZE", envvar_separator="x")
+                @click.option("--label", "labels", multiple=True, envvar_separator=";")
+                def cli(tags, size, labels):
+                    click.echo(f"tags={list(tags)} size={size} labels={list(labels)}")
+
+                return cli
+
+
+            def run(env, args=(), **settings):
+                result = CliRunner().invoke(make_cli(**settings), list(args), env=env)
+                assert result.exit_code == 0, result.output
+                return result.output.strip()
+
+
+            def test_multiple_option_splits_on_the_separator():
+                assert run({"APP_TAGS": "red,green,blue"}) == "tags=['red', 'green', 'blue'] size=None labels=[]"
+
+
+            def test_whitespace_no_longer_splits():
+                assert run({"APP_TAGS": "dark red,light blue"}) == "tags=['dark red', 'light blue'] size=None labels=[]"
+
+
+            def test_nargs_option_splits_on_the_separator():
+                assert run({"APP_SIZE": "3x4"}) == "tags=[] size=(3, 4) labels=[]"
+
+
+            def test_separator_replaces_the_types_own_splitter():
+                @click.command()
+                @click.option("--path", "paths", multiple=True, type=click.Path(), envvar="APP_PATHS", envvar_separator=",")
+                def cli(paths):
+                    click.echo(repr(paths))
+
+                result = CliRunner().invoke(cli, [], env={"APP_PATHS": "a/b,c/d"})
+                assert result.output.strip() == "('a/b', 'c/d')"
+
+
+            def test_multiple_with_nargs_batches_after_splitting():
+                @click.command()
+                @click.option("--point", "points", multiple=True, nargs=2, type=int, envvar="APP_POINTS", envvar_separator=",")
+                def cli(points):
+                    click.echo(repr(points))
+
+                result = CliRunner().invoke(cli, [], env={"APP_POINTS": "1,2,3,4"})
+                assert result.output.strip() == "((1, 2), (3, 4))"
+
+
+            def test_auto_envvar_prefix_uses_the_separator():
+                assert run({"APP_LABELS": "x;y"}, auto_envvar_prefix="APP") == "tags=[] size=None labels=['x', 'y']"
+
+
+            def test_command_line_values_are_never_split():
+                assert run({"APP_TAGS": "a,b"}, ["--tag", "c,d"]) == "tags=['c,d'] size=None labels=[]"
+
+
+            def test_empty_separator_is_rejected():
+                with pytest.raises(ValueError) as exc:
+                    click.Option(["--a"], multiple=True, envvar_separator="")
+                assert str(exc.value) == "'envvar_separator' cannot be an empty string."
+
+
+            def test_single_value_options_reject_a_separator():
+                expected = "'envvar_separator' is only valid for options that take several values ('multiple' or 'nargs' > 1)."
+                for kwargs in ({}, {"is_flag": True}, {"count": True}):
+                    with pytest.raises(TypeError) as exc:
+                        click.Option(["--a"], envvar_separator=",", **kwargs)
+                    assert str(exc.value) == expected
+                assert click.Option(["--a"], multiple=True, envvar_separator=",").envvar_separator == ","
+                assert click.Option(["--a"], nargs=2, envvar_separator=",").envvar_separator == ","
+                assert click.Option(["--a"], multiple=True).envvar_separator is None
+
+
+            def test_info_dict_lists_the_separator_only_when_set():
+                assert click.Option(["--a"], multiple=True, envvar_separator=",").to_info_dict()["envvar_separator"] == ","
+                assert "envvar_separator" not in click.Option(["--a"], multiple=True).to_info_dict()
+            __STRIPTESTS__''')
+        if strip:
+            strip_tests = r'''
+
+            def test_items_are_stripped_and_empty_items_dropped():
+                assert run({"APP_TAGS": " red , ,green ,,"}) == "tags=['red', 'green'] size=None labels=[]"
+
+
+            def test_a_value_of_only_separators_gives_no_items():
+                assert run({"APP_TAGS": " , ,"}) == "tags=[] size=None labels=[]"
+                assert run({"APP_SIZE": " 3 x 4 "}) == "tags=[] size=(3, 4) labels=[]"
+'''
+        else:
+            strip_tests = r'''
+
+            def test_items_are_kept_exactly_as_written():
+                assert run({"APP_TAGS": " red , ,green ,,"}) == "tags=[' red ', ' ', 'green ', '', ''] size=None labels=[]"
+
+
+            def test_spaces_around_numbers_reach_the_type_unchanged():
+                assert run({"APP_SIZE": " 3 x 4 "}) == "tags=[] size=(3, 4) labels=[]"
+                result = CliRunner().invoke(make_cli(), [], env={"APP_SIZE": "3xx4"})
+                assert result.exit_code == 2
+'''
+        tests = tests.replace("__STRIPTESTS__", textwrap.dedent(strip_tests))
+        item_rule = ("Each item is **stripped of surrounding whitespace**, and items that are empty after stripping are "
+                     "**dropped** (`\" red , ,green ,,\"` → `[\"red\", \"green\"]`)." if strip else
+                     "Items are kept **exactly as written**: no whitespace is stripped and empty items are kept "
+                     "(`\" red , ,green ,,\"` → `[\" red \", \" \", \"green \", \"\", \"\"]`); the parameter type then "
+                     "converts or rejects each item as usual.")
+        instruction = _dedent(f'''
+            # Custom separator for multi-value environment variables
+
+            An option that takes several values (`multiple=True` or `nargs > 1`) can read them from an environment
+            variable, but click always splits that value with the parameter type's own rule: on whitespace for most
+            types, on `os.pathsep` for paths. Values that contain spaces (`APP_TAGS="dark red,light blue"`) cannot be
+            passed. Let an option choose the separator.
+
+            ## Requirements
+
+            - `click.Option` (and therefore `@click.option`) accepts a new keyword argument
+              `envvar_separator: str | None = None`, stored as the attribute `envvar_separator`.
+            - When it is set, a value read from an environment variable (the option's `envvar`, or the automatic
+              `auto_envvar_prefix` name) is split with `str.split(envvar_separator)` **instead of** the type's own
+              splitting. When it is `None`, behaviour is exactly as before.
+            - {item_rule}
+            - The items are then processed as before: `multiple=True` with `nargs > 1` batches them into tuples of
+              `nargs`, and the type converts each item.
+            - Values given on the command line are never split.
+            - Invalid configurations fail when the option is created:
+              - an empty string: `ValueError` with the message `'envvar_separator' cannot be an empty string.`
+              - an option that takes a single value (a flag, a counter, or `nargs == 1` without `multiple`):
+                `TypeError` with the message
+                `'envvar_separator' is only valid for options that take several values ('multiple' or 'nargs' > 1).`
+            - When set, `Option.to_info_dict()` includes `"envvar_separator"`. When not set, the dictionary is exactly as
+              before (no new key).
+
+            ## Example
+
+            ```python
+            @click.command()
+            @click.option("--tag", "tags", multiple=True, envvar="APP_TAGS", envvar_separator=",")
+            def cli(tags): ...
+            ```
+
+            `APP_TAGS="dark red,light blue" cli` → `tags == ("dark red", "light blue")`.
+
+            ## Constraints
+
+            Do not change how values from the command line, defaults or `default_map` are handled; all existing tests
+            must keep passing.
+        ''')
+        return Feature(self.slug + ("-strip" if strip else "-exact"), self.family,
+                       f"Custom envvar separator ({'items stripped, empties dropped' if strip else 'items kept exactly'})",
+                       "Multi-value options choose how environment values are split",
+                       {"src/click/core.py": new}, instruction, "test_tf_envvar_separator", tests,
+                       ["environment value splitting", "nargs batching", "auto_envvar_prefix", "construction-time validation",
+                        "item clean-up rule", "separator listed in info dict when set"],
+                       ["click.Option(..., envvar_separator=None)"], p, "medium")
+
+
+BLUEPRINTS = [ByteSize(), Duration(), ChoiceSuggestions(), OptionConflicts(), CommandExamples(), PromptAttempts(),
+              CommandAliases(), NoColor(), EnvvarSeparator()]
 
 
 def choose_variant(bp, seed: int) -> dict:
