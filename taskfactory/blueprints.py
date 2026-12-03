@@ -1102,6 +1102,76 @@ class CommandExamples:
                     info = cli.to_info_dict(ctx)
                 assert info["commands"]["deploy"]["examples"] == ["--env staging", ["Roll back the last release:", "--rollback --env prod"]]
                 assert "examples" not in info
+
+
+            def test_attribute_defaults_to_an_empty_list():
+                assert click.Command("c").examples == []
+                cmd = click.Command("c", examples=("--a", ("Desc", "--b")))
+                assert cmd.examples == ["--a", ("Desc", "--b")]
+
+
+            def test_group_examples_use_the_group_path():
+                @click.group(examples=["deploy --env prod"])
+                def cli():
+                    pass
+
+                @cli.command()
+                def deploy():
+                    pass
+
+                out = CliRunner().invoke(cli, ["--help"], prog_name="tool").output
+                assert "Examples:\n  __PR__tool deploy --env prod\n" in out
+                assert out.index("Commands:") < out.index("Examples:")
+
+
+            def test_nested_commands_show_the_full_command_path():
+                @click.group()
+                def cli():
+                    pass
+
+                @cli.group()
+                def db():
+                    pass
+
+                @db.command(examples=["--to 42"])
+                def migrate():
+                    pass
+
+                out = CliRunner().invoke(cli, ["db", "migrate", "--help"], prog_name="tool").output
+                assert "  __PR__tool db migrate --to 42\n" in out
+
+
+            def test_section_is_last_without_an_epilog():
+                @click.command(examples=["--fast"])
+                @click.option("--fast", is_flag=True)
+                def cmd(fast):
+                    """Run it."""
+
+                out = CliRunner().invoke(cmd, ["--help"], prog_name="run").output
+                assert out.endswith("Examples:\n  __PR__run --fast\n")
+
+
+            def test_format_examples_can_be_overridden():
+                class Quiet(click.Command):
+                    def format_examples(self, ctx, formatter):
+                        formatter.write_paragraph()
+                        formatter.write("(examples hidden)\n")
+
+                @click.command(cls=Quiet, examples=["--x"])
+                def cmd():
+                    pass
+
+                out = CliRunner().invoke(cmd, ["--help"], prog_name="q").output
+                assert "(examples hidden)" in out and "Examples:" not in out
+
+
+            def test_tuple_only_examples():
+                @click.command(examples=[("First:", "a"), ("Second:", "b")])
+                def cmd():
+                    pass
+
+                out = CliRunner().invoke(cmd, ["--help"], prog_name="t").output
+                assert "Examples:\n  First:\n    __PR__t a\n  Second:\n    __PR__t b\n" in out
         ''').replace("__PR__", pr)
         shown = "`$ ` followed by" if pr else "nothing before"
         instruction = _dedent(f'''
@@ -1159,10 +1229,15 @@ class PromptAttempts:
     symbols = [r"max_attempts"]
 
     def variants(self):
-        return [{"message": "Too many invalid attempts ({count})."}]
+        # Rule change between variants: does a confirmation mismatch count as a failed attempt?
+        return [{"message": "Too many invalid attempts ({count}).", "count_mismatch": False},
+                {"message": "Giving up after {count} failed attempts.", "count_mismatch": True}]
 
     def build(self, repo: Path, p: dict) -> Feature:
         termui = _read(repo, "src/click/termui.py")
+        give_up = ('if max_attempts is not None and attempts >= max_attempts:\n'
+                   '__I__    echo(\n__I__        _("Error: __MSG__").format(count=attempts),\n__I__        err=err,\n__I__    )\n'
+                   '__I__    raise Abort()\n').replace("__MSG__", p["message"])
         new = replace_in_region(termui, "def prompt(", "def confirm(", "    err: bool = False,\n", "    err: bool = False,\n    max_attempts: int | None = None,\n", 3, "prompt signatures")
         new = replace_in_region(new, "def prompt(", "def confirm(", "    if confirmation_prompt:\n        if confirmation_prompt is True:\n",
                                 "    if max_attempts is not None and max_attempts < 1:\n        raise ValueError(\"max_attempts must be at least 1.\")\n\n"
@@ -1170,9 +1245,12 @@ class PromptAttempts:
         new = replace_in_region(new, "def prompt(", "def confirm(",
                                 '            echo(_("Error: {message}").format(message=message), err=err)\n            continue\n',
                                 '            echo(_("Error: {message}").format(message=message), err=err)\n            attempts += 1\n\n'
-                                '            if max_attempts is not None and attempts >= max_attempts:\n'
-                                '                echo(\n                    _("Error: __MSG__").format(count=attempts),\n                    err=err,\n                )\n'
-                                '                raise Abort()\n\n            continue\n'.replace("__MSG__", p["message"]), 1, "prompt retry loop")
+                                '            ' + give_up.replace("__I__", "            ") + '\n            continue\n', 1, "prompt retry loop")
+        if p["count_mismatch"]:
+            new = replace_in_region(new, "def prompt(", "def confirm(",
+                                    '        echo(_("Error: The two entered values do not match."), err=err)\n',
+                                    '        echo(_("Error: The two entered values do not match."), err=err)\n        attempts += 1\n\n'
+                                    '        ' + give_up.replace("__I__", "        "), 1, "prompt confirmation mismatch")
         tests = _dedent(r'''
             import pytest
 
@@ -1180,44 +1258,114 @@ class PromptAttempts:
             from click.testing import CliRunner
 
 
-            def make_cli(**kw):
+            def make_cli(text="Age", **kw):
                 @click.command()
                 def cli():
-                    value = click.prompt("Age", type=int, **kw)
-                    click.echo(f"age={value}")
+                    value = click.prompt(text, **kw)
+                    click.echo(f"value={value}")
 
                 return cli
 
 
             def test_gives_up_after_max_attempts():
-                result = CliRunner().invoke(make_cli(max_attempts=2), input="a\nb\nc\n")
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=2), input="a\nb\nc\n")
                 assert result.exit_code == 1
                 assert result.output.count("Error: 'a' is not a valid integer.") == 1
                 assert "Error: 'b' is not a valid integer." in result.output
-                assert "Error: __MSGTEST__" in result.output
+                assert "Error: __MSG2__" in result.output
                 assert "Error: 'c'" not in result.output
                 assert "Aborted!" in result.output
 
 
+            def test_a_single_attempt():
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=1), input="a\n5\n")
+                assert result.exit_code == 1
+                assert "Error: __MSG1__" in result.output
+                assert "value=" not in result.output
+
+
             def test_valid_value_before_the_limit():
-                result = CliRunner().invoke(make_cli(max_attempts=3), input="x\n42\n")
-                assert result.exit_code == 0 and "age=42" in result.output
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=3), input="x\ny\n42\n")
+                assert result.exit_code == 0 and "value=42" in result.output
+                assert "__MSGSTEM__" not in result.output
 
 
             def test_none_means_unlimited():
-                result = CliRunner().invoke(make_cli(max_attempts=None), input="a\nb\nc\nd\n7\n")
-                assert result.exit_code == 0 and "age=7" in result.output
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=None), input="a\nb\nc\nd\n7\n")
+                assert result.exit_code == 0 and "value=7" in result.output
 
 
             def test_empty_input_with_default_is_not_an_attempt():
-                result = CliRunner().invoke(make_cli(max_attempts=1, default=5), input="\n")
-                assert result.exit_code == 0 and "age=5" in result.output
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=1, default=5), input="\n")
+                assert result.exit_code == 0 and "value=5" in result.output
+
+
+            def test_empty_input_without_default_is_not_an_attempt():
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=2), input="x\n\n\ny\n")
+                assert result.exit_code == 1
+                assert "Error: __MSG2__" in result.output
+
+
+            def test_custom_value_proc_failures_count():
+                def even(value):
+                    if int(value) % 2:
+                        raise click.UsageError(f"{value} is odd.")
+                    return int(value)
+
+                result = CliRunner().invoke(make_cli(value_proc=even, max_attempts=2), input="1\n3\n4\n")
+                assert result.exit_code == 1
+                assert "Error: 3 is odd." in result.output and "Error: __MSG2__" in result.output
+
+
+            def test_messages_go_to_the_error_stream():
+                result = CliRunner().invoke(make_cli(type=int, max_attempts=1, err=True), input="a\n")
+                assert "Error: __MSG1__" in result.stderr
+                assert "__MSGSTEM__" not in result.stdout
 
 
             def test_rejects_non_positive_limit():
-                with pytest.raises(ValueError, match="max_attempts must be at least 1."):
-                    click.prompt("Age", type=int, max_attempts=0)
-        ''').replace("__MSGTEST__", p["message"].format(count=2))
+                for bad in (0, -1):
+                    with pytest.raises(ValueError, match="max_attempts must be at least 1."):
+                        click.prompt("Age", type=int, max_attempts=bad)
+
+            __MISMATCHTESTS__
+        ''')
+        if p["count_mismatch"]:
+            mismatch = r'''
+            def test_confirmation_mismatches_count_as_attempts():
+                result = CliRunner().invoke(make_cli("Code", confirmation_prompt=True, max_attempts=2), input="a\nb\nc\nd\ne\ne\n")
+                assert result.exit_code == 1
+                assert result.output.count("Error: The two entered values do not match.") == 2
+                assert "Error: __MSG2__" in result.output
+
+
+            def test_conversion_failures_and_mismatches_share_the_count():
+                result = CliRunner().invoke(make_cli(type=int, confirmation_prompt=True, max_attempts=2), input="x\n1\n2\n")
+                assert result.exit_code == 1
+                assert "Error: 'x' is not a valid integer." in result.output
+                assert "Error: __MSG2__" in result.output
+'''
+        else:
+            mismatch = r'''
+            def test_confirmation_mismatches_are_not_attempts():
+                result = CliRunner().invoke(make_cli("Code", confirmation_prompt=True, max_attempts=1), input="a\nb\nc\nd\ne\ne\n")
+                assert result.exit_code == 0
+                assert result.output.count("Error: The two entered values do not match.") == 2
+                assert "value=e" in result.output
+
+
+            def test_only_conversion_failures_are_counted_with_confirmation():
+                result = CliRunner().invoke(make_cli(type=int, confirmation_prompt=True, max_attempts=2), input="x\n1\n2\n3\n3\n")
+                assert result.exit_code == 0 and "value=3" in result.output
+'''
+        msg = p["message"]
+        tests = (tests.replace("__MISMATCHTESTS__\n", textwrap.dedent(mismatch))
+                 .replace("__MSG2__", msg.format(count=2)).replace("__MSG1__", msg.format(count=1))
+                 .replace("__MSGSTEM__", msg.split("{")[0].strip()))
+        mismatch_rule = ("A confirmation-prompt mismatch (`Error: The two entered values do not match.`) **also counts** as one failed "
+                         "attempt, sharing the same counter as conversion failures." if p["count_mismatch"] else
+                         "Confirmation-prompt mismatches (`Error: The two entered values do not match.`) are **not** counted; "
+                         "only conversion failures are.")
         instruction = _dedent(f'''
             # Limit invalid answers in `click.prompt` (`max_attempts`)
 
@@ -1229,13 +1377,14 @@ class PromptAttempts:
             - `click.prompt` accepts a new keyword argument `max_attempts: int | None = None` (add it to every typed
               overload as well as the implementation).
             - `None` keeps today's behaviour: re-ask until the value converts.
-            - Otherwise each answer that fails conversion counts as one attempt. The usual
-              `Error: <conversion message>` line is still printed for it. When the number of failed attempts reaches
-              `max_attempts`, print one more line — `Error: {p["message"].replace("{count}", "<count>")}` (where `<count>` is the
-              number of failed attempts) — on the same stream as the other errors (`err`) and raise `click.Abort`
-              (so a command exits with status 1 and `Aborted!`).
-            - Pressing Enter on an empty answer when a `default` exists uses the default as today and is **not** a failed
-              attempt. Confirmation-prompt mismatches are not counted either.
+            - Otherwise each answer that fails conversion (the type, or a custom `value_proc`, raising a usage error) counts
+              as one failed attempt. The usual `Error: <conversion message>` line is still printed for it.
+            - {mismatch_rule}
+            - When the number of failed attempts reaches `max_attempts`, print one more line —
+              `Error: {msg.replace("{count}", "<count>")}` (where `<count>` is the number of failed attempts) — on the same
+              stream as the other errors (`err`) and raise `click.Abort` (so a command exits with status 1 and `Aborted!`).
+            - An empty answer is never a failed attempt: with a `default` the default is used as today, without one the
+              question is simply asked again.
             - `max_attempts` lower than 1 raises `ValueError("max_attempts must be at least 1.")` before prompting.
 
             ## Example
@@ -1247,7 +1396,7 @@ class PromptAttempts:
             Error: 'a' is not a valid integer.
             Age: b
             Error: 'b' is not a valid integer.
-            Error: {p["message"].format(count=2)}
+            Error: {msg.format(count=2)}
             Aborted!
             ```
 
@@ -1255,9 +1404,12 @@ class PromptAttempts:
 
             Do not change any other prompt behaviour; all existing tests must keep passing.
         ''')
-        return Feature(self.slug, self.family, "Limit invalid prompt attempts (max_attempts)", "click.prompt can give up after N invalid answers",
+        cm = p["count_mismatch"]
+        return Feature(self.slug + ("-confirm" if cm else ""), self.family,
+                       f"Limit invalid prompt attempts (max_attempts{', mismatches count' if cm else ''})", "click.prompt can give up after N invalid answers",
                        {"src/click/termui.py": new}, instruction, "test_tf_prompt_attempts", tests,
-                       ["interactive retry loop", "abort semantics", "default handling", "argument validation"],
+                       ["interactive retry loop", "abort semantics", "default and empty-input handling", "argument validation",
+                        "confirmation interplay"],
                        ["click.prompt(..., max_attempts=None)"], p, "medium")
 
 
