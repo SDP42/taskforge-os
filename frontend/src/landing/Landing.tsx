@@ -120,7 +120,7 @@ export default function Landing() {
   const boot = () => { pulse.current = 4; setBooting(true); };
 
   return (
-    <div className="landing">
+    <div className="landing" data-skin="foundry">
       <Cursor />
       <div className="scene-fixed"><KernelScene key={theme} progress={progress} pulse={pulse} labels={false} light={theme !== "holo"} /></div>
       <div className="scrim" />

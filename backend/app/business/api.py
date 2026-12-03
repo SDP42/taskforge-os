@@ -23,18 +23,19 @@ v1 = APIRouter(prefix="/api/biz/v1", tags=["business · public API v1"])
 ORG, ME = store.DEMO_ORG, store.DEMO_ACTOR
 FIX = Path(__file__).parent / "fixtures"
 GH_SECRET = lambda: os.getenv("TASKFORGE_GITHUB_WEBHOOK_SECRET", "tf-demo-webhook-secret")      # noqa: E731
+TEAMS_SECRET = lambda: os.getenv("TASKFORGE_TEAMS_HMAC_SECRET", "dGYtZGVtby10ZWFtcy1zZWNyZXQ=")   # noqa: E731  (base64, as Teams issues it)
 SLACK_SECRET = lambda: os.getenv("TASKFORGE_SLACK_SIGNING_SECRET", "tf-demo-slack-secret")      # noqa: E731
 
 MODES = [
     {"id": "gate", "title": "Gate", "who": "Platform / DevEx", "where": "GitHub/GitLab PRs, CI", "what": "Trust Court verdict as a check run + PR comment; block merges under a threshold", "story": "ai-pr-gate", "template": "ai-pr-gate"},
     {"id": "benchmark", "title": "Benchmark", "who": "CTO, AI labs, procurement", "where": "nightly / monthly schedule", "what": "Fresh private task batches, agent bake-offs, IRT, cost routing, Harbor + SWE-bench exports", "story": "agent-bakeoff", "template": "agent-bakeoff"},
-    {"id": "operate", "title": "Operate", "who": "Ops / business leaders", "where": "Slack/Teams, Jira, data connectors", "what": "Detect → decide (approvals in Slack) → build → prove → ship, with before/after impact", "story": "diwali-rush", "template": "incident-vaccine"},
+    {"id": "operate", "title": "Operate", "who": "Ops / business leaders", "where": "Slack, Teams, Jira, data connectors", "what": "Detect → decide (approvals in Slack) → build → prove → ship, with before/after impact", "story": "diwali-rush", "template": "incident-vaccine"},
     {"id": "grow", "title": "Grow", "who": "EMs, L&D, hiring", "where": "LMS / HR tools, email", "what": "League seasons, Mentor, signed Skill Passports", "story": None, "template": "hiring-upskilling"},
 ]
 PRICING = [{"tier": "Open core", "price": "Free", "what": "Everything in this repo, self-hosted, MIT"},
            {"tier": "Team", "price": "per seat / month", "what": "Hosted gate + benchmark schedules, SSO, support"},
            {"tier": "Enterprise", "price": "per task volume", "what": "Private batches on your repos, Vault deployment, SLA"}]
-GAPS = ["GitHub, Slack and Jira run in Sandbox here: the exact payloads are built and shown, nothing is sent without credentials.",
+GAPS = ["GitHub, Slack, Teams and Jira run in Sandbox here: the exact payloads are built and shown, nothing is sent without credentials.",
         "Shopify, Zoho Books, Freshdesk and GA4 are Planned — CSV upload is the real path for your own numbers today.",
         "Auth is demo-grade: the local UI is the demo org's admin; API keys + RBAC are real for /api/biz/v1 and /mcp.",
         "Pricing is a proposal, not a live billing system."]
@@ -103,6 +104,8 @@ def integration_payload(type_: str):
         return connectors.slack_blocks({"title": "Approve the festive discount campaign?", "why": "₹5,589/hour of exposure guarded", "risk": 5589, "id": "demo"})
     if type_ == "jira":
         return connectors.jira_issue(ORG)
+    if type_ == "teams":
+        return connectors.teams_card({"title": "Approve the festive discount campaign?", "why": "₹5,589/hour of exposure guarded", "risk": 5589, "id": "demo"})
     if type_ == "ci":
         return {"github": ci_config("github"), "gitlab": ci_config("gitlab")}
     raise HTTPException(404, "no payload preview for this connector")
@@ -150,6 +153,20 @@ async def slack_actions(request: Request, x_slack_request_timestamp: str | None 
     store.audit(ORG, f"slack:{who}", "approval.slack", item, {"approve": approve, "status": status})
     return {"ok": status < 400, "approve": approve, "item": item, "hitl_status": status, "replace_original": True,
             "text": f"{'Approved' if approve else 'Rejected'} by {who}" if status < 400 else f"Could not record: {str(out)[:120]}"}
+
+
+@router.post("/teams/actions")
+async def teams_actions(request: Request, authorization: str | None = Header(None)):
+    """Teams outgoing webhook / card submit relay: HMAC verified, then the HITL item is stamped."""
+    body = await request.body()
+    if not connectors.verify_teams(TEAMS_SECRET(), body, authorization):
+        raise HTTPException(401, "invalid Teams HMAC signature")
+    p = json.loads(body or b"{}"); data = p.get("value") or p.get("data") or {}
+    item = str(data.get("item", "")); approve = data.get("tf_action") == "approve"; who = (p.get("from") or {}).get("name", "teams")
+    from app.story.conductor import Call, call
+    status, out = call(Call(method="POST", path=f"/api/hitl/{item}", body={"approve": approve, "note": f"via Teams by {who}"}))
+    store.audit(ORG, f"teams:{who}", "approval.teams", item, {"approve": approve, "status": status})
+    return {"type": "message", "text": f"{'Approved' if approve else 'Rejected'} by {who}" if status < 400 else f"Could not record: {str(out)[:120]}"}
 
 
 @router.post("/slack/preview")

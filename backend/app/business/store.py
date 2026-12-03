@@ -179,6 +179,7 @@ INTEGRATIONS = [
     ("github", "sandbox", {"repo": "acme/storefront", "threshold": 0.0}),
     ("ci", "sandbox", {"provider": "github-actions"}),
     ("slack", "sandbox", {"channel": "#approvals"}),
+    ("teams", "sandbox", {"channel": "Approvals"}),
     ("jira", "sandbox", {"project": "TF"}),
     ("webhooks", "sandbox", {}),
     ("csv", "live", {}),
@@ -189,6 +190,10 @@ INTEGRATIONS = [
 def seed() -> None:
     c = _conn
     if c.execute("select 1 from orgs where id=?", (DEMO_ORG,)).fetchone():
+        have = {r[0] for r in c.execute("select type from integrations where org=?", (DEMO_ORG,))}
+        for t, mode, cfg in INTEGRATIONS:            # connectors added in later versions appear in existing installs
+            if t not in have:
+                c.execute("insert into integrations values (?,?,?,?,?,?,?,?,?)", (uid("int"), DEMO_ORG, t, mode, json.dumps(cfg), None, None, None, time.time()))
         return
     now = time.time()
     c.execute("insert into orgs values (?,?,?,?)", (DEMO_ORG, "Acme Retail (demo)", "open-core", now))

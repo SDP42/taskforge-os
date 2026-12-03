@@ -185,3 +185,21 @@ def test_csv_upload_ci_config_and_overview():
     assert "app.cli gate" in c.get("/api/biz/ci/config?provider=github").text and "merge_request_event" in c.get("/api/biz/ci/config?provider=gitlab").text
     ov = c.get("/api/biz/overview").json()
     assert len(ov["modes"]) == 4 and {i["mode"] for i in ov["integrations"]} == {"sandbox", "live", "planned"} and ov["gaps"]
+
+
+def test_teams_connector_card_signature_and_action():
+    import base64
+    sec = "dGYtZGVtby10ZWFtcy1zZWNyZXQ="
+    body = json.dumps({"from": {"name": "priya"}, "value": {"tf_action": "reject", "item": "demo-approval"}}).encode()
+    good = connectors.teams_signature(sec, body)
+    assert connectors.verify_teams(sec, body, good) and not connectors.verify_teams(sec, body + b" ", good)
+    assert not connectors.verify_teams(sec, body, "HMAC " + base64.b64encode(b"x" * 32).decode()) and not connectors.verify_teams("%%%", body, good)
+    assert c.post("/api/biz/teams/actions", content=body, headers={"Authorization": "HMAC bad"}).status_code == 401
+    r = c.post("/api/biz/teams/actions", content=body, headers={"Authorization": good})
+    assert r.status_code == 200 and r.json()["type"] == "message"
+    card = c.get("/api/biz/integrations/teams/payload").json()
+    assert card["attachments"][0]["content"]["type"] == "AdaptiveCard" and len(card["attachments"][0]["content"]["actions"]) == 2
+    assert any(i["type"] == "teams" and i["mode"] == "sandbox" for i in c.get("/api/biz/integrations").json())
+    wf = c.post("/api/biz/workflows", json={"name": "t", "dag": {"nodes": [{"id": "a", "type": "trigger.manual"}, {"id": "b", "type": "teams.post", "params": {"title": "hi"}}], "edges": [["a", "b"]]}}).json()
+    run = c.post(f"/api/biz/workflows/{wf['id']}/run?sync=true").json()
+    assert run["status"] == "done" and run["steps"][1]["output"]["would_send"]["attachments"]

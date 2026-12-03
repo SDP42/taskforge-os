@@ -136,6 +136,10 @@ def a_slack(ctx, p, org):
     return connectors.slack_send(org, {"title": connectors_title(p.get("title", "Decision needed"), ctx), "why": connectors_title(p.get("why", ""), ctx), "risk": ctx.get("risk_inr"), "id": ctx.get("run_id")})
 
 
+def a_teams(ctx, p, org):
+    return connectors.teams_send(org, {"title": connectors_title(p.get("title", "Decision needed"), ctx), "why": connectors_title(p.get("why", ""), ctx), "risk": ctx.get("risk_inr"), "id": ctx.get("run_id")})
+
+
 def a_jira(ctx, p, org):
     return connectors.jira_issue(org, ctx.get("task_id") if p.get("use_task") else None)
 
@@ -158,7 +162,7 @@ def connectors_title(t: str, ctx: dict) -> str:
 STEPS: dict[str, Callable] = {"tf.trust.evaluate": s_trust, "tf.supply.scan": s_supply, "tf.vaccines.immunity": s_vaccines, "tf.vaccines.check": s_vaccine_check,
                               "tf.arena.leaderboard": s_arena, "tf.eval.irt": s_irt, "tf.router.plan": s_router, "tf.factory.gaps": s_gaps,
                               "tf.evidence.health": s_health, "tf.track1.validate": s_track1, "tf.passport.issue": s_passport, "tf.league": s_league, "tf.mentor": s_mentor}
-ACTIONS: dict[str, Callable] = {"github.check": a_github, "slack.post": a_slack, "jira.create": a_jira, "webhook.emit": a_webhook, "email.preview": a_email}
+ACTIONS: dict[str, Callable] = {"github.check": a_github, "slack.post": a_slack, "teams.post": a_teams, "jira.create": a_jira, "webhook.emit": a_webhook, "email.preview": a_email}
 TRIGGERS = ["webhook.pull_request", "schedule.cron", "incident.closed", "manual", "story.completed"]
 
 COND = re.compile(r"^\s*(\w+)\s*(==|!=|<=|>=|<|>)\s*(.+?)\s*$")

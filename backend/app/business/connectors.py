@@ -46,7 +46,7 @@ def mode_for(org: str, type_: str) -> str:
     it = integration(org, type_)
     if not it:
         return "sandbox"
-    if it["mode"] == "live" and type_ in ("github", "slack", "jira"):
+    if it["mode"] == "live" and type_ in ("github", "slack", "jira", "teams"):
         if not it.get("secret"):
             return "sandbox"
         if vault_sealed():
@@ -122,6 +122,45 @@ def slack_send(org: str, item: dict) -> dict:
         return {"mode": "sandbox", "sent": False, "would_send": msg}
     import httpx
     r = httpx.post("https://slack.com/api/chat.postMessage", json=msg, headers={"Authorization": f"Bearer {store.unseal(integration(org, 'slack')['secret'])}"}, timeout=10)
+    return {"mode": "live", "sent": True, "status": r.status_code}
+
+
+# ---------------------------------------------------------------- Microsoft Teams
+def teams_signature(b64_secret: str, body: bytes) -> str:
+    """Teams outgoing webhooks: `Authorization: HMAC <base64(HMAC-SHA256(base64decode(secret), body))>`."""
+    import base64
+    return "HMAC " + base64.b64encode(hmac.new(base64.b64decode(b64_secret), body, hashlib.sha256).digest()).decode()
+
+
+def verify_teams(b64_secret: str, body: bytes, header: str | None) -> bool:
+    try:
+        return bool(header) and hmac.compare_digest(teams_signature(b64_secret, body), header)
+    except (ValueError, TypeError):
+        return False
+
+
+def teams_card(item: dict) -> dict:
+    """An Adaptive Card (v1.5) approval message, as Teams Workflows / incoming webhooks accept it."""
+    title = item.get("title", "Approval needed")
+    return {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "content": {
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard", "version": "1.5",
+        "body": [{"type": "TextBlock", "text": "TaskForge needs a human stamp", "weight": "Bolder", "size": "Medium"},
+                 {"type": "TextBlock", "text": title, "wrap": True},
+                 {"type": "TextBlock", "text": str(item.get("why", "")), "wrap": True, "isSubtle": True},
+                 {"type": "FactSet", "facts": [{"title": "risk", "value": str(item.get("risk", "n/a"))}, {"title": "id", "value": str(item.get("id", ""))}]}],
+        "actions": [{"type": "Action.Submit", "title": "Approve", "data": {"tf_action": "approve", "item": str(item.get("id", ""))}},
+                    {"type": "Action.Submit", "title": "Reject", "data": {"tf_action": "reject", "item": str(item.get("id", ""))}}]}}]}
+
+
+def teams_send(org: str, item: dict) -> dict:
+    mode = mode_for(org, "teams"); touch(org, "teams"); card = teams_card(item)
+    if mode != "live":
+        return {"mode": "sandbox", "sent": False, "would_send": card}
+    import httpx
+    url = store.unseal(integration(org, "teams")["secret"])           # the Teams Workflows / incoming-webhook URL is the secret
+    if not url or not url.startswith("https://"):
+        raise ValueError("Teams live mode needs an https:// incoming-webhook URL as its secret")
+    r = httpx.post(url, json=card, timeout=10)
     return {"mode": "live", "sent": True, "status": r.status_code}
 
 

@@ -9,7 +9,8 @@ import "./biz.css";
 
 const ABOUT: Record<string, string> = {
   github: "PR webhook (X-Hub-Signature-256 verified) → AI PR Gate → check run + PR comment", ci: "`taskforge gate` in GitHub Actions / GitLab CI — non-zero exit blocks the merge",
-  slack: "Approval cards (Block Kit) with signed Approve / Reject callbacks into the HITL queue", jira: "Tickets from tasks (factory/tickets.py) + status sync",
+  slack: "Approval cards (Block Kit) with signed Approve / Reject callbacks into the HITL queue",
+  teams: "Adaptive Card approvals; HMAC-verified callbacks (POST /api/biz/teams/actions) stamp the HITL item", jira: "Tickets from tasks (factory/tickets.py) + status sync",
   webhooks: "Signed (HMAC-SHA256) outbound events with retries and a delivery log", csv: "Upload a CSV — Operate uses your own numbers, marked “uploaded”",
   shopify: "Orders and inventory into Operate", "zoho-books": "Invoices and cash into Finance KPIs", freshdesk: "Tickets into Support KPIs", ga4: "Traffic and conversion into Marketing KPIs",
 };
@@ -27,7 +28,7 @@ function Drawer({ it, onDone }: { it: any; onDone: () => void }) {
         <div className="biz-row">
           <button className="f-btn primary" onClick={() => save()}>Save</button>
           {it.mode !== "planned" && <button className="f-btn" onClick={() => save(it.mode === "live" ? "sandbox" : "live")}>Switch to {it.mode === "live" ? "Sandbox" : "Live"}</button>}
-          {["github", "slack", "jira", "ci"].includes(it.type) && <button className="f-btn" onClick={() => get(`/biz/integrations/${it.type}/payload`).then(setPayload).catch((e) => setMsg(String(e)))}>View payload</button>}
+          {["github", "slack", "teams", "jira", "ci"].includes(it.type) && <button className="f-btn" onClick={() => get(`/biz/integrations/${it.type}/payload`).then(setPayload).catch((e) => setMsg(String(e)))}>View payload</button>}
           <span className="f-dim small" role="status">{msg}</span>
         </div>
         {payload && <pre className="biz-pre">{typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)}</pre>}

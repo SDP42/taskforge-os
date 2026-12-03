@@ -1084,3 +1084,25 @@ body.tf-director .desktop { transition: transform 120ms linear; }
 .land-card b { font-size: 17px; } .land-card span { color: var(--ink2); font-size: 14px; line-height: 1.5; }
 .land-card:hover, .land-card:focus-visible { border-color: var(--indigo, #ff7a1a); transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .land-card { transition: none; } .land-card:hover { transform: none; } }
+
+/* Landing in the Foundry language (Phase F): the Foundry skin — warm graphite, molten for action, steel for verified, Instrument Serif display + Geist UI/mono. Mapped onto the landing's own variables so every section
+   (and the 3D scene's DOM overlays) follows without rewriting them. */
+.landing[data-skin] {
+  --bg: var(--f-bg-0); --surface: var(--f-bg-1); --ink: var(--f-ink-1); --ink2: var(--f-ink-2); --dim: var(--f-ink-3);
+  --line: var(--f-line-1); --line2: var(--f-line-2);
+  --indigo: var(--f-molten); --violet: var(--f-etch); --cyan: var(--f-steel-2); --sky: var(--f-steel-2); --pink: var(--f-molten-2);
+  --green: var(--f-steel); --red: var(--f-crack); --amber: var(--f-stamp);
+  --sans: var(--f-ui); --mono: var(--f-mono); --display: var(--f-display);
+  background: var(--f-bg-0); color: var(--f-ink-1); font-family: var(--f-ui);
+  background-image: linear-gradient(var(--f-line-1) 1px, transparent 1px), linear-gradient(90deg, var(--f-line-1) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.landing[data-skin] .scrim { background: linear-gradient(90deg, rgba(18,17,16,.92) 0%, rgba(18,17,16,.6) 42%, rgba(18,17,16,.05) 72%, rgba(18,17,16,.35) 100%); }
+.landing[data-skin] .nav { background: rgba(18,17,16,.78); }
+.landing[data-skin] .display, .landing[data-skin] .h-big, .landing[data-skin] h1, .landing[data-skin] h2, .landing[data-skin] h3 { font-family: var(--f-display); font-weight: 400; letter-spacing: -.01em; }
+.landing[data-skin] .eyebrow { color: var(--f-molten); }
+.landing[data-skin] .hex { background: linear-gradient(135deg, var(--f-molten-2), var(--f-molten)); }
+.landing[data-skin] .btn-primary { background: var(--f-molten); color: var(--f-on-accent); box-shadow: 0 10px 30px rgba(255,122,26,.3); }
+.landing[data-skin] .cursor-dot { background: var(--f-molten); } .landing[data-skin] .cursor-ring { border-color: rgba(255,122,26,.5); }
+.landing[data-skin] .land-card { background: var(--f-bg-1); border-color: var(--f-line-2); }
+.landing[data-skin] ::selection { background: rgba(255,122,26,.25); }

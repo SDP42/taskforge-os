@@ -6,6 +6,7 @@ import { post } from "../lib/api";
 import { useWM } from "./windows";
 import { appById } from "./registry";
 import { cue } from "./sound";
+import { flyBaton } from "./baton";
 
 export type StoryEvent = { seq: number; kind: string; at: number; [k: string]: any };
 export type Contribution = { chapter: string; app: string; label: string; value: string; ms: number; material: string; replayed?: boolean; error?: string | null; evidence?: any };
@@ -48,7 +49,7 @@ function onEvent(ev: StoryEvent) {
       const b = ev.baton ? { from: ev.app, to: ev.baton.to, kind: ev.baton.kind } : null;
       useStory.setState({ ledger: [...s.ledger, ev.contribution], decision: null, baton: b });
       cue(ev.contribution?.material === "cracked" ? "fail" : "pass");
-      if (b) setTimeout(() => useStory.getState().baton === b && useStory.setState({ baton: null }), 2200);
+      if (b) { if (!s.takeover) flyBaton(b.from, b.to, b.kind); setTimeout(() => useStory.getState().baton === b && useStory.setState({ baton: null }), 2200); }
       break;
     }
     case "step_error": useStory.setState({ errors: [...s.errors, { app: ev.app, message: ev.message, fallback: ev.fallback }] }); break;
