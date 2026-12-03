@@ -18,6 +18,18 @@
       "runtimeExecutable": "nice",
       "runtimeArgs": ["-n", "10", "npm", "--prefix", "frontend", "run", "preview"],
       "port": 4173
+    },
+    {
+      "name": "backend-win",
+      "runtimeExecutable": "backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "--app-dir", "backend", "app.main:app", "--port", "8077", "--timeout-graceful-shutdown", "2", "--log-level", "warning"],
+      "port": 8077
+    },
+    {
+      "name": "frontend-win",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "port": 5173
     }
   ]
 }

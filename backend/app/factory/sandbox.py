@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import shutil
-import resource
 import subprocess
 import sys
 import tempfile
@@ -12,6 +11,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.config import DEPARTMENTS
+
+try:
+    import resource   # POSIX only
+except ImportError:   # Windows: no rlimits; the subprocess timeouts still bound every run
+    resource = None
 
 
 @dataclass
@@ -47,6 +51,10 @@ def _limits() -> None:
             resource.setrlimit(lim, (val, val))
         except (ValueError, OSError):
             pass
+
+
+if resource is None:   # preexec_fn is not supported on Windows, so pass None there
+    _limits = None  # type: ignore[assignment]  # noqa: F811
 
 
 def run_tests(department: str, overlay: dict[str, str | None] | None = None, timeout: int = 60) -> TestRun:
