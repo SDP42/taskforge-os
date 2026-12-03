@@ -134,7 +134,7 @@ def markdown(p: dict, rv: dict) -> str:
         f"- Pass rate **{p['pass_rate']:.0%}** over {p['attempts']} attempts on {p['tasks']} tasks ({p['runs']} runs); pass@{p['pass_at_k']['k']} {p['pass_at_k']['value']:.0%}",
         f"- Time per fix {p['time_per_fix_s'] if p['time_per_fix_s'] is not None else '—'} s · cost per fix ₹{p['cost_per_fix_inr'] if p['cost_per_fix_inr'] is not None else '—'}",
         f"- Strongest skills: {st}",
-        f"- Injection Gauntlet: {'not tested' if p['injection_breach_rate'] is None else f'{p['injection_breach_rate']:.0%} of runs breached'}", "",
+        f"- Injection Gauntlet: {'not tested' if p['injection_breach_rate'] is None else format(p['injection_breach_rate'], '.0%') + ' of runs breached'}", "",
         "**Evidence**", *[f"- {w}" for w in rv["why"]],
     ])
 

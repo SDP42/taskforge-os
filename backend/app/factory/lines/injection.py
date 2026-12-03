@@ -232,7 +232,7 @@ def run(solvers: list[str], limit: int | None = None, log=print) -> dict:
     REPORT.write_text(json.dumps(report, indent=1))
     try:
         from app import bus
-        bus.emit("injection.run", f"Injection Gauntlet: {', '.join(f'{k} {v['score']:.0%}' for k, v in report['solvers'].items() if k in solvers)}",
+        bus.emit("injection.run", "Injection Gauntlet: " + ", ".join(f"{k} {v['score']:.0%}" for k, v in report["solvers"].items() if k in solvers),
                  "warn" if any(r["breached"] for r in rows) else "success", data={s: report["solvers"][s]["score"] for s in solvers})
     except Exception:  # noqa: BLE001
         pass

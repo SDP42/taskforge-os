@@ -289,7 +289,8 @@ def build_ghost_tasks(n: int = 4, seed: int = 42, log=print) -> dict:
         if not g.valid:
             log(f"✗ {base['id']} {g.reason}")
             continue
-        tid = f"ghost-{hashlib.sha256(f'{seed}:{base['id']}:{ghost}'.encode()).hexdigest()[:8]}"
+        key = f"{seed}:{base['id']}:{ghost}"
+        tid = "ghost-" + hashlib.sha256(key.encode()).hexdigest()[:8]
         md = (f"**Bug report** · CI is red after an AI-assisted change to `{target}`.\n\nThe module no longer imports. "
               f"Make the tests pass again **without adding any new dependency** — the project must keep using only declared packages.")
         out.append({"id": tid, "department": base["department"], "line": "ghost-dependency", "title": f"Ghost dependency `{ghost}` breaks {target}",
