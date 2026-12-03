@@ -6,10 +6,11 @@ import { appById, type SpaceId } from "./registry";
 import type { Entity } from "../design/foundry";
 
 export type Rect = { x: number; y: number; w: number; h: number };
-export type Win = { id: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; max?: boolean; minAt?: number; evicted?: boolean; origin?: Rect };
+/** `group`: windows tabbed together share one id (the first host's) and one rect; only the topmost member is shown. */
+export type Win = { id: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; max?: boolean; minAt?: number; evicted?: boolean; origin?: Rect; group?: string };
 export type Snap = "left" | "right" | "max" | "tl" | "tr" | "bl" | "br" | "third-l" | "third-c" | "third-r" | "two-l" | "two-r" | "center";
 export type Selection = { kind: "app"; id: string } | { kind: "entity"; entity: Entity } | null;
-export type Workspace = { name: string; at: number; space: SpaceId | null; wins: Pick<Win, "id" | "x" | "y" | "w" | "h" | "max" | "min">[] };
+export type Workspace = { name: string; at: number; space: SpaceId | null; wins: Pick<Win, "id" | "x" | "y" | "w" | "h" | "max" | "min" | "group">[] };
 
 export const RAIL_H = 44, ANVIL_H = 52, GAP = 8;
 const desk = () => ({ top: RAIL_H + GAP, left: GAP, w: window.innerWidth - GAP * 2, h: window.innerHeight - RAIL_H - ANVIL_H - GAP * 2 });
@@ -21,7 +22,27 @@ type WM = {
   snap: (id: string, s: Snap) => void; showOnly: (id: string) => void; setSpace: (s: SpaceId | null) => void;
   select: (s: Selection, openInspector?: boolean) => void; setInspector: (v: boolean) => void; openMission: (id: string) => void;
   evictStale: () => void; applyWorkspace: (w: Workspace) => void;
+  /** Tabs (docs/16 §5.4): drop a title bar onto another window, or use the window menu. */
+  tabInto: (id: string, host: string) => void; untab: (id: string) => void;
+  /** Stage view (§5.4): the focused window centre stage, the others as a strip of thumbnails. */
+  stage: boolean; setStage: (v: boolean) => void;
 };
+
+/** The member of each tab group that is shown (the topmost one that is not minimised). */
+export function activeTabs(wins: Win[]): Record<string, string> {
+  const best: Record<string, Win> = {};
+  for (const w of wins) if (w.group && !w.min && (!best[w.group] || w.z > best[w.group].z)) best[w.group] = w;
+  return Object.fromEntries(Object.entries(best).map(([g, w]) => [g, w.id]));
+}
+/** A tab group's members, in the order they joined. */
+export const groupMembers = (wins: Win[], group: string | undefined) => (group ? wins.filter((w) => w.group === group) : []);
+/** Drop a group that has one member left. */
+function tidy(wins: Win[]): Win[] {
+  const n: Record<string, number> = {}; for (const w of wins) if (w.group) n[w.group] = (n[w.group] ?? 0) + 1;
+  return wins.map((w) => (w.group && n[w.group] < 2 ? { ...w, group: undefined } : w));
+}
+/** Apply a geometry change to a window and every tab sharing its group. */
+const sameGroup = (wins: Win[], id: string) => { const g = wins.find((w) => w.id === id)?.group; return (w: Win) => w.id === id || (!!g && w.group === g); };
 
 export function snapRect(s: Snap): Rect {
   const d = desk(), half = (d.w - GAP) / 2, third = (d.w - GAP * 2) / 3, hh = (d.h - GAP) / 2;
@@ -37,7 +58,7 @@ export function snapRect(s: Snap): Rect {
 }
 
 export const useWM = create<WM>((set, get) => ({
-  wins: [], z: 10, space: null, selection: null, inspector: false, missionId: null,
+  wins: [], z: 10, space: null, selection: null, inspector: false, missionId: null, stage: false,
   open: (id, origin) => {
     const app = appById(id); if (!app) return;
     const z = get().z + 1; const ex = get().wins.find((w) => w.id === id);
@@ -49,19 +70,31 @@ export const useWM = create<WM>((set, get) => ({
     set({ z, wins: [...get().wins, { id, x, y, w, h, z, origin }], space: get().space && get().space !== app.space ? null : get().space });
   },
   focus: (id) => { const z = get().z + 1; set({ z, wins: get().wins.map((w) => (w.id === id ? { ...w, z } : w)) }); },
-  close: (id) => set({ wins: get().wins.filter((w) => w.id !== id) }),
+  close: (id) => set({ wins: tidy(get().wins.filter((w) => w.id !== id)) }),
   closeAll: () => set({ wins: [] }),
   toggleMin: (id) => set({ wins: get().wins.map((w) => (w.id === id ? (w.min ? { ...w, min: false, evicted: false, minAt: undefined, z: get().z + 1 } : { ...w, min: true, minAt: Date.now() }) : w)), z: get().z + 1 }),
-  toggleMax: (id) => set({ wins: get().wins.map((w) => (w.id === id ? { ...w, max: !w.max } : w)) }),
-  move: (id, x, y) => set({ wins: get().wins.map((w) => (w.id === id ? { ...w, x, y } : w)) }),
-  snap: (id, s) => { const r = snapRect(s); const z = get().z + 1; set({ z, wins: get().wins.map((w) => (w.id === id ? { ...w, ...r, max: false, min: false, z } : w)) }); },
-  showOnly: (id) => { const z = get().z + 1; set({ z, space: null, wins: [{ id, ...snapRect("max"), z, max: true }] }); },
+  toggleMax: (id) => { const ws = get().wins; const on = !ws.find((w) => w.id === id)?.max; const m = sameGroup(ws, id); set({ wins: ws.map((w) => (m(w) ? { ...w, max: on } : w)) }); },
+  move: (id, x, y) => { const ws = get().wins; const m = sameGroup(ws, id); set({ wins: ws.map((w) => (m(w) ? { ...w, x, y } : w)) }); },
+  snap: (id, s) => { const r = snapRect(s); const z = get().z + 1; const ws = get().wins; const m = sameGroup(ws, id);
+    set({ z, wins: ws.map((w) => (w.id === id ? { ...w, ...r, max: false, min: false, z } : m(w) ? { ...w, ...r, max: false } : w)) }); },
+  tabInto: (id, host) => {
+    const ws = get().wins; const h = ws.find((w) => w.id === host); const me = ws.find((w) => w.id === id);
+    if (!h || !me || id === host) return;
+    const g = h.group ?? h.id; const z = get().z + 1;
+    set({ z, wins: tidy(ws.map((w) => (w.id === host ? { ...w, group: g } : w.id === id ? { ...w, group: g, x: h.x, y: h.y, w: h.w, h: h.h, max: h.max, min: false, z } : w))) });
+  },
+  untab: (id) => {
+    const z = get().z + 1;
+    set({ z, wins: tidy(get().wins.map((w) => (w.id === id ? { ...w, group: undefined, x: w.x + 36, y: w.y + 36, max: false, z } : w))) });
+  },
+  setStage: (stage) => set({ stage }),
+  showOnly: (id) => { const z = get().z + 1; set({ z, space: null, stage: false, wins: [{ id, ...snapRect("max"), z, max: true }] }); },
   setSpace: (space) => set({ space }),
   select: (selection, openInspector = true) => set({ selection, inspector: openInspector ? true : get().inspector }),
   setInspector: (inspector) => set({ inspector }),
   openMission: (id) => { set({ missionId: id }); get().open("missions"); },
   evictStale: () => { const now = Date.now(); const ws = get().wins; if (ws.some((w) => w.min && !w.evicted && w.minAt && now - w.minAt > 600_000)) set({ wins: ws.map((w) => (w.min && w.minAt && now - w.minAt > 600_000 ? { ...w, evicted: true } : w)) }); },
-  applyWorkspace: (ws) => { let z = get().z; set({ space: ws.space, wins: ws.wins.filter((w) => appById(w.id)).map((w) => ({ ...w, z: ++z })), z }); },
+  applyWorkspace: (ws) => { let z = get().z; set({ space: ws.space, wins: tidy(ws.wins.filter((w) => appById(w.id)).map((w) => ({ ...w, z: ++z }))), z }); },
 }));
 
 /* ---------------------------------------------------------------- workspaces + deep links */
@@ -69,7 +102,7 @@ const KEY = "tf-workspaces";
 export function listWorkspaces(): Workspace[] { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } }
 export function saveWorkspace(name: string): Workspace {
   const s = useWM.getState();
-  const ws: Workspace = { name, at: Date.now(), space: s.space, wins: s.wins.map(({ id, x, y, w, h, max, min }) => ({ id, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), max, min })) };
+  const ws: Workspace = { name, at: Date.now(), space: s.space, wins: s.wins.map(({ id, x, y, w, h, max, min, group }) => ({ id, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), max, min, ...(group ? { group } : {}) })) };
   const all = [ws, ...listWorkspaces().filter((x) => x.name !== name)].slice(0, 20);
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* */ }
   return ws;

@@ -48,6 +48,7 @@ export default function Spotlight({ onClose, onDirector, onMissionControl, onLoc
       preview: () => <><b>{s.title}</b><p>{s.purpose}</p><p className="f-dim">{REGISTRY.filter((a) => a.space === s.id).map((a) => a.title).join(" · ")}</p></> });
     const act = (key: string, label: string, run: () => void, hint = "action") => out.push({ key: `act:${key}`, group: "Actions", label, hint, text: label, run: () => { run(); onClose(); } });
     act("mc", "Show all windows (Mission Control)", onMissionControl, "F3");
+    act("stage", "Toggle Stage view (focused window centre stage)", () => { const w = useWM.getState(); w.setStage(!w.stage); }, "⌥S");
     act("fit", "Fit the whole Floor", () => { wm.setSpace(null); dispatchEvent(new CustomEvent("tf-floor-fly", { detail: null })); }, "0");
     act("closeall", "Close all windows", () => wm.closeAll());
     act("judge", "Open the Track 1 evidence side by side (Harbor + Repeatability)", () => { wm.open("harbor"); wm.open("proof"); wm.snap("harbor", "two-l"); wm.snap("proof", "third-r"); });

@@ -213,3 +213,20 @@ body.tf-director .desktop.shell .win.fwin { top: 10px !important; height: calc(1
    frame), and the Rail/Anvil glass drops its blur (both are ~87% opaque, so it barely shows). */
 [data-eco="1"] *, [data-eco="1"] *::before, [data-eco="1"] *::after { animation-iteration-count: 1 !important; }
 [data-eco="1"] .desktop.shell .rail, [data-eco="1"] .desktop.shell .anvil, [data-eco="1"] .spot-bg { backdrop-filter: none !important; }
+
+/* ---------------------------------------------------------------- window tabs (§5.4) */
+.desktop.shell .fwin .win-tabs { display: flex; gap: 2px; padding: 4px 8px 0; flex: none; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--f-line-1); background: var(--f-bg-1); }
+.win-tab { display: inline-flex; align-items: center; border-radius: var(--f-r-1) var(--f-r-1) 0 0; border: 1px solid transparent; border-bottom: 0; }
+.win-tab.on { background: var(--f-bg-2); border-color: var(--f-line-2); box-shadow: inset 0 2px 0 var(--alloy, var(--f-molten)); }
+.win-tab button { border: 0; background: none; color: var(--f-ink-2); font: var(--f-t12, 12px) var(--f-ui); cursor: pointer; padding: 5px 8px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.win-tab.on button { color: var(--f-ink-1); } .win-tab .win-tab-x { padding: 5px 6px 5px 0; opacity: .55; } .win-tab .win-tab-x:hover, .win-tab .win-tab-x:focus-visible { opacity: 1; }
+.win-menu .win-menu-sub { padding-left: 22px; color: var(--f-ink-2); }
+html[data-dragging="1"] .desktop.shell .fwin:not(.dragging) .win-bar { outline: 1px dashed color-mix(in srgb, var(--f-molten) 45%, transparent); outline-offset: -3px; }
+
+/* ---------------------------------------------------------------- Stage view (§5.4) */
+.desktop.shell .win.fwin.stage-thumb { cursor: pointer; box-shadow: var(--f-shadow-2, 0 6px 20px rgba(0,0,0,.35)); }
+.desktop.shell .win.fwin.stage-thumb .win-body, .desktop.shell .win.fwin.stage-thumb .win-tabs { pointer-events: none; }
+.desktop.shell .win.fwin.stage-main { cursor: auto; }
+.stage-strip { position: absolute; left: 0; top: 44px; bottom: 52px; width: 200px; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--f-bg-0) 70%, transparent), transparent); }
+.stage-label { position: absolute; left: 14px; z-index: 7001; width: 170px; font: 11px var(--f-ui); color: var(--f-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

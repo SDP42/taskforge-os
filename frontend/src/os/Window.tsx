@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { WindowCtx } from "../kernel/query";
 import { useWM, RAIL_H, deepLink, type Snap, type Win } from "../kernel/windows";
-import { SPACES, type AppEntry } from "../kernel/registry";
+import { SPACES, appById, type AppEntry } from "../kernel/registry";
 import { useActivity, materialFor } from "../kernel/activity";
 import { motionOK, usePrefs } from "../kernel/prefs";
 import { ALLOY, AppBadge, MaterialBadge } from "../design/foundry";
@@ -13,8 +13,8 @@ export type WinState = Win;
  *  Close/minimise fly back to the tile / the Anvil chip. Quench when its app turns verified, crack when it fails.
  *  Perf (Phase 0 rules kept): drag moves the CSS `translate` property and commits once on pointer-up; minimised windows
  *  stay mounted (hidden, WindowCtx.visible=false) and are evicted after 10 min; will-change only while dragging. */
-export default function Window({ st, app, focused, overview, hidden, children }: {
-  st: Win; app: AppEntry; focused: boolean; overview?: { x: number; y: number; scale: number } | null; hidden?: boolean; children: ReactNode;
+export default function Window({ st, app, focused, overview, hidden, stageRole, children }: {
+  st: Win; app: AppEntry; focused: boolean; overview?: { x: number; y: number; scale: number } | null; hidden?: boolean; stageRole?: "main" | "thumb"; children: ReactNode;
 }) {
   const el = useRef<HTMLDivElement>(null); const body = useRef<HTMLDivElement>(null);
   const drag = useRef<{ sx: number; sy: number; x: number; y: number } | null>(null);
@@ -23,6 +23,10 @@ export default function Window({ st, app, focused, overview, hidden, children }:
   const last = useActivity((s) => s.last[app.id]); const material = materialFor(app.id);
   const prevMat = useRef(material); const [fx, setFx] = useState<"" | "quench" | "crack">("");
   const pinned = usePrefs((p) => p.pinned.includes(app.id));
+  // tabs: the ids in this window's group (a string, so the selector is stable) and the other windows it could join
+  const tabIds = useWM((s) => (st.group ? s.wins.filter((w) => w.group === st.group).map((w) => w.id).join(",") : "")).split(",").filter(Boolean);
+  const others = useWM((s) => s.wins.filter((w) => w.id !== st.id && (!st.group || w.group !== st.group)).map((w) => w.id).join(",")).split(",").filter(Boolean);
+  const [tabMenu, setTabMenu] = useState(false);
   useEffect(() => { if (prevMat.current !== material) { if (material === "steel") setFx("quench"); else if (material === "cracked") setFx("crack"); prevMat.current = material; } }, [material, last]);
   useEffect(() => { if (fx !== "quench") return; const t = setTimeout(() => setFx(""), 450); return () => clearTimeout(t); }, [fx]);
 
@@ -57,6 +61,9 @@ export default function Window({ st, app, focused, overview, hidden, children }:
     const node = el.current; if (node) { node.style.translate = ""; node.classList.remove("dragging"); }
     delete document.documentElement.dataset.dragging;
     const W = innerWidth, H = innerHeight, cx = e.clientX, cy = e.clientY, edge = 14;
+    const bar = document.elementsFromPoint(cx, cy).map((n) => (n as HTMLElement).closest?.(".win-bar")).find((b) => b && b.closest("[data-app]")?.getAttribute("data-app") !== st.id);
+    const host = bar?.closest("[data-app]")?.getAttribute("data-app");
+    if (host) { wm.tabInto(st.id, host); return; }                       // dropped on another title bar: join it as a tab
     if (cy < RAIL_H + 6) return snap("max");
     if (cx < edge && cy < H / 3) return snap("tl"); if (cx < edge && cy > (H * 2) / 3) return snap("bl"); if (cx < edge) return snap("left");
     if (cx > W - edge && cy < H / 3) return snap("tr"); if (cx > W - edge && cy > (H * 2) / 3) return snap("br"); if (cx > W - edge) return snap("right");
@@ -67,7 +74,7 @@ export default function Window({ st, app, focused, overview, hidden, children }:
 
   return (
     <div ref={el} data-app={st.id} data-testid={`win-${st.id}`} data-material={material} aria-hidden={st.min || hidden || undefined} role="dialog" aria-label={app.title}
-      className={`win fwin ${focused ? "focused" : "unfocused"} ${overview ? "overview" : ""} ${st.min ? "is-min" : ""}`} style={style}
+      className={`win fwin ${focused ? "focused" : "unfocused"} ${overview ? "overview" : ""} ${st.min ? "is-min" : ""} ${stageRole ? `stage-${stageRole}` : ""} ${tabIds.length > 1 ? "has-tabs" : ""}`} style={style}
       onPointerDown={overview ? (e) => { e.stopPropagation(); wm.focus(app.id); } : () => !focused && wm.focus(app.id)}>
       <div className={`win-bar ${fx === "quench" ? "f-quench" : ""}`} data-testid={`win-bar-${st.id}`}
         onPointerDown={(e) => {
@@ -104,12 +111,22 @@ export default function Window({ st, app, focused, overview, hidden, children }:
                 <button role="menuitem" onClick={() => { wm.toggleMax(app.id); setMenu(false); }}>{st.max ? "Restore size" : "Maximise"}</button>
                 <button role="menuitem" onClick={() => snap("left")}>Snap left</button><button role="menuitem" onClick={() => snap("right")}>Snap right</button>
                 <button role="menuitem" onClick={() => { usePrefs.getState().togglePin(app.id); setMenu(false); }}>{pinned ? "Unpin from the Anvil bar" : "Pin to the Anvil bar"}</button>
-                <button role="menuitem" disabled title="Story Mode arrives in Phase D">Open in a Story</button>
+                {tabIds.length > 1 && <button role="menuitem" onClick={() => { wm.untab(app.id); setMenu(false); }}>Move this tab to its own window</button>}
+                {others.length > 0 && <button role="menuitem" aria-expanded={tabMenu} onClick={() => setTabMenu((v) => !v)}>Add as a tab to… {tabMenu ? "▾" : "▸"}</button>}
+                {tabMenu && others.map((id) => <button key={id} role="menuitem" className="win-menu-sub" onClick={() => { wm.tabInto(app.id, id); setMenu(false); setTabMenu(false); }}>{appById(id)?.title ?? id}</button>)}
                 <button role="menuitem" onClick={close}>Close</button>
               </div>)}
           </span>
         </span>
       </div>
+      {tabIds.length > 1 && (
+        <div className="win-tabs" role="tablist" aria-label="Tabs in this window">
+          {tabIds.map((id) => { const a = appById(id); if (!a) return null; const on = id === st.id; return (
+            <span key={id} className={`win-tab ${on ? "on" : ""}`}>
+              <button role="tab" aria-selected={on} data-testid={`win-tab-${id}`} onClick={() => wm.open(id)}><AppBadge glyph={a.badgeGlyph} alloy={ALLOY[a.space]} size={14} /> {a.title}</button>
+              <button className="win-tab-x" aria-label={`Move ${a.title} to its own window`} title="Move to its own window" onClick={() => wm.untab(id)}>⇱</button>
+            </span>); })}
+        </div>)}
       <WindowCtx.Provider value={vis}>
         <div className="win-body" ref={body}>{st.evicted ? null : children}</div>
       </WindowCtx.Provider>

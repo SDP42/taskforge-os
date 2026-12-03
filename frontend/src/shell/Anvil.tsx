@@ -44,6 +44,11 @@ function Workspaces({ onClose }: { onClose: () => void }) {
   );
 }
 
+function StagePill() {
+  const stage = useWM((s) => s.stage);
+  return <button className={`anvil-pill ${stage ? "steel" : ""}`} aria-pressed={stage} onClick={() => useWM.getState().setStage(!stage)} title="Stage view (⌥S): focused window centre stage, the rest as thumbnails" data-testid="anvil-stage">Stage</button>;
+}
+
 export default function Anvil({ onMissionControl, onStory }: { onMissionControl: () => void; onStory: () => void }) {
   const ids = useWM((s) => s.wins.map((w) => w.id).join(",")); const pinned = usePrefs((p) => p.pinned);
   const open = ids ? ids.split(",") : []; const extra = pinned.filter((id) => !open.includes(id) && appById(id));
@@ -59,6 +64,7 @@ export default function Anvil({ onMissionControl, onStory }: { onMissionControl:
       <button className={`anvil-pill ${pending ? "stamped" : ""}`} onClick={() => wm.open("jarvis")} title="Decisions waiting"><Icon name="stamp" size={14} /> {pending} approval{pending === 1 ? "" : "s"}</button>
       <button className="anvil-pill" onClick={() => wm.open("proof")} title="Last Track 1 batch hash (same commit + seed ⇒ same hash)">⟲ batch <span className="f-mono">{t1 ? String(t1.batch_hash).slice(0, 8) : "…"}</span></button>
       <button className="anvil-pill" onClick={onMissionControl} title="Mission Control (F3)" data-testid="anvil-mc"><Icon name="grid" size={14} /> Windows</button>
+      <StagePill />
       <span style={{ position: "relative" }}>
         <button className="anvil-pill" onClick={() => setWs((v) => !v)} aria-expanded={ws} data-testid="anvil-workspaces">Workspaces</button>
         {ws && <Workspaces onClose={() => setWs(false)} />}

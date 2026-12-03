@@ -3,7 +3,7 @@
  *  Center, Director (G). Window bodies stay memoised per app and keep the Phase 0 performance rules. */
 import React, { lazy, memo, useEffect, useMemo, useState } from "react";
 import { REGISTRY, SPACES, appById, type AppEntry } from "../kernel/registry";
-import { useWM, applyDeepLink, RAIL_H, type Snap } from "../kernel/windows";
+import { useWM, applyDeepLink, activeTabs, RAIL_H, ANVIL_H, type Snap } from "../kernel/windows";
 import { applyPrefs, usePrefs } from "../kernel/prefs";
 import { startLive, useLive } from "../kernel/sse";
 import { startActivity } from "../kernel/activity";
@@ -37,7 +37,9 @@ const AppBody = memo(function AppBody({ app, missionId }: { app: AppEntry; missi
 });
 
 export default function Shell() {
-  const wins = useWM((s) => s.wins); const space = useWM((s) => s.space); const missionId = useWM((s) => s.missionId);
+  const wins = useWM((s) => s.wins); const space = useWM((s) => s.space); const missionId = useWM((s) => s.missionId); const stage = useWM((s) => s.stage);
+  const shownTab = useMemo(() => activeTabs(wins), [wins]);
+  const tabHidden = (w: { id: string; group?: string }) => !!w.group && shownTab[w.group] !== w.id;
   const params = useMemo(() => new URLSearchParams(location.search), []);
   const [director, setDirector] = useState<null | "hero" | "all">(() => { const d = params.get("director"); return d === "hero" || d === "all" ? d : null; });
   const [locked, setLocked] = useState(() => { if (params.get("director") || params.get("story") || params.get("open") || params.get("ws")) return false; try { return sessionStorage.getItem("tf-unlocked") !== "1"; } catch { return true; } });
@@ -68,7 +70,8 @@ export default function Shell() {
       if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); setSpot((v) => !v); return; }
       if (mod && e.key.toLowerCase() === "i") { e.preventDefault(); wm.setInspector(!wm.inspector); return; }
       if (e.key === "F3" || (mod && e.key === "ArrowUp" && e.shiftKey)) { e.preventDefault(); setMc((v) => !v); return; }
-      if (e.key === "Escape") { setMc(false); setBell(false); setSwitcher(null); if (!spot) wm.setInspector(false); return; }
+      if (e.altKey && !mod && e.code === "KeyS") { e.preventDefault(); wm.setStage(!wm.stage); return; }   // ⌥S: Stage view
+      if (e.key === "Escape") { if (wm.stage) wm.setStage(false); setMc(false); setBell(false); setSwitcher(null); if (!spot) wm.setInspector(false); return; }
       if (e.ctrlKey && e.key === "`") { e.preventDefault(); setSwitcher((s) => (s === null ? 1 : s + 1)); return; }
       if (typing) return;
       const top = [...wm.wins].filter((w) => !w.min).sort((a, b) => b.z - a.z)[0];
@@ -101,7 +104,7 @@ export default function Shell() {
   // Mission Control: every window (any Space) laid out in a grid, grouped by Space
   const mcLayout = useMemo(() => {
     if (!mc) return null;
-    const vis = [...wins].sort((a, b) => SPACES.findIndex((s) => s.id === appById(a.id)?.space) - SPACES.findIndex((s) => s.id === appById(b.id)?.space));
+    const vis = [...wins].filter((w) => !tabHidden(w)).sort((a, b) => SPACES.findIndex((s) => s.id === appById(a.id)?.space) - SPACES.findIndex((s) => s.id === appById(b.id)?.space));
     const n = Math.max(vis.length, 1), cols = Math.ceil(Math.sqrt(n * 1.4)), rows = Math.ceil(n / cols);
     const W = innerWidth - 80, H = innerHeight - RAIL_H - 52 - 120, cw = W / cols, ch = H / rows;
     const pos: Record<string, { x: number; y: number; scale: number; label: { x: number; y: number; w: number } }> = {};
@@ -115,18 +118,42 @@ export default function Shell() {
   }, [mc, wins]);
   useEffect(() => { if (mc && wins.length === 0) setMc(false); }, [mc, wins.length]);
 
+  // Stage view: the focused window centre stage (scaled to fit, still fully usable), every other visible window a
+  // thumbnail in a strip on the left — click one to bring it on stage. Pure transforms, no re-layout of the apps.
+  const stageLayout = useMemo(() => {
+    if (!stage || mc) return null;
+    const vis = wins.filter((w) => !w.min && !tabHidden(w) && !(space && appById(w.id)?.space !== space)).sort((a, b) => b.z - a.z);
+    if (!vis.length) return null;
+    const STRIP = 200, top = RAIL_H + 12, bottom = innerHeight - ANVIL_H - 12;
+    const size = (w: typeof vis[0]) => ({ ww: w.max ? innerWidth - 16 : w.w, hh: w.max ? innerHeight - RAIL_H - 68 : w.h });
+    const pos: Record<string, { x: number; y: number; scale: number; role: "main" | "thumb" }> = {};
+    const [main, ...rest] = vis; const m = size(main);
+    const aw = innerWidth - STRIP - 24, ah = bottom - top, ms = Math.min(aw / m.ww, ah / m.hh, 1);
+    pos[main.id] = { x: STRIP + 12 + (aw - m.ww * ms) / 2, y: top + (ah - m.hh * ms) / 2, scale: ms, role: "main" };
+    const slot = Math.min(150, (ah - 8) / Math.max(rest.length, 1));
+    rest.slice(0, 8).forEach((w, i) => { const t = size(w); const sc = Math.min(170 / t.ww, (slot - 26) / t.hh); pos[w.id] = { x: 14, y: top + i * slot, scale: sc, role: "thumb" }; });
+    rest.slice(8).forEach((w) => { pos[w.id] = { x: -4000, y: top, scale: 0.1, role: "thumb" }; });
+    return pos;
+  }, [stage, mc, wins, space, shownTab]);
+
   const startDirector = (m: "hero" | "all") => { setSpot(false); setDirector(m); };
   return (
-    <div className={`desktop shell ${mc ? "is-mc" : ""}`} data-testid="desktop">
+    <div className={`desktop shell ${mc ? "is-mc" : ""} ${stageLayout ? "is-stage" : ""}`} data-testid="desktop">
       <Floor />
       {wins.map((w) => {
         const app = appById(w.id); if (!app) return null;
-        const hidden = !!space && app.space !== space && !mc;
+        const hidden = (!!space && app.space !== space && !mc) || tabHidden(w);
+        const sp = stageLayout?.[w.id];
         return (
-          <Window key={w.id} st={w} app={app} focused={w.z === topZ && !w.min} hidden={hidden} overview={mcLayout?.[w.id] ?? null}>
+          <Window key={w.id} st={w} app={app} focused={w.z === topZ && !w.min} hidden={hidden} overview={mcLayout?.[w.id] ?? sp ?? null} stageRole={sp?.role}>
             <AppBody app={app} missionId={app.id === "missions" ? missionId : null} />
           </Window>);
       })}
+      {stageLayout && (<>
+        <div className="stage-strip" aria-hidden />
+        {wins.map((w) => { const p = stageLayout[w.id]; const a = appById(w.id); if (!p || p.role !== "thumb" || p.x < 0 || !a) return null;
+          return <span key={w.id} className="stage-label" style={{ top: p.y + (w.max ? innerHeight - RAIL_H - 68 : w.h) * p.scale + 4 }}>{a.title}</span>; })}
+      </>)}
       {mcLayout && (
         <div className="mc-layer" onPointerDown={(e) => e.target === e.currentTarget && setMc(false)}>
           <div className="mc-head"><span className="f-display">Windows</span><span className="f-dim">grouped by Space · click one to focus · F3 or Esc to close</span></div>
