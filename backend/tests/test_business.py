@@ -162,7 +162,7 @@ def test_roi_formulas_and_badges():
     assert out["Review hours saved / month"]["value"] == 32.5                       # 60 × 52/12 × 25/60 × 0.3
     assert out["Review value / month"]["value"] == 32500
     catch = next(i for i in r["inputs"] if i["name"] == "catch_rate")
-    assert catch["source"] == "measured" and out["Incident value / month"]["value"] == round(4 * catch["value"] * 100000)
+    assert catch["source"] == "measured" and out["Incident value / month"]["value"] == round(4 * 0.25 * catch["value"] * 100000)   # default vaccine_coverage 0.25
     assert all(o["formula"] for o in r["outputs"]) and {i["source"] for i in r["inputs"]} == {"measured", "assumed"}
     assert out["Total value / month"]["value"] == out["Review value / month"]["value"] + out["Incident value / month"]["value"] + out["Agent routing savings / month"]["value"]
     assert c.get("/api/biz/roi.pdf").content[:4] == b"%PDF"

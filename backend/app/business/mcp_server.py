@@ -61,7 +61,7 @@ def generate_tasks(seed: int = 42, limit: int = 3) -> dict:
 
 @mcp.tool()
 def trust_verdict(department: str, module: str, new_source: str, old_source: str | None = None) -> dict:
-    """Trust Court: run tests, mutants and a behaviour diff on a proposed new version of a module → MERGE-SAFE / REVIEW / REJECT."""
+    """Trust Court: run tests, mutants and a behaviour diff on a proposed new version of a module → APPROVE / NEEDS WORK / REJECT."""
     v = _call("POST", "/api/trust/evaluate", {"department": department, "module": module, "new_source": new_source, "old_source": old_source})
     return {k: v.get(k) for k in ("verdict", "balance", "for", "against", "reasons", "regressions", "risk_inr_per_hour", "comment")}
 

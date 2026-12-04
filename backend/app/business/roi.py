@@ -4,6 +4,8 @@ Every output carries its formula; every input says whether it was *measured* (re
 from __future__ import annotations
 
 import json
+import threading
+import time
 
 from app.config import DATA_DIR
 
@@ -22,14 +24,27 @@ def _verdicts() -> tuple[int, int]:
     return n, rej
 
 
+_CATCH: dict = {"at": 0.0, "value": None}
+_CATCH_LOCK = threading.Lock()
+_CATCH_TTL = 900.0   # the immunity run is deterministic (seed 42) and takes ~15 s, so one result serves every slider change
+
+
+def _catch_rate(call, Call) -> float | None:
+    with _CATCH_LOCK:
+        if _CATCH["at"] and time.monotonic() - _CATCH["at"] < _CATCH_TTL:
+            return _CATCH["value"]
+        s, imm = call(Call(method="GET", path="/api/vaccines/immunity?department=sales&module=storefront/pricing.py"))
+        _CATCH.update(at=time.monotonic(), value=imm.get("immunity_after") if s == 200 else None)
+        return _CATCH["value"]
+
+
 def measured() -> dict:
     from app.story.conductor import Call, call
     out: dict = {}
     n, rej = _verdicts()
     out["verdicts"] = {"value": n, "source": "Evidence Bus · trust.verdict events"}
     out["block_rate"] = {"value": round(rej / n, 3) if n else None, "source": f"{rej}/{n} Trust Court verdicts were REJECT"}
-    s, imm = call(Call(method="GET", path="/api/vaccines/immunity?department=sales&module=storefront/pricing.py"))
-    out["catch_rate"] = {"value": imm.get("immunity_after") if s == 200 else None, "source": "Regression Vaccines · share of seeded pathogens caught (storefront/pricing.py)"}
+    out["catch_rate"] = {"value": _catch_rate(call, Call), "source": "Regression Vaccines · share of seeded pathogens caught (storefront/pricing.py)"}
     s, plan = call(Call(method="GET", path="/api/router/plan"))
     if s == 200:
         good = [p for p in plan["policies"] if p["quality"] >= 0.9] or plan["policies"]
@@ -41,7 +56,8 @@ def measured() -> dict:
 
 
 def compute(engineers: int = 20, prs_per_week: int = 60, review_minutes: float = 25, review_share_saved: float = 0.3, hourly_cost_inr: float = 1500,
-            incidents_per_month: float = 4, incident_cost_inr: float = 250_000, agent_tasks_per_month: int = 200, currency: str = "INR") -> dict:
+            incidents_per_month: float = 4, incident_cost_inr: float = 250_000, agent_tasks_per_month: int = 200, currency: str = "INR",
+            vaccine_coverage: float = 0.25) -> dict:
     m = measured()
     catch = m["catch_rate"]["value"] if m.get("catch_rate", {}).get("value") is not None else 0.5
     hc = m.get("human_cost_per_task", {}).get("value") or 0; ac = m.get("agent_cost_per_task", {}).get("value") or 0
@@ -54,6 +70,8 @@ def compute(engineers: int = 20, prs_per_week: int = 60, review_minutes: float =
         {"name": "incidents_per_month", "value": incidents_per_month, "source": "assumed", "note": "regressions that reach production today"},
         {"name": "incident_cost_inr", "value": incident_cost_inr, "source": "assumed"},
         {"name": "agent_tasks_per_month", "value": agent_tasks_per_month, "source": "assumed"},
+        {"name": "vaccine_coverage", "value": vaccine_coverage, "source": "assumed",
+         "note": "share of production regressions that land in code a Regression Vaccine covers; catch_rate is measured on seeded bugs only"},
         {"name": "catch_rate", "value": catch, "source": "measured" if m.get("catch_rate", {}).get("value") is not None else "assumed", "note": m.get("catch_rate", {}).get("source", "default 0.5")},
         {"name": "block_rate", "value": m["block_rate"]["value"], "source": "measured" if m["block_rate"]["value"] is not None else "assumed", "note": m["block_rate"]["source"]},
         {"name": "human_cost_per_task", "value": hc, "source": "measured" if hc else "assumed", "note": m.get("human_cost_per_task", {}).get("source", "")},
@@ -61,7 +79,7 @@ def compute(engineers: int = 20, prs_per_week: int = 60, review_minutes: float =
     ]
     review_h = prs_per_week * 52 / 12 * review_minutes / 60 * review_share_saved
     review_v = review_h * hourly_cost_inr
-    inc_avoided = incidents_per_month * catch
+    inc_avoided = incidents_per_month * vaccine_coverage * catch
     inc_v = inc_avoided * incident_cost_inr
     route_v = agent_tasks_per_month * max(hc - ac, 0)
     total = review_v + inc_v + route_v
@@ -70,7 +88,7 @@ def compute(engineers: int = 20, prs_per_week: int = 60, review_minutes: float =
     outputs = [
         {"name": "Review hours saved / month", "value": round(review_h, 1), "unit": "h", "formula": "prs_per_week × 52/12 × review_minutes/60 × review_share_saved"},
         {"name": "Review value / month", "value": round(review_v * k), "unit": cur, "formula": "review hours saved × hourly_cost_inr"},
-        {"name": "Incidents avoided / month", "value": round(inc_avoided, 2), "unit": "incidents", "formula": "incidents_per_month × catch_rate (Regression Vaccines)"},
+        {"name": "Incidents avoided / month", "value": round(inc_avoided, 2), "unit": "incidents", "formula": "incidents_per_month × vaccine_coverage × catch_rate (Regression Vaccines)"},
         {"name": "Incident value / month", "value": round(inc_v * k), "unit": cur, "formula": "incidents avoided × incident_cost_inr"},
         {"name": "Agent routing savings / month", "value": round(route_v * k), "unit": cur, "formula": "agent_tasks_per_month × (human_cost_per_task − agent_cost_per_task) (Cost Router)"},
         {"name": "Total value / month", "value": round(total * k), "unit": cur, "formula": "review value + incident value + routing savings"},

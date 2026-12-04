@@ -16,8 +16,8 @@ function Radar({ groups, solvers, on }: { groups: { id: string; label: string }[
   return (
     <svg viewBox="0 0 380 340" className="tl-radar" role="img" aria-label={`solve rate by skill group for ${on.join(", ")}`}>
       {[0.25, 0.5, 0.75, 1].map((r) => <polygon key={r} points={groups.map((_, i) => pt(i, r).join(",")).join(" ")} className={`rg ${r === 1 ? "o" : ""}`} />)}
-      {groups.map((g, i) => { const [x, y] = pt(i, 1); return <line key={g.id} x1={cx} y1={cy} x2={x} y2={y} className="sp" />; })}
-      {[0.25, 0.5, 0.75].map((r) => <text key={r} x={cx + 3} y={cy - R * r + 3} className="tk">{r * 100}</text>)}
+      {groups.map((g, i) => { const [x, y] = pt(i, 1); return <line key={g.id} x1={cx} y1={cy} x2={x} y2={y} className="rsp" />; })}
+      {[0.25, 0.5, 0.75].map((r) => <text key={r} x={cx + 3} y={cy - R * r + 3} className="rtk">{r * 100}</text>)}
       {on.map((sv) => <polygon key={sv} points={groups.map((g, i) => pt(i, solvers[sv]?.[g.id]?.rate ?? 0).join(",")).join(" ")} className="sh" style={{ fill: sc(sv), stroke: sc(sv) }} />)}
       {on.map((sv) => groups.map((g, i) => { const [x, y] = pt(i, solvers[sv]?.[g.id]?.rate ?? 0); return <circle key={sv + g.id} cx={x} cy={y} r={2.2} style={{ fill: sc(sv) }}><title>{sv} · {g.label}: {Math.round((solvers[sv]?.[g.id]?.rate ?? 0) * 100)}% over {solvers[sv]?.[g.id]?.n ?? 0} attempts</title></circle>; }))}
       {groups.map((g, i) => { const [x, y] = pt(i, 1.17); return <text key={g.id} x={x} y={y + 3} className="lb" textAnchor={Math.abs(x - cx) < 12 ? "middle" : x > cx ? "start" : "end"}>{g.label}</text>; })}

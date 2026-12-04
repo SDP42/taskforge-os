@@ -81,11 +81,17 @@ def verify_slack(secret: str, body: bytes, ts: str | None, header: str | None, n
 # ---------------------------------------------------------------- GitHub
 def github_check_payload(repo: str, sha: str, verdict: dict, threshold: float = 0.0) -> dict:
     v = verdict.get("verdict", "?"); bal = verdict.get("balance", 0)
-    conclusion = "success" if v == "MERGE-SAFE" or (v != "REJECT" and bal >= threshold) else "failure"
+    conclusion = "success" if v == "APPROVE" or (v != "REJECT" and bal >= threshold) else "failure"
+
+    def line(r) -> str:   # Trust Court reasons are dicts ({side, text, weight}); older callers pass plain strings
+        if isinstance(r, dict):
+            mark = {"against": "✗", "for": "✓"}.get(r.get("side"), "·")
+            return f"- {mark} {r.get('text', '')} (weight {float(r.get('weight', 0)):.2f})"
+        return f"- {r}"
     return {
         "check_run": {"method": "POST", "url": f"https://api.github.com/repos/{repo}/check-runs",
                       "body": {"name": "TaskForge Trust Court", "head_sha": sha, "status": "completed", "conclusion": conclusion,
-                               "output": {"title": f"Trust Court: {v} (balance {bal})", "summary": "\n".join(f"- {r}" for r in verdict.get("reasons", [])[:8])}}},
+                               "output": {"title": f"Trust Court: {v} (balance {bal})", "summary": "\n".join(line(r) for r in verdict.get("reasons", [])[:8])}}},
         "comment": {"method": "POST", "url": f"https://api.github.com/repos/{repo}/issues/{{pr}}/comments", "body": {"body": verdict.get("comment", "")}},
         "conclusion": conclusion,
     }
@@ -324,7 +330,11 @@ def test_integration(org: str, type_: str, actor: str) -> dict:
     else:
         try:
             m = mode_for(org, type_)
-            res = {"ok": True, "mode": m, "message": "Sandbox: payloads are built and stored, nothing leaves this machine." if m == "sandbox" else "Live credentials present and Vault open."}
+            if type_ == "csv":   # local upload: no credentials, nothing is sent anywhere
+                n = store.q("select count(*) as n from kpi_uploads where org=?", (org,))[0]["n"]
+                res = {"ok": True, "mode": m, "message": f"Local upload, no credentials needed. {n} series stored on this machine."}
+            else:
+                res = {"ok": True, "mode": m, "message": "Sandbox: payloads are built and stored, nothing leaves this machine." if m == "sandbox" else "Live credentials present and Vault open."}
         except VaultRefused as e:
             res = {"ok": False, "mode": "refused", "message": str(e)}
     store.x("update integrations set last_test=? where id=?", (json.dumps({**res, "at": time.time()}), it["id"]))

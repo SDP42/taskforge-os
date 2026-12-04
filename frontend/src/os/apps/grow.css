@@ -191,7 +191,7 @@
 .lg-tr .tm em { font: 500 9.5px var(--f-mono); font-style: normal; color: var(--f-ink-3); }
 .lg-tr .bg { display: flex; gap: 4px; flex-basis: 100%; } .lg-tr .bg i { font: 500 8.5px var(--f-mono); font-style: normal; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(207, 211, 220, .3); color: var(--cu); }
 .lg-tr .xp { color: var(--f-ink-1); font-weight: 600; }
-.lg-band { width: 100%; height: 14px; } .lg-band .ax { stroke: var(--f-line-2); } .lg-band .tk { stroke: var(--f-line-2); }
+.lg-band { width: 100%; height: 14px; } .lg-band .ax { stroke: var(--f-line-2); } .lg-band .btk { stroke: var(--f-line-2); }
 .lg-band .bd { fill: rgba(207, 211, 220, .22); } .lg-band .pt { fill: var(--cu); }
 .lg-flags { display: grid; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--f-line-1); font: 400 11.5px var(--f-ui); color: var(--f-ink-2); }
 .lg-join { display: grid; gap: 10px; padding: 12px 14px 14px; }
@@ -289,8 +289,8 @@
 .tl-key button i { width: 8px; height: 8px; border-radius: 50%; background: var(--sc); opacity: .35; }
 .tl-key button.on { color: var(--f-ink-1); border-color: color-mix(in srgb, var(--sc) 50%, transparent); } .tl-key button.on i { opacity: 1; }
 .tl-radar { display: block; width: 100%; max-height: 360px; }
-.tl-radar .rg { fill: none; stroke: var(--f-line-1); } .tl-radar .rg.o { stroke: var(--f-line-2); } .tl-radar .sp { stroke: var(--f-line-1); }
-.tl-radar .tk { font: 500 7.5px var(--f-mono); fill: var(--f-ink-3); }
+.tl-radar .rg { fill: none; stroke: var(--f-line-1); } .tl-radar .rg.o { stroke: var(--f-line-2); } .tl-radar .rsp { stroke: var(--f-line-1); }
+.tl-radar .rtk { font: 500 7.5px var(--f-mono); fill: var(--f-ink-3); }
 .tl-radar .lb { font: 500 8.5px var(--f-ui); fill: var(--f-ink-2); }
 .tl-radar .sh { fill-opacity: .1; stroke-width: 1.5; stroke-linejoin: round; transition: all .3s; }
 .tl-elo { display: grid; gap: 6px; padding: 6px 14px 14px; }

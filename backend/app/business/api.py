@@ -321,10 +321,11 @@ def wf_delete(wid: str):
 
 # ---------------------------------------------------------------- ROI
 def _roi_args(engineers: int = 20, prs_per_week: int = 60, review_minutes: float = 25, review_share_saved: float = 0.3, hourly_cost_inr: float = 1500,
-              incidents_per_month: float = 4, incident_cost_inr: float = 250_000, agent_tasks_per_month: int = 200, currency: str = "INR"):
+              incidents_per_month: float = 4, incident_cost_inr: float = 250_000, agent_tasks_per_month: int = 200, currency: str = "INR",
+              vaccine_coverage: float = 0.25):
     return dict(engineers=max(1, engineers), prs_per_week=max(0, prs_per_week), review_minutes=max(0, review_minutes), review_share_saved=min(max(review_share_saved, 0), 1),
                 hourly_cost_inr=max(0, hourly_cost_inr), incidents_per_month=max(0, incidents_per_month), incident_cost_inr=max(0, incident_cost_inr),
-                agent_tasks_per_month=max(0, agent_tasks_per_month), currency=currency)
+                agent_tasks_per_month=max(0, agent_tasks_per_month), currency=currency, vaccine_coverage=min(max(vaccine_coverage, 0), 1))
 
 
 @router.get("/roi")

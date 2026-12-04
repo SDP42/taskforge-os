@@ -26,7 +26,7 @@ function SeasonRing({ week, weeks }: { week: number; weeks: number }) {
 function Band({ lo, hi, k, n }: { lo: number; hi: number; k: number; n: number }) {
   return (
     <svg viewBox="0 0 160 14" className="lg-band" preserveAspectRatio="none" aria-label={`solve rate ${n ? Math.round((k / n) * 100) : 0}%, 95% band ${Math.round(lo * 100)} to ${Math.round(hi * 100)}%`}>
-      <line x1="0" x2="160" y1="7" y2="7" className="ax" />{[0.25, 0.5, 0.75].map((v) => <line key={v} x1={v * 160} x2={v * 160} y1="3" y2="11" className="tk" />)}
+      <line x1="0" x2="160" y1="7" y2="7" className="ax" />{[0.25, 0.5, 0.75].map((v) => <line key={v} x1={v * 160} x2={v * 160} y1="3" y2="11" className="btk" />)}
       <rect x={lo * 160} y="4" width={Math.max(1.5, (hi - lo) * 160)} height="6" rx="3" className="bd" />
       {n > 0 && <circle cx={(k / n) * 160} cy="7" r="3.2" className="pt" />}
     </svg>

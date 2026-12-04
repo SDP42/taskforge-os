@@ -1,27 +1,34 @@
-/** N31 Private Vault Mode — a bank-vault door that spins shut when you seal the machine. While sealed, every outbound
- *  socket and DNS lookup (API process and sandboxed children) is refused before a packet leaves; the seal shows the live
- *  egress counter (0 B by construction) and every refused attempt. Exports are signed and carry hashes only by default. */
+/** Private Vault (Business) — seal the machine.
+ *  While sealed, every outbound socket and DNS lookup to a non-loopback host is refused before a packet leaves, in the API
+ *  process and in every sandboxed child; a local model on localhost still works. The door shows the state; the proof is the
+ *  self-test, the refused-attempt ledger and a signed export that carries hashes only unless you ask for scrubbed text. */
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { get, post } from "../../lib/api";
 import { useVisibleInterval } from "../../kernel/query";
-import { cue, HoloCard, Metric } from "../holo";
+import { cue } from "../holo";
+import { Empty, Head, Plate, Shell } from "./fgkit";
+import "./biz/biz.css";
 
 function Door({ sealed }: { sealed: boolean }) {
   const reduce = useReducedMotion();
-  const spokes = Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2);
   return (
-    <svg viewBox="-110 -110 220 220" width="220" height="220" role="img" aria-label={sealed ? "vault sealed" : "vault open"}>
-      <circle r="104" fill="none" stroke={sealed ? "#2ee59d" : "#64748b"} strokeWidth="3" opacity="0.6" />
-      <motion.g animate={{ x: sealed ? 0 : 70, opacity: sealed ? 1 : 0.55 }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 120, damping: 18 }}>
-        <circle r="92" fill="rgba(15,23,42,0.85)" stroke={sealed ? "#2ee59d" : "#94a3b8"} strokeWidth="4" />
-        {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <circle key={i} cx={Math.cos(a) * 80} cy={Math.sin(a) * 80} r="4" fill="#94a3b8" />; })}
-        <motion.g animate={{ rotate: sealed ? 360 : 0 }} transition={reduce ? { duration: 0 } : { duration: 1.2, ease: [0.45, 0, 0.15, 1] }}>
-          {spokes.map((a, i) => <line key={i} x1="0" y1="0" x2={Math.cos(a) * 52} y2={Math.sin(a) * 52} stroke="#e2e8f0" strokeWidth="6" strokeLinecap="round" />)}
-          <circle r="18" fill="#0f172a" stroke="#e2e8f0" strokeWidth="4" />
+    <svg viewBox="-120 -120 240 240" className={`vt-door ${sealed ? "on" : ""}`} role="img" aria-label={sealed ? "vault sealed" : "vault open"}>
+      <defs>
+        <radialGradient id="vtface" cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#3a3328" /><stop offset=".6" stopColor="#1c1915" /><stop offset="1" stopColor="#0e0d0b" /></radialGradient>
+        <linearGradient id="vtrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f3e4bd" /><stop offset=".45" stopColor="#a67c34" /><stop offset="1" stopColor="#5a4320" /></linearGradient>
+      </defs>
+      <circle r="114" className="frame" />
+      {Array.from({ length: 60 }, (_, i) => { const a = (i / 60) * Math.PI * 2; const r1 = i % 5 ? 108 : 104; return <line key={i} x1={Math.cos(a) * r1} y1={Math.sin(a) * r1} x2={Math.cos(a) * 112} y2={Math.sin(a) * 112} className="vtk" />; })}
+      <motion.g initial={false} animate={{ x: sealed ? 0 : 64, rotate: sealed ? 0 : -8 }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 16 }}>
+        <circle r="96" fill="url(#vtrim)" /><circle r="90" fill="url(#vtface)" />
+        {Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return <circle key={i} cx={Math.cos(a) * 80} cy={Math.sin(a) * 80} r="3.2" className="bolt" />; })}
+        <circle r="62" className="ring" />
+        <motion.g initial={false} animate={{ rotate: sealed ? 270 : 0 }} transition={reduce ? { duration: 0 } : { duration: 1.3, ease: [0.45, 0, 0.15, 1] }}>
+          {[0, 1, 2].map((i) => { const a = (i / 3) * Math.PI * 2; return <g key={i}><line x1="0" y1="0" x2={Math.cos(a) * 54} y2={Math.sin(a) * 54} className="vsp" /><circle cx={Math.cos(a) * 54} cy={Math.sin(a) * 54} r="7" className="kn" /></g>; })}
+          <circle r="20" className="hub" /><circle r="6" className="pin" />
         </motion.g>
       </motion.g>
-      {sealed && <text y="100" textAnchor="middle" fill="#2ee59d" fontSize="11" fontWeight={700}>AIR-GAPPED</text>}
     </svg>
   );
 }
@@ -29,7 +36,7 @@ function Door({ sealed }: { sealed: boolean }) {
 export default function Vault() {
   const [s, setS] = useState<any>(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState("");
   const [test, setTest] = useState<any>(null); const [exp, setExp] = useState<any>(null);
-  const load = () => get("/vault").then(setS).catch(() => setErr("Could not reach the backend."));
+  const load = () => get("/vault").then((x) => { setS(x); setErr(""); }).catch(() => setErr("Could not reach the backend."));
   useVisibleInterval(load, 3000);
   const toggle = async () => {
     setBusy("toggle"); setErr("");
@@ -37,46 +44,56 @@ export default function Vault() {
     catch { setErr("The vault is forced on by TASKFORGE_VAULT=1 and cannot be opened at runtime."); }
     setBusy("");
   };
-  const selftest = async () => { setBusy("test"); try { const r = await post("/vault/selftest"); setTest(r); cue(r.ok ? "verified" : "fail"); await load(); } finally { setBusy(""); } };
+  const selftest = async () => { setBusy("test"); try { const r = await post("/vault/selftest"); setTest(r); cue(r.ok ? "verified" : "fail"); await load(); } catch { setErr("Self-test failed to run."); } finally { setBusy(""); } };
   const exportIt = async (details: boolean) => {
     setBusy("export");
     try {
       const b = await get(`/vault/export?details=${details}`); const v = await post("/vault/verify", b); setExp({ ...b.body, valid: v.valid });
       const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: "application/json" }));
       const a = document.createElement("a"); a.href = url; a.download = `taskforge-vault-export${details ? "-details" : ""}.json`; a.click(); URL.revokeObjectURL(url);
-    } finally { setBusy(""); }
+    } catch { setErr("Export failed."); } finally { setBusy(""); }
   };
-  if (!s) return err ? <div className="small" style={{ color: "#ff4d5e", padding: 16 }}>{err}</div> : <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /></div>;
+  const on = !!s?.enabled;
+
   return (
-    <div style={{ display: "grid", gap: 12, padding: 12 }}>
-      <HoloCard state={s.enabled ? "verified" : "neutral"} title="Private Vault · nothing leaves this machine" right={
-        <button className="btn" onClick={toggle} disabled={busy !== "" || (s.enabled && !s.can_disable)} aria-pressed={s.enabled}>{s.enabled ? "Open vault" : "Seal vault"}</button>}>
-        <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: 16, alignItems: "center" }}>
-          <Door sealed={s.enabled} />
-          <div>
-            <div className="small dim">While sealed, outbound connections and DNS lookups to any non-loopback host are refused before a packet is sent — in the API process and inside every sandboxed test run. Cloud solvers are refused; a local model on localhost still works. {s.source === "env" && "Forced on by TASKFORGE_VAULT=1."}</div>
-            <div className="grid3" style={{ marginTop: 10 }}>
-              <Metric label="network egress" value={s.enabled ? "0 B" : "not sealed"} state={s.enabled ? "verified" : "uncertain"} prov={{ endpoint: "GET /api/vault", note: "non-loopback connects are refused before any bytes are written" }} onReproduce={selftest} />
-              <Metric label="attempts refused" value={s.blocked_total} state={s.blocked_total ? "uncertain" : "neutral"} prov={{ endpoint: "GET /api/vault", note: "TCP connects + DNS lookups refused since the counter was reset" }} />
-              <Metric label="loopback calls allowed" value={s.loopback_allowed} prov={{ endpoint: "GET /api/vault", note: "e.g. a local Ollama model on 127.0.0.1" }} />
-            </div>
+    <Shell d="biz" id="vault">
+      <Head eyebrow="Business · private vault" live={busy !== ""} title="Nothing leaves this machine"
+        sub="While sealed, outbound connections and DNS lookups to any non-loopback host are refused before a packet is sent, in the API process and inside every sandboxed run. Cloud solvers are refused; a local model on localhost still works."
+        ro={s ? [{ l: "state", v: on ? "sealed" : "open", c: on ? "ok" : undefined }, { l: "egress", v: on ? "0 B" : "—", c: on ? "ok" : undefined }, { l: "refused", v: s.blocked_total, c: s.blocked_total ? "molten" : undefined }, { l: "loopback allowed", v: s.loopback_allowed }] : []} />
+      {err && <p className="fg-err">{err}</p>}
+      {!s ? <Empty>Reading the guard…</Empty> : (<>
+        <section className={`vt-hero ${on ? "on" : ""}`}>
+          <Door sealed={on} />
+          <div className="vt-side">
+            <span className="k">{on ? (s.source === "env" ? "sealed by TASKFORGE_VAULT=1" : "sealed") : "open"}</span>
+            <b>{on ? "Air-gapped" : "Connected"}</b>
+            <p>{on ? "Live connectors are refused. Every refused attempt is logged below." : "Live connectors may send, with credentials. Seal it before you touch private code."}</p>
+            <div className="bz-act"><button className="fg-go" onClick={toggle} disabled={busy !== "" || (on && !s.can_disable)} aria-pressed={on}>{busy === "toggle" ? "…" : on ? "Open the vault" : "Seal the vault"}</button>
+              <button className="fg-go ghost" onClick={selftest} disabled={busy !== "" || !on} title={on ? "" : "Runs only while sealed, so it never sends traffic"}>{busy === "test" ? "Testing…" : "Try to leave"}</button></div>
+            <ul className="vt-rules">{s.rules.map((r: string) => <li key={r}>{r}</li>)}</ul>
           </div>
+        </section>
+
+        <div className="ds-2">
+          <Plate t="Proof" sub="a TCP connect and a DNS lookup, from the API and from a sandboxed child" body={false}>
+            {!test ? <div style={{ padding: 12 }}><Empty>{on ? "Press “Try to leave” to attempt both from inside the guard." : "Seal the vault first. The self-test only runs while sealed, so it never sends traffic."}</Empty></div>
+              : !test.ran ? <p className="fg-note" style={{ padding: 12 }}>{test.reason}</p>
+              : <div className="ds-list">{test.checks.map((c: any) => <div key={c.name} className="ds-row vt-chk"><span className={`ds-tag ${c.blocked ? "ok" : "bad"}`}>{c.blocked ? "blocked" : "LEAK"}</span><b>{c.name}</b><span className="ds-dim">{c.detail ?? ""}</span></div>)}</div>}
+          </Plate>
+          <Plate t="Refused attempts" sub="latest first" body={false}>
+            {s.blocked_recent.length === 0 ? <div style={{ padding: 12 }}><Empty>None yet.</Empty></div> : (
+              <div className="ds-list">{s.blocked_recent.map((b: any, i: number) => (
+                <div key={i} className="ds-row vt-chk"><code>{b.host}{b.port ? `:${b.port}` : ""}</code><span className="ds-dim">via {b.via}</span><span className="ds-dim">{new Date(b.at * 1000).toLocaleTimeString()}</span></div>))}</div>)}
+          </Plate>
         </div>
-        {err && <div className="small" style={{ color: "#ff4d5e" }}>{err}</div>}
-      </HoloCard>
-      <HoloCard title="Proof · try to leave" state={test ? (test.ok ? "verified" : test.ran ? "failed" : "neutral") : "neutral"} right={<button className="btn" onClick={selftest} disabled={busy !== ""}>{busy === "test" ? "Testing…" : "Run self-test"}</button>}>
-        {!test && <div className="small dim">Tries a TCP connect and a DNS lookup from the API process and from a sandboxed child process. Only runs while sealed, so it never sends traffic.</div>}
-        {test && !test.ran && <div className="small dim">{test.reason}</div>}
-        {test?.checks?.map((c: any) => <div key={c.name} className="tect-row"><span><span style={{ color: c.blocked ? "#2ee59d" : "#ff4d5e" }}>{c.blocked ? "✓ blocked" : "✕ LEAK"}</span> {c.name}</span><span className="dim small">{c.detail ?? ""}</span></div>)}
-      </HoloCard>
-      <HoloCard title="Refused attempts (latest first)">
-        {s.blocked_recent.length === 0 ? <div className="small dim">None yet.</div> : s.blocked_recent.map((b: any, i: number) => (
-          <div key={i} className="tect-row"><span><code>{b.host}{b.port ? `:${b.port}` : ""}</code> <span className="dim small">via {b.via}</span></span><span className="dim small">{new Date(b.at * 1000).toLocaleTimeString()}</span></div>))}
-      </HoloCard>
-      <HoloCard title="Signed export" right={<span style={{ display: "flex", gap: 6 }}><button className="btn" onClick={() => exportIt(false)} disabled={busy !== ""}>Hashes only</button><button className="btn" onClick={() => exportIt(true)} disabled={busy !== ""}>With scrubbed text</button></span>}>
-        <div className="small dim">Task ids, content hashes and aggregate scores, signed with the Ed25519 issuer key. Task text is added only if you ask, after emails, phone numbers, PAN/GSTIN-like ids, IPs and tokens are redacted.</div>
-        {exp && <div className="small" style={{ marginTop: 6 }}>{exp.valid ? "✓ signature verified" : "✕ signature invalid"} · {exp.aggregate.tasks} tasks ({exp.aggregate.validated} validated) · batch <code>{String(exp.batch_hash ?? "—").slice(0, 16)}</code> · redactions {Object.values(exp.redactions as Record<string, number>).reduce((a, b) => a + b, 0)}</div>}
-      </HoloCard>
-    </div>
+
+        <Plate t="Signed export" sub="Ed25519, issuer key" right={<span className="bz-act"><button className="fg-go ghost" onClick={() => exportIt(false)} disabled={busy !== ""}>Hashes only</button><button className="fg-go ghost" onClick={() => exportIt(true)} disabled={busy !== ""}>With scrubbed text</button></span>}>
+          <p className="fg-note">Task ids, content hashes and aggregate scores. Task text is added only if you ask, after emails, phone numbers, PAN/GSTIN-like ids, IP addresses and tokens are redacted.</p>
+          {exp && <div className="ds-stats"><div><span>signature</span><b style={{ color: exp.valid ? "var(--ds-ok)" : "var(--ds-bad)" }}>{exp.valid ? "verified" : "invalid"}</b><em>checked against the issuer key</em></div>
+            <div><span>tasks</span><b>{exp.aggregate.tasks}</b><em>{exp.aggregate.validated} validated</em></div>
+            <div><span>redactions</span><b>{Object.values(exp.redactions as Record<string, number>).reduce((a, c) => a + c, 0)}</b><em>batch {String(exp.batch_hash ?? "—").slice(0, 12)}</em></div></div>}
+        </Plate>
+      </>)}
+    </Shell>
   );
 }

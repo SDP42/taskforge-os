@@ -25,9 +25,9 @@ export function Head({ eyebrow, title, sub, ro, live, right }: { eyebrow: string
   );
 }
 
-export function Plate({ t, sub, right, children, className = "", body = true, id }: { t: ReactNode; sub?: ReactNode; right?: ReactNode; children?: ReactNode; className?: string; body?: boolean; id?: string }) {
+export function Plate({ t, sub, right, children, className = "", body = true, id, ...rest }: { t: ReactNode; sub?: ReactNode; right?: ReactNode; children?: ReactNode; className?: string; body?: boolean; id?: string; [data: `data-${string}`]: string | undefined }) {
   return (
-    <section className={`fg-plate ${className}`} aria-label={typeof t === "string" ? t : undefined} id={id}>
+    <section className={`fg-plate ${className}`} aria-label={typeof t === "string" ? t : undefined} id={id} {...rest}>
       <div className="fg-ph"><b>{t}</b>{sub && <span>{sub}</span>}{right && <span className="sp ds-phr">{right}</span>}</div>
       {body ? <div className="fg-body">{children}</div> : children}
     </section>
