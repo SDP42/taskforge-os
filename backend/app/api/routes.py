@@ -30,11 +30,13 @@ class GenerateReq(BaseModel):
     seed: int = 42
     limit: int = Field(84, ge=1, le=300)
     departments: list[str] | None = None
+    save: bool = True   # False = verify only: regenerate, compare with the committed manifest, write nothing
 
 
 class EvalReq(BaseModel):
     solver: str = "oracle"
     task_ids: list[str] | None = None
+    save: bool = True          # False = a quick sample run: graded and returned, but not written to the run ledger
 
 
 class CommandReq(BaseModel):
@@ -105,11 +107,18 @@ def revalidate(task_id: str, solver: str = "oracle"):
 @router.post("/factory/generate")
 def factory_generate(req: GenerateReq):
     def work(log):
+        before = store.manifest()
         out = generate(req.seed, req.limit, req.departments, log=log)
-        div = diversity.report(out["tasks"])
-        store.save_batch(out["tasks"], {**out["manifest"],
-                                        "diversity": {k: v for k, v in div.items() if k not in ("clusters", "projection")}})
-        return out["manifest"]
+        m = out["manifest"]
+        same_recipe = all(before.get(k) == m[k] for k in ("seed", "limit", "departments"))
+        check = {"committed_hash": before.get("batch_hash"), "same_recipe": same_recipe,
+                 "matches_committed": same_recipe and before.get("batch_hash") == m["batch_hash"], "saved": req.save}
+        if req.save:
+            div = diversity.report(out["tasks"])
+            store.save_batch(out["tasks"], {**m, "diversity": {k: v for k, v in div.items() if k not in ("clusters", "projection")}})
+        log(f"{'✔' if check['matches_committed'] else '·'} {'identical to' if check['matches_committed'] else 'differs from' if same_recipe else 'new recipe vs'} "
+            f"the committed batch {str(before.get('batch_hash', ''))[:12]}… · {'saved' if req.save else 'verify only, nothing written'}")
+        return {**m, **check}
     return jobs.submit("generate", work)
 
 
@@ -119,7 +128,14 @@ def run_eval(req: EvalReq):
         ts = store.load_all()
         if req.task_ids:
             ts = [t for t in ts if t["id"] in req.task_ids]
+        # Tasks from an imported repo that is not on this machine (imported repos are gitignored) cannot be run:
+        # skip them rather than let one KeyError fail the whole run.
+        from app.config import DEPARTMENTS as _DEPTS
+        missing = sorted({t["department"] for t in ts if t["department"] not in _DEPTS})
+        ts = [t for t in ts if t["department"] in _DEPTS]
         log(f"⚔ arena: solver={req.solver} tasks={len(ts)}")
+        if missing:
+            log(f"  skipped tasks from repos not imported here: {', '.join(missing)}")
         with ThreadPoolExecutor(8) as ex:
             results = []
             for r in ex.map(lambda t: evaluate(t, req.solver), ts):
@@ -127,10 +143,12 @@ def run_eval(req: EvalReq):
                 log(f"  {'✓' if r['solved'] else '✗'} {r['task_id']}  f2p {r.get('f2p', '-')}  {r.get('error', '')}")
         solved = sum(r["solved"] for r in results)
         run = {"solver": req.solver, "at": time.time(), "solved": solved, "total": len(results), "results": results}
-        (RUNS_DIR / f"{req.solver}-{int(time.time())}.json").write_text(json.dumps(run, indent=2))
-        log(f"✔ {solved}/{len(results)} solved")
-        return {k: v for k, v in run.items() if k != "results"} | {"by_department": _rate(results, "department"),
-                                                                     "by_line": _rate(results, "line")}
+        if req.save:
+            (RUNS_DIR / f"{req.solver}-{int(time.time())}.json").write_text(json.dumps(run, indent=2), encoding="utf-8", newline="\n")
+        log(f"✔ {solved}/{len(results)} solved" + ("" if req.save else " (sample run, not saved to the ledger)"))
+        out = {k: v for k, v in run.items() if k != "results"} | {"saved": req.save, "by_department": _rate(results, "department"),
+                                                                    "by_line": _rate(results, "line")}
+        return out if req.save else out | {"results": results}
     return jobs.submit("evaluate", work)
 
 
@@ -146,7 +164,7 @@ def _rate(results: list[dict], key: str) -> dict:
 def runs():
     out = []
     for p in sorted(RUNS_DIR.glob("*.json"), reverse=True)[:20]:
-        r = json.loads(p.read_text())
+        r = json.loads(p.read_text(encoding="utf-8"))
         out.append({"file": p.name, "solver": r["solver"], "solved": r["solved"], "total": r["total"], "at": r["at"]})
     return out
 
@@ -156,7 +174,7 @@ def run_detail(file: str):
     p = RUNS_DIR / file
     if not p.exists() or "/" in file:
         raise HTTPException(404)
-    r = json.loads(p.read_text())
+    r = json.loads(p.read_text(encoding="utf-8"))
     return {"solver": r["solver"], "solved": r["solved"], "total": r["total"],
             "results": [{k: v for k, v in x.items() if k not in ("patch", "features")} for x in r["results"]]}
 
@@ -188,35 +206,71 @@ def metrics():
 
 @router.get("/metrics/diversity")
 def metrics_diversity():
-    return diversity.report(store.load_all())
+    ts = store.load_all()
+    dup = store.duplicates(ts)
+    return {**diversity.report(ts), "exact_duplicates": {"groups": len(dup), "extra_copies": sum(len(g) - 1 for g in dup), "sample": dup[:5]}}
 
 
 @router.get("/graph")
 def graph():
-    """Digital twin graph: kernel → departments → modules → functions → tasks."""
+    """Knowledge graph: kernel → departments → modules → functions → tasks, every node carrying its live numbers.
+
+    Tasks attach to the function they target, else to the module their files touch (line-level tasks), else to their
+    department. Tasks from imported repos get their own department node, so no link ever points at a missing node.
+    """
+    from app.intel import risk
     ts = store.load_all()
+    rows = {f"{r['department']}:{r['function']}": r for r in risk.function_risk(jarvis())}
     nodes = [{"id": "kernel", "type": "kernel", "label": "TaskForge Kernel"}]
     links = []
+    fn_keys, mod_keys = set(), set()
+    mod_stats: dict[str, dict] = {}
     for d in DEPARTMENTS.values():
-        nodes.append({"id": d.key, "type": "department", "label": d.name, "color": d.color})
+        nodes.append({"id": d.key, "type": "department", "label": d.name, "color": d.color, "tagline": d.tagline})
         links.append({"source": "kernel", "target": d.key})
-        modules = set()
         for f in scan_department(d.key):
-            mid = f"{d.key}:{f.module}"
-            if mid not in modules:
-                modules.add(mid)
-                nodes.append({"id": mid, "type": "module", "label": f.module, "color": d.color})
+            mid, fid = f"{d.key}:{f.module}", f"{d.key}:{f.name}"
+            r = rows.get(fid, {})
+            if mid not in mod_keys:
+                mod_keys.add(mid)
+                mod_stats[mid] = {"id": mid, "type": "module", "label": f.module, "color": d.color, "functions": 0, "loc": 0,
+                                  "loss_inr_per_hour": 0}
+                nodes.append(mod_stats[mid])
                 links.append({"source": d.key, "target": mid})
-            fid = f"{d.key}:{f.name}"
-            nodes.append({"id": fid, "type": "function", "label": f.name, "color": d.color, "complexity": f.complexity})
+            m = mod_stats[mid]
+            m["functions"] += 1; m["loc"] += f.loc; m["loss_inr_per_hour"] += r.get("expected_loss_inr_per_hour", 0)
+            fn_keys.add(fid)
+            nodes.append({"id": fid, "type": "function", "label": f.name, "color": d.color, "module": f.module,
+                          "complexity": f.complexity, "loc": f.loc, "mutation_score": r.get("mutation_score"),
+                          "loss_inr_per_hour": r.get("expected_loss_inr_per_hour", 0)})
             links.append({"source": mid, "target": fid})
-    fn_ids = {n["id"] for n in nodes}
+    imported: dict[str, int] = {}
+    via = Counter()
     for t in ts:
-        nodes.append({"id": t["id"], "type": "task", "label": t["title"], "line": t["line"],
-                      "difficulty": t["difficulty"]["bucket"], "color": DEPARTMENTS[t["department"]].color if t["department"] in DEPARTMENTS else "#8a8f98"})
-        fid = f"{t['department']}:{t['target_symbol']}"
-        links.append({"source": fid if fid in fn_ids else t["department"], "target": t["id"]})
-    return {"nodes": nodes, "links": links}
+        dk = t["department"]
+        if dk not in DEPARTMENTS and dk not in imported:
+            imported[dk] = 0
+            nodes.append({"id": dk, "type": "department", "label": dk, "color": "#8a8f98", "imported": True,
+                          "tagline": "Imported repository"})
+            links.append({"source": "kernel", "target": dk})
+        lvl, key = risk.link_task(t, fn_keys, mod_keys)
+        files = t.get("target_files") or []
+        if lvl == "department" and files:             # a file the function scan doesn't index (new file, CI config, imported repo)
+            key, lvl = f"{dk}:{files[0]}", "file"
+            if key not in mod_keys:
+                mod_keys.add(key)
+                nodes.append({"id": key, "type": "module", "label": files[0], "outside_scan": True, "functions": 0,
+                              "color": DEPARTMENTS[dk].color if dk in DEPARTMENTS else "#8a8f98"})
+                links.append({"source": dk, "target": key})
+        via[lvl] += 1
+        nodes.append({"id": t["id"], "type": "task", "label": t["title"], "line": t["line"], "kind": t.get("kind"),
+                      "difficulty": t["difficulty"]["bucket"], "difficulty_score": t["difficulty"]["score"],
+                      "skills": t.get("skills", []), "f2p": len(t["tests"]["fail_to_pass"]), "linked_via": lvl,
+                      "files": t.get("target_files", []),
+                      "color": DEPARTMENTS[dk].color if dk in DEPARTMENTS else "#8a8f98"})
+        links.append({"source": key, "target": t["id"]})
+    return {"nodes": nodes, "links": links,
+            "meta": {"tasks_by_link": dict(via), "imported_repos": sorted(imported), "nodes": len(nodes), "links": len(links)}}
 
 
 # ---------------- intelligence / JARVIS ----------------
@@ -356,7 +410,7 @@ def sim_report_pdf(mid: str):
 @router.get("/intel/risk")
 def intel_risk():
     from app.intel import risk
-    return risk.function_risk(jarvis())
+    return risk.with_tasks(risk.function_risk(jarvis()), store.load_all())
 
 
 @router.get("/factory/mutation")
@@ -387,7 +441,7 @@ def models_status():
     from app.config import DATA_DIR
     from app.ml.models import status
     pre = DATA_DIR / "pretrained_eval.json"
-    return {"models": status(), "pretrained_eval": _json.loads(pre.read_text()) if pre.exists() else {}}
+    return {"models": status(), "pretrained_eval": _json.loads(pre.read_text(encoding="utf-8")) if pre.exists() else {}}
 
 
 @router.get("/twin/state")
@@ -404,15 +458,21 @@ def twin_state():
         prev = sum(v[-25:-1]) / 24 if len(v) > 25 else v[-1]
         kpis.setdefault(dept, []).append({"metric": m, "value": v[-1], "unit": j.meta[m][1],
                                           "delta_pct": round((v[-1] - prev) / (prev or 1) * 100, 1), "bad_up": j.meta[m][2]})
-    loss = {}
-    for r in risk.function_risk(j):
-        loss[r["department"]] = loss.get(r["department"], 0) + r["expected_loss_inr_per_hour"]
+    loss, worst, scores = {}, {}, {}
+    for r in risk.function_risk(j):                   # sorted riskiest first, so the first row per dept is its weakest spot
+        dk = r["department"]
+        loss[dk] = loss.get(dk, 0) + r["expected_loss_inr_per_hour"]
+        scores.setdefault(dk, []).append(r["mutation_score"])
+        worst.setdefault(dk, {"function": r["function"], "module": r["module"], "mutation_score": r["mutation_score"],
+                              "loss_inr_per_hour": r["expected_loss_inr_per_hour"]})
     running = o.running()
     incident = next((m.artifacts.get("incident") for m in running if m.template == "code_incident" and m.artifacts.get("incident")), None)
     tasks = store.load_all()
     return {"departments": [{"key": d.key, "name": d.name, "color": d.color, "pid": d.pid, "tagline": d.tagline,
                              "kpis": kpis.get(d.key, []), "loss_inr_per_hour": loss.get(d.key, 0),
                              "tasks": sum(1 for t in tasks if t["department"] == d.key),
+                             "weakest": worst.get(d.key), "functions": len(scores.get(d.key, [])),
+                             "mutation_avg": round(sum(scores[d.key]) / len(scores[d.key]), 3) if scores.get(d.key) else None,
                              "agent": o.agent_status.get(d.key, {})} for d in DEPARTMENTS.values()],
             "jarvis": o.agent_status.get("jarvis", {}), "feed": list(o.feed)[:12],
             "missions": [m.summary() for m in running][:6], "incident": incident,
@@ -578,7 +638,7 @@ def eval_overfit():
 def eval_overfit_report():
     import json as _json
     from app.advanced import OVERFIT
-    return _json.loads(OVERFIT.read_text()) if OVERFIT.exists() else {}
+    return _json.loads(OVERFIT.read_text(encoding="utf-8")) if OVERFIT.exists() else {}
 
 
 @router.get("/eval/irt")
@@ -684,7 +744,7 @@ def repos_generate(name: str, limit: int = 6):
 def repos_list():
     import json as _json
     from app.factory.repos import REGISTRY
-    return _json.loads(REGISTRY.read_text()) if REGISTRY.exists() else {}
+    return _json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {}
 
 
 _REVIEWS: dict = {}
@@ -732,7 +792,7 @@ class BehaviorReq(BaseModel):
 @router.post("/behavior/diff")
 def behavior_diff(req: BehaviorReq):
     from app.factory import behaviordiff
-    old = req.old_source or (DEPARTMENTS[req.department].root / req.module).read_text()
+    old = req.old_source or (DEPARTMENTS[req.department].root / req.module).read_text(encoding="utf-8")
     try:
         return behaviordiff.diff(req.department, req.module, req.function, old, req.new_source, req.seed)
     except ValueError as e:
@@ -1344,16 +1404,16 @@ def track1_summary():
     ev = sub / "evidence"
     if not (ev / "manifest.json").exists():
         raise HTTPException(404, "run `python -m taskfactory run` first")
-    m = json.loads((ev / "manifest.json").read_text())
-    var = json.loads((ev / "variation.json").read_text()) if (ev / "variation.json").exists() else {}
-    harbor = json.loads((ev / "harbor-matrix.json").read_text()) if (ev / "harbor-matrix.json").exists() else {}
+    m = json.loads((ev / "manifest.json").read_text(encoding="utf-8"))
+    var = json.loads((ev / "variation.json").read_text(encoding="utf-8")) if (ev / "variation.json").exists() else {}
+    harbor = json.loads((ev / "harbor-matrix.json").read_text(encoding="utf-8")) if (ev / "harbor-matrix.json").exists() else {}
     for t in m["tasks"]:
         f = ev / f"mutation-{t['task_id']}.json"
-        t["mutants"] = json.loads(f.read_text())["mutants"] if f.exists() else []
+        t["mutants"] = json.loads(f.read_text(encoding="utf-8"))["mutants"] if f.exists() else []
         if t["task_id"] in harbor:
             t["harbor"] = harbor[t["task_id"]]
-    load = lambda f: json.loads((ev / f).read_text()) if (ev / f).exists() else None  # noqa: E731
-    evals = [json.loads(f.read_text()) for f in sorted((ev / "agent-eval").glob("*.json"))] if (ev / "agent-eval").exists() else []
+    load = lambda f: json.loads((ev / f).read_text(encoding="utf-8")) if (ev / f).exists() else None  # noqa: E731
+    evals = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ev / "agent-eval").glob("*.json"))] if (ev / "agent-eval").exists() else []
     return {**m, "variation": var, "gates": load("gates.json"), "sweep": load("sweep.json"),
             "variants_harbor": load("harbor-matrix-variants.json") or {}, "agent_eval": evals}
 
@@ -1368,7 +1428,7 @@ def track1_task(task_id: str):
         root = _track1_root() / "variants" / task_id
     if not root.exists():
         raise HTTPException(404, "unknown task")
-    read = lambda rel: (root / rel).read_text() if (root / rel).exists() else ""  # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8") if (root / rel).exists() else ""  # noqa: E731
     test = next((p.name for p in (root / "tests").glob("test_tf_*.py")), "")
     return {"task_id": task_id, "instruction": read("instruction.md"), "task_toml": read("task.toml"), "dockerfile": read("environment/Dockerfile"),
             "patch": read("solution/feature.patch"), "test_sh": read("tests/test.sh"), "test_file": test, "tests": read(f"tests/{test}"),
@@ -1384,7 +1444,7 @@ def track1_run(harbor: bool = False):
 
     def go(log):
         p = subprocess.Popen([_sys.executable, "-m", "taskfactory", "run", *([] if harbor else ["--no-harbor"])], cwd=root,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         for line in p.stdout:
             log(line.rstrip())
         p.wait()

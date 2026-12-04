@@ -76,7 +76,7 @@ def test_api_run_controls_ledger_and_report():
 
 
 def test_grand_tour_visits_every_registry_app():
-    ids = set(re.findall(r'^  \{ id: "([a-z0-9-]+)", title: "[^"]+", space:', REGISTRY.read_text(), re.M))
+    ids = set(re.findall(r'^  \{ id: "([a-z0-9-]+)", title: "[^"]+", space:', REGISTRY.read_text(encoding="utf-8"), re.M))
     tour = conductor.get_story("grand-tour")
     visited = {st.app for ch in tour.chapters for st in ch.steps}
     assert len(ids) >= 48 and ids == visited, ids ^ visited

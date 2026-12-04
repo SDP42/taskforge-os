@@ -67,8 +67,10 @@ LOCAL_MODEL = _llm.MODEL
 
 def local_status() -> dict:
     st = _llm.status()
-    return {**st, "base_url": LOCAL_BASE, "models": st.get("installed", []), "selected": LOCAL_MODEL,
-            "hint": f"Run `ollama pull {LOCAL_MODEL}` (Apache-2.0, ~1 GB). It runs on the CPU only and is unloaded after every call, so the machine stays responsive."}
+    sel = st.get("model", LOCAL_MODEL)
+    return {**st, "base_url": LOCAL_BASE, "models": st.get("installed", []), "selected": sel,
+            "hint": (f"Using installed {sel} because {LOCAL_MODEL} is not pulled." if st.get("fallback") else
+                     f"Run `ollama pull {sel}` (Apache-2.0, ~1 GB).") + " It runs on the CPU only and is unloaded after every call, so the machine stays responsive."}
 
 
 def local_llm(task: dict) -> dict[str, str | None]:
@@ -167,7 +169,11 @@ def evaluate(task: dict, solver: str) -> dict:
     except Exception as exc:  # noqa: BLE001
         return {"task_id": task["id"], "solver": solver, "solved": False, "error": str(exc)[:300],
                 "features": task["difficulty"]["features"]}
-    run = run_tests(task["department"], {**task["starter_files"], **patch})
+    try:
+        run = run_tests(task["department"], {**task["starter_files"], **patch})
+    except KeyError:
+        return {"task_id": task["id"], "solver": solver, "solved": False, "department": task["department"], "line": task["line"],
+                "error": f"repo '{task['department']}' is not imported on this machine", "features": task["difficulty"]["features"]}
     passed = set(run.passed)
     f2p = task["tests"]["fail_to_pass"]; p2p = task["tests"]["pass_to_pass"]
     f2p_ok = sum(t in passed for t in f2p); p2p_ok = sum(t in passed for t in p2p)

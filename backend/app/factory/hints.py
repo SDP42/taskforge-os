@@ -215,7 +215,7 @@ def polish_ladder(L: dict) -> dict:
         else:
             rejected += bool(new)
             levels.append({**lv, "source": "template", "guard": "rewrite leaked part of the fix — kept the template" if new else "no rewrite"})
-    return {**L, "levels": levels, "polish": {"used": True, "model": llm.MODEL, "rejected_by_guard": rejected}}
+    return {**L, "levels": levels, "polish": {"used": True, "model": llm.active_model(), "rejected_by_guard": rejected}}
 
 
 def polish_duck(task_id: str, d: dict) -> dict:
@@ -234,4 +234,4 @@ def polish_duck(task_id: str, d: dict) -> dict:
     qs = [re.sub(r"^\s*\d+[.)]\s*", "", q).replace("**", "").strip(" -*•") for q in re.split(r"\n+", out) if "?" in q][:3]
     if not qs or leaks(" ".join(qs), forb, allowed=" ".join(d["questions"])):
         return {**d, "polish": {"used": True, "kept": "template", "reason": "guard rejected the rewrite" if qs else "no questions returned"}}
-    return {**d, "questions": qs, "template_questions": d["questions"], "polish": {"used": True, "kept": "local model", "model": llm.MODEL}}
+    return {**d, "questions": qs, "template_questions": d["questions"], "polish": {"used": True, "kept": "local model", "model": llm.active_model()}}

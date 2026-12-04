@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from app.config import BUILTIN_DEPARTMENTS
@@ -31,7 +30,10 @@ def _index(depts: tuple[str, ...] = BUILTIN_DEPARTMENTS):
 def retrieve(query: str, k: int = 3, department: str | None = None, exclude: str | None = None) -> list[dict]:
     chunks, vec, matrix = _index(BUILTIN_DEPARTMENTS if department is None or department in BUILTIN_DEPARTMENTS else (department,))
     scores = (matrix @ vec.transform([query]).T).toarray().ravel()
-    order = np.argsort(-scores)
+    # Rank by score rounded to 6 places, ties broken by module then name. numpy argsort (quicksort) resolved ties and
+    # 1e-12 float noise differently across platforms/BLAS builds, which changed the "related" field and with it
+    # the content hash of the same seeded task on Windows vs Linux.
+    order = sorted(range(len(chunks)), key=lambda i: (-round(float(scores[i]), 6), chunks[i]["module"], chunks[i]["name"]))
     out = []
     for i in order:
         c = chunks[i]

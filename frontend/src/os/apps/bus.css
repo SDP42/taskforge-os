@@ -1,0 +1,32 @@
+/* Evidence Bus — seismograph, type filters, event stream. */
+.bus2 code { font: 500 10.5px var(--f-mono); color: var(--f-ink-1); }
+.bus2-seis { overflow: hidden; background: linear-gradient(180deg, var(--f-bg-1), #0e0d0c); }
+.bus2-bins { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 2px; height: 110px; padding: 12px 14px 0; align-items: end;
+  background-image: linear-gradient(to top, rgba(255, 255, 255, .04) 1px, transparent 1px); background-size: 100% 27px; background-position: 0 12px; }
+.bus2-bins .bin { height: 100%; display: flex; flex-direction: column-reverse; gap: 1px; }
+.bus2-bins .bin i { display: block; min-height: 2px; border-radius: 1px; opacity: .85; }
+.bus2-bins .bin:last-child i { opacity: 1; box-shadow: 0 0 8px currentColor; }
+.bus2-ax { display: flex; justify-content: space-between; padding: 5px 14px 9px; }
+.bus2-ax em { font: 500 9px/1 var(--f-mono); font-style: normal; color: var(--f-ink-3); }
+.bus2-flt { padding: 10px 12px; display: flex; gap: 12px; align-items: center; }
+.bus2-flt .fg-chips { flex: 1; }
+.bus2-flt .fg-chip em { font: 500 9.5px var(--f-mono); font-style: normal; color: var(--f-ink-3); }
+.bus2-list { overflow: hidden; }
+.bus2-row { display: grid; grid-template-columns: 84px 160px minmax(0, 1fr) 120px; gap: 12px; align-items: center; width: 100%; padding: 7px 14px; border: 0; background: none; color: var(--f-ink-2); text-align: left; cursor: pointer; font: 400 12px/1.3 var(--f-ui); }
+.bus2-row.th { cursor: default; font: 500 9px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--f-ink-3); border-bottom: 1px solid var(--f-line-1); padding-top: 9px; }
+.bus2-ev { border-bottom: 1px solid var(--f-line-1); box-shadow: inset 2px 0 0 var(--s); }
+.bus2-ev:hover .bus2-row { background: rgba(255, 255, 255, .02); color: var(--f-ink-1); }
+.bus2-ev.new { animation: bus2-new 2.4s ease-out; }
+.bus2-ev.open { background: rgba(255, 255, 255, .02); }
+.bus2-row .tm { font: 500 10.5px/1 var(--f-mono); color: var(--f-ink-3); }
+.bus2-row .ty { display: inline-flex; align-items: center; gap: 6px; font: 500 10.5px/1 var(--f-mono); color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bus2-row .ty i { flex: none; width: 6px; height: 6px; border-radius: 2px; background: var(--c); }
+.bus2-row .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bus2-row .hx { font: 500 10px/1 var(--f-mono); color: var(--f-ink-3); text-align: right; }
+.bus2-x { padding: 2px 14px 12px 110px; }
+.bus2-x dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; padding: 9px 11px; border-radius: 8px; background: #0c0b0a; }
+.bus2-x dl > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
+.bus2-x dt { font: 500 9px/1.6 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #6d665d; }
+.bus2-x dd { margin: 0; font: 500 11px/1.5 var(--f-mono); color: #d6cfc4; word-break: break-all; }
+@keyframes bus2-new { from { background: color-mix(in srgb, var(--c) 16%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .bus2-ev.new { animation: none; } }

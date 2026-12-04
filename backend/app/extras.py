@@ -66,7 +66,7 @@ def interview_pack(candidate: str, role: str = "backend") -> dict:
 def _runs():
     for p in sorted(RUNS_DIR.glob("*.json")):
         try:
-            yield json.loads(p.read_text())
+            yield json.loads(p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
 

@@ -84,7 +84,7 @@ class Jarvis:
     def _load_params() -> dict:
         path = DATA_DIR / "model_report.json"
         if path.exists():
-            best = json.loads(path.read_text())["detector"]["best"]
+            best = json.loads(path.read_text(encoding="utf-8"))["detector"]["best"]
             return {"threshold": best["threshold"], "period": best["period"]}
         return {"threshold": 5.0, "period": 168}
 

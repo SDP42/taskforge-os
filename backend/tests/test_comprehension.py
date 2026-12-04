@@ -33,4 +33,4 @@ def test_deterministic_and_rejects_unchanged():
     b = comprehension.questions("sales", "storefront/pricing.py", _bulk(), seed=3)
     assert a["questions"] == b["questions"]
     with pytest.raises(ValueError):
-        comprehension.questions("sales", "storefront/pricing.py", trustcourt.DEPARTMENTS["sales"].root.joinpath("storefront/pricing.py").read_text())
+        comprehension.questions("sales", "storefront/pricing.py", trustcourt.DEPARTMENTS["sales"].root.joinpath("storefront/pricing.py").read_text(encoding="utf-8"))

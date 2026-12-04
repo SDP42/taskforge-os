@@ -13,7 +13,7 @@ USD_INR = 84.0      # assumption, stated in the response
 def _verdicts() -> tuple[int, int]:
     n = rej = 0
     try:
-        for line in (DATA_DIR / "bus.jsonl").read_text().splitlines():
+        for line in (DATA_DIR / "bus.jsonl").read_text(encoding="utf-8").splitlines():
             e = json.loads(line)
             if e.get("type") == "trust.verdict":
                 n += 1; rej += "REJECT" in e.get("title", "")

@@ -12,9 +12,9 @@ def _repo(tmp_path):
     pkg = tmp_path / "app"
     pkg.mkdir()
     for i in range(4):   # a.py and b.py always change together but never import each other → fault line
-        (pkg / "a.py").write_text(f"X = {i}\n")
-        (pkg / "b.py").write_text(f"Y = {i}\n")
-        (pkg / "c.py").write_text(f"from app.a import X\nZ = X + {i}\n")
+        (pkg / "a.py").write_text(f"X = {i}\n", encoding="utf-8", newline="\n")
+        (pkg / "b.py").write_text(f"Y = {i}\n", encoding="utf-8", newline="\n")
+        (pkg / "c.py").write_text(f"from app.a import X\nZ = X + {i}\n", encoding="utf-8", newline="\n")
         git("add", "-A")
         git("commit", "-qm", "fix: bump" if i == 2 else f"change {i}")
     return tmp_path

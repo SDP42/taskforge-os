@@ -40,7 +40,7 @@ def main() -> None:
     out = {"intent_accuracy": {"bge-small (pre-trained)": round(pre, 3), "char-tfidf (baseline)": round(base, 3), "n": len(INTENT_TEST)},
            "sentiment_accuracy": {"vader (pre-trained)": round(sent_pre, 3), "lexicon (baseline)": round(sent_base, 3), "n": len(SENT_TEST)},
            "models": models.status()}
-    (DATA_DIR / "pretrained_eval.json").write_text(json.dumps(out, indent=2))
+    (DATA_DIR / "pretrained_eval.json").write_text(json.dumps(out, indent=2), encoding="utf-8", newline="\n")
     print(json.dumps(out, indent=2))
 
 

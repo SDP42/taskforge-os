@@ -58,7 +58,7 @@ def candidates(department: str) -> list[Candidate]:
     for func in scan_department(department):
         if func.loc < 3:
             continue
-        original = (root / func.module).read_text()
+        original = (root / func.module).read_text(encoding="utf-8")
         starter = stub_function(original, func)
         out.append(Candidate(
             department=department, line="excavation", kind="implement", target_symbol=func.name,

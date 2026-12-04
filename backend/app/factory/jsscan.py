@@ -23,6 +23,18 @@ FUNC = re.compile(r"(?:export\s+)?(?:async\s+)?function\s+(\w+)\s*\([^)]*\)[^{]*
 MUTATIONS = [(r"(?<![=!<>])>=(?!=)", ">"), (r"(?<![=!<>])<=(?!=)", "<"), (r"===", "!=="), (r"(?<=\s)\+(?=\s)", "-"), (r"(?<=\s)-(?=\s)", "+"), (r"\*", "/")]
 
 
+
+def _node_env(node: str) -> dict[str, str]:
+    """Stripped env for node --test; Windows needs SYSTEMROOT and node's own folder on PATH."""
+    import os
+    env = {"PATH": "/usr/bin:/bin", "NODE_OPTIONS": "", "NO_COLOR": "1"}
+    if os.name == "nt":
+        env["PATH"] = os.pathsep.join((os.path.dirname(node), os.environ.get("SYSTEMROOT", r"C:\Windows") + r"\System32"))
+        for k in ("SYSTEMROOT", "TEMP", "TMP", "WINDIR"):
+            if k in os.environ:
+                env[k] = os.environ[k]
+    return env
+
 def is_test(rel: str) -> bool:
     return bool(re.search(r"(\.test\.|\.spec\.|(^|/)__tests__/|(^|/)tests?/)", rel))
 
@@ -47,8 +59,8 @@ def _node() -> str | None:
 
 def uses_node_test(root: Path, tests: list[Path]) -> bool:
     pkg = root / "package.json"
-    script = json.loads(pkg.read_text()).get("scripts", {}).get("test", "") if pkg.exists() else ""
-    return "node --test" in script or any("node:test" in t.read_text(errors="ignore") for t in tests)
+    script = json.loads(pkg.read_text(encoding="utf-8")).get("scripts", {}).get("test", "") if pkg.exists() else ""
+    return "node --test" in script or any("node:test" in t.read_text(errors="ignore", encoding="utf-8") for t in tests)
 
 
 def run_node_tests(root: Path, overlay: dict[str, str] | None = None, timeout: int = 60) -> dict:
@@ -61,10 +73,10 @@ def run_node_tests(root: Path, overlay: dict[str, str] | None = None, timeout: i
         work = Path(tmp) / "work"
         shutil.copytree(root, work, ignore=shutil.ignore_patterns("node_modules", ".git", "dist", "build"))
         for rel, content in (overlay or {}).items():
-            (work / rel).write_text(content)
+            (work / rel).write_text(content, encoding="utf-8", newline="\n")
         try:
             p = subprocess.run([node, "--test"], cwd=work, capture_output=True, text=True, timeout=timeout, preexec_fn=_limits,
-                               env={"PATH": "/usr/bin:/bin", "NODE_OPTIONS": "", "NO_COLOR": "1"})
+                               env=_node_env(node), encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             return {"ran": True, "passed": 0, "failed": 1, "timeout": True}
     num = lambda k: int(m.group(1)) if (m := re.search(rf"^# {k} (\d+)", p.stdout, re.M)) else 0  # noqa: E731
@@ -73,12 +85,12 @@ def run_node_tests(root: Path, overlay: dict[str, str] | None = None, timeout: i
 
 def scan(root: Path, files: list[Path], f, mutants: int = 8, seed: int = 42) -> dict:
     """Adds findings through `f(kind, severity, where, message, fix)`; returns organs, suite and mutation results."""
-    rel = lambda p: str(p.relative_to(root))  # noqa: E731
+    rel = lambda p: p.relative_to(root).as_posix()  # noqa: E731
     js = [p for p in files if p.suffix in JS_EXT]
     tests = [p for p in js if is_test(rel(p))]
     src = [p for p in js if p not in tests and "config" not in p.name]
-    test_text = "\n".join(t.read_text(errors="ignore") for t in tests)
-    all_text = {p: p.read_text(errors="ignore") for p in js}
+    test_text = "\n".join(t.read_text(errors="ignore", encoding="utf-8") for t in tests)
+    all_text = {p: p.read_text(errors="ignore", encoding="utf-8") for p in js}
     organs = []
     for p in src:
         text = all_text[p]
@@ -100,11 +112,11 @@ def scan(root: Path, files: list[Path], f, mutants: int = 8, seed: int = 42) -> 
     deps = []
     if pkg.exists():
         from app.factory import supply
-        deps = [d for d in supply.scan(pkg.read_text(), "package.json")["dependencies"]]
+        deps = [d for d in supply.scan(pkg.read_text(encoding="utf-8"), "package.json")["dependencies"]]
         for d in deps:
             if d["status"] in ("ghost", "typosquat"):
                 f("dependency", 3, "package.json", f"`{d['name']}` — {d['detail']}", f"Remove `{d['name']}`" + (f" (did you mean `{d['did_you_mean']}`?)" if d.get("did_you_mean") else ""))
-        has_deps = bool(json.loads(pkg.read_text()).get("dependencies"))
+        has_deps = bool(json.loads(pkg.read_text(encoding="utf-8")).get("dependencies"))
         if has_deps and not any((root / n).exists() for n in ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb")):
             f("dependency", 2, "package.json", "no lockfile — installs are not reproducible", "Commit a lockfile (package-lock.json)")
     suite, mutation = {"ran": False}, {"sampled": 0, "killed": 0, "survivors": []}
@@ -118,7 +130,7 @@ def scan(root: Path, files: list[Path], f, mutants: int = 8, seed: int = 42) -> 
             for o in organs:
                 if not o["tested"] or o["language"] == "typescript":
                     continue
-                text = (root / o["module"]).read_text()
+                text = (root / o["module"]).read_text(encoding="utf-8")
                 for pat, rep in MUTATIONS:
                     pool += [(o["module"], text, m.start(), m.end(), rep) for m in re.finditer(pat, text)]
             rng.shuffle(pool)

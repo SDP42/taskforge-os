@@ -103,7 +103,7 @@ def issue(holder: str, role: str = "backend", submissions: dict[str, dict[str, s
     cred_id = hashlib.sha256(sig).hexdigest()[:16]
     cred = {"id": cred_id, "body": body, "signature": _b64(sig)}
     STORE.mkdir(parents=True, exist_ok=True)
-    (STORE / f"{cred_id}.json").write_text(json.dumps(cred, indent=2))
+    (STORE / f"{cred_id}.json").write_text(json.dumps(cred, indent=2), encoding="utf-8", newline="\n")
     try:
         from app import bus
         bus.emit("passport.issued", f"Skill Passport issued to {holder}: {solved}/{len(results)} solved", "success",
@@ -151,7 +151,7 @@ def load(cred_id: str) -> dict:
     p = STORE / f"{cred_id}.json"
     if not p.exists():
         raise KeyError(cred_id)
-    return json.loads(p.read_text())
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 def recent(limit: int = 20) -> list[dict]:
@@ -159,7 +159,7 @@ def recent(limit: int = 20) -> list[dict]:
         return []
     out = []
     for p in sorted(STORE.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]:
-        c = json.loads(p.read_text())
+        c = json.loads(p.read_text(encoding="utf-8"))
         out.append({"id": c["id"], "holder": c["body"]["holder"], "solved": c["body"]["solved"], "total": c["body"]["total"],
                     "score": c["body"]["score"], "issued_at": c["body"]["issued_at"]})
     return out

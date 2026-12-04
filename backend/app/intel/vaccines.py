@@ -26,13 +26,13 @@ DB = DATA_DIR / "antibodies.json"
 
 def _load() -> list[dict]:
     try:
-        return json.loads(DB.read_text())
+        return json.loads(DB.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
 
 
 def _save(items: list[dict]) -> None:
-    DB.write_text(json.dumps(items, indent=1))
+    DB.write_text(json.dumps(items, indent=1), encoding="utf-8", newline="\n")
 
 
 def _render(func: str, module: str, cases: list[tuple[list[str], list]], name: str) -> str:
@@ -171,7 +171,7 @@ def immunity(department: str, module: str, limit: int = 24, seed: int = 42) -> d
     abs_ = [a for a in _load() if a["department"] == department and a["module"] == module]
     if not abs_:
         raise ValueError("no antibodies for this module yet")
-    src = (DEPARTMENTS[department].root / module).read_text()
+    src = (DEPARTMENTS[department].root / module).read_text(encoding="utf-8")
     funcs = {f.name: f for f in scan_department(department) if f.module == module}
     edits = []
     for fname in sorted({a["function"] for a in abs_}):

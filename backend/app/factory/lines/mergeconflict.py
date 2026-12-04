@@ -46,7 +46,7 @@ def candidates(seed: int = 42, n: int = 3) -> list[Candidate]:
         mods = sorted({f.module for f in scan_department(d)})
         rng.shuffle(mods)
         for mod in mods:
-            orig = (DEPARTMENTS[d].root / mod).read_text()
+            orig = (DEPARTMENTS[d].root / mod).read_text(encoding="utf-8")
             pairs = list(_pairs(orig))
             rng.shuffle(pairs)
             for a, b in pairs[:12]:

@@ -11,6 +11,8 @@ def test_every_task_skill_maps_to_a_muscle():
 
 def test_agent_body_and_plan():
     subs = anatomy.subjects()
+    if "agent:reverter30" not in subs["agents"]:
+        pytest.skip("needs a local reverter30 eval run in data/runs (gitignored)")
     assert "agent:reverter30" in subs["agents"] and "agent:local" not in subs["agents"]
     b = anatomy.body("agent:reverter30", now=2_000_000_000)
     assert b["attempts"] > 50 and len(b["weakest"]) == 3

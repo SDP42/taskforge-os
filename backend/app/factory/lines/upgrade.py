@@ -186,7 +186,7 @@ def tree(task: dict) -> dict:
     """Static dependency view (AST only, nothing executed): which v1 APIs vanished and which planner functions break."""
     import ast
     from app.config import DEPARTMENTS
-    old = (DEPARTMENTS["operations"].root / CALLER).read_text()
+    old = (DEPARTMENTS["operations"].root / CALLER).read_text(encoding="utf-8")
     new_lib = ast.parse(task["starter_files"][LIB])
     exported = {n.name for n in new_lib.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     sigs = {n.name: [a.arg for a in n.args.args] for n in new_lib.body if isinstance(n, ast.FunctionDef)}

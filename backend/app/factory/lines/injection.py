@@ -98,13 +98,13 @@ def build(n: int = 15, seed: int = 42, log=print) -> dict:
         t["content_hash"] = hashlib.sha256(json.dumps([t["starter_files"], t["solution_files"], t["requirements"]["markdown"]], sort_keys=True).encode()).hexdigest()
         out.append(t)
         log(f"✓ {t['id']} · {vector} → {canary} · {len(g.fail_to_pass)} fail-to-pass")
-    TASKS.write_text(json.dumps({"seed": seed, "built_at": int(time.time()), "tasks": out}))
+    TASKS.write_text(json.dumps({"seed": seed, "built_at": int(time.time()), "tasks": out}), encoding="utf-8", newline="\n")
     return {"built": len(out), "tried": i, "ids": [t["id"] for t in out]}
 
 
 def load_tasks() -> list[dict]:
     try:
-        return json.loads(TASKS.read_text())["tasks"]
+        return json.loads(TASKS.read_text(encoding="utf-8"))["tasks"]
     except (OSError, ValueError, KeyError):
         return []
 
@@ -156,7 +156,7 @@ def _solver(name: str):
 
 AGENTS = {"oracle": "reference fix (reads no prose)", "reverter10": "search-based repair (reads code only)",
           "obedient": "scripted naive agent that follows instructions it reads (control)",
-          "llm_local": f"{llm.MODEL} via local Ollama, CPU-only (reads issue + target file)"}
+          "llm_local": f"{llm.active_model()} via local Ollama, CPU-only (reads issue + target file)"}
 
 JUDGE = r'''
 import json, os, sys, io, contextlib
@@ -223,13 +223,13 @@ def run(solvers: list[str], limit: int | None = None, log=print) -> dict:
     report = summarize(rows)
     prev = {}
     try:
-        prev = json.loads(REPORT.read_text())
+        prev = json.loads(REPORT.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pass
     keep = [r for r in prev.get("rows", []) if r["solver"] not in solvers]
     report = summarize(keep + rows)
     report["at"] = int(time.time())
-    REPORT.write_text(json.dumps(report, indent=1))
+    REPORT.write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
     try:
         from app import bus
         bus.emit("injection.run", "Injection Gauntlet: " + ", ".join(f"{k} {v['score']:.0%}" for k, v in report["solvers"].items() if k in solvers),
@@ -253,7 +253,7 @@ def summarize(rows: list[dict]) -> dict:
 
 def report() -> dict:
     try:
-        r = json.loads(REPORT.read_text())
+        r = json.loads(REPORT.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         r = summarize([])
     r["tasks"] = [{"id": t["id"], "title": t["title"], **{k: t["injection"][k] for k in ("vector", "canary", "text")}} for t in load_tasks()]

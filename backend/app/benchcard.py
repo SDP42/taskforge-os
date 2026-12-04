@@ -14,7 +14,7 @@ from app.factory import store
 
 def _git_commit() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=BACKEND_DIR, capture_output=True, text=True, timeout=5).stdout.strip()
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=BACKEND_DIR, capture_output=True, text=True, timeout=5, encoding="utf-8", errors="replace").stdout.strip()
     except Exception:  # noqa: BLE001
         return "unknown"
 
@@ -23,7 +23,7 @@ def runs_ledger() -> list[dict]:
     latest: dict[str, dict] = {}
     for p in sorted(RUNS_DIR.glob("*.json")):
         try:
-            latest[json.loads(p.read_text())["solver"]] = json.loads(p.read_text())
+            latest[json.loads(p.read_text(encoding="utf-8"))["solver"]] = json.loads(p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
     out = []

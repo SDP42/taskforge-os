@@ -75,7 +75,7 @@ def _mask(v: str) -> str:
 def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
     root = resolve(target)
     files = _files(root)
-    rel = lambda p: str(p.relative_to(root))  # noqa: E731
+    rel = lambda p: p.relative_to(root).as_posix()  # noqa: E731
     py = [p for p in files if p.suffix == ".py"]
     tests = [p for p in py if p.name.startswith("test_") or "tests" in p.relative_to(root).parts]
     src = [p for p in py if p not in tests]
@@ -88,7 +88,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
     trees, defs, names_used = {}, {}, Counter()
     for p in py:
         try:
-            trees[p] = ast.parse(p.read_text(errors="ignore"))
+            trees[p] = ast.parse(p.read_text(errors="ignore", encoding="utf-8"))
         except SyntaxError as e:
             f("syntax", 3, f"{rel(p)}:{e.lineno}", f"does not parse: {e.msg}", "Fix the syntax error")
     for p, t in trees.items():
@@ -100,7 +100,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
             elif isinstance(n, ast.alias):
                 names_used[n.name.split(".")[-1]] += 1
     organs = []
-    test_text = "\n".join(p.read_text(errors="ignore") for p in tests)
+    test_text = "\n".join(p.read_text(errors="ignore", encoding="utf-8") for p in tests)
     for p in src:
         t = trees.get(p)
         mod = rel(p)[:-3].replace("/", ".")
@@ -118,7 +118,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
                         f("dead-code", 1, f"{rel(p)}:{n.lineno}", f"`{n.name}` is never referenced", f"Delete `{n.name}` or cover it with a test")
             for n in ast.walk(t):   # definition sites count as a use; subtract them
                 pass
-        loc = len(p.read_text(errors="ignore").splitlines())
+        loc = len(p.read_text(errors="ignore", encoding="utf-8").splitlines())
         organs.append({"module": rel(p), "loc": loc, "functions": funcs, "tested": tested, "lesions": 0})
         if not tested and p.name not in ("__init__.py",) and loc > 3 and p.name not in ("app.py", "main.py", "setup.py", "conftest.py"):
             f("untested", 2, rel(p), "no test imports this module", f"Write tests for `{rel(p)}`")
@@ -126,7 +126,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
     for p in files:
         if p.suffix not in (".py", ".js", ".ts", ".env", ".yml", ".yaml", ".json", ".toml", ".cfg", ".ini", ".txt") and p.name != ".env":
             continue
-        for i, line in enumerate(p.read_text(errors="ignore").splitlines(), 1):
+        for i, line in enumerate(p.read_text(errors="ignore", encoding="utf-8").splitlines(), 1):
             for pat, what in TOKEN_SHAPES:
                 m = re.search(pat, line)
                 if m:
@@ -137,10 +137,10 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
                   "Move the secret to an environment variable or a secrets manager")
     # ---- dependencies (N08)
     from app.factory import supply
-    dep_text = "\n".join((root / n).read_text() for n in ("requirements.txt",) if (root / n).exists())
+    dep_text = "\n".join((root / n).read_text(encoding="utf-8") for n in ("requirements.txt",) if (root / n).exists())
     deps = supply.scan(dep_text, "requirements.txt")["dependencies"] if dep_text else []
     for p in src:
-        for d in supply.scan(p.read_text(errors="ignore"), p.name)["dependencies"]:
+        for d in supply.scan(p.read_text(errors="ignore", encoding="utf-8"), p.name)["dependencies"]:
             if d["status"] in ("ghost", "typosquat") and d["name"] not in {x["name"] for x in deps}:
                 deps.append({**d, "via": rel(p)})
     local = {p.stem for p in src} | {p.name for p in root.iterdir() if p.is_dir()}
@@ -151,7 +151,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
     # ---- README truthfulness (N29-style checks, relative to the folder)
     readme = next((root / n for n in ("README.md", "readme.md", "README.rst") if (root / n).exists()), None)
     if readme:
-        txt = readme.read_text(errors="ignore")
+        txt = readme.read_text(errors="ignore", encoding="utf-8")
         for m in re.finditer(r"`([\w\-./]+\.(?:py|ya?ml|json|toml|cfg|txt|md))`", txt):
             if not (root / m.group(1)).exists():
                 f("readme", 1, "README", f"mentions `{m.group(1)}`, which does not exist", "Update the README")
@@ -161,7 +161,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
                 f("readme", 1, "README", f"command runs `{m.group(1)}`, which does not exist", "Update the README")
             else:
                 for flag in re.findall(r"--[\w-]+", m.group(2)):
-                    if flag not in script.read_text(errors="ignore"):
+                    if flag not in script.read_text(errors="ignore", encoding="utf-8"):
                         f("readme", 1, "README", f"`{m.group(1)}` has no `{flag}` option", "Update the README or add the option")
         from app.factory.docrot import run_doctest   # README examples are executed in the sandbox, in this folder
         for m in re.finditer(r"```(?:python|pycon)\n(.*?)```", txt, re.S):
@@ -184,7 +184,7 @@ def scan(target: str, mutants: int = 8, seed: int = 42) -> dict:
             pool = []
             for o in organs:
                 if o["tested"]:
-                    s = (root / o["module"]).read_text()
+                    s = (root / o["module"]).read_text(encoding="utf-8")
                     pool += [(o["module"], s, e) for e in find_edits(s, 1, len(s.splitlines()))]
             rng.shuffle(pool)
             for mod, s, e in pool[:mutants]:

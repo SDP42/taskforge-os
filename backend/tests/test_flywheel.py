@@ -15,7 +15,7 @@ def test_counts_come_from_the_feature_files():
 
 def test_trust_stage_follows_the_bus_log(tmp_path, monkeypatch):
     log = tmp_path / "bus.jsonl"
-    log.write_text("\n".join(json.dumps({"type": t}) for t in ["trust.verdict", "trust.verdict", "swarm.run"]) + "\nnot json\n")
+    log.write_text("\n".join(json.dumps({"type": t}) for t in ["trust.verdict", "trust.verdict", "swarm.run"]) + "\nnot json\n", encoding="utf-8", newline="\n")
     monkeypatch.setattr(bus, "LOG", log)
     r = {s["id"]: s for s in flywheel.counts()["stages"]}
     assert r["trust"]["value"] == 2 and r["arena"]["breakdown"]["swarm runs"] == 1

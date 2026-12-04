@@ -34,7 +34,7 @@ BUGS = {
 
 
 def candidates(seed: int = 42, n: int = 4) -> list[Candidate]:
-    orig = (DEPARTMENTS["data"].root / MODULE).read_text()
+    orig = (DEPARTMENTS["data"].root / MODULE).read_text(encoding="utf-8")
     rng = random.Random(f"datapipe:{seed}")
     kinds = sorted(BUGS)
     rng.shuffle(kinds)

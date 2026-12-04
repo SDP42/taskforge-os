@@ -80,7 +80,7 @@ def _expected(files: dict[str, str], cases: list[dict]) -> list[dict]:
     try:
         shutil.copytree(DEPARTMENTS["sales"].root, tmp / "sales")
         for rel, src in files.items():
-            (tmp / "sales" / rel).write_text(src)
+            (tmp / "sales" / rel).write_text(src, encoding="utf-8", newline="\n")
         sys.path.insert(0, str(tmp / "sales"))
         for m in [k for k in sys.modules if k == "storefront" or k.startswith("storefront.")]:
             del sys.modules[m]

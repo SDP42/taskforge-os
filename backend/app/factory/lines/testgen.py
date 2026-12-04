@@ -59,7 +59,7 @@ def reference_tests(department: str, func: str) -> str:
     out = ["import pytest  # noqa: F401", "from datetime import date, datetime  # noqa: F401", ""]
     imports = set()
     for p in sorted((root / "tests").glob("test_*.py")):
-        src = p.read_text(); tree = ast.parse(src)
+        src = p.read_text(encoding="utf-8"); tree = ast.parse(src)
         for node in tree.body:
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 imports.add(ast.get_source_segment(src, node))

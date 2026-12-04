@@ -13,7 +13,7 @@ def test_report_written_and_ok(monkeypatch, tmp_path):
     _patch(monkeypatch, tmp_path)
     rep = reproduce.run(quick=True, tests=False, frontend=False, log=lambda _: None)
     assert rep["ok"] and [s["status"] for s in rep["steps"]] == ["ok", "ok", "ok"]
-    md = (tmp_path / "r.md").read_text()
+    md = (tmp_path / "r.md").read_text(encoding="utf-8")
     assert "everything reproduced" in md and "vault blocks egress" in md and (tmp_path / "r.json").exists()
 
 

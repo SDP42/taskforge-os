@@ -82,7 +82,7 @@ KINDS = {"format": (True, False, "Uses %-formatting everywhere. Port every strin
 
 
 def candidates(seed: int = 42) -> list[Candidate]:
-    modern = (DEPARTMENTS["data"].root / MODULE).read_text()
+    modern = (DEPARTMENTS["data"].root / MODULE).read_text(encoding="utf-8")
     out = []
     for kind, (fs, lp, what) in KINDS.items():
         legacy, n = downgrade(modern, fs, lp)

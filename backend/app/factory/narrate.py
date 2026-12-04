@@ -264,4 +264,4 @@ def _polish(segments: list[dict]) -> tuple[list[dict], str, str | None]:
             kept += 1
         else:
             out.append(s)
-    return out, ("llm" if kept else "template"), llm.MODEL
+    return out, ("llm" if kept else "template"), llm.active_model()

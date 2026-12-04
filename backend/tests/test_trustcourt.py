@@ -24,6 +24,6 @@ def test_heat_ranks_hunks_and_comment_is_markdown():
 def test_unchanged_file_is_rejected_as_input():
     s = _sample(0)
     from app.config import DEPARTMENTS
-    same = (DEPARTMENTS["sales"].root / s["module"]).read_text()
+    same = (DEPARTMENTS["sales"].root / s["module"]).read_text(encoding="utf-8")
     with pytest.raises(ValueError):
         trustcourt.evaluate("sales", s["module"], same)

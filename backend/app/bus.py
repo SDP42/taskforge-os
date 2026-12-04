@@ -21,7 +21,7 @@ _events: deque = deque(maxlen=500)
 
 def _load() -> None:
     if LOG.exists():
-        for line in LOG.read_text().splitlines()[-500:]:
+        for line in LOG.read_text(encoding="utf-8").splitlines()[-500:]:
             try:
                 _events.append(json.loads(line))
             except json.JSONDecodeError:

@@ -48,7 +48,7 @@ def import_repo(source: str, name: str | None = None) -> dict:
     if dest.exists():
         shutil.rmtree(dest)
     if re.match(r"^(https?://|git@)", source):
-        r = subprocess.run(["git", "clone", "--depth", "1", source, str(dest)], capture_output=True, text=True, timeout=180)
+        r = subprocess.run(["git", "clone", "--depth", "1", source, str(dest)], capture_output=True, text=True, timeout=180, encoding="utf-8", errors="replace")
         if r.returncode:
             return {"ok": False, "stage": "clone", "error": r.stderr[-400:]}
     else:
@@ -63,14 +63,14 @@ def import_repo(source: str, name: str | None = None) -> dict:
     if tests_dir != "tests":
         (dest / tests_dir).rename(dest / "tests")
     if package.startswith("src/"):
-        (dest / "pytest.ini").write_text("[pytest]\npythonpath = src\ntestpaths = tests\n")
+        (dest / "pytest.ini").write_text("[pytest]\npythonpath = src\ntestpaths = tests\n", encoding="utf-8", newline="\n")
         package = package.split("/", 1)[1]
         for p in (dest / "src").iterdir():
             if p.is_dir():
                 shutil.move(str(p), str(dest / p.name))
     elif not (dest / "pytest.ini").exists() and not (dest / "pyproject.toml").exists():
-        (dest / "pytest.ini").write_text("[pytest]\npythonpath = .\ntestpaths = tests\n")
-    reg = json.loads(REGISTRY.read_text()) if REGISTRY.exists() else {}
+        (dest / "pytest.ini").write_text("[pytest]\npythonpath = .\ntestpaths = tests\n", encoding="utf-8", newline="\n")
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {}
     dept = _register(name, package, len(reg))
     # move under seed-style root expected by Department.root
     from app.config import SEED_DIR
@@ -88,7 +88,7 @@ def import_repo(source: str, name: str | None = None) -> dict:
     reg[name] = {"source": source, "package": package}
     from app import bus
     bus.emit("repo.import", f"Imported repository {name} ({len(run.passed)} tests green)", "success", data={"department": name})
-    REGISTRY.write_text(json.dumps(reg, indent=2))
+    REGISTRY.write_text(json.dumps(reg, indent=2), encoding="utf-8", newline="\n")
     return {"ok": True, "department": name, "package": package, "tests_passing": len(run.passed),
             "functions": len(__import__("app.factory.scanner", fromlist=["scan_department"]).scan_department(name)),
             "candidates": {"excavation": len(excavation.candidates(name)), "mutation": len(mutation.candidates(name))}, "color": dept.color}
@@ -99,7 +99,7 @@ def restore() -> None:
     from app.config import SEED_DIR
     if not REGISTRY.exists():
         return
-    for i, (name, meta) in enumerate(json.loads(REGISTRY.read_text()).items()):
+    for i, (name, meta) in enumerate(json.loads(REGISTRY.read_text(encoding="utf-8")).items()):
         if (SEED_DIR / name).exists() and name not in DEPARTMENTS:
             _register(name, meta["package"], i)
 

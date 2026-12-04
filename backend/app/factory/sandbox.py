@@ -57,6 +57,21 @@ if resource is None:   # preexec_fn is not supported on Windows, so pass None th
     _limits = None  # type: ignore[assignment]  # noqa: F811
 
 
+def child_env(**extra: str) -> dict[str, str]:
+    """The stripped environment every sandboxed child gets. On Windows the interpreter cannot start without SYSTEMROOT
+    (and needs TEMP and the real PATH to find its DLLs); UTF-8 mode makes children read and print text the same way on
+    every host."""
+    import os
+    env = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "PATH": "/usr/bin:/bin"}
+    if os.name == "nt":
+        env["PATH"] = os.pathsep.join(p for p in (os.path.dirname(sys.executable), os.environ.get("SYSTEMROOT", r"C:\Windows") + r"\System32") if p)
+        for k in ("SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "WINDIR", "COMSPEC", "PATHEXT"):
+            if k in os.environ:
+                env[k] = os.environ[k]
+    env.update(extra)
+    return env
+
+
 def run_tests(department: str, overlay: dict[str, str | None] | None = None, timeout: int = 60) -> TestRun:
     """Run the department test-suite with `overlay` files written over (None deletes a file)."""
     return run_tests_at(DEPARTMENTS[department].root, overlay, timeout, label=department)
@@ -73,7 +88,7 @@ def run_tests_at(root: Path, overlay: dict[str, str | None] | None = None, timeo
                 target.unlink(missing_ok=True)
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content)
+            target.write_text(content, encoding="utf-8", newline="\n")
         report = Path(tmp) / "report.xml"
         start = time.perf_counter()
         from app import vault   # N31: in Private Vault mode the child gets the no-egress guard as a pytest plugin
@@ -81,7 +96,7 @@ def run_tests_at(root: Path, overlay: dict[str, str | None] | None = None, timeo
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *vault.sandbox_pytest_args(work),
              "--continue-on-collection-errors", f"--junitxml={report}"],
             cwd=work, capture_output=True, text=True, timeout=timeout, preexec_fn=_limits,
-            env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"},
+            env=child_env(), encoding="utf-8", errors="replace",
         )
         result = TestRun(duration_ms=int((time.perf_counter() - start) * 1000), stdout_tail=proc.stdout[-2000:])
         if not report.exists():
@@ -124,14 +139,14 @@ def run_python_at(root: Path, overlay: dict[str, str | None], script: str, timeo
                 target.unlink(missing_ok=True)
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content)
-        (work / "_tf_probe.py").write_text(script)
+            target.write_text(content, encoding="utf-8", newline="\n")
+        (work / "_tf_probe.py").write_text(script, encoding="utf-8", newline="\n")
         from app import vault   # N31: wrap the probe so the no-egress guard is installed first
         wrapper = vault.sandbox_probe_wrapper("_tf_probe.py")
         if wrapper:
-            (work / "_tf_vault_run.py").write_text(wrapper)
+            (work / "_tf_vault_run.py").write_text(wrapper, encoding="utf-8", newline="\n")
         proc = subprocess.run([sys.executable, "-I", "_tf_vault_run.py" if wrapper else "_tf_probe.py"], cwd=work, capture_output=True, text=True, timeout=timeout,
-                              env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin", "PYTHONPATH": str(work)},
+                              env=child_env(PYTHONPATH=str(work)), encoding="utf-8", errors="replace",
                               preexec_fn=_limits)
         if proc.returncode != 0:
             return {"ok": False, "error": proc.stderr[-800:]}

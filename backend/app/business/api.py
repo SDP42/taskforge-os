@@ -474,7 +474,7 @@ def v1_verdicts(limit: int = 50, k: dict = Depends(key_role("viewer"))):
     from app.config import DATA_DIR
     out = []
     try:
-        for line in reversed((DATA_DIR / "bus.jsonl").read_text().splitlines()):
+        for line in reversed((DATA_DIR / "bus.jsonl").read_text(encoding="utf-8").splitlines()):
             e = json.loads(line)
             if e.get("type") == "trust.verdict":
                 out.append({"title": e["title"], "at": e["at"], "hashes": e.get("hashes"), "data": e.get("data")})

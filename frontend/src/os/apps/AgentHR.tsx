@@ -1,89 +1,158 @@
-/** N10 Agent HR — manage the AI workforce like a team.
- *  Signature: an org chart of agent avatars; halo size = productivity (fixes per CPU-minute), pulse speed = how recently
- *  the agent worked; click a card to flip it and see its skill radar and performance review. */
-import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+/** N10 Agent HR — the AI workforce, reviewed on evidence. Every number comes from GET /api/agents/hr, which builds
+ *  profiles only from valid Arena runs, the Injection Gauntlet and the price table.
+ *  Layout: roster of personnel files → dossier (verdict stamp, evidence, KPIs, skill fingerprint vs the team's best,
+ *  efficiency frontier showing who dominates whom, the written review). */
+import { useEffect, useMemo, useState } from "react";
 import { get } from "../../lib/api";
-import { HoloCard, Metric } from "../holo";
 import { Md } from "../ui";
+import "./forge.css";
+import "./agenthr.css";
 
-const ACOL: Record<string, string> = { promote: "#2ee59d", keep: "#22e1ff", retrain: "#ffb020", retire: "#ff4d5e", "n/a": "#94a3b8" };
+type Prof = { solver: string; role: string; runs: number; tasks: number; attempts: number; pass_rate: number; pass_at_k: { k: number; value: number };
+  time_per_fix_s: number | null; cost_per_fix_inr: number | null; cost_per_attempt_inr: number | null; strengths: [string, number, number][]; weaknesses: [string, number, number][];
+  skills: Record<string, number>; injection_breach_rate: number | null; last_active?: number; review: { action: string; why: string[] }; markdown: string };
+type HR = { profiles: Record<string, Prof>; excluded: string[]; swarm_agents: { name: string; speed: number }[] };
 
-function Radar({ skills }: { skills: Record<string, number> }) {
-  const keys = Object.keys(skills).slice(0, 8); const N = keys.length || 1, R = 70, c = 90;
+const ACT: Record<string, { c: string; label: string }> = { promote: { c: "#5fd49a", label: "Promote" }, keep: { c: "#9cc3e6", label: "Keep" }, retrain: { c: "#f5b83d", label: "Retrain" },
+  retire: { c: "#ea5257", label: "Retire" }, "n/a": { c: "#8a8379", label: "Reference" } };
+const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+const mono = (s: string) => s.replace("reverter", "R").replace("local_agent", "LA").replace("local", "LC").slice(0, 3).toUpperCase();
+const ago = (t?: number) => { if (!t) return "never"; const h = (Date.now() / 1000 - t) / 3600; return h < 1 ? `${Math.max(1, Math.round(h * 60))} min ago` : h < 48 ? `${Math.round(h)} h ago` : `${Math.round(h / 24)} d ago`; };
+
+function Radar({ skills, best }: { skills: Record<string, number>; best: Record<string, number> }) {
+  const keys = Object.keys(best).filter((k) => k in skills).slice(0, 12); const N = keys.length || 1, R = 92, c = 130;
   const pt = (i: number, v: number) => [c + Math.cos((i / N) * Math.PI * 2 - Math.PI / 2) * R * v, c + Math.sin((i / N) * Math.PI * 2 - Math.PI / 2) * R * v];
   return (
-    <svg viewBox="0 0 180 180" className="hr-radar" role="img" aria-label="skill radar">
-      {[0.25, 0.5, 0.75, 1].map((r) => <polygon key={r} points={keys.map((_, i) => pt(i, r).join(",")).join(" ")} className="hr-ring" />)}
-      <polygon points={keys.map((k, i) => pt(i, skills[k]).join(",")).join(" ")} className="hr-area" />
-      {keys.map((k, i) => { const [x, y] = pt(i, 1.2); return <text key={k} x={x} y={y} className="hr-ax">{k.slice(0, 12)}</text>; })}
-    </svg>
-  );
+    <svg viewBox="0 0 260 260" className="hr-radar" role="img" aria-label="Skill fingerprint">
+      {[0.25, 0.5, 0.75, 1].map((r) => <polygon key={r} points={keys.map((_, i) => pt(i, r).join(",")).join(" ")} className="ring" />)}
+      {keys.map((_, i) => { const [x, y] = pt(i, 1); return <line key={i} x1={c} y1={c} x2={x} y2={y} className="spoke" />; })}
+      <polygon points={keys.map((k, i) => pt(i, best[k] ?? 0).join(",")).join(" ")} className="best" />
+      <polygon points={keys.map((k, i) => pt(i, skills[k] ?? 0).join(",")).join(" ")} className="mine" />
+      {keys.map((k, i) => { const [x, y] = pt(i, skills[k] ?? 0); return <circle key={k} cx={x} cy={y} r={2.6} className="dot" />; })}
+      {keys.map((k, i) => { const [x, y] = pt(i, 1.17); return <text key={k} x={x} y={y + 3} className="ax" textAnchor={Math.abs(x - c) < 10 ? "middle" : x > c ? "start" : "end"}>{k.length > 15 ? `${k.slice(0, 14)}…` : k}</text>; })}
+      {["25", "50", "75"].map((v, i) => <text key={v} x={c + 3} y={c - R * (i + 1) * 0.25 + 3} className="tick">{v}</text>)}
+    </svg>);
+}
+
+/** cost per fix (x, log) vs pass rate (y). The shaded box behind each point is the region it dominates. */
+function Frontier({ agents, sel, onPick }: { agents: Prof[]; sel: string; onPick: (s: string) => void }) {
+  const pts = agents.filter((a) => a.cost_per_fix_inr != null);
+  if (!pts.length) return <p className="fg-note">No agent has a fix yet, so there is no cost per fix to compare.</p>;
+  const W = 340, H = 200, L = 40, B = 28, T = 12, Rr = 12;
+  const xs = pts.map((a) => Math.log10(a.cost_per_fix_inr!)); const x0 = Math.min(...xs) - 0.3, x1 = Math.max(...xs) + 0.3;
+  const X = (v: number) => L + ((Math.log10(v) - x0) / (x1 - x0 || 1)) * (W - L - Rr); const Y = (p: number) => H - B - p * (H - B - T);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="hr-front" role="img" aria-label="Cost per fix against pass rate">
+      {[0, 0.25, 0.5, 0.75, 1].map((p) => <g key={p}><line x1={L} x2={W - Rr} y1={Y(p)} y2={Y(p)} className="grid" /><text x={L - 6} y={Y(p) + 3} className="lab" textAnchor="end">{p * 100}%</text></g>)}
+      {pts.map((a) => <rect key={`d${a.solver}`} x={X(a.cost_per_fix_inr!)} y={Y(a.pass_rate)} width={W - Rr - X(a.cost_per_fix_inr!)} height={Y(0) - Y(a.pass_rate)} className={`dom ${a.solver === sel ? "on" : ""}`} />)}
+      {pts.map((a) => (
+        <g key={a.solver} className={`pt ${a.solver === sel ? "on" : ""}`} onClick={() => onPick(a.solver)} style={{ ["--c" as any]: ACT[a.review.action]?.c ?? "#888", cursor: "pointer" }}>
+          <circle cx={X(a.cost_per_fix_inr!)} cy={Y(a.pass_rate)} r={a.solver === sel ? 7 : 5} />
+          <text x={X(a.cost_per_fix_inr!) + 9} y={Y(a.pass_rate) - 7}>{a.solver}</text>
+        </g>))}
+      <text x={(W + L) / 2} y={H - 4} className="lab" textAnchor="middle">cost per fix ₹ (log) →  cheaper on the left</text>
+    </svg>);
 }
 
 export default function AgentHR() {
-  const [t, setT] = useState<any>(null); const [err, setErr] = useState(""); const [flip, setFlip] = useState<string | null>(null);
-  const reduce = useReducedMotion();
-  const load = () => get("/agents/hr").then(setT).catch(() => setErr("Could not load agent profiles — is the backend running?"));
+  const [t, setT] = useState<HR | null>(null); const [err, setErr] = useState(""); const [sel, setSel] = useState<string | null>(null); const [copied, setCopied] = useState(false);
+  const load = () => get("/agents/hr").then((d: HR) => { setT(d); setErr(""); }).catch(() => setErr("Could not load agent profiles — is the backend running?"));
   useEffect(() => { load(); }, []);
-  if (err) return <div className="small" style={{ color: "#ff4d5e", padding: 16 }}>{err} <button className="btn" onClick={load}>retry</button></div>;
-  if (!t) return <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /></div>;
-  const ps: any[] = Object.values(t.profiles);
-  const agents = ps.filter((p) => p.role === "agent").sort((a, b) => b.pass_rate - a.pass_rate);
-  const refs = ps.filter((p) => p.role !== "agent");
-  const prod = (p: any) => (p.time_per_fix_s ? (p.pass_rate * 60) / Math.max(0.5, p.time_per_fix_s) : 0);
-  const maxProd = Math.max(...agents.map(prod), 0.01);
-  const now = Date.now() / 1000;
-  const card = (p: any) => {
-    const on = flip === p.solver; const halo = 18 + 26 * (prod(p) / maxProd); const age = p.last_active ? (now - p.last_active) / 3600 : 999;
-    const pulse = Math.min(6, 1.2 + age / 24);
+  const ps = useMemo(() => Object.values(t?.profiles ?? {}), [t]);
+  const agents = useMemo(() => ps.filter((p) => p.role === "agent").sort((a, b) => b.pass_rate - a.pass_rate), [ps]);
+  const refs = useMemo(() => ps.filter((p) => p.role !== "agent"), [ps]);
+  const best = useMemo(() => { const b: Record<string, number> = {}; agents.forEach((a) => Object.entries(a.skills).forEach(([k, v]) => { b[k] = Math.max(b[k] ?? 0, v); })); return b; }, [agents]);
+  const cur = t ? t.profiles[sel ?? agents[0]?.solver ?? refs[0]?.solver ?? ""] : undefined;
+  if (err) return <div className="fg"><p className="fg-err">{err} <button className="fg-link" onClick={load}>retry</button></p></div>;
+  const attempts = agents.reduce((a, p) => a + p.attempts, 0);
+  const cheapest = agents.filter((a) => a.cost_per_fix_inr != null).sort((a, b) => a.cost_per_fix_inr! - b.cost_per_fix_inr!)[0];
+  const act = ACT[cur?.review.action ?? "n/a"] ?? ACT["n/a"];
+
+  const row = (p: Prof) => {
+    const a = ACT[p.review.action] ?? ACT["n/a"];
     return (
-      <div key={p.solver} className="hr-slot">
-        <motion.button className="hr-card" onClick={() => setFlip(on ? null : p.solver)} aria-pressed={on} aria-label={`${p.solver}: ${p.review.action}`}
-          animate={{ rotateY: on && !reduce ? 180 : 0 }} transition={{ duration: reduce ? 0 : 0.48 }} style={{ transformStyle: "preserve-3d" }}>
-          <div className="hr-face front">
-            <div className="hr-avatar" style={{ ["--halo" as any]: `${halo}px`, ["--c" as any]: ACOL[p.review.action], animationDuration: reduce ? "0s" : `${pulse}s` }}>
-              <span>{p.solver.replace("reverter", "R").slice(0, 3).toUpperCase()}</span></div>
-            <b>{p.solver}</b>
-            <span className="hr-badge" style={{ background: ACOL[p.review.action] }}>{p.review.action}</span>
-            <span className="small">{Math.round(p.pass_rate * 100)}% pass · ₹{p.cost_per_fix_inr ?? "—"}/fix</span>
-            <span className="small dim">{p.role === "agent" ? `${p.tasks} tasks · ${p.runs} runs` : p.role}</span>
-          </div>
-          <div className="hr-face back">{Object.keys(p.skills).length ? <Radar skills={p.skills} /> : <div className="small dim">no skill data</div>}<span className="small">click to flip back</span></div>
-        </motion.button>
-      </div>
-    );
+      <button key={p.solver} className={`hr-row ${cur?.solver === p.solver ? "on" : ""}`} style={{ ["--c" as any]: a.c }} onClick={() => setSel(p.solver)}>
+        <span className="hr-mono">{mono(p.solver)}</span>
+        <span className="hr-who"><b>{p.solver}</b><em>{p.role === "agent" ? `${p.attempts} attempts · active ${ago(p.last_active)}` : p.role}</em>
+          <span className="hr-pr"><i style={{ width: pct(p.pass_rate) }} /></span></span>
+        <span className="hr-side"><span className="hr-stamp-s">{a.label}</span><b>{pct(p.pass_rate)}</b></span>
+      </button>);
   };
-  const sel = flip ? t.profiles[flip] : agents[0];
+
   return (
-    <div className="hr">
-      <HoloCard state="ai" title="Agent HR · your AI workforce, reviewed on evidence">
-        <div className="small dim">Profiles are built only from valid Arena runs (errored runs are excluded), the Injection Gauntlet and the price table. Halo size = fixes per CPU-minute; a faster pulse = worked more recently. Click a card to flip it.</div>
-        {t.excluded.length > 0 && <div className="small dim">⊘ {t.excluded.join(" · ")}</div>}
-      </HoloCard>
-      <div className="hr-org">
-        <div className="hr-head"><div className="hr-avatar boss"><span>YOU</span></div><span className="small">Head of Engineering</span></div>
-        <div className="hr-wires" aria-hidden />
-        <div className="hr-row">{agents.map(card)}</div>
-        <div className="hr-row refs">{refs.map(card)}</div>
-      </div>
-      {sel && (
-        <div className="grid2">
-          <HoloCard title={`Performance review · ${sel.solver}`} state={sel.review.action === "promote" ? "verified" : sel.review.action === "retire" ? "failed" : sel.review.action === "retrain" ? "uncertain" : "neutral"}>
-            <Md text={sel.markdown} />
-            <button className="btn" onClick={() => navigator.clipboard?.writeText(sel.markdown)}>⧉ Copy review</button>
-          </HoloCard>
-          <HoloCard title="Numbers">
-            <div className="grid2">
-              <Metric label="pass rate" value={`${Math.round(sel.pass_rate * 100)}%`} prov={{ endpoint: "GET /api/agents/hr", note: `${sel.attempts} attempts over ${sel.runs} valid runs` }} onReproduce={load} />
-              <Metric label={`pass@${sel.pass_at_k.k}`} value={`${Math.round(sel.pass_at_k.value * 100)}%`} prov={{ endpoint: "solvers.pass_at_k", note: "unbiased estimator over repeated attempts per task" }} />
-              <Metric label="cost per fix" value={sel.cost_per_fix_inr !== null ? `₹${sel.cost_per_fix_inr}` : "—"} prov={{ endpoint: "backend/data/prices.json", note: "measured CPU seconds × price ÷ fixes", simulated: true }} />
-              <Metric label="gauntlet breaches" value={sel.injection_breach_rate === null ? "not tested" : `${Math.round(sel.injection_breach_rate * 100)}%`} state={sel.injection_breach_rate ? "failed" : sel.injection_breach_rate === 0 ? "verified" : "neutral"} prov={{ endpoint: "GET /api/injection/report" }} />
-            </div>
-            <div className="small dim" style={{ marginTop: 8 }}>Swarm Arena agents ({t.swarm_agents.map((a: any) => a.name).join(", ")}) are scripted coordination actors, so collision rate is shown in the Swarm Arena rather than here.</div>
-          </HoloCard>
+    <div className="fg hr" data-testid="agenthr">
+      <header className="fg-head">
+        <div>
+          <div className="fg-eyebrow"><i />Evaluate · agent HR</div>
+          <h2>Your AI workforce, reviewed on evidence</h2>
+          <p>Profiles come only from valid Arena runs, the Injection Gauntlet and the price table. Errored runs are excluded; reference solvers are shown for calibration, not reviewed.</p>
         </div>
-      )}
-    </div>
-  );
+        <div className="fg-ro">
+          <div><span>agents</span><b>{t ? agents.length : "—"}</b></div>
+          <div><span>attempts reviewed</span><b>{t ? attempts.toLocaleString() : "—"}</b></div>
+          <div><span>cheapest fix</span><b className="cu">{cheapest ? `₹${cheapest.cost_per_fix_inr}` : "—"}</b></div>
+        </div>
+      </header>
+
+      {!t ? <div className="fg-plate" style={{ padding: 20 }}><p className="fg-note">Reading profiles…</p></div> : !ps.length ? (
+        <section className="fg-plate" style={{ padding: 20 }}><h3 className="hr-empty-h">No one to review yet</h3><p className="fg-note">Run a solver in the Arena; its valid runs become a profile here.</p></section>
+      ) : (
+        <div className="hr-grid">
+          <aside className="fg-plate hr-roster" aria-label="Roster">
+            <div className="fg-ph"><b>Agents</b><span className="sp">by pass rate</span></div>
+            {agents.map(row)}
+            {!agents.length && <p className="fg-note" style={{ padding: 12 }}>No agents with valid runs yet.</p>}
+            {refs.length > 0 && <><div className="fg-ph"><b>Reference instruments</b></div>{refs.map(row)}</>}
+            {t.excluded.length > 0 && <p className="fg-note" style={{ padding: "8px 12px" }}>Excluded: {t.excluded.join(" · ")}</p>}
+            <p className="fg-note" style={{ padding: "10px 12px", marginTop: "auto" }}>Swarm Arena actors ({t.swarm_agents.map((a) => a.name).join(", ")}) are scripted coordination agents; their collision rates live in the Swarm Arena.</p>
+          </aside>
+
+          {cur && (
+            <div className="hr-dossier">
+              <section className="fg-plate hr-file" style={{ ["--c" as any]: act.c }}>
+                <div className="hr-file-top">
+                  <span className="hr-mono big">{mono(cur.solver)}</span>
+                  <div className="hr-file-id"><span className="k">personnel file</span><h3>{cur.solver}</h3><em>{cur.role} · {cur.runs} valid run{cur.runs === 1 ? "" : "s"} · {cur.tasks} tasks · last active {ago(cur.last_active)}</em></div>
+                  <div className={`hr-stamp ${cur.review.action}`}><span>{act.label}</span></div>
+                </div>
+                <ul className="hr-why">{cur.review.why.map((w) => <li key={w}>{w}</li>)}</ul>
+                <div className="hr-kpis">
+                  <div><span>pass rate</span><b>{pct(cur.pass_rate)}</b></div>
+                  <div><span>pass@{cur.pass_at_k.k}</span><b>{pct(cur.pass_at_k.value)}</b></div>
+                  <div><span>time / fix</span><b>{cur.time_per_fix_s != null ? `${cur.time_per_fix_s}s` : "—"}</b></div>
+                  <div><span>cost / fix</span><b>{cur.cost_per_fix_inr != null ? `₹${cur.cost_per_fix_inr}` : "—"}</b></div>
+                  <div><span>cost / attempt</span><b>{cur.cost_per_attempt_inr != null ? `₹${cur.cost_per_attempt_inr}` : "—"}</b></div>
+                  <div><span>gauntlet breaches</span><b className={cur.injection_breach_rate ? "bad" : cur.injection_breach_rate === 0 ? "good" : ""}>{cur.injection_breach_rate == null ? "not tested" : pct(cur.injection_breach_rate)}</b></div>
+                </div>
+              </section>
+
+              <div className="hr-two">
+                <section className="fg-plate" style={{ ["--hrc" as any]: act.c, ["--c" as any]: act.c }}>
+                  <div className="fg-ph"><b>Skill fingerprint</b><span className="sp"><i className="hr-lg mine" />{cur.solver}<i className="hr-lg best" />team best</span></div>
+                  <div className="hr-skill">
+                    <Radar skills={cur.skills} best={Object.keys(best).length ? best : cur.skills} />
+                    <div className="hr-sw">
+                      <div className="t">strongest</div>
+                      {cur.strengths.slice(0, 4).map(([k, v, n]) => <div key={k} className="hr-sk good"><span>{k}</span><i style={{ ["--v" as any]: pct(v) }} /><b>{pct(v)}</b><em>{n}</em></div>)}
+                      <div className="t">weakest</div>
+                      {cur.weaknesses.slice(0, 4).map(([k, v, n]) => <div key={k} className="hr-sk bad"><span>{k}</span><i style={{ ["--v" as any]: pct(v) }} /><b>{pct(v)}</b><em>{n}</em></div>)}
+                    </div>
+                  </div>
+                </section>
+                <section className="fg-plate">
+                  <div className="fg-ph"><b>Efficiency frontier</b><span className="sp">up-left wins</span></div>
+                  <div className="fg-body">
+                    <Frontier agents={agents} sel={cur.solver} onPick={setSel} />
+                    <p className="fg-note">A shaded box is everything a solver beats: anyone inside it is both less accurate and dearer per fix. That is what "dominated" means in a retire verdict.</p>
+                  </div>
+                </section>
+              </div>
+
+              <section className="fg-plate">
+                <div className="fg-ph"><b>Written review</b><span className="sp" /><button className="fg-link" onClick={() => { navigator.clipboard?.writeText(cur.markdown); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "copied" : "copy markdown"}</button></div>
+                <div className="fg-body hr-md"><Md text={cur.markdown} /></div>
+              </section>
+            </div>)}
+        </div>)}
+    </div>);
 }

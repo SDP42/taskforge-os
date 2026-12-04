@@ -93,25 +93,32 @@ def _run(task: dict, src: str, start_step: int, budget: int, near: int | None, f
             cur, base = cand, sc
             queue = _candidates(cur, near)
         steps.append({"step": n, "action": {k: v for k, v in a.items() if k != "new_source"}, "passed": sc["passed"], "total": sc["total"],
-                      "kept": kept, "solved": sc["solved"] and kept, "failing": sc["failing"], "snapshot": cur,
+                      "kept": kept, "solved": sc["solved"] and kept, "failing": sc["failing"], "snapshot": cur, "state_passed": base["passed"],
                       "snapshot_hash": hashlib.sha256(cur.encode()).hexdigest()[:12]})
     return steps
 
 
 def _load(task_id: str) -> dict | None:
     p = DIR / f"{task_id}.json"
-    return json.loads(p.read_text()) if p.exists() else None
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
 def _save(tree: dict) -> None:
     DIR.mkdir(parents=True, exist_ok=True)
-    (DIR / f"{tree['task_id']}.json").write_text(json.dumps(tree))
+    (DIR / f"{tree['task_id']}.json").write_text(json.dumps(tree), encoding="utf-8", newline="\n")
 
 
 def _branch_summary(b: dict) -> dict:
+    """A reverted step leaves the file as it was, so the branch ends with the tests of the last KEPT state, not the
+    last attempted edit. `state_passed` is filled in for trees recorded before it was stored per step."""
     last = b["steps"][-1] if b["steps"] else None
+    state = b.get("start_passed")
+    for st in b["steps"]:
+        if st["kept"]:
+            state = st["passed"]
+        st.setdefault("state_passed", state)
     return {**{k: v for k, v in b.items() if k != "steps"}, "outcome": "solved" if last and last["solved"] else "stuck",
-            "final_passed": last["passed"] if last else b.get("start_passed"), "steps": b["steps"]}
+            "final_passed": state, "steps": b["steps"]}
 
 
 def record(task_id: str, budget: int = BUDGET, reset: bool = False) -> dict:

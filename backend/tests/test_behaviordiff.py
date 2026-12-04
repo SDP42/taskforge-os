@@ -5,7 +5,7 @@ from app.factory import behaviordiff
 
 
 def _src():
-    return (DEPARTMENTS["sales"].root / "storefront/pricing.py").read_text()
+    return (DEPARTMENTS["sales"].root / "storefront/pricing.py").read_text(encoding="utf-8")
 
 
 def test_detects_boundary_change_and_clusters_it():

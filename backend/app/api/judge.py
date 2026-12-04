@@ -44,7 +44,7 @@ def track1_file(path: str):
         raise HTTPException(415, "only text files are served (no video or binaries)")
     if p.stat().st_size > MAX_BYTES:
         raise HTTPException(413, f"file is larger than {MAX_BYTES // 1024} KB")
-    return PlainTextResponse(p.read_text(errors="replace"))
+    return PlainTextResponse(p.read_text(errors="replace", encoding="utf-8"))
 
 
 @router.get("/track1/files")
@@ -55,7 +55,7 @@ def track1_files(dir: str = "."):
     out = []
     for f in sorted(d.rglob("*")):
         if f.is_file() and SUBMISSION in f.resolve().parents:
-            out.append({"path": str(f.relative_to(SUBMISSION)), "bytes": f.stat().st_size, "text": _is_text(f)})
+            out.append({"path": f.relative_to(SUBMISSION).as_posix(), "bytes": f.stat().st_size, "text": _is_text(f)})
         if len(out) >= 400:
             break
-    return {"dir": str(d.relative_to(SUBMISSION)) if d != SUBMISSION else ".", "files": out}
+    return {"dir": d.relative_to(SUBMISSION).as_posix() if d != SUBMISSION else ".", "files": out}

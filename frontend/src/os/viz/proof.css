@@ -1,0 +1,80 @@
+/* Repeatability Proof — mirrored Merkle trees meeting at a seal; digit comparator; in-browser inclusion proof. */
+.pf { --pf-a: #c8794a; --pf-b: #9cc3e6; }
+.pf-phases { display: inline-flex; gap: 12px; margin-left: 10px; }
+.pf-phases span { display: inline-flex; align-items: center; gap: 6px; color: var(--f-ink-3); letter-spacing: .08em; }
+.pf-phases i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--f-line-2); }
+.pf-phases .run { color: var(--f-ink-1); } .pf-phases .run i { background: var(--f-molten); border-color: var(--f-molten); box-shadow: 0 0 8px var(--f-molten); animation: fg-pulse 1s infinite; }
+.pf-phases .ok { color: var(--f-ink-2); } .pf-phases .ok i { background: var(--f-steel); border-color: var(--f-steel); }
+.pf-hint { text-transform: none; letter-spacing: 0; font: 400 11.5px/1 var(--f-ui); color: var(--f-ink-3); }
+.pf-hint b { color: var(--f-crack); font-weight: 600; }
+
+/* empty state */
+.pf-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: center; padding: 22px 22px 24px; }
+.pf-empty h3 { margin: 0 0 8px; font: 400 italic 21px/1.15 var(--f-display); }
+.pf-empty .fg-note { margin-bottom: 14px; max-width: 460px; }
+.pf-ghost svg { width: 100%; height: auto; }
+.pf-ghost path { fill: none; stroke: var(--f-line-2); stroke-width: 1.2; stroke-dasharray: 4 5; animation: pf-flow 3s linear infinite; }
+.pf-ghost circle { fill: none; stroke: color-mix(in srgb, var(--f-stamp) 60%, transparent); stroke-width: 1.5; }
+.pf-log { margin-top: 12px; font: 400 11.5px/1.6 var(--f-mono); color: var(--f-ink-3); }
+@container fg (max-width: 760px) { .pf-empty { grid-template-columns: 1fr; } .pf-ghost { display: none; } .pf-phases { display: none; } }
+
+/* mirrored trees */
+.pf-stage { padding: 6px 10px 10px; background: radial-gradient(60% 80% at 50% 50%, color-mix(in srgb, var(--f-stamp) 5%, transparent), transparent 70%); }
+.pf-mirror { display: block; width: 100%; height: auto; max-height: 420px; }
+.pf-col { font: 600 10px var(--f-mono); letter-spacing: .14em; fill: var(--f-ink-3); }
+.pf-title { font: 500 11.5px var(--f-ui); fill: var(--f-ink-2); }
+.pf-hex { font: 500 9.5px var(--f-mono); fill: var(--f-ink-3); }
+.pf-node { animation: pf-in .5s both; animation-delay: var(--d); }
+.pf-edge { fill: none; stroke-width: 1.6; opacity: .75; stroke-dasharray: 400; stroke-dashoffset: 400; animation: pf-draw .7s ease-out forwards; animation-delay: var(--d); }
+.pf-dot { fill: var(--f-bg-1); stroke-width: 2; }
+.pf-node.bad .pf-hex { fill: var(--f-crack); }
+.pf-node.bad .pf-dot { fill: color-mix(in srgb, var(--f-crack) 25%, var(--f-bg-1)); }
+.pf-leaf.hit { cursor: pointer; }
+.pf-hitbox { fill: transparent; stroke: transparent; transition: fill .15s, stroke .15s; }
+.pf-leaf.hit:hover .pf-hitbox, .pf-leaf.hit:focus-visible .pf-hitbox { fill: color-mix(in srgb, var(--pf-b) 8%, transparent); stroke: var(--f-line-2); }
+.pf-leaf.hit:focus { outline: none; }
+.pf-leaf.bad .pf-title { fill: var(--f-crack); text-decoration: line-through; }
+.pf-leaf.bad .pf-hitbox { fill: color-mix(in srgb, var(--f-crack) 10%, transparent); stroke: color-mix(in srgb, var(--f-crack) 45%, transparent); }
+.pf-bridge { stroke: #f5c46a; stroke-width: 2; stroke-dasharray: 3 4; animation: pf-flow 1.4s linear infinite; }
+.pf-bridge.bad { stroke: var(--f-crack); }
+.pf-root { fill: var(--f-bg-1); stroke-width: 3; }
+.pf-seal circle { fill: var(--f-bg-1); stroke: #f5c46a; stroke-width: 2.5; }
+.pf-seal path { fill: none; stroke: #f5c46a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pf-seal { animation: pf-stamp .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.pf-seal.bad circle { stroke: var(--f-crack); } .pf-seal.bad path { stroke: var(--f-crack); }
+.pf-verdict { font: 700 11px var(--f-mono); letter-spacing: .2em; fill: #f5c46a; }
+.pf-verdict.bad { fill: var(--f-crack); }
+
+/* lower row */
+.pf-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+@container fg (max-width: 900px) { .pf-row { grid-template-columns: 1fr; } }
+
+/* comparator */
+.pf-cmp { display: grid; gap: 5px; }
+.pf-cmp-h { display: flex; justify-content: space-between; gap: 8px; font: 500 10px/1 var(--f-mono); letter-spacing: .08em; color: var(--f-ink-3); text-transform: uppercase; }
+.pf-cmp-h b { color: var(--f-ink-1); font-weight: 600; }
+.pf-cmp-h span { text-transform: none; letter-spacing: 0; }
+.pf-cells { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; }
+.pf-cells i { display: grid; place-items: center; height: 19px; border-radius: 3px; font: 600 10.5px/1 var(--f-mono); font-style: normal; color: var(--f-ink-2); background: var(--f-bg-0); border: 1px solid var(--f-line-1); }
+.pf-cells i.eq { color: #1a1206; background: #e8b95a; border-color: transparent; animation: pf-in .3s both; animation-delay: var(--d); }
+.pf-cmp.control .pf-cells i.eq { background: color-mix(in srgb, #e8b95a 55%, var(--f-bg-0)); }
+.pf-cells i.ne { color: var(--f-crack); background: color-mix(in srgb, var(--f-crack) 9%, var(--f-bg-0)); border-color: color-mix(in srgb, var(--f-crack) 30%, transparent); animation: pf-in .3s both; animation-delay: var(--d); }
+
+/* inclusion chain */
+.pf-chain { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 4px; max-height: 300px; overflow: auto; }
+.pf-chain::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 1.5px; background: var(--f-line-2); }
+.pf-chain li { position: relative; display: grid; grid-template-columns: 14px 36px minmax(0, auto) minmax(0, 1fr); gap: 8px; align-items: center; font: 400 11px/1.3 var(--f-ui); color: var(--f-ink-3); animation: pf-in .3s both; animation-delay: var(--d, 0s); }
+.pf-chain i { width: 9px; height: 9px; margin-left: 2px; border-radius: 50%; background: var(--f-bg-1); border: 1.5px solid var(--f-steel); z-index: 1; }
+.pf-chain .k { font: 600 10px/1 var(--f-mono); color: var(--f-ink-3); }
+.pf-chain code { font: 500 11px/1 var(--f-mono); color: var(--f-ink-1); }
+.pf-chain em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-chain li.leaf i { background: var(--c); border-color: var(--c); }
+.pf-chain li.root i { width: 12px; height: 12px; margin-left: 0; }
+.pf-chain li.root.ok i { background: #f5c46a; border-color: #f5c46a; box-shadow: 0 0 10px #f5c46a; } .pf-chain li.root.ok em { color: #f5c46a; font-weight: 600; }
+.pf-chain li.root.bad i { background: var(--f-crack); border-color: var(--f-crack); } .pf-chain li.root.bad em { color: var(--f-crack); font-weight: 600; }
+
+@keyframes pf-in { from { opacity: 0; transform: translateY(3px); } }
+@keyframes pf-draw { to { stroke-dashoffset: 0; } }
+@keyframes pf-flow { to { stroke-dashoffset: -18; } }
+@keyframes pf-stamp { from { transform-box: fill-box; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pf *, .pf *::before { animation: none !important; } .pf-edge { stroke-dashoffset: 0; } }

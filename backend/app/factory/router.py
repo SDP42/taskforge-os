@@ -35,8 +35,8 @@ DEFAULT_PRICES = {
 
 def prices() -> dict:
     if not PRICES.exists():
-        PRICES.write_text(json.dumps(DEFAULT_PRICES, indent=2))
-    return json.loads(PRICES.read_text())
+        PRICES.write_text(json.dumps(DEFAULT_PRICES, indent=2), encoding="utf-8", newline="\n")
+    return json.loads(PRICES.read_text(encoding="utf-8"))
 
 
 def ledger() -> tuple[dict[str, dict[str, dict]], list[str]]:
@@ -45,7 +45,7 @@ def ledger() -> tuple[dict[str, dict[str, dict]], list[str]]:
     notes = []
     for p in sorted(RUNS_DIR.glob("*.json")):
         try:
-            r = json.loads(p.read_text())
+            r = json.loads(p.read_text(encoding="utf-8"))
         except ValueError:
             continue
         errs = sum(1 for x in r["results"] if x.get("error"))

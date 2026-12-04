@@ -44,7 +44,7 @@ def higher_order(department: str, seed: int = 42, n: int = 2, order: int = 2, lo
         files: dict[str, str] = {}
         for c in pick:   # apply edits per file in descending column order so offsets stay valid
             f = c.target_files[0]
-            src = files.get(f) or (DEPARTMENTS[department].root / f).read_text()
+            src = files.get(f) or (DEPARTMENTS[department].root / f).read_text(encoding="utf-8")
             from app.factory.lines.mutation import apply_edit, find_edits
             e = next(x for x in find_edits(src, c.context["line"], c.context["line"]) if x.operator == c.kind)
             files[f] = apply_edit(src, e)
@@ -59,7 +59,7 @@ def higher_order(department: str, seed: int = 42, n: int = 2, order: int = 2, lo
                          target_symbol="+".join(c.target_symbol for c in pick),
                          title=f"Bug hunt: {order} interacting defects across {', '.join('`' + c.target_symbol + '`' for c in pick)}",
                          target_files=sorted(files), starter_files=files,
-                         solution_files={f: (DEPARTMENTS[department].root / f).read_text() for f in files},
+                         solution_files={f: (DEPARTMENTS[department].root / f).read_text(encoding="utf-8") for f in files},
                          skills=sorted({s for c in pick for s in c.skills} | {"multi-fault localisation"}),
                          context={"symptom": "Several behaviours regressed after one release", "docstring": " / ".join(c.context["docstring"] for c in pick),
                                   "operator": "+".join(c.kind for c in pick), "signature": "", "module": ", ".join(sorted(files)),
@@ -138,7 +138,7 @@ def overfit_hunt(log=print) -> dict:
     out = {"at": time.time(), "patches_checked": sum(1 for f in findings if "solver" in f),
            "overfit": sum(1 for f in findings if f.get("overfit")),
            "ambiguous": sum(1 for f in findings if f.get("kind") == "ambiguity" and f["disagree_on"] > 0), "findings": findings}
-    OVERFIT.write_text(json.dumps(out, indent=2))
+    OVERFIT.write_text(json.dumps(out, indent=2), encoding="utf-8", newline="\n")
     return out
 
 
@@ -175,20 +175,20 @@ def irt_fit(iters: int = 3000, lr: float = 0.02) -> dict:
               "discriminating": bool(0 < solved_by[j] < seen[j])} for j, t in enumerate(tasks)]
     out = {"fitted": True, "solvers": {s: round(float(th[i]), 3) for i, s in enumerate(solvers)}, "items": items,
            "non_discriminating": sum(1 for x in items if not x["discriminating"]), "n_items": len(items)}
-    IRT.write_text(json.dumps(out, indent=2))
+    IRT.write_text(json.dumps(out, indent=2), encoding="utf-8", newline="\n")
     return out
 
 
 # ---------------------------------------------------------------- B3 Freshness ledger
 def ledger() -> dict:
-    led = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
+    led = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {}
     now = time.strftime("%Y-%m-%d")
     changed = False
     for t in store.load_all():
         if t["id"] not in led:
             led[t["id"]] = {"released_at": now, "content_hash": t["content_hash"]}; changed = True
     if changed:
-        LEDGER.write_text(json.dumps(led, indent=2, sort_keys=True))
+        LEDGER.write_text(json.dumps(led, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
     return led
 
 
@@ -219,9 +219,22 @@ SKILL_PROTOTYPES = {
 }
 
 
+_SKILL_CACHE: dict[tuple, list[dict]] = {}
+
+
 def skill_tags(top: int = 2) -> list[dict]:
-    from app.ml.models import embed
+    """Embedding-based skill tags per task. Embedding every task costs ~30 s on a CPU, so the result is cached against a
+    fingerprint of the task set (ids + content hashes) and recomputed only when the tasks change."""
     tasks = store.load_all()
+    key = (top, tuple((t["id"], t.get("content_hash", "")) for t in tasks))
+    if key not in _SKILL_CACHE:
+        _SKILL_CACHE.clear()
+        _SKILL_CACHE[key] = _skill_tags(tasks, top)
+    return _SKILL_CACHE[key]
+
+
+def _skill_tags(tasks: list[dict], top: int) -> list[dict]:
+    from app.ml.models import embed
     names = list(SKILL_PROTOTYPES)
     P = embed(list(SKILL_PROTOTYPES.values()))
     T = embed([f"{t['title']} {t['requirements']['markdown'][:400]}" for t in tasks])

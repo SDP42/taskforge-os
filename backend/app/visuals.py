@@ -46,13 +46,15 @@ def repeatability_runs(seed: int = 42, log=print) -> dict:
         out = generate(seed, 8, depts, log=lambda _: None)
         ts = sorted(out["tasks"], key=lambda t: t["id"])
         runs.append({"ids": [t["id"] for t in ts], "levels": _tree([t["content_hash"] for t in ts]),
-                     "elapsed_s": out["manifest"]["elapsed_s"]})
+                     "elapsed_s": out["manifest"]["elapsed_s"], "batch_hash": out["manifest"]["batch_hash"],
+                     "tasks": [{"id": t["id"], "title": t["title"], "department": t["department"], "line": t["line"]} for t in ts]})
         log(f"run {k}: root {runs[-1]['levels'][-1][0][:16]}… ({len(ts)} tasks)")
     other = generate(seed + 1, 8, depts, log=lambda _: None)
     ots = sorted(other["tasks"], key=lambda t: t["id"])
-    diff = {"ids": [t["id"] for t in ots], "levels": _tree([t["content_hash"] for t in ots])}
+    diff = {"ids": [t["id"] for t in ots], "levels": _tree([t["content_hash"] for t in ots]),
+            "tasks": [{"id": t["id"], "title": t["title"], "department": t["department"], "line": t["line"]} for t in ots]}
     log(f"control seed {seed + 1}: root {diff['levels'][-1][0][:16]}…")
-    return {"seed": seed, "run1": runs[0], "run2": runs[1], "control": diff,
+    return {"seed": seed, "departments": depts, "per_run": 8, "run1": runs[0], "run2": runs[1], "control": diff,
             "identical": runs[0]["levels"][-1] == runs[1]["levels"][-1],
             "control_differs": diff["levels"][-1] != runs[0]["levels"][-1]}
 
@@ -62,7 +64,7 @@ def galaxy(refresh: bool = False) -> dict:
     tasks = sorted(store.load_all(), key=lambda t: t["id"])
     key = hashlib.sha256("".join(t["content_hash"] for t in tasks).encode()).hexdigest()
     if GALAXY.exists() and not refresh:
-        cached = json.loads(GALAXY.read_text())
+        cached = json.loads(GALAXY.read_text(encoding="utf-8"))
         if cached.get("key") == key:
             return cached
     from sklearn.cluster import KMeans
@@ -94,7 +96,7 @@ def galaxy(refresh: bool = False) -> dict:
            "stars": [{"id": t["id"], "title": t["title"], "department": t["department"], "line": t["line"],
                       "difficulty": t["difficulty"]["score"], "bucket": t["difficulty"]["bucket"], "cluster": int(c),
                       "pos": [round(float(v), 3) for v in p], "skills": t["skills"]} for t, p, c in zip(tasks, P, labels)]}
-    GALAXY.write_text(json.dumps(out))
+    GALAXY.write_text(json.dumps(out), encoding="utf-8", newline="\n")
     return out
 
 
@@ -110,12 +112,13 @@ def frontier() -> dict:
         res = [(b[r["task_id"]], r["solved"]) for r in run["results"] if r["task_id"] in b]
         if not res:
             continue
-        best, ll_best = 0.0, -1e18
-        for th in np.linspace(-6, 6, 241):
-            ll = sum(math.log(1 / (1 + math.exp(-(th - bb))) if s else 1 - 1 / (1 + math.exp(-(th - bb))) + 1e-12) for bb, s in res)
-            if ll > ll_best:
-                best, ll_best = th, ll
-        thetas[run["solver"]] = round(float(best), 2)
+        # Rasch log-likelihood on a θ grid: Σ log p for solved items + Σ log(1 − p) for unsolved ones.
+        # (Before: unsolved items added 1 − p instead of log(1 − p), which pulled every θ toward the middle.)
+        bb = np.array([x for x, _ in res]); ss = np.array([bool(y) for _, y in res])
+        grid = np.linspace(-6, 6, 241)[:, None]
+        p = 1 / (1 + np.exp(-(grid - bb[None, :])))
+        ll = np.where(ss[None, :], np.log(p + 1e-12), np.log(1 - p + 1e-12)).sum(axis=1)
+        thetas[run["solver"]] = round(float(grid[int(np.argmax(ll)), 0]), 2)
     return {"tasks": [{"id": s["id"], "x": s["pos"][0], "y": s["pos"][1], "b": round(b[s["id"]], 3), "department": s["department"],
                        "title": s["title"], "skills": s["skills"]} for s in g["stars"]],
             "solvers": thetas, "b_range": [round(min(b.values()), 2), round(max(b.values()), 2)]}

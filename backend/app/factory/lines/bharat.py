@@ -80,7 +80,7 @@ def _translations(kind: str) -> dict:
 
 
 def candidates(seed: int = 42) -> list[Candidate]:
-    orig = (DEPARTMENTS["finance"].root / MODULE).read_text()
+    orig = (DEPARTMENTS["finance"].root / MODULE).read_text(encoding="utf-8")
     kinds = sorted(BUGS)
     random.Random(f"bharat:{seed}").shuffle(kinds)
     out = []

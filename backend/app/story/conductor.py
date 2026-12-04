@@ -92,7 +92,7 @@ class Story(BaseModel):
 
 
 def load_story(path: Path) -> Story:
-    return Story.model_validate(yaml.safe_load(path.read_text()))
+    return Story.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
 def library() -> list[dict]:
@@ -222,7 +222,7 @@ class Run:
     def _load_recording(self) -> dict:
         p = RECORDINGS / f"{self.story.id}.json"
         try:
-            return json.loads(p.read_text()).get("steps", {})
+            return json.loads(p.read_text(encoding="utf-8")).get("steps", {})
         except (OSError, ValueError):
             return {}
 
@@ -366,7 +366,7 @@ class Run:
         self.state = "done"
         if self.mode == "live" and self.all_live_ok and self.new_recording:
             RECORDINGS.mkdir(exist_ok=True)
-            (RECORDINGS / f"{s.id}.json").write_text(json.dumps({"story": s.id, "recorded_at": time.time(), "steps": self.new_recording}, default=str))
+            (RECORDINGS / f"{s.id}.json").write_text(json.dumps({"story": s.id, "recorded_at": time.time(), "steps": self.new_recording}, default=str), encoding="utf-8", newline="\n")
         self._bus("story.ending", f"{s.title}: {e.title}", "success", {"ledger": len(self.ledger)})
         self.emit("ending", **self.ending)
 
@@ -426,7 +426,7 @@ def save_custom(data: dict) -> Story:
             if ".." in c.path or not SAFE_PATH.match(c.path):
                 raise ValueError(f"call path not allowed: {c.path}")
     CUSTOM.mkdir(parents=True, exist_ok=True)
-    (CUSTOM / f"{st.id}.yaml").write_text(yaml.safe_dump(st.model_dump(exclude_none=True), sort_keys=False, allow_unicode=True))
+    (CUSTOM / f"{st.id}.yaml").write_text(yaml.safe_dump(st.model_dump(exclude_none=True), sort_keys=False, allow_unicode=True), encoding="utf-8", newline="\n")
     return st
 
 

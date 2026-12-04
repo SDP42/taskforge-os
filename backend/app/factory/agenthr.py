@@ -26,7 +26,7 @@ def _runs() -> tuple[dict[str, list[dict]], list[str]]:
     by, notes = defaultdict(list), []
     for p in sorted(RUNS_DIR.glob("*.json")):
         try:
-            r = json.loads(p.read_text())
+            r = json.loads(p.read_text(encoding="utf-8"))
         except ValueError:
             continue
         errs = sum(1 for x in r["results"] if x.get("error"))
@@ -45,7 +45,7 @@ def profiles() -> dict:
     tasks = {t["id"]: t for t in store.load_all()}
     price = {t["id"]: t for t in router.prices()["tiers"]}
     try:
-        inj = json.loads((DATA_DIR / "injection_report.json").read_text())["solvers"]
+        inj = json.loads((DATA_DIR / "injection_report.json").read_text(encoding="utf-8"))["solvers"]
     except (OSError, ValueError, KeyError):
         inj = {}
     out = {}
@@ -154,10 +154,10 @@ def team() -> dict:
         swarm_agents = []
     snap = {"at": int(time.time()), "pass_rate": {s: p["pass_rate"] for s, p in ps.items()}}
     try:
-        hist = json.loads(SNAP.read_text())
+        hist = json.loads(SNAP.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         hist = []
     if not hist or hist[-1]["pass_rate"] != snap["pass_rate"]:
         hist = (hist + [snap])[-200:]
-        SNAP.write_text(json.dumps(hist, indent=1))
+        SNAP.write_text(json.dumps(hist, indent=1), encoding="utf-8", newline="\n")
     return {"profiles": ps, "excluded": data["excluded"], "swarm_agents": swarm_agents, "history": hist}

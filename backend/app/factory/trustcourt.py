@@ -78,7 +78,7 @@ def evaluate(department: str, module: str, new_source: str, old_source: str | No
     if department not in DEPARTMENTS:
         raise ValueError(f"unknown department {department}")
     root = DEPARTMENTS[department].root
-    old = old_source if old_source is not None else (root / module).read_text()
+    old = old_source if old_source is not None else (root / module).read_text(encoding="utf-8")
     if old == new_source:
         raise ValueError("the PR does not change this file")
     funcs = changed_functions(old, new_source)
@@ -200,7 +200,7 @@ def comment(r: dict) -> str:
 def samples() -> list[dict]:
     """Three realistic 'AI-written PRs' on the storefront for demos: a sneaky bug, an under-tested feature, a safe refactor."""
     root = DEPARTMENTS["sales"].root
-    pricing = (root / "storefront/pricing.py").read_text()
+    pricing = (root / "storefront/pricing.py").read_text(encoding="utf-8")
     return [
         {"id": "pr-shipping", "title": "AI PR: 'tidy shipping threshold logic'", "department": "sales", "module": "storefront/pricing.py",
          "new_source": pricing.replace("0.0 if subtotal >= FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING",

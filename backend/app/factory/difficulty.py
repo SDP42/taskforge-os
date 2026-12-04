@@ -35,7 +35,7 @@ def features(line: str, kind: str, starter: str, solution: str, complexity: int,
 
 def _weights() -> dict:
     if WEIGHTS_FILE.exists():
-        return json.loads(WEIGHTS_FILE.read_text())["weights"]
+        return json.loads(WEIGHTS_FILE.read_text(encoding="utf-8"))["weights"]
     return DEFAULT_WEIGHTS
 
 
@@ -54,7 +54,7 @@ def calibrate(min_samples: int = 30) -> dict:
 
     X, y = [], []
     for path in RUNS_DIR.glob("*.json"):
-        run = json.loads(path.read_text())
+        run = json.loads(path.read_text(encoding="utf-8"))
         for r in run.get("results", []):
             if "features" in r:
                 X.append([r["features"][k] for k in FEATURES]); y.append(0 if r["solved"] else 1)
@@ -64,5 +64,5 @@ def calibrate(min_samples: int = 30) -> dict:
     acc = cross_val_score(model, X, y, cv=min(5, len(X) // 5 or 2)).mean()
     model.fit(X, y)
     weights = {"bias": float(model.intercept_[0]), **{k: float(v) for k, v in zip(FEATURES, model.coef_[0])}}
-    WEIGHTS_FILE.write_text(json.dumps({"weights": weights, "cv_accuracy": acc, "samples": len(X)}, indent=2))
+    WEIGHTS_FILE.write_text(json.dumps({"weights": weights, "cv_accuracy": acc, "samples": len(X)}, indent=2), encoding="utf-8", newline="\n")
     return {"calibrated": True, "samples": len(X), "cv_accuracy": round(float(acc), 3), "weights": weights}

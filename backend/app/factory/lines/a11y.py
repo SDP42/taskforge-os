@@ -35,7 +35,7 @@ TITLES = {"missing-label": "Signup email field has no label", "low-contrast": "B
 
 
 def candidates(seed: int = 42, n: int = 4) -> list[Candidate]:
-    orig = (DEPARTMENTS["product"].root / MODULE).read_text()
+    orig = (DEPARTMENTS["product"].root / MODULE).read_text(encoding="utf-8")
     rng = random.Random(f"a11y:{seed}")
     kinds = sorted(DEFECTS)
     rng.shuffle(kinds)

@@ -1,0 +1,66 @@
+/* Mission Theatre — transport bar, cast strip, conversation, typing editor, test wall. */
+.th2-tx { padding: 9px 12px; display: flex; gap: 10px; align-items: center; }
+.th2-pick { width: 300px; flex: none; font-family: var(--f-ui); }
+.th2-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--f-line-2); background: var(--f-bg-0); color: var(--f-ink-1); cursor: pointer; }
+.th2-btn svg { width: 12px; height: 12px; fill: currentColor; }
+.th2-btn:hover { border-color: var(--cu); color: var(--cu); }
+.th2-scrub { flex: 1; display: flex; gap: 3px; align-items: center; height: 26px; min-width: 120px; }
+.th2-scrub button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 2px; background: var(--f-bg-0); box-shadow: inset 0 0 0 1px var(--f-line-1); cursor: pointer; transition: height .15s; }
+.th2-scrub button:hover { height: 14px; }
+.th2-scrub button.past { background: color-mix(in srgb, var(--c) 70%, transparent); box-shadow: none; }
+.th2-scrub button.code { height: 14px; } .th2-scrub button.appr { box-shadow: inset 0 0 0 1px var(--f-molten); }
+.th2-cast { display: flex; flex-wrap: wrap; gap: 6px; }
+.th2-cast span { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 1px solid var(--f-line-2); font: 500 11px/1 var(--f-mono); color: var(--f-ink-3); transition: all .25s; }
+.th2-cast i { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font: 700 8.5px/1 var(--f-mono); font-style: normal; color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--f-bg-0)); }
+.th2-cast .speaking { color: var(--f-ink-1); border-color: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 35%, transparent); }
+.th2-cast .speaking i { background: var(--c); color: #14110e; }
+.th2-cast .hearing { color: var(--f-ink-2); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+
+.th2-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 290px; gap: 12px; min-height: 480px; flex: 1 0 auto; }
+@container fg (max-width: 1100px) { .th2-grid { grid-template-columns: 1fr 1fr; } .th2-tests { grid-column: 1 / -1; } }
+.th2-grid > section { display: flex; flex-direction: column; min-height: 0; }
+.th2-msgs { flex: 1; max-height: 560px; overflow: auto; padding: 10px 12px; display: grid; gap: 10px; align-content: start; }
+.th2-b { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; animation: th2-in .4s cubic-bezier(.2, .8, .2, 1) both; }
+.th2-b .av { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; font: 700 9px/1 var(--f-mono); font-style: normal; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--f-bg-0)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.th2-b > div { padding: 8px 11px 9px; border-radius: 4px 11px 11px 11px; background: var(--f-bg-0); border: 1px solid var(--f-line-1); }
+.th2-b.approval > div { border-color: color-mix(in srgb, var(--f-molten) 45%, transparent); }
+.th2-b.code > div { border-color: rgba(95, 212, 154, .4); }
+.th2-b .who { display: flex; gap: 5px; align-items: baseline; font: 500 9.5px/1 var(--f-mono); color: var(--f-ink-3); }
+.th2-b .who b { color: var(--c); }
+.th2-b .who em { margin-left: auto; font-style: normal; text-transform: uppercase; letter-spacing: .1em; font-size: 8.5px; }
+.th2-b .ttl { margin: 5px 0 3px; font: 600 12.5px/1.3 var(--f-ui); }
+.th2-b .th { font: 400 11.5px/1.5 var(--f-ui); color: var(--f-ink-2); }
+.th2-b .dec { margin-top: 5px; font: 500 10.5px var(--f-mono); color: #8fd7b0; }
+.th2-typing { display: flex; gap: 4px; padding: 6px 42px; }
+.th2-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--f-ink-3); animation: th2-dot 1s ease-in-out infinite; }
+.th2-typing i:nth-child(2) { animation-delay: .15s; } .th2-typing i:nth-child(3) { animation-delay: .3s; }
+
+.th2-code { overflow: hidden; }
+.th2-ed { flex: 1; max-height: 560px; overflow: auto; padding: 8px 0; background: #0c0b0a; border-radius: 0 0 12px 12px; font: 400 11.5px/1.65 var(--f-mono); color: #b9b0a3; }
+.th2-ed > div { display: grid; grid-template-columns: 36px minmax(0, 1fr); }
+.th2-ed em { font-style: normal; text-align: right; padding-right: 10px; color: #4d4740; user-select: none; }
+.th2-ed span { white-space: pre; padding-right: 12px; }
+.th2-ed .add { background: rgba(95, 212, 154, .09); color: #a8e6c4; } .th2-ed .del { background: rgba(234, 82, 87, .09); color: #f0a0a3; } .th2-ed .hunk { color: #8fc8ee; }
+.th2-ed .caret { display: inline-block; width: 7px; height: 14px; vertical-align: -2px; background: var(--cu); animation: th2-blink 1s steps(1) infinite; }
+.th2-wait { padding: 12px 14px; }
+
+.th2-verdict { margin: 12px 12px 4px; padding: 12px; border-radius: 10px; display: grid; gap: 3px; text-align: center; background: var(--f-bg-0); border: 1px solid var(--f-line-2); transition: all .4s; }
+.th2-verdict b { font: 700 18px/1 var(--f-mono); letter-spacing: .18em; color: var(--f-ink-3); }
+.th2-verdict span { font: 500 10.5px var(--f-mono); color: var(--f-ink-3); }
+.th2-verdict.starter { border-color: color-mix(in srgb, var(--f-crack) 50%, transparent); background: color-mix(in srgb, var(--f-crack) 7%, var(--f-bg-0)); }
+.th2-verdict.starter b { color: var(--f-crack); }
+.th2-verdict.oracle { border-color: rgba(95, 212, 154, .5); background: rgba(95, 212, 154, .07); box-shadow: 0 0 28px -8px rgba(95, 212, 154, .5); }
+.th2-verdict.oracle b { color: #5fd49a; }
+.th2-leds { padding: 8px 12px; display: grid; gap: 4px; overflow: auto; max-height: 420px; }
+.th2-led { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 6px; background: var(--f-bg-0); font: 400 11px/1.2 var(--f-mono); color: var(--f-ink-3); }
+.th2-led i { width: 10px; height: 10px; border-radius: 50%; background: #2a2622; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); transition: background .35s, box-shadow .35s; transition-delay: inherit; }
+.th2-led.ok i { background: #5fd49a; box-shadow: 0 0 10px rgba(95, 212, 154, .7); } .th2-led.bad i { background: var(--f-crack); box-shadow: 0 0 10px color-mix(in srgb, var(--f-crack) 70%, transparent); }
+.th2-led.ok, .th2-led.bad { color: var(--f-ink-1); }
+.th2-led span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th2-led em { font-style: normal; font-size: 8.5px; letter-spacing: .1em; color: var(--f-ink-3); }
+.th2-led.f2p em { color: var(--f-molten); }
+.th2-k { padding: 0 12px 12px; margin: 0; }
+@keyframes th2-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes th2-dot { 50% { transform: translateY(-4px); opacity: .5; } }
+@keyframes th2-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .th2 * { animation: none !important; } }

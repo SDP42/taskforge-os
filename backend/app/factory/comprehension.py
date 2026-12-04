@@ -25,7 +25,7 @@ _lock = threading.Lock()
 
 def _read(p) -> dict:
     try:
-        return json.loads(p.read_text())
+        return json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -80,7 +80,7 @@ def questions(department: str, module: str, new_source: str, old_source: str | N
         raise ValueError(f"unknown department {department}")
     if old_source is None:
         p = DEPARTMENTS[department].root / module
-        old_source = p.read_text() if p.exists() else ""
+        old_source = p.read_text(encoding="utf-8") if p.exists() else ""
     changed = [f for f in trustcourt.changed_functions(old_source, new_source) if not f["new"]]
     func = function or (changed[0]["name"] if changed else None)
     if not func:
@@ -120,7 +120,7 @@ def questions(department: str, module: str, new_source: str, old_source: str | N
     with _lock:
         known = _read(ANSWERS)
         known.update(store)
-        ANSWERS.write_text(json.dumps(dict(list(known.items())[-2000:])))
+        ANSWERS.write_text(json.dumps(dict(list(known.items())[-2000:])), encoding="utf-8", newline="\n")
     graph = call_graph(new_source)
     return {"function": func, "department": department, "module": module, "seed": seed, "questions": qs, "graph": graph,
             "probed_inputs": len(rows), "changed_inputs": len(changed_rows)}
@@ -138,7 +138,7 @@ def answer(qid: str, choice: str, person: str = "reviewer") -> dict:
         p["asked"] += 1
         p["correct"] += ok
         p["history"] = (p["history"] + [{"qid": qid, "ok": ok, "at": int(time.time())}])[-200:]
-        SCORES.write_text(json.dumps(scores, indent=1))
+        SCORES.write_text(json.dumps(scores, indent=1), encoding="utf-8", newline="\n")
     note = "" if ok else (" — that was the OLD behaviour: the change altered this case." if choice == q["old"] and q["old"] != q["answer"] else "")
     return {"correct": ok, "answer": q["answer"], "explanation": f"Executed in the sandbox: `{q['call']}` {q['answer']}.{note}",
             "understanding": score(person)}

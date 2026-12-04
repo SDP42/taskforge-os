@@ -65,7 +65,7 @@ def flake_scan(runs: int = 3, log=print) -> dict:
     flaky = [r for r in res if not r["stable"]]
     out = {"at": time.time(), "runs_per_task": runs, "tasks": len(res), "flaky": len(flaky), "flaky_ids": [r["id"] for r in flaky],
            "stability": round(1 - len(flaky) / max(len(res), 1), 4)}
-    FLAKE.write_text(json.dumps(out, indent=2))
+    FLAKE.write_text(json.dumps(out, indent=2), encoding="utf-8", newline="\n")
     log(f"flake sentinel: {out['flaky']}/{out['tasks']} flaky over {runs} runs each")
     return out
 
@@ -74,7 +74,7 @@ def health_card() -> dict:
     m = store.manifest()
     tasks = store.load_all()
     ms = mutscore.load()
-    fl = json.loads(FLAKE.read_text()) if FLAKE.exists() else None
+    fl = json.loads(FLAKE.read_text(encoding="utf-8")) if FLAKE.exists() else None
     diff = Counter(t["difficulty"]["bucket"] for t in tasks)
     spread = min(diff.values()) / max(diff.values()) if len(diff) == 3 else 0.0
     checks = {

@@ -51,13 +51,13 @@ def run(departments: list[str] | None = None, workers: int = 8, log=print) -> di
            "by_department": {d: round(sum(r["killed"] for r in results if r["department"] == d) /
                                       max(sum(1 for r in results if r["department"] == d), 1), 3) for d in departments},
            "functions": funcs}
-    MATRIX.write_text(json.dumps(out, indent=2))
+    MATRIX.write_text(json.dumps(out, indent=2), encoding="utf-8", newline="\n")
     log(f"done: {killed}/{len(results)} killed (score {out['score']}) in {out['elapsed_s']}s")
     return out
 
 
 def load() -> dict:
-    return json.loads(MATRIX.read_text()) if MATRIX.exists() else {}
+    return json.loads(MATRIX.read_text(encoding="utf-8")) if MATRIX.exists() else {}
 
 
 if __name__ == "__main__":

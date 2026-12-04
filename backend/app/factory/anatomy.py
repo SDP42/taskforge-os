@@ -39,7 +39,7 @@ def _attempts_agent(solver: str) -> list[dict]:
     out = []
     for p in sorted(RUNS_DIR.glob(f"{solver}-*.json")):
         try:
-            r = json.loads(p.read_text())
+            r = json.loads(p.read_text(encoding="utf-8"))
         except ValueError:
             continue
         if r["results"] and sum(1 for x in r["results"] if x.get("error")) / len(r["results"]) > 0.5:
@@ -52,7 +52,7 @@ def _attempts_person(holder: str) -> list[dict]:
     out = []
     pdir = DATA_DIR / "passports"
     for p in sorted(pdir.glob("*.json")) if pdir.exists() else []:
-        c = json.loads(p.read_text())
+        c = json.loads(p.read_text(encoding="utf-8"))
         if c["body"]["holder"].lower() == holder.lower():
             out += [{"task_id": t["task_id"], "solved": bool(t["solved"]), "at": c["body"]["issued_at"]} for t in c["body"]["tasks"]]
     try:
@@ -69,7 +69,7 @@ def subjects() -> dict:
     pdir = DATA_DIR / "passports"
     for p in pdir.glob("*.json") if pdir.exists() else []:
         try:
-            people.add(json.loads(p.read_text())["body"]["holder"])
+            people.add(json.loads(p.read_text(encoding="utf-8"))["body"]["holder"])
         except (ValueError, KeyError):
             continue
     try:

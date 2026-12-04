@@ -41,11 +41,11 @@ def test_outbound_blocked_and_loopback_allowed(sealed):
 def test_sandbox_children_cannot_open_sockets(sealed, tmp_path):
     probe = ("import json, socket\ntry:\n    socket.create_connection(('192.0.2.1', 80), timeout=1); r = 'connected'\n"
              "except Exception as e:\n    r = type(e).__name__\nprint(json.dumps({'r': r}))\n")
-    (tmp_path / "x.py").write_text("")
+    (tmp_path / "x.py").write_text("", encoding="utf-8", newline="\n")
     assert sandbox.run_python_at(tmp_path, {}, probe, label="t")["r"] == "VaultBlocked"
     (tmp_path / "test_net.py").write_text(
         "import socket\n\ndef test_net():\n    try:\n        socket.getaddrinfo('example.com', 80)\n    except ConnectionRefusedError as e:\n"
-        "        assert 'Private Vault' in str(e)\n    else:\n        raise AssertionError('egress allowed')\n")
+        "        assert 'Private Vault' in str(e)\n    else:\n        raise AssertionError('egress allowed')\n", encoding="utf-8", newline="\n")
     run = sandbox.run_tests_at(tmp_path, label="t")
     assert run.passed and not run.failed
 

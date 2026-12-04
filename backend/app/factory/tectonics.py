@@ -26,7 +26,7 @@ BULK = 25   # commits touching more files than this are refactors/sweeps, not co
 
 
 def _git(*args: str, cwd: Path = ROOT) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True, timeout=60).stdout
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True, timeout=60, encoding="utf-8", errors="replace").stdout
 
 
 def history(cwd: Path = ROOT, prefix: str = "", max_commits: int = 2000) -> list[dict]:
@@ -54,7 +54,7 @@ def _imports(path: Path, rel: str, known: set[str]) -> set[str]:
     """Files this file imports (best-effort: python `app.x.y` modules and relative TS imports)."""
     out: set[str] = set()
     try:
-        src = path.read_text(errors="ignore")
+        src = path.read_text(errors="ignore", encoding="utf-8")
     except OSError:
         return out
     if rel.endswith(".py"):

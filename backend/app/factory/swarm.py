@@ -42,16 +42,16 @@ def merge3(ours: str, base: str, theirs: str, labels: tuple[str, str, str] | Non
     with tempfile.TemporaryDirectory() as d:
         p = [Path(d) / n for n in ("ours", "base", "theirs")]
         for f, s in zip(p, (ours, base, theirs)):
-            f.write_text(s)
+            f.write_text(s, encoding="utf-8", newline="\n")
         lab = [x for name in (labels or ()) for x in ("-L", name)]
-        r = subprocess.run(["git", "merge-file", "-p", *lab, *map(str, p)], capture_output=True, text=True, timeout=20)
+        r = subprocess.run(["git", "merge-file", "-p", *lab, *map(str, p)], capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace")
     if r.returncode < 0 or r.returncode > 127:
         raise RuntimeError("git merge-file failed")
     return r.stdout, r.returncode
 
 
 def _base(department: str, path: str) -> str:
-    return (DEPARTMENTS[department].root / path).read_text()
+    return (DEPARTMENTS[department].root / path).read_text(encoding="utf-8")
 
 
 def bundle(department: str, size: int = 6, seed: int = 42) -> tuple[list[dict], dict[str, str]]:

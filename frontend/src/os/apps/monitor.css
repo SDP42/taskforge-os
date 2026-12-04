@@ -1,0 +1,79 @@
+/* Kernel Monitor — instrument panel. Reuses the Forge plates (forge.css); km-* are the instruments. */
+.km-row { display: grid; gap: 12px; }
+.km-r1 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.km-r2 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.km-r3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@container fg (max-width: 980px) { .km-r1, .km-r2, .km-r3 { grid-template-columns: 1fr; } }
+
+/* gauges */
+.km-gauge-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 8px 10px 12px; }
+.km-gauge { margin: 0; display: grid; justify-items: center; gap: 2px; }
+.km-gauge svg { width: 100%; max-width: 190px; height: auto; }
+.km-g-track { fill: none; stroke: var(--f-bg-0); stroke-width: 12; }
+.km-g-zone { fill: none; stroke-width: 3; opacity: .55; }
+.km-g-fill { fill: none; stroke: var(--f-ink-1); stroke-width: 4; stroke-linecap: round; opacity: .9; }
+.km-g-maj { stroke: var(--f-ink-2); stroke-width: 1.4; }
+.km-g-min { stroke: var(--f-line-2); stroke-width: 1; }
+.km-g-needle { stroke: var(--f-alloy-copper, #c8794a); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(200, 121, 74, .7)); }
+.km-g-hub { fill: var(--f-bg-2); stroke: var(--f-alloy-copper, #c8794a); stroke-width: 2; }
+.km-g-read { font: 600 19px var(--f-mono); fill: var(--f-ink-1); }
+.km-gauge figcaption { display: grid; justify-items: center; gap: 3px; text-align: center; }
+.km-gauge figcaption b { font: 600 12px/1.2 var(--f-ui); }
+.km-gauge figcaption span { font: 400 10.5px/1.3 var(--f-ui); color: var(--f-ink-3); }
+
+/* spectrum (LED bar graph) */
+.km-spec-body { padding: 12px 14px 12px; display: grid; gap: 8px; }
+.km-bars { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; height: 128px; }
+.km-bar { display: flex; flex-direction: column-reverse; gap: 2px; }
+.km-bar i { flex: 1; border-radius: 1.5px; background: var(--f-bg-0); }
+.km-bar i.on { background: var(--c); box-shadow: 0 0 6px color-mix(in srgb, var(--c) 55%, transparent); }
+.km-axis { display: flex; justify-content: space-between; font: 500 9.5px/1 var(--f-mono); letter-spacing: .06em; color: var(--f-ink-3); }
+.km-buckets { display: flex; gap: 14px; }
+.km-buckets span { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 var(--f-ui); color: var(--f-ink-2); }
+.km-buckets i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.km-buckets b { font: 600 12px/1 var(--f-mono); color: var(--f-ink-1); }
+
+/* matrix */
+.km-mx { display: grid; gap: 2px; padding: 10px 12px 12px; overflow-x: auto; align-items: center; }
+.km-mx-h { height: 64px; position: relative; }
+.km-mx-h em { position: absolute; left: 50%; bottom: 2px; transform-origin: 0 50%; transform: rotate(-55deg); white-space: nowrap; font: 500 9.5px/1 var(--f-mono); font-style: normal; color: var(--f-ink-3); }
+.km-mx-r { display: flex; align-items: center; gap: 6px; font: 500 11px/1 var(--f-ui); color: var(--f-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 20px; }
+.km-mx-r i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex: none; }
+.km-mx-r.on { color: var(--f-ink-1); }
+.km-cell { height: 20px; border-radius: 3px; display: grid; place-items: center; font: 600 9.5px/1 var(--f-mono); color: var(--f-ink-1); cursor: default;
+  background: color-mix(in srgb, var(--c) calc(var(--a) * 100%), var(--f-bg-0)); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); transition: outline-color .1s; outline: 1px solid transparent; }
+.km-cell:hover { outline-color: var(--f-ink-2); }
+.km-tot { font: 600 11px/1 var(--f-mono); color: var(--f-ink-2); text-align: right; }
+
+/* skills */
+.km-sk { padding: 10px 12px; display: grid; gap: 4px; }
+.km-sk-r { display: grid; grid-template-columns: 120px minmax(0, 1fr) 30px; gap: 8px; align-items: center; font: 400 11.5px/1 var(--f-ui); color: var(--f-ink-2); }
+.km-sk-r span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-sk-r i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--f-etch) 85%, transparent) var(--v), var(--f-bg-0) var(--v)); }
+.km-sk-r b { font: 600 11px/1 var(--f-mono); color: var(--f-ink-1); text-align: right; }
+.km-style { padding: 10px 12px 12px; border-top: 1px solid var(--f-line-1); display: grid; gap: 7px; }
+.km-style-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.km-style-bar i { display: block; }
+.km-style-k { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.km-style-k span { display: inline-flex; align-items: center; gap: 5px; font: 500 11px/1 var(--f-ui); color: var(--f-ink-2); }
+.km-style-k i { width: 8px; height: 8px; border-radius: 2px; }
+.km-style-k b { font: 600 11px/1 var(--f-mono); color: var(--f-ink-1); }
+
+/* similarity histogram */
+.km-hist { position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; height: 130px; align-items: end; }
+.km-h { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+.km-h i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--f-steel), color-mix(in srgb, var(--f-steel) 30%, transparent)); min-height: 2px; }
+.km-h.warn i { background: linear-gradient(180deg, var(--f-molten), color-mix(in srgb, var(--f-molten) 30%, transparent)); }
+.km-h span { font: 500 9.5px/1 var(--f-mono); color: var(--f-ink-3); }
+.km-gate { position: absolute; top: 0; bottom: 14px; border-left: 1.5px dashed var(--f-stamp); }
+.km-gate span { position: absolute; right: 6px; top: 0; white-space: nowrap; font: 600 9px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--f-stamp); }
+.km-pairs { display: grid; gap: 4px; }
+.km-pair { display: grid; grid-template-columns: 44px minmax(0, 1fr) 14px minmax(0, 1fr); gap: 6px; align-items: center; padding: 5px 8px; border-radius: 7px; background: var(--f-bg-0); border: 1px solid var(--f-line-1); font: 400 11px/1.3 var(--f-ui); color: var(--f-ink-2); }
+.km-pair b { font: 600 11px/1 var(--f-mono); color: var(--f-molten); }
+.km-pair span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-pair em { font-style: normal; color: var(--f-ink-3); text-align: center; }
+
+/* scatter */
+.km-scatter { display: block; width: 100%; height: auto; padding: 10px 12px 6px; box-sizing: border-box; }
+.km-gl { stroke: var(--f-line-1); stroke-width: .6; }
+.km-scatter circle { transition: opacity .2s, r .2s; }

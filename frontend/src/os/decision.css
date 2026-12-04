@@ -1,0 +1,42 @@
+/* DecisionCard — a stamped approval plate. Gold = a human stamp is needed; risk tint on the left edge. */
+.dc { position: relative; padding: 12px 13px 12px 15px; border-radius: 11px; background: var(--f-bg-2); border: 1px solid var(--f-line-2);
+  box-shadow: inset 0 1px 0 var(--f-plate-hi); display: flex; flex-direction: column; gap: 9px; }
+.dc::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--dc-c, #5fd49a); }
+.dc.r-m { --dc-c: #f5b83d; } .dc.r-h { --dc-c: var(--f-crack); } .dc.r-l { --dc-c: #5fd49a; }
+.dc header { display: flex; align-items: center; gap: 8px; }
+.dc-tag { font: 500 9.5px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--f-stamp, #f5b83d); }
+.dc-risk { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px; font: 500 10.5px/1.2 var(--f-ui);
+  color: var(--dc-c); background: color-mix(in srgb, var(--dc-c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--dc-c) 35%, transparent); max-width: 70%; }
+.dc-risk.r-m { --dc-c: #f5b83d; } .dc-risk.r-h { --dc-c: var(--f-crack); } .dc-risk.r-l { --dc-c: #5fd49a; }
+.dc-risk i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.dc h5 { margin: 0; font: 600 14px/1.3 var(--f-ui); color: var(--f-ink-1); }
+.dc-ctx { margin: 0; font: 400 12.5px/1.45 var(--f-ui); color: var(--f-ink-2); }
+.dc-out { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dc-out > div { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--f-line-1); background: var(--f-bg-1); display: flex; flex-direction: column; gap: 4px; position: relative; }
+.dc-out b { font: 500 9.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.dc-out .yes b { color: #5fd49a; } .dc-out .no b { color: var(--f-crack); }
+.dc-out span { font: 400 12px/1.4 var(--f-ui); color: var(--f-ink-1); }
+.dc-out .rec { border-color: color-mix(in srgb, var(--f-stamp, #f5b83d) 50%, transparent); }
+.dc-out .rec::after { content: "suggested"; position: absolute; top: 7px; right: 8px; font: 500 8.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--f-stamp, #f5b83d); }
+.dc-rec { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font: 400 11.5px/1.4 var(--f-ui); color: var(--f-ink-2); }
+.dc-rec span { font: 500 9.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--f-ink-3); }
+.dc-rec b { color: var(--f-stamp, #f5b83d); font-weight: 600; }
+.dc-rec em { font-style: normal; color: var(--f-ink-3); }
+.dc-note { width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--f-line-2); background: var(--f-bg-1); color: var(--f-ink-1); font: 400 12px/1.3 var(--f-ui); }
+.dc-note:focus { outline: none; border-color: color-mix(in srgb, var(--f-stamp, #f5b83d) 55%, var(--f-line-2)); }
+.dc-err { font: 400 11.5px/1.4 var(--f-ui); color: var(--f-crack); }
+.dc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dc-btns button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; border-radius: 8px; cursor: pointer; font: 600 12.5px/1 var(--f-ui); transition: transform .12s, filter .15s, background .15s; }
+.dc-btns svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dc-btns .approve { background: var(--f-stamp, #f5b83d); color: #1d1405; border: 1px solid transparent; }
+.dc-btns .reject { background: transparent; color: var(--f-crack); border: 1px solid color-mix(in srgb, var(--f-crack) 45%, transparent); }
+.dc-btns button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.dc-btns .reject:hover:not(:disabled) { background: color-mix(in srgb, var(--f-crack) 10%, transparent); }
+.dc-btns button:disabled { opacity: .5; cursor: default; }
+.dc-btns button:focus-visible { outline: 2px solid var(--f-ink-1); outline-offset: 2px; }
+.dc.compact { gap: 7px; padding: 10px 11px 10px 13px; } .dc.compact h5 { font-size: 13px; } .dc.compact .dc-btns button { height: 28px; }
+.dc-done { flex-direction: row; align-items: center; gap: 9px; font: 400 12.5px/1.4 var(--f-ui); color: var(--f-ink-1); }
+.dc-done i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dc-done.ok { --dc-c: #5fd49a; } .dc-done.ok i { background: #5fd49a; box-shadow: 0 0 8px #5fd49a; }
+.dc-done.no { --dc-c: var(--f-crack); } .dc-done.no i { background: var(--f-crack); }
+@container (max-width: 420px) { .dc-out, .dc-btns { grid-template-columns: 1fr; } }

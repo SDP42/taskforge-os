@@ -45,7 +45,7 @@ def _signature(src_lines: list[str], node: ast.FunctionDef) -> str:
 
 
 def scan_module(department: str, root: Path, path: Path) -> list[FunctionInfo]:
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     tree = ast.parse(text)
     lines = text.splitlines()
     rel = path.relative_to(root).as_posix()
@@ -84,7 +84,7 @@ def test_references(department: str) -> dict[str, list[str]]:
     dept = DEPARTMENTS[department]
     refs: dict[str, list[str]] = {}
     for path in sorted((dept.root / "tests").glob("test_*.py")):
-        tree = ast.parse(path.read_text())
+        tree = ast.parse(path.read_text(encoding="utf-8"))
         rel = path.relative_to(dept.root).as_posix()
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
@@ -97,5 +97,5 @@ def test_references(department: str) -> dict[str, list[str]]:
 
 def codebase_files(department: str) -> dict[str, str]:
     dept = DEPARTMENTS[department]
-    return {p.relative_to(dept.root).as_posix(): p.read_text()
+    return {p.relative_to(dept.root).as_posix(): p.read_text(encoding="utf-8")
             for p in sorted(dept.root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}

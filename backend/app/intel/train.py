@@ -65,7 +65,7 @@ def main() -> None:
     report = {"generated_at": time.strftime("%Y-%m-%d %H:%M"), "detector": tune_detector(),
               "forecast": eval_forecasters()}
     report["elapsed_s"] = round(time.time() - t0, 1)
-    (DATA_DIR / "model_report.json").write_text(json.dumps(report, indent=2))
+    (DATA_DIR / "model_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     DOCS.mkdir(parents=True, exist_ok=True)
     d, f = report["detector"], report["forecast"]
     grid_rows = "\n".join(f"| {r['threshold']} | {r['period']} | {r['train_f1']} |" for r in d["grid"])
@@ -105,7 +105,7 @@ Series evaluated: {f['series_evaluated']}. JARVIS picks the best model **per ser
 * **Holt-Winters** — classic, fast, strong for clean daily seasonality.
 * **Gradient-boosted lag model** — non-linear, uses calendar features; vulnerable to recursive error growth.
 * **Seasonal naive** — the honest baseline every model must beat.
-""")
+""", encoding="utf-8", newline="\n")
     print(json.dumps({"detector_best": d["best"], "holdout": d["holdout"], "iso": d["isolation_forest_holdout"],
                       "forecast": f["mean_mape"], "wins": f["wins"]}, indent=2))
 

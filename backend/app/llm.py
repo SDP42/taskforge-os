@@ -38,6 +38,38 @@ def _offline() -> bool:
     return os.getenv("TASKFORGE_OFFLINE", "0") == "1"
 
 
+PREFER = ("qwen2.5-coder", "qwen3", "qwen2.5", "granite-code", "phi4", "phi3", "mistral", "granite3", "olmo2", "smollm2")
+_resolved: dict[str, str] = {}
+
+
+def _size(name: str) -> float:
+    tag = name.split(":")[-1].lower().rstrip("b")
+    try:
+        return float(tag)
+    except ValueError:
+        return 99.0
+
+
+def resolve(names: list[str]) -> str:
+    """The model to use: TASKFORGE_LOCAL_MODEL if set or installed; otherwise the best installed OSI-licensed coding model
+    (family order in PREFER, smallest size first so a laptop stays responsive). Falls back to MODEL when none fits."""
+    if os.getenv("TASKFORGE_LOCAL_MODEL") or MODEL in names:
+        return MODEL
+    allow = os.getenv("TASKFORGE_ALLOW_NON_OSI_MODELS") == "1"
+    for fam in PREFER:
+        pick = sorted((n for n in names if n.split(":")[0] == fam and (allow or licence(n)[1])), key=_size)
+        if pick:
+            return pick[0]
+    return MODEL
+
+
+def active_model() -> str:
+    """Resolved model for this process (cached after the first successful Ollama listing)."""
+    if "m" not in _resolved:
+        status()
+    return _resolved.get("m", MODEL)
+
+
 def status() -> dict:
     if _offline():
         return {"available": False, "reason": "TASKFORGE_OFFLINE=1", "model": MODEL}
@@ -45,10 +77,13 @@ def status() -> dict:
         names = [m["name"] for m in httpx.get(f"{BASE}/api/tags", timeout=2).json().get("models", [])]
     except Exception:  # noqa: BLE001
         return {"available": False, "reason": "Ollama not running", "model": MODEL, "installed": []}
-    lic, ok = licence(MODEL)
+    model = resolve(names)
+    _resolved["m"] = model
+    lic, ok = licence(model)
     allowed = ok or os.getenv("TASKFORGE_ALLOW_NON_OSI_MODELS") == "1"
-    return {"available": MODEL in names and allowed, "model": MODEL, "licence": lic, "osi": ok, "installed": names,
-            "reason": None if MODEL in names and allowed else (f"{MODEL} not pulled (ollama pull {MODEL})" if MODEL not in names else f"{MODEL}: {lic}"),
+    return {"available": model in names and allowed, "model": model, "requested": MODEL, "fallback": model != MODEL,
+            "licence": lic, "osi": ok, "installed": names,
+            "reason": None if model in names and allowed else (f"{model} not pulled (ollama pull {model})" if model not in names else f"{model}: {lic}"),
             "profile": profile()}
 
 
@@ -64,7 +99,7 @@ def profile() -> dict:
 
 def chat(messages: list[dict], model: str | None = None, temperature: float = 0.0, seed: int = 42, timeout: float = 240) -> dict:
     """One guarded chat call. Raises RuntimeError when the model is unavailable or not OSI-licensed."""
-    model = model or MODEL
+    model = model or active_model()
     lic, ok = licence(model)
     if not ok and os.getenv("TASKFORGE_ALLOW_NON_OSI_MODELS") != "1":
         raise RuntimeError(f"{model} has a {lic}; set TASKFORGE_ALLOW_NON_OSI_MODELS=1 to use it anyway")

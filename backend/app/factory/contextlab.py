@@ -214,7 +214,7 @@ def experiment(department: str = "sales", n: int = 12, seed: int = 42, mode: str
               "price_inr_per_1k_tokens": price, "stable": stable,
               "note": "offline mode uses a scripted context-reading repair agent (deterministic), not an LLM" if mode == "offline" else "local CPU-only model"}
     if stable:
-        CACHE.write_text(json.dumps(result))   # an unstable local run is returned but never replaces the saved result
+        CACHE.write_text(json.dumps(result), encoding="utf-8", newline="\n")   # an unstable local run is returned but never replaces the saved result
     try:
         from app import bus
         best = max(out, key=lambda x: (x["pass_rate"], -x["context_tokens"]))
@@ -226,6 +226,6 @@ def experiment(department: str = "sales", n: int = 12, seed: int = 42, mode: str
 
 def last() -> dict | None:
     try:
-        return json.loads(CACHE.read_text())
+        return json.loads(CACHE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None

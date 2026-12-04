@@ -39,7 +39,7 @@ def _step(name: str, fn, log) -> dict:
 
 def _git() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10, encoding="utf-8", errors="replace").stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return "unknown"
 
@@ -115,7 +115,7 @@ def features() -> dict:
 
 def _run(cmd: list[str], cwd: Path, timeout: int) -> tuple[int, str]:
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-                       env={**__import__("os").environ, "TASKFORGE_OFFLINE": "1"})
+                       env={**__import__("os").environ, "TASKFORGE_OFFLINE": "1"}, encoding="utf-8", errors="replace")
     return p.returncode, (p.stdout + p.stderr)[-1500:]
 
 
@@ -162,8 +162,8 @@ def run(quick: bool = False, tests: bool = True, frontend: bool = True, track1: 
     ok = all(s["status"] != "failed" for s in steps)
     rep = {"ok": ok, "mode": "quick" if quick else "full", "commit": _git(), "platform": f"{platform.system()} {platform.machine()} · Python {platform.python_version()}",
            "started": t0, "seconds": round(time.time() - t0, 1), "steps": steps}
-    REPORT_JSON.write_text(json.dumps(rep, indent=2, default=str))
-    REPORT_MD.write_text(markdown(rep))
+    REPORT_JSON.write_text(json.dumps(rep, indent=2, default=str), encoding="utf-8", newline="\n")
+    REPORT_MD.write_text(markdown(rep), encoding="utf-8", newline="\n")
     where = REPORT_MD.relative_to(ROOT) if REPORT_MD.is_relative_to(ROOT) else REPORT_MD
     log(f"{'✓ everything reproduced' if ok else '✕ some steps failed'} — {where}")
     return rep

@@ -66,7 +66,7 @@ def replay(department: str, module: str, new_source: str, old_source: str | None
     if department not in DEPARTMENTS:
         raise ValueError(f"unknown department {department}")
     if old_source is None:
-        old_source = (DEPARTMENTS[department].root / module).read_text()
+        old_source = (DEPARTMENTS[department].root / module).read_text(encoding="utf-8")
     if function is None:
         changed = [f for f in trustcourt.changed_functions(old_source, new_source) if not f["new"]]
         if not changed:

@@ -779,7 +779,7 @@ def library() -> list[dict]:
         s = lead.get(key)
         out.append({"key": key, "title": TEMPLATE_TITLES[key].format(event="Festive event"), "lead": s.lead if s else "jarvis",
                     "collab": s.collab if s else [], "trigger": s.trigger if s else "event/scenario", "risk": s.risk if s else "mixed",
-                    "steps": len(PLAYBOOKS[key]), **PLAIN.get(key, {})})
+                    "steps": len(PLAYBOOKS[key]), **{k: v.format(event="a festival") for k, v in PLAIN.get(key, {}).items()}})
     return out
 
 

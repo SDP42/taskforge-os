@@ -33,7 +33,7 @@ NODE_BUILTINS = {"fs", "path", "os", "http", "https", "url", "crypto", "stream",
 
 @lru_cache(maxsize=1)
 def _top() -> dict:
-    return json.loads(TOP.read_text())
+    return json.loads(TOP.read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
@@ -50,13 +50,13 @@ def _declared() -> dict[str, set[str]]:
     py, js = set(), set()
     req = ROOT / "backend" / "requirements.txt"
     if req.exists():
-        for line in req.read_text().splitlines():
+        for line in req.read_text(encoding="utf-8").splitlines():
             m = re.match(r"\s*([A-Za-z0-9_.\-]+)", line)
             if m and not line.strip().startswith("#"):
                 py.add(m.group(1).lower().split("[")[0])
     pkg = ROOT / "frontend" / "package.json"
     if pkg.exists():
-        j = json.loads(pkg.read_text())
+        j = json.loads(pkg.read_text(encoding="utf-8"))
         js |= set(j.get("dependencies", {})) | set(j.get("devDependencies", {}))
     return {"pypi": py, "npm": js}
 
@@ -299,12 +299,12 @@ def build_ghost_tasks(n: int = 4, seed: int = 42, log=print) -> dict:
                      "tests": {"fail_to_pass": g.fail_to_pass, "pass_to_pass": g.pass_to_pass}, "base_task": base["id"], "seed": seed,
                      "content_hash": hashlib.sha256(starter.encode() + sol.encode()).hexdigest()})
         log(f"✓ {tid} · {ghost} in {target} · {len(g.fail_to_pass)} fail-to-pass")
-    GHOST_TASKS.write_text(json.dumps({"seed": seed, "built_at": int(time.time()), "tasks": out}, indent=1))
+    GHOST_TASKS.write_text(json.dumps({"seed": seed, "built_at": int(time.time()), "tasks": out}, indent=1), encoding="utf-8", newline="\n")
     return {"built": len(out), "ids": [t["id"] for t in out]}
 
 
 def ghost_tasks() -> list[dict]:
     try:
-        return json.loads(GHOST_TASKS.read_text())["tasks"]
+        return json.loads(GHOST_TASKS.read_text(encoding="utf-8"))["tasks"]
     except (OSError, ValueError, KeyError):
         return []

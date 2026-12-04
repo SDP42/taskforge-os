@@ -1,0 +1,72 @@
+/* Cost Router — forge plates + escalation Sankey with flowing particles, policy space, Pareto table. */
+.cr .grid { stroke: var(--f-line-1); } .cr .grid.v { stroke-dasharray: 2 4; }
+.cr .lab { font: 500 8.5px var(--f-mono); fill: var(--f-ink-3); }
+.cr-ctl { padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: end; }
+@container fg (max-width: 960px) { .cr-ctl { grid-template-columns: 1fr; } }
+.cr-rail { position: relative; padding-bottom: 12px; }
+.cr-rail .fg-range { position: relative; z-index: 1; }
+.cr-ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 10px; }
+.cr-ticks button { position: absolute; bottom: 0; width: 8px; height: 8px; margin-left: -4px; padding: 0; border: 0; border-radius: 2px; transform: rotate(45deg); background: var(--c); cursor: pointer; opacity: .8; }
+.cr-ticks button:hover { opacity: 1; box-shadow: 0 0 8px var(--c); }
+
+.cr-stage { overflow: hidden; background: radial-gradient(80% 120% at 50% 0%, color-mix(in srgb, var(--f-steel) 5%, var(--f-bg-1)), var(--f-bg-1) 70%); }
+.cr-stage .fg-ph > span:not(.sp) { font: 500 11px/1 var(--f-mono); letter-spacing: 0; text-transform: none; color: var(--f-ink-2); }
+.cr-sk { display: block; width: 100%; height: auto; max-height: 340px; padding: 4px 12px 0; box-sizing: border-box; }
+.cr-link path:first-child { stroke-opacity: .34; transition: stroke-opacity .2s; }
+.cr-link.solve path:first-child { stroke-opacity: .42; }
+.cr-link.skip path:first-child { stroke-opacity: .2; stroke-dasharray: 7 6; }
+.cr-link.fail path:first-child { stroke-opacity: .3; }
+.cr-link:hover path:first-child { stroke-opacity: .7; }
+.cr-flow { stroke: rgba(255, 255, 255, .55); stroke-dasharray: 2 26; stroke-linecap: round; animation: cr-flow 2.6s linear infinite; pointer-events: none; }
+.cr-link.fail .cr-flow { stroke: rgba(255, 170, 170, .5); }
+.cr-node .nl { font: 600 11px var(--f-mono); fill: var(--f-ink-1); }
+.cr-node .ns { font: 500 9.5px var(--f-mono); fill: var(--f-ink-3); }
+.cr-key { display: flex; gap: 16px; flex-wrap: wrap; padding: 6px 14px 12px; font: 400 10.5px/1 var(--f-ui); color: var(--f-ink-3); }
+.cr-key span { display: inline-flex; align-items: center; gap: 6px; }
+.cr-key i { width: 16px; height: 6px; border-radius: 3px; }
+.cr-key .k-solve { background: linear-gradient(90deg, #8fc8ee, #5fd49a); } .cr-key .k-go { background: #6f9fe0; opacity: .7; }
+.cr-key .k-skip { background: repeating-linear-gradient(90deg, #6d665d 0 4px, transparent 4px 7px); } .cr-key .k-fail { background: #ea5257; opacity: .7; }
+
+.cr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+.cr-two.b { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@container fg (max-width: 980px) { .cr-two, .cr-two.b { grid-template-columns: 1fr; } }
+.cr-pad { padding: 6px 10px 10px; }
+.cr-sp { display: block; width: 100%; height: auto; }
+.cr-sp .front { fill: none; stroke: #5fd49a; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.cr-sp .pp { cursor: pointer; }
+.cr-sp .pp circle { fill: var(--c); stroke: var(--f-bg-1); stroke-width: 1.5; transition: r .2s; }
+.cr-sp .pp.pred circle { fill: var(--f-bg-1); stroke: var(--c); stroke-width: 1.8; }
+.cr-sp .pp.base circle { fill: #f5b83d; }
+.cr-sp .pp.on circle { stroke: var(--f-ink-1); stroke-width: 2.2; filter: drop-shadow(0 0 7px var(--c)); }
+
+.cr-tbl { display: grid; }
+.cr-tr { display: grid; grid-template-columns: minmax(0, 1.8fr) 110px 70px 86px; gap: 10px; align-items: center; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--f-line-1); background: transparent;
+  color: var(--f-ink-1); text-align: left; cursor: pointer; font: 500 11.5px/1 var(--f-mono); }
+.cr-tr.th { cursor: default; font: 500 9px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--f-ink-3); padding-top: 7px; padding-bottom: 7px; }
+.cr-tr:not(.th):hover { background: color-mix(in srgb, var(--f-steel) 5%, transparent); }
+.cr-tr.on { background: color-mix(in srgb, var(--f-steel) 11%, transparent); box-shadow: inset 2px 0 0 var(--f-steel); }
+.cr-tr > span:nth-child(n+2) { text-align: right; }
+.cr-tr > span:nth-child(2) { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.cr-tr u { display: block; height: 4px; max-width: 54px; border-radius: 2px; background: var(--f-steel); opacity: .6; flex: 0 0 auto; }
+.cr-tr .rt { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.cr-tr .rt i { font-style: normal; padding: 2px 6px; border-radius: 4px; font-size: 10.5px; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent); }
+.cr-tr .rt i + i::before { content: ""; }
+.cr-tr .rt em { font: 700 8px/1 var(--f-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--f-ink-3); padding: 2px 4px; border: 1px dashed var(--f-line-2); border-radius: 3px; }
+.cr-tr.base { color: var(--f-ink-2); }
+
+.cr-adv { padding: 10px 12px 12px; display: grid; gap: 8px; }
+.cr-ar { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; align-items: center; }
+.cr-ar > span { font: 600 11.5px/1 var(--f-mono); text-transform: capitalize; display: flex; gap: 6px; align-items: baseline; }
+.cr-ar > span em { font: 500 9.5px/1 var(--f-mono); font-style: normal; color: var(--f-ink-3); }
+.cr-stack { display: flex; height: 20px; border-radius: 5px; overflow: hidden; background: var(--f-bg-0); }
+.cr-stack i { display: flex; align-items: center; padding: 0 7px; font: 600 9.5px/1 var(--f-mono); font-style: normal; color: #14110e; background: var(--c); white-space: nowrap; overflow: hidden; transition: width .5s; }
+.cr-stack i + i { border-left: 1px solid var(--f-bg-1); }
+.cr-notes { gap: 8px; }
+.cr-price { display: grid; gap: 6px; }
+.cr-price > div { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.cr-price i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.cr-price b { font: 500 11.5px/1.2 var(--f-ui); }
+.cr-price span { font: 500 10.5px/1 var(--f-mono); color: var(--f-ink-3); }
+.cr-notes .fg-note { margin: 0; }
+@keyframes cr-flow { to { stroke-dashoffset: -280; } }
+@media (prefers-reduced-motion: reduce) { .cr-flow { animation: none; display: none; } }

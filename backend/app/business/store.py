@@ -91,8 +91,8 @@ def _fernet():
     if not k:
         kf = DB_PATH.parent / ".biz_secret_key"
         if not kf.exists():
-            kf.write_text(Fernet.generate_key().decode()); kf.chmod(0o600)
-        k = kf.read_text().strip()
+            kf.write_text(Fernet.generate_key().decode(), encoding="utf-8", newline="\n"); kf.chmod(0o600)
+        k = kf.read_text(encoding="utf-8").strip()
     raw = k.encode()
     try:
         return Fernet(raw)

@@ -1,0 +1,40 @@
+/* Capability Frontier — World HUD (world.css) plus the solver rail, the θ dial and the calibration bars. */
+.fr-of { font-style: normal; font-size: 11px; color: var(--f-ink-3); margin-left: 2px; }
+.fr-tip { min-width: 180px; max-width: 280px; padding: 7px 10px 8px; border-radius: 8px; background: color-mix(in srgb, var(--f-bg-1) 94%, transparent); border: 1px solid var(--f-line-2);
+  border-left: 2px solid var(--c); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6); display: grid; gap: 3px; }
+.fr-tip b { font: 600 12px/1.3 var(--f-ui); color: var(--f-ink-1); }
+.fr-tip span { font: 500 10.5px/1 var(--f-mono); color: var(--f-ink-3); }
+
+/* solver rail */
+.fr-rail { width: 272px; }
+.fr-sv { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--f-line-1); background: transparent;
+  color: var(--f-ink-1); text-align: left; cursor: pointer; transition: background .15s; }
+.fr-sv:hover, .fr-sv:focus-visible { background: color-mix(in srgb, var(--f-steel) 6%, transparent); outline: none; }
+.fr-sv.on { background: color-mix(in srgb, var(--f-steel) 11%, transparent); box-shadow: inset 2px 0 0 var(--f-steel); }
+.fr-sv .nm { font: 600 13px/1.1 var(--f-mono); }
+.fr-sv > b { font: 600 12px/1.1 var(--f-mono); color: var(--f-steel); }
+.fr-sv .sub { grid-column: 1 / -1; font: 400 11px/1.3 var(--f-ui); color: var(--f-ink-3); }
+.fr-sv .cal { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 3px; background: var(--f-bg-0); overflow: hidden; margin-top: 3px; }
+.fr-sv .cal i { position: absolute; left: 0; display: block; }
+.fr-sv .cal i.p { top: 0; height: 5px; background: color-mix(in srgb, var(--f-steel) 70%, transparent); }
+.fr-sv .cal i.a { bottom: 0; height: 5px; background: var(--f-alloy-copper, #c8794a); }
+.fr-sv .calk { grid-column: 1 / -1; font: 500 10px/1 var(--f-mono); color: var(--f-ink-3); }
+
+/* θ dial */
+.fr-dial { padding: 9px 16px 8px; width: min(640px, 62%); display: grid; gap: 4px; }
+.fr-dial-h { display: flex; align-items: baseline; gap: 10px; }
+.fr-dial-h span { font: 500 9.5px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--f-ink-3); }
+.fr-dial-h b { font: 600 16px/1 var(--f-mono); color: var(--f-steel); }
+.fr-dial-h button { margin-left: auto; height: 20px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--f-line-2); background: transparent; color: var(--f-ink-3); font: 500 10px/1 var(--f-mono); cursor: pointer; }
+.fr-dial-h button.on { color: var(--f-ink-1); border-color: var(--f-steel); }
+.fr-ruler { position: relative; height: 48px; }
+.fr-ruler input { position: absolute; left: 0; right: 0; top: 4px; width: 100%; margin: 0; accent-color: var(--f-steel); z-index: 2; }
+.fr-band { position: absolute; top: 9px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3f7a5a, #a89a63, #b9b2a8); opacity: .45; z-index: 1; }
+.fr-ticks span { position: absolute; top: 20px; width: 1px; height: 5px; background: var(--f-line-2); }
+.fr-ticks em { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font: 500 9px/1 var(--f-mono); font-style: normal; color: var(--f-ink-3); }
+.fr-marks button { position: absolute; top: 34px; transform: translateX(-50%); height: 15px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--f-line-2); background: var(--f-bg-1);
+  color: var(--f-ink-2); font: 500 9.5px/1 var(--f-mono); cursor: pointer; white-space: nowrap; z-index: 3; }
+.fr-marks button.on { color: var(--f-bg-0); background: var(--f-steel); border-color: var(--f-steel); }
+.fr-marks button::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 8px; background: var(--f-ink-3); }
+@container w3d (max-width: 1000px) { .fr-hint { display: none; } .fr-dial { width: 100%; } }
+.fr .w3d-rail { top: 96px; } .fr .w3d-insp { top: 96px; }

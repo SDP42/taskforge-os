@@ -180,7 +180,7 @@ def sandbox_pytest_args(work) -> list[str]:
     if not enabled():
         return []
     from pathlib import Path
-    (Path(work) / f"{PYTEST_PLUGIN}.py").write_text(CHILD_GUARD)
+    (Path(work) / f"{PYTEST_PLUGIN}.py").write_text(CHILD_GUARD, encoding="utf-8", newline="\n")
     return ["-p", PYTEST_PLUGIN]
 
 
@@ -290,7 +290,7 @@ def selftest() -> dict:
              " ('dns', lambda: socket.getaddrinfo('example.com', 443))):\n    try:\n        fn(); r[name] = 'connected'\n"
              "    except Exception as e:\n        r[name] = type(e).__name__\nprint(json.dumps(r))\n")
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "x.py").write_text("")
+        (Path(tmp) / "x.py").write_text("", encoding="utf-8", newline="\n")
         out = run_python_at(Path(tmp), {}, probe, timeout=30, label="vault")
     for k in ("tcp", "dns"):
         checks.append({"name": f"sandbox child · {k}", "blocked": out.get(k) == "VaultBlocked", "detail": out.get(k) or out.get("error", "")[:120]})

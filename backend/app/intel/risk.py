@@ -52,6 +52,8 @@ def function_risk(j) -> list[dict]:
                for f in funcs}
         total = sum(raw.values()) or 1
         cal, events = calendar_multiplier(dept)
+        short = {f.name: f.name.split(".")[-1] for f in funcs}
+        calls = {f.name: sorted({g.name for g in funcs if g is not f and short[g.name] in f.calls}) for f in funcs}
         for f in funcs:
             m = matrix.get(f"{dept}:{f.name}", {})
             score = m.get("score", 1.0)
@@ -60,15 +62,53 @@ def function_risk(j) -> list[dict]:
             out.append({"department": dept, "function": f.name, "module": f.module, "complexity": f.complexity, "loc": f.loc,
                         "mutation_score": score, "survivors": len(m.get("survivors", [])), "guards": len(m.get("guards", [])),
                         "impact_inr_per_hour": round(impact), "slip_probability": round(slip, 3),
-                        "expected_loss_inr_per_hour": round(impact * slip), "calendar_multiplier": cal, "events": events})
+                        "expected_loss_inr_per_hour": round(impact * slip), "calendar_multiplier": cal, "events": events,
+                        "calls": calls[f.name], "called_by": sorted(k for k, v in calls.items() if f.name in v)})
     return sorted(out, key=lambda r: -r["expected_loss_inr_per_hour"])
 
 
+def link_task(t: dict, fn_keys: set[str], mod_keys: set[str]) -> tuple[str, str]:
+    """Where a coding task attaches in the codebase: its function, else the module its files touch, else its department.
+
+    Returns (level, key) with key `dept:function`, `dept:module` or `dept`. Line-level tasks (data pipelines, Rosetta
+    rewrites, multi-bug hunts) name a behaviour, not a symbol, so they attach through the file they edit.
+    """
+    d = t["department"]
+    if f"{d}:{t.get('target_symbol')}" in fn_keys:
+        return "function", f"{d}:{t['target_symbol']}"
+    for f in t.get("target_files") or []:
+        if f"{d}:{f}" in mod_keys:
+            return "module", f"{d}:{f}"
+    return "department", d
+
+
+def with_tasks(rows: list[dict], tasks: list[dict]) -> list[dict]:
+    """Annotate function-risk rows with the coding tasks that target them, directly or through their module."""
+    fn_keys = {f"{r['department']}:{r['function']}" for r in rows}
+    mod_keys = {f"{r['department']}:{r['module']}" for r in rows}
+    direct: dict[str, list[str]] = {}
+    by_mod: dict[str, list[str]] = {}
+    for t in tasks:
+        lvl, key = link_task(t, fn_keys, mod_keys)
+        (direct if lvl == "function" else by_mod if lvl == "module" else {}).setdefault(key, []).append(t["id"])
+    for r in rows:
+        r["task_ids"] = direct.get(f"{r['department']}:{r['function']}", [])
+        r["module_task_ids"] = by_mod.get(f"{r['department']}:{r['module']}", [])
+    return rows
+
+
 def task_weights(j, tasks: list[dict]) -> dict[str, dict]:
-    fr = {f"{r['department']}:{r['function']}": r for r in function_risk(j)}
+    rows = function_risk(j)
+    fr = {f"{r['department']}:{r['function']}": r for r in rows}
+    mods: dict[str, dict] = {}
+    for r in rows:                                    # a file-level task is as risky as the riskiest function it can touch
+        k = f"{r['department']}:{r['module']}"
+        if k not in mods or r["expected_loss_inr_per_hour"] > mods[k]["expected_loss_inr_per_hour"]:
+            mods[k] = r
     out = {}
     for t in tasks:
-        r = fr.get(f"{t['department']}:{t['target_symbol']}")
+        lvl, key = link_task(t, set(fr), set(mods))
+        r = fr.get(key) if lvl == "function" else mods.get(key) if lvl == "module" else None
         out[t["id"]] = {"impact_inr_per_hour": r["impact_inr_per_hour"] if r else 0,
-                        "expected_loss_inr_per_hour": r["expected_loss_inr_per_hour"] if r else 0}
+                        "expected_loss_inr_per_hour": r["expected_loss_inr_per_hour"] if r else 0, "linked_via": lvl}
     return out

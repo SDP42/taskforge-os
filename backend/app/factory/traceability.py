@@ -30,17 +30,18 @@ import json, os, sys, io, contextlib
 sys.path.insert(0, os.getcwd())
 import coverage, pytest
 cfg = json.load(open("_tf_cov.json"))
-root = os.getcwd()
+root = os.path.realpath(os.getcwd())
+P = lambda f: os.path.normcase(os.path.realpath(os.path.join(root, f)))   # one spelling of each path on every OS
 out = {}
 for nid in cfg["tests"]:
-    cov = coverage.Coverage(data_file=None, include=[os.path.join(root, f) for f in cfg["files"]])
+    cov = coverage.Coverage(data_file=None, include=[P(f) for f in cfg["files"]])
     buf = io.StringIO()
     cov.start()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
         rc = pytest.main(["-q", "-p", "no:cacheprovider", "--no-header", "-x", nid])
     cov.stop()
     d = cov.get_data()
-    out[nid] = {"rc": int(rc), "lines": {f: sorted(d.lines(os.path.join(root, f)) or []) for f in cfg["files"]}}
+    out[nid] = {"rc": int(rc), "lines": {f: sorted(next((d.lines(m) for m in d.measured_files() if os.path.normcase(os.path.realpath(m)) == P(f)), None) or []) for f in cfg["files"]}}
 print(json.dumps({"cov": out}))
 '''
 

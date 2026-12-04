@@ -41,7 +41,7 @@ def harvest_args(department: str, func: str) -> list[tuple]:
     root = DEPARTMENTS[department].root
     out = []
     for path in sorted((root / "tests").glob("test_*.py")):
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == func and not node.keywords:
                 try:
                     out.append(tuple(eval(compile(ast.Expression(a), "<arg>", "eval"), dict(EVAL_NS)) for a in node.args))  # noqa: S307
@@ -111,7 +111,7 @@ def _render_test(func: str, module: str, args: tuple, outcome: tuple, idx: int) 
 
 def hunt(department: str, func_name: str, module: str, survivor: dict, idx: int = 0) -> dict:
     root = DEPARTMENTS[department].root
-    original = (root / module).read_text()
+    original = (root / module).read_text(encoding="utf-8")
     info = next((f for f in scan_department(department) if f.name == func_name), None)
     result = {"department": department, "function": func_name, "module": module, **survivor, "status": "skipped"}
     if not info or "." in func_name:
@@ -160,13 +160,13 @@ def run(limit: int | None = None, log=print) -> dict:
     summary = {"survivors": len(results), "killed": sum(r["status"] == "killed" for r in results),
                "equivalent": sum(r["status"] == "likely-equivalent" for r in results),
                "skipped": sum(r["status"] in ("skipped", "unverified") for r in results), "gaps": results}
-    REPORT.write_text(json.dumps(summary, indent=2))
+    REPORT.write_text(json.dumps(summary, indent=2), encoding="utf-8", newline="\n")
     log(f"gap hunter: {summary['killed']} new verified tests · {summary['equivalent']} likely-equivalent · {summary['skipped']} skipped")
     return summary
 
 
 def load() -> dict:
-    return json.loads(REPORT.read_text()) if REPORT.exists() else {}
+    return json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.exists() else {}
 
 
 if __name__ == "__main__":

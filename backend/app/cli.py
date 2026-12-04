@@ -52,7 +52,7 @@ def main() -> None:
             results = list(ex.map(lambda t: evaluate(t, a.solver), tasks))
         solved = sum(r["solved"] for r in results)
         run = {"solver": a.solver, "at": time.time(), "solved": solved, "total": len(results), "results": results}
-        (RUNS_DIR / f"{a.solver}-{int(time.time())}.json").write_text(json.dumps(run, indent=2))
+        (RUNS_DIR / f"{a.solver}-{int(time.time())}.json").write_text(json.dumps(run, indent=2), encoding="utf-8", newline="\n")
         print(f"{a.solver}: {solved}/{len(results)} solved ({solved / max(len(results), 1):.0%})")
     else:
         h1 = generate(a.seed, a.limit, log=lambda _: None)["manifest"]["batch_hash"]
@@ -74,17 +74,17 @@ def gate(a) -> int:
             print(f"no sample {a.sample}; choose from {[x['id'] for x in trustcourt.samples()]}"); return 2
         jobs.append((smp["department"], smp["module"], smp["new_source"]))
     elif a.department and a.module and a.file:
-        jobs.append((a.department, a.module, Path(a.file).read_text()))
+        jobs.append((a.department, a.module, Path(a.file).read_text(encoding="utf-8")))
     elif a.base:
-        top = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
-        names = subprocess.run(["git", "diff", "--name-only", f"{a.base}...HEAD"], capture_output=True, text=True, check=True).stdout.split()
+        top = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True, encoding="utf-8", errors="replace").stdout.strip())
+        names = subprocess.run(["git", "diff", "--name-only", f"{a.base}...HEAD"], capture_output=True, text=True, check=True, encoding="utf-8", errors="replace").stdout.split()
         for n in names:
             f = (top / n).resolve()
             if f.suffix != ".py" or not f.exists() or SEED_DIR not in f.parents:
                 continue
             rel = f.relative_to(SEED_DIR); dept = rel.parts[0]
             if dept in DEPARTMENTS and rel.parts[1] == DEPARTMENTS[dept].package:
-                jobs.append((dept, "/".join(rel.parts[1:]), f.read_text()))
+                jobs.append((dept, "/".join(rel.parts[1:]), f.read_text(encoding="utf-8")))
     else:
         print("give --base REF, --sample ID, or --department/--module/--file"); return 2
     if not jobs:

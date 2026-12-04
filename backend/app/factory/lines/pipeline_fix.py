@@ -60,7 +60,7 @@ def candidates(seed: int = 42, n: int = 4) -> list[Candidate]:
     picks = rng.sample(BREAKS, n)
     out = []
     for path, kind, good, bad, symptom, skill in picks:
-        orig = (ROOT / path).read_text()
+        orig = (ROOT / path).read_text(encoding="utf-8")
         assert good in orig, f"{kind}: anchor missing"
         broken = orig.replace(good, bad, 1)
         body = (f"{symptom}\n\nThe pipeline config lives in `ci/` (workflow, Dockerfile, compose). Run the offline checks with "

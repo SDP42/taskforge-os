@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { deptColor, get, post } from "../../lib/api";
+import { deptColor, get } from "../../lib/api";
 import { useVisibleInterval } from "../../kernel/query";
 import { Md } from "../ui";
 import DecisionCard from "../DecisionCard";
+import "./forge.css";
+import "./missionviewer.css";
 
-const colorOf = (k: string) => ({ jarvis: "#4f46e5", calendar: "#db2777", human: "#0f1222" } as any)[k] ?? deptColor(k);
+const colorOf = (k: string) => ({ jarvis: "#c8794a", calendar: "#e889c8", human: "#f4efe7" } as any)[k] ?? deptColor(k);
 
 function LiveCode({ art }: { art: any }) {
   const lines: string[] = (art.patch || "").split("\n");
@@ -44,13 +46,16 @@ function Chart({ row }: { row: any }) {
   const afterTail = after.slice(-cf.length || -1);
   return (
     <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ marginTop: 6 }}>
-      <line x1={((before.length - 1) / (N - 1)) * W} x2={((before.length - 1) / (N - 1)) * W} y1={0} y2={H} stroke="#c7cbe0" strokeDasharray="3 3" />
-      <polyline fill="none" stroke="#94a3b8" strokeWidth="1.6" points={before.map(pt).join(" ")} />
-      <polyline fill="none" stroke="#a78bfa" strokeWidth="1.6" strokeDasharray="4 3" points={cf.map((v, i) => pt(v, before.length - 1 + i + 1)).join(" ")} />
-      <polyline fill="none" stroke="#16a34a" strokeWidth="2" points={afterTail.map((v, i) => pt(v, before.length - 1 + i + 1)).join(" ")} />
+      <line x1={((before.length - 1) / (N - 1)) * W} x2={((before.length - 1) / (N - 1)) * W} y1={0} y2={H} stroke="rgba(255,255,255,.18)" strokeDasharray="3 3" />
+      <polyline fill="none" stroke="#8a8379" strokeWidth="1.6" points={before.map(pt).join(" ")} />
+      <polyline fill="none" stroke="#b49ae8" strokeWidth="1.6" strokeDasharray="4 3" points={cf.map((v, i) => pt(v, before.length - 1 + i + 1)).join(" ")} />
+      <polyline fill="none" stroke="#5fd49a" strokeWidth="2" points={afterTail.map((v, i) => pt(v, before.length - 1 + i + 1)).join(" ")} />
     </svg>
   );
 }
+
+const KIND: Record<string, string> = { signal: "#8fc8ee", research: "#b49ae8", collab: "#9cc3e6", approval: "#e0935d", code: "#5fd49a", action: "#f5b83d", done: "#5fd49a", kpi: "#d7a35b" };
+const fmt = (v: any) => (Array.isArray(v) ? `${v.length} items` : typeof v === "number" ? (Math.abs(v) < 1 && v !== 0 ? v.toFixed(3) : v.toLocaleString()) : String(v));
 
 export default function MissionViewer({ missionId }: { missionId: string | null }) {
   const [list, setList] = useState<any[]>([]);
@@ -59,84 +64,114 @@ export default function MissionViewer({ missionId }: { missionId: string | null 
   const [sel, setSel] = useState<number>(-1);
   const [tab, setTab] = useState<"live" | "report">("live");
   const [rep, setRep] = useState<any>(null);
-  useEffect(() => { setMid(missionId); }, [missionId]);
+  const [err, setErr] = useState("");
+  useEffect(() => { setMid(missionId); setSel(-1); }, [missionId]);
   useVisibleInterval(() => {
     const load = async () => {
-      const s = await get("/sim/state"); setList(s.missions);
-      const id = mid ?? s.missions[0]?.id; if (!id) return;
-      let d: any;
-      try { d = await get(`/sim/missions/${id}`); } catch { setMid(null); return; }
-      setM(d);
-      if (d.status === "done" || d.status === "cancelled") get(`/sim/missions/${id}/report`).then(setRep); else setRep(null);
+      try {
+        const s = await get("/sim/state"); setList(s.missions); setErr("");
+        const id = mid ?? s.missions[0]?.id; if (!id) return;
+        let d: any;
+        try { d = await get(`/sim/missions/${id}`); } catch { setMid(null); return; }
+        setM(d);
+        if (d.status === "done" || d.status === "cancelled") get(`/sim/missions/${id}/report`).then(setRep).catch(() => setRep(null)); else setRep(null);
+      } catch { setErr("Could not reach the mission engine — is the backend running?"); }
     };
     load();
   }, 2000, [mid]);
-  if (!m) return <div className="dim">No missions yet — they start automatically from the calendar, live signals and world events.</div>;
+  if (err && !m) return <div className="fg"><p className="fg-err">{err}</p></div>;
+  if (!m) return <div className="fg"><p className="fg-note">No missions yet — they start automatically from the calendar, live signals and world events, or launch one from the Mission Library.</p></div>;
   const msgs = m.messages ?? [];
   const cur = sel >= 0 && sel < msgs.length ? msgs[sel] : msgs[msgs.length - 1];
   const approval = msgs.find((x: any) => x.kind === "approval" && m.status === "waiting");
+  const live = m.status !== "done" && m.status !== "cancelled";
+  const numIn = cur?.inputs ? Object.entries(cur.inputs).filter(([, v]) => typeof v === "number") as [string, number][] : [];
+  const maxIn = Math.max(1e-9, ...numIn.map(([, v]) => Math.abs(v)));
   return (
-    <div className="mv">
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }}>
-        <select value={m.id} onChange={(e) => { setMid(e.target.value); setSel(-1); }}>
-          {list.map((x) => <option key={x.id} value={x.id}>{x.title} · {x.status}</option>)}
-        </select>
-        <div className="progress"><div style={{ width: `${(m.step / m.total) * 100}%` }} /></div>
-        <div className="small dim">{m.status} · step {m.step}/{m.total} · {m.participants.length} agents · trigger {m.trigger}</div>
-        {approval && <div className="small needbox">🛂 Your decision is needed → see the card on the right</div>}
-        <div className="tl">
-          {msgs.map((x: any, i: number) => (
-            <div key={x.id} className={`tl-item ${cur?.id === x.id ? "on" : ""}`} style={{ ["--c" as any]: colorOf(x.from) }} onClick={() => setSel(i)}>
-              <span className="pin" />
-              <div><div className="who">{x.from} → {x.to} · <span className={`kind ${x.kind}`}>{x.kind}</span></div><div>{x.title}</div></div>
-            </div>
-          ))}
-          {m.status !== "done" && m.status !== "cancelled" && <div className="tl-item"><span className="pin" style={{ ["--c" as any]: "#cbd5e1" }} /><div className="dim">next step in a few seconds…</div></div>}
+    <div className="fg mvw" data-testid="missionviewer">
+      <header className="fg-head">
+        <div>
+          <div className="fg-eyebrow"><i className={live ? "live" : ""} />Operate · mission viewer · {m.template}</div>
+          <h2>{m.title}</h2>
+          <p>{m.plain?.what} {m.plain?.why && <span className="mvw-why">{m.plain.why}</span>}</p>
         </div>
-      </div>
-      <div style={{ overflow: "auto" }}>
-        <div className="tabs">
-          <button className={`tab ${tab === "live" ? "on" : ""}`} onClick={() => setTab("live")}>Live reasoning</button>
-          <button className={`tab ${tab === "report" ? "on" : ""}`} onClick={() => setTab("report")}>Report {rep ? "✓" : "(after completion)"}</button>
-          {m.plain?.what && <span className="small dim" style={{ marginLeft: 8, alignSelf: "center" }}>💡 {m.plain.what}</span>}
+        <div className="fg-ro">
+          <div><span>status</span><b className={m.status === "waiting" ? "molten" : m.status === "done" ? "steel" : ""}>{m.status === "waiting" ? "needs you" : m.status}</b></div>
+          <div><span>step</span><b>{m.step}/{m.total}</b></div>
+          <div><span>risk</span><b className="cu">{m.risk ? m.risk.score.toFixed(2) : "—"}</b></div>
+          <div><span>agents</span><b>{m.participants.length}</b></div>
         </div>
-        {approval && <div style={{ marginBottom: 12 }}><DecisionCard item={approval} approvalId={approval.artifact.approval_id} /></div>}
-        {tab === "report" && (rep ? (
-          <div className="panel-box"><div style={{ display: "flex", justifyContent: "flex-end" }}><a className="btn pri" href={`/api/sim/missions/${m.id}/report.pdf`}>⬇ Download PDF</a></div><Md text={rep.markdown} /></div>
-        ) : <div className="panel-box"><b>Mission still running.</b><div className="dim">The plain-language report (what happened, why, what we did, who approved, results) appears here when it finishes.</div>
-            {m.plain && <div style={{ marginTop: 8 }}><p><b>What:</b> {m.plain.what}</p><p><b>Why:</b> {m.plain.why}</p><p><b>Plan:</b> {m.plain.how}</p></div>}</div>)}
-        {tab === "live" && cur && (
-          <>
-            <div className="route mono small dim"><b style={{ color: colorOf(cur.from) }}>{cur.from}</b> → {cur.to} · {new Date(cur.at * 1000).toLocaleTimeString()}</div>
-            <h3 style={{ fontSize: 18, margin: "6px 0 10px" }}>{cur.title}</h3>
-            <div className="panel-box"><div className="panel-head">What the agent is thinking</div><div style={{ lineHeight: 1.65 }}>{cur.thought}</div></div>
-            {cur.inputs && Object.keys(cur.inputs).length > 0 && <div className="panel-box"><div className="panel-head">Data considered</div>
-              <table className="opt-table"><tbody>{Object.entries(cur.inputs).map(([k, v]: any) => <tr key={k}><td className="mono">{k}</td><td>{Array.isArray(v) ? v.join(" · ") : String(v)}</td></tr>)}</tbody></table></div>}
-            {cur.options?.length > 0 && <div className="panel-box"><div className="panel-head">Options weighed</div>
-              <table className="opt-table"><thead><tr>{Object.keys(cur.options[0]).map((k) => <th key={k}>{k}</th>)}</tr></thead>
-                <tbody>{cur.options.map((o: any, i: number) => <tr key={i}>{Object.values(o).map((v: any, j) => <td key={j}>{String(v)}</td>)}</tr>)}</tbody></table></div>}
-            {cur.decision && <div className="panel-box"><div className="panel-head">Decision</div><b>{cur.decision}</b>{cur.confidence != null && <span className="dim"> · confidence {Math.round(cur.confidence * 100)}%</span>}
-              {cur.artifact?.effects && <div className="inputs">{Object.entries(cur.artifact.effects).map(([k, v]: any) => <span key={k}>{k} ×{v}</span>)}</div>}</div>}
-            {cur.kind === "code" && cur.artifact?.patch && <div className="panel-box"><div className="panel-head">Live code change — engineering agent</div><LiveCode art={cur.artifact} />
-              {cur.artifact.spec && <details style={{ marginTop: 8 }}><summary className="small dim">generated requirement</summary><Md text={cur.artifact.spec} /></details>}</div>}
-          </>
-        )}
-        {tab === "live" && m.impact && (
-          <div className="panel-box">
-            <div className="panel-head">Before / after analysis (vs counterfactual forecast)</div>
-            <div className="legend"><span><i style={{ background: "#94a3b8" }} />before</span><span><i style={{ background: "#a78bfa" }} />forecast without action</span><span><i style={{ background: "#16a34a" }} />actual after</span></div>
-            <div className="ba" style={{ marginTop: 8 }}>
-              {Object.entries(m.impact).map(([k, r]: any) => (
-                <div className="ba-card" key={k}>
-                  <div className="small" style={{ fontWeight: 600 }}>{k.replace(/_/g, " ")}</div>
-                  <div className="mono small">{r.before.toLocaleString()} → {r.after.toLocaleString()} <span className={r.change_pct >= 0 ? "up" : "down"}>({r["change_%"]}%)</span></div>
-                  <div className="mono small">vs forecast: <b className={r["uplift_vs_forecast_%"] >= 0 ? "up" : "down"}>{r["uplift_vs_forecast_%"] > 0 ? "+" : ""}{r["uplift_vs_forecast_%"]}%</b></div>
+      </header>
+
+      <div className="mvw-grid">
+        <aside className="mvw-left">
+          <section className="fg-plate">
+            <div className="fg-ph"><b>Missions</b><span className="sp">{list.filter((x) => x.status !== "done" && x.status !== "cancelled").length} live</span></div>
+            <div className="mvw-ms">{list.slice(0, 12).map((x) => (
+              <button key={x.id} className={`mvw-m ${x.id === m.id ? "on" : ""}`} onClick={() => { setMid(x.id); setSel(-1); setTab("live"); }}>
+                <span className={`dot ${x.status}`} /><b>{x.title}</b><em>{x.step}/{x.total}</em>
+              </button>))}</div>
+          </section>
+          <section className="fg-plate mvw-tlp">
+            <div className="fg-ph"><b>Timeline</b><span className="sp">{msgs.length} messages</span></div>
+            <p className="mvw-trig">triggered by <code>{m.trigger}</code></p>
+            <div className="mvw-rail">{Array.from({ length: m.total }, (_, i) => <i key={i} className={i < m.step ? "done" : i === m.step && live ? "now" : ""} />)}</div>
+            <ol className="mvw-tl">
+              {msgs.map((x: any, i: number) => (
+                <li key={x.id}><button className={`${cur?.id === x.id ? "on" : ""}`} style={{ ["--c" as any]: colorOf(x.from), ["--k" as any]: KIND[x.kind] ?? "#9cc3e6" }} onClick={() => { setSel(i); setTab("live"); }}>
+                  <span className="pin" /><span className="who"><b>{x.from}</b> → {x.to}<em>{x.kind}</em></span><span className="tt">{x.title}</span>
+                </button></li>))}
+              {live && <li className="next"><span className="pin" /><span className="tt">{m.status === "waiting" ? "waiting for your decision…" : "next step in a few seconds…"}</span></li>}
+            </ol>
+          </section>
+        </aside>
+
+        <div className="mvw-right">
+          {approval && <DecisionCard item={approval} approvalId={approval.artifact?.approval_id} />}
+          <div className="fg-seg mvw-tabs"><button className={tab === "live" ? "on" : ""} onClick={() => setTab("live")}>Live reasoning</button><button className={tab === "report" ? "on" : ""} onClick={() => setTab("report")}>Report{rep ? "" : " · after completion"}</button></div>
+
+          {tab === "report" && (rep ? (
+            <section className="fg-plate"><div className="fg-ph"><b>Mission report</b><a className="sp fg-link" href={`/api/sim/missions/${m.id}/report.pdf`}>download PDF</a></div><div className="fg-body fg-md"><Md text={rep.markdown} /></div></section>
+          ) : (
+            <section className="fg-plate"><div className="fg-ph"><b>Mission still running</b></div><div className="fg-body">
+              <p className="fg-note">The plain-language report — what happened, why, what we did, who approved, results — appears here when it finishes.</p>
+              {m.plain && <div className="mvw-plain"><div><span>what</span><p>{m.plain.what}</p></div><div><span>why</span><p>{m.plain.why}</p></div><div><span>plan</span><p>{m.plain.how}</p></div></div>}
+            </div></section>))}
+
+          {tab === "live" && cur && (
+            <section className="fg-plate mvw-step" style={{ ["--c" as any]: colorOf(cur.from), ["--k" as any]: KIND[cur.kind] ?? "#9cc3e6" }}>
+              <div className="mvw-sh">
+                <div className="r"><b>{cur.from}</b><em>→</em><span style={{ color: colorOf(cur.to) }}>{cur.to}</span><span className="k">{cur.kind}</span><span className="t">{new Date(cur.at * 1000).toLocaleTimeString()}</span></div>
+                <h3>{cur.title}</h3>
+              </div>
+              <div className="fg-body">
+                <div className="mvw-sec"><span>reasoning</span><p className="mvw-thought">{cur.thought}</p></div>
+                {cur.inputs && Object.keys(cur.inputs).length > 0 && <div className="mvw-sec"><span>data considered</span>
+                  <div className="mvw-in">{Object.entries(cur.inputs).map(([k, v]: any) => (
+                    <div key={k}><code>{k}</code>{typeof v === "number" && <i style={{ width: `${(Math.abs(v) / maxIn) * 100}%` }} />}<b>{fmt(v)}</b></div>))}</div></div>}
+                {cur.options?.length > 0 && <div className="mvw-sec"><span>options weighed</span>
+                  <div className="mvw-opts">{cur.options.map((o: any, i: number) => (
+                    <div key={i} className={`mvw-o ${o.selected ? "on" : ""}`}>{Object.entries(o).filter(([k]) => k !== "selected").map(([k, v]: any) => <span key={k}><em>{k}</em>{String(v)}</span>)}{o.selected && <b>chosen</b>}</div>))}</div></div>}
+                {cur.decision && <div className="mvw-sec"><span>decision</span>
+                  <div className="mvw-dec"><b>{cur.decision}</b>{cur.confidence != null && <div className="mvw-conf"><i style={{ width: `${cur.confidence * 100}%` }} /><em>{Math.round(cur.confidence * 100)}% confidence</em></div>}</div>
+                  {cur.artifact?.effects && <div className="mvw-fx">{Object.entries(cur.artifact.effects).map(([k, v]: any) => <span key={k}>{k.replace(/_/g, " ")} <b>×{v}</b></span>)}</div>}</div>}
+                {cur.kind === "code" && cur.artifact?.patch && <div className="mvw-sec"><span>live code change · engineering agent</span><div className="mvw-code"><LiveCode art={cur.artifact} /></div>
+                  {cur.artifact.spec && <details className="mvw-spec"><summary>generated requirement</summary><div className="fg-md"><Md text={cur.artifact.spec} /></div></details>}</div>}
+              </div>
+            </section>)}
+
+          {tab === "live" && m.impact && (
+            <section className="fg-plate">
+              <div className="fg-ph"><b>Before / after vs. the counterfactual forecast</b><span className="sp mvw-lg"><i className="b" />before<i className="f" />forecast without action<i className="a" />actual after</span></div>
+              <div className="mvw-ba">{Object.entries(m.impact).map(([k, r]: any) => (
+                <div key={k} className="mvw-bc">
+                  <b>{k.replace(/_/g, " ")}</b>
+                  <span>{r.before.toLocaleString()} → {r.after.toLocaleString()} <em className={r["change_%"] >= 0 ? "up" : "dn"}>{r["change_%"]}%</em></span>
+                  <span>vs forecast <strong className={r["uplift_vs_forecast_%"] >= 0 ? "up" : "dn"}>{r["uplift_vs_forecast_%"] > 0 ? "+" : ""}{r["uplift_vs_forecast_%"]}%</strong></span>
                   <Chart row={r} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                </div>))}</div>
+            </section>)}
+        </div>
       </div>
     </div>
   );

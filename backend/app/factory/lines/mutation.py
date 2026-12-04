@@ -102,7 +102,7 @@ def candidates(department: str) -> list[Candidate]:
     root = DEPARTMENTS[department].root
     out = []
     for func in scan_department(department):
-        original = (root / func.module).read_text()
+        original = (root / func.module).read_text(encoding="utf-8")
         body_start = func.lineno + 1
         for edit in find_edits(original, body_start, func.end_lineno):
             line_text = original.splitlines()[edit.line - 1].strip()

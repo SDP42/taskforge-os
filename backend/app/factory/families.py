@@ -35,7 +35,7 @@ def build(seed: int = 42, lines: list[str] | None = None, log=print) -> dict:
     for m in _mods(lines):
         for p in TASKS_DIR.glob("*.json"):            # replace this family's previous tasks
             try:
-                if json.loads(p.read_text()).get("line") == m.LINE:
+                if json.loads(p.read_text(encoding="utf-8")).get("line") == m.LINE:
                     p.unlink()
             except ValueError:
                 continue
@@ -63,7 +63,7 @@ def build(seed: int = 42, lines: list[str] | None = None, log=print) -> dict:
     man["families"] = fam
     all_hashes = sorted(h for v in fam.values() for h in v["hashes"])
     man["extended_batch_hash"] = hashlib.sha256((man.get("batch_hash", "") + "".join(all_hashes)).encode()).hexdigest()
-    store.MANIFEST.write_text(json.dumps(man, indent=2, sort_keys=True))
+    store.MANIFEST.write_text(json.dumps(man, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
     return {"families": report, "extended_batch_hash": man["extended_batch_hash"]}
 
 

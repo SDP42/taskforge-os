@@ -45,14 +45,14 @@ def make_reviews(department: str, n: int = 6, seed: int = 7) -> list[dict]:
             break
         if (c.context["line"], c.kind) in {(s["line"], s["operator"]) for s in matrix.get(f"{department}:{c.target_symbol}", {}).get("survivors", [])}:
             continue
-        f = c.target_files[0]; orig = (root / f).read_text()
+        f = c.target_files[0]; orig = (root / f).read_text(encoding="utf-8")
         out.append({"diff": _diff(f, orig, c.starter_files[f]), "file": f, "function": c.target_symbol, "answer": "request_changes", "line": c.context["line"],
                     "explanation": f"`{c.context['original']}` was changed to `{c.context['mutated']}` — a {c.kind.replace('_', ' ')} that breaks behaviour (a hidden test fails)."})
     funcs = list(scan_department(department)); rng.shuffle(funcs)
     for fn in funcs:
         if len([r for r in out if r["answer"] == "approve"]) >= n - n // 2:
             break
-        orig = (root / fn.module).read_text()
+        orig = (root / fn.module).read_text(encoding="utf-8")
         for line, new in _benign_edits(orig, fn.lineno, fn.end_lineno):
             out.append({"diff": _diff(fn.module, orig, new), "file": fn.module, "function": fn.name, "answer": "approve", "line": None,
                         "explanation": "Operands of a commutative operation were swapped — behaviour is identical; safe to approve."})

@@ -34,7 +34,7 @@ def _routes() -> list[re.Pattern]:
 
 
 def _cli() -> dict[str, set[str]]:
-    src = (ROOT / "backend" / "app" / "cli.py").read_text()
+    src = (ROOT / "backend" / "app" / "cli.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     var_cmd, cmds = {}, {}
     for n in ast.walk(tree):
@@ -59,7 +59,7 @@ def _path_exists(p: str) -> bool:
 
 def _rel(path: Path) -> str:
     try:
-        return str(path.relative_to(ROOT))
+        return path.relative_to(ROOT).as_posix()
     except ValueError:
         return str(path)
 
@@ -68,15 +68,15 @@ def _revisions(path: Path) -> list[int]:
     if not str(path).startswith(str(ROOT)):
         return []
     try:
-        out = subprocess.run(["git", "log", "--follow", "--format=%at", "--", str(path.relative_to(ROOT))], cwd=ROOT,
-                             capture_output=True, text=True, timeout=20).stdout.split()
+        out = subprocess.run(["git", "log", "--follow", "--format=%at", "--", path.relative_to(ROOT).as_posix()], cwd=ROOT,
+                             capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace").stdout.split()
         return sorted(int(x) for x in out)
     except (subprocess.SubprocessError, ValueError):
         return []
 
 
 def scan_doc(path: Path, routes: list[re.Pattern], cli: dict[str, set[str]]) -> dict:
-    text = path.read_text(errors="ignore")
+    text = path.read_text(errors="ignore", encoding="utf-8")
     claims = []
     lines = text.splitlines()
 

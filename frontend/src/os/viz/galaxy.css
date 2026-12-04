@@ -1,0 +1,55 @@
+/* Diversity Galaxy — deep-space stage, World HUD plates (always the dark Foundry skin: it is a night sky). */
+.w3d.gx { background: #05040b; }
+.gx .w3d-scrim { background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5, 4, 11, .7)), linear-gradient(180deg, rgba(5, 4, 11, .55), transparent 18%, transparent 80%, rgba(5, 4, 11, .65)); }
+
+/* cluster tags in the scene */
+.gx-ctag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px 3px 6px; border-radius: 999px; white-space: nowrap;
+  font: 600 10px/1 var(--f-mono); letter-spacing: .06em; color: var(--c); background: rgba(8, 7, 16, .55);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); transition: opacity .3s; user-select: none; }
+.gx-ctag span { color: #cfc8bc; font-weight: 500; }
+.gx-ctag.off { opacity: .25; }
+.gx-ctag.on { background: color-mix(in srgb, var(--c) 22%, rgba(8, 7, 16, .8)); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
+
+/* hover tip */
+.gx-tip { min-width: 180px; max-width: 280px; padding: 7px 10px 8px; border-radius: 8px; background: rgba(14, 12, 22, .92); border: 1px solid rgba(237, 231, 221, .16);
+  border-left: 2px solid var(--c); box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .8); display: grid; gap: 3px; }
+.gx-tip b { font: 600 12px/1.3 var(--f-ui); color: #ede7dd; }
+.gx-tip span { font: 500 10px/1 var(--f-mono); letter-spacing: .04em; color: #a1988b; }
+
+/* cluster rows */
+.gx-cl { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 8px 12px; border: 0; background: transparent;
+  text-align: left; cursor: pointer; color: var(--f-ink-1); border-bottom: 1px solid var(--f-line-1); transition: background .15s; }
+.gx-cl:hover, .gx-cl:focus-visible { background: color-mix(in srgb, var(--c) 8%, transparent); outline: none; }
+.gx-cl.on { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 2px 0 0 var(--c); }
+.gx-cl .id { font: 600 11px/1 var(--f-mono); color: var(--c); }
+.gx-cl .body { display: grid; gap: 5px; min-width: 0; }
+.gx-cl .nm { font: 500 12px/1.2 var(--f-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gx-cl .mix { display: flex; gap: 1px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--f-line-1); }
+.gx-cl .mix i { display: block; min-width: 2px; }
+.gx-cl b { font: 600 12px/1 var(--f-mono); color: var(--f-ink-2); }
+
+/* neighbour rows in the inspector */
+.gx-nb { width: 100%; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; margin-top: 4px; border-radius: 7px;
+  border: 1px solid var(--f-line-1); background: var(--f-bg-0); color: var(--f-ink-1); text-align: left; cursor: pointer; font: 400 12px/1.3 var(--f-ui); }
+.gx-nb:hover, .gx-nb:focus-visible { border-color: var(--f-line-2); outline: none; }
+.gx-nb i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.gx-nb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gx-nb em { font: 500 10.5px/1 var(--f-mono); font-style: normal; color: var(--f-ink-3); }
+.gx-nb.twin { grid-template-columns: minmax(0, 1fr) auto; border-color: rgba(255, 210, 122, .4); background: rgba(255, 210, 122, .06); }
+.gx-nb.twin em { color: #ffd27a; }
+.gx-say { margin: 6px 0 0; font: 400 11.5px/1.4 var(--f-ui); color: var(--f-ink-3); }
+
+/* bottom key */
+.gx-sep { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--f-line-2); }
+.gx-key { padding: 8px 12px; display: grid; gap: 6px; max-width: 520px; }
+.gx-key-row { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.gx-key-row span { display: inline-flex; align-items: center; gap: 5px; font: 500 10.5px/1.2 var(--f-mono); color: var(--f-ink-2); }
+.gx-key-row i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.gx-key-row em { font-style: normal; color: var(--f-ink-3); }
+.gx-key-row.dim span { color: var(--f-ink-3); }
+.gx-key-row svg { width: 14px; height: 14px; }
+@container w3d (max-width: 1180px) { .gx-hint { display: none; } }
+@container w3d (max-width: 900px) { .gx-key { display: none; } }
+.gx .w3d-rail { top: 92px; }
+.gx .w3d-insp { top: 92px; bottom: 112px; max-height: none; }
+.gx .w3d-stage { z-index: 0; }

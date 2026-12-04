@@ -54,7 +54,8 @@ export default function Home() {
   return (
     <div className="home f-root" data-testid="home">
       <div className="home-top">
-        <div className="home-crucible" data-story="home-crucible"><Suspense fallback={null}><Crucible /></Suspense></div>
+        <div className="home-crucible" data-story="home-crucible"><Suspense fallback={null}><Crucible /></Suspense>
+          <div className="home-crucible-key" aria-hidden><span><i className="k-ingot" />14 ingots = departments · glow while their agent works</span><span><i className="k-mark" />decision waiting</span></div></div>
         <div>
           <div className="f-label">{new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })} · {connected ? `JARVIS cycle ${cycles}` : "live stream connecting…"}</div>
           {sim.isLoading || pend.isLoading ? <Skeleton lines={2} /> : <Headline running={running.length} pending={pend.data?.length ?? 0} />}
