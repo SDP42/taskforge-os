@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEPTS, get, pollJob, post } from "../../lib/api";
 import "./forge.css";
 import "./contextlab.css";
+import { narrate } from "../../voice/lines";
 
 type V = { variant: string; pass_rate: number; ci95: [number, number]; solved: number; n: number; mean_steps: number; context_tokens: number; cost_per_task_inr: number; used: string[]; per_task: number[] };
 type A = V & { section: string; delta: number; tokens_saved: number; verdict: string };
@@ -58,10 +59,11 @@ export default function ContextLab() {
   const run = async () => {
     setBusy(true); setErr(""); setLog([]);
     try {
+      narrate("contextlab.start");
       const j = await post("/contextlab/run", { department: dept, n, mode, budget, seed });
       const d = await pollJob(j.id, (l) => setLog((x) => [...x, ...l]));
       if (d.status === "done" && d.result.stable === false) setErr("The local model's baseline changed between the start and end of the run, so these numbers are not trustworthy and were not saved. Try again.");
-      else if (d.status === "done") { setR(d.result); setDrained(null); } else setErr("Experiment failed — see the log.");
+      else if (d.status === "done") { setR(d.result); setDrained(null); narrate("contextlab.done"); } else setErr("Experiment failed — see the log.");
     } catch { setErr("Experiment failed — is the backend running?"); }
     setBusy(false);
   };

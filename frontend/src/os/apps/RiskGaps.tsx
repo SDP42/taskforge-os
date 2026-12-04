@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEPTS, deptColor, get, pollJob, post } from "../../lib/api";
 import { Code, Empty, Gauge, Head, inr, Meter, Plate, Shell, pct } from "./fgkit";
 import "./guard.css";
+import { narrate } from "../../voice/lines";
 
 type R = { department: string; function: string; module: string; complexity: number; loc: number; mutation_score: number; survivors: number; guards: number;
   impact_inr_per_hour: number; slip_probability: number; expected_loss_inr_per_hour: number; calendar_multiplier: number; events: any[]; calls: string[]; called_by: string[]; task_ids: string[] };
@@ -16,7 +17,7 @@ export default function RiskGaps() {
   const load = () => Promise.all([get<R[]>("/intel/risk"), get("/factory/gaps"), get("/factory/mutation")])
     .then(([r, g, m]) => { setRisk(r); setGaps(g); setMut(m); setSel((s) => s ?? r[0]); setErr(""); }).catch(() => setErr("Could not reach the backend."));
   useEffect(() => { load(); }, []);
-  const rerun = async () => { setBusy(true); setLog([]); try { const j = await post("/factory/gaps/run"); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-60))); } catch { setErr("The hunt failed to start."); } setBusy(false); load(); };
+  const rerun = async () => { setBusy(true); setLog([]); narrate("gaps.start"); try { const j = await post("/factory/gaps/run"); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-60))); narrate("gaps.done"); } catch { setErr("The hunt failed to start."); } setBusy(false); load(); };
 
   const pts = dept ? risk.filter((r) => r.department === dept) : risk;
   const total = risk.reduce((a, r) => a + r.expected_loss_inr_per_hour, 0);

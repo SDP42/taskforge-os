@@ -91,6 +91,8 @@ from app.api.judge import router as judge_router  # noqa: E402  (Judge Mode: rea
 app.include_router(judge_router)
 from app.story.api import router as story_router  # noqa: E402  (Story Mode Conductor)
 app.include_router(story_router)
+from app.voice.api import router as voice_router  # noqa: E402  (narration voice)
+app.include_router(voice_router)
 from app.business.api import router as biz_router, v1 as biz_v1  # noqa: E402  (Business Integration)
 app.include_router(biz_router)
 app.include_router(biz_v1)

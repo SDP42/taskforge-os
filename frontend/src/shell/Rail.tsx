@@ -13,6 +13,7 @@ import { useWM } from "../kernel/windows";
 import { usePrefs, type Motion, type Skin } from "../kernel/prefs";
 import { useQuality, type Tier } from "../os/perf/quality";
 import { ALLOY } from "../design/foundry";
+import { setBed as setNarrBed, setLive as setNarrLive, setOn as setNarr, setVolume as setNarrVol, useNarrator } from "../voice/narrator";
 
 function Pop({ open, onClose, children, className = "" }: { open: boolean; onClose: () => void; children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -33,6 +34,19 @@ function Seg<T extends string>({ label, value, options, onChange }: { label: str
   );
 }
 
+/** Narration: the voice for stories, tours and simulations; live-feature lines; the ambient bed; volume. */
+function NarrationRows() {
+  const n = useNarrator();
+  return (<>
+    <div className="cc-row"><span className="f-label">Narration</span><button className={`switch ${n.on ? "on" : ""}`} role="switch" aria-checked={n.on} onClick={() => setNarr(!n.on)}>{n.on ? "On · Prabhat, neural Indian English" : "Off · captions only"}</button></div>
+    {n.on && <>
+      <div className="cc-row"><span className="f-label">Live features</span><button className={`switch ${n.live ? "on" : ""}`} role="switch" aria-checked={n.live} onClick={() => setNarrLive(!n.live)}>{n.live ? "Narrated when a run starts and lands" : "Quiet"}</button></div>
+      <div className="cc-row"><span className="f-label">Ambient bed</span><button className={`switch ${n.bed ? "on" : ""}`} role="switch" aria-checked={n.bed} onClick={() => setNarrBed(!n.bed)}>{n.bed ? "On · ducks under the voice" : "Off"}</button></div>
+      <div className="cc-row"><span className="f-label">Voice volume</span><input className="cc-vol" type="range" min={0} max={1} step={0.05} value={n.vol} onChange={(e) => setNarrVol(Number(e.target.value))} aria-label="Narration volume" /></div>
+    </>}
+  </>);
+}
+
 export function ControlCenter({ onDirector, onLock, onPerf }: { onDirector: (m: "hero" | "all") => void; onLock: () => void; onPerf: () => void }) {
   const p = usePrefs(); const q = useQuality();
   const vault = usePoll<any>("/vault", 10000); const [density, setDensity] = useState(() => document.documentElement.dataset.density ?? "standard");
@@ -47,6 +61,7 @@ export function ControlCenter({ onDirector, onLock, onPerf }: { onDirector: (m: 
       <Seg<Motion> label="Motion" value={p.motion} onChange={p.setMotion} options={[["full", "Full"], ["reduced", "Reduced"], ["off", "Off"]]} />
       <Seg<Tier | "auto"> label="Quality" value={q.auto ? "auto" : q.tier} onChange={(t) => q.pin(t)} options={[["auto", `Auto${q.auto ? ` · ${q.tier}` : ""}`], ["high", "High"], ["balanced", "Balanced"], ["performance", "Perf."]]} />
       <Seg<string> label="Density" value={density} onChange={setDens} options={[["calm", "Calm"], ["standard", "Standard"], ["mission", "Mission"]]} />
+      <NarrationRows />
       <div className="cc-row"><span className="f-label">Sound cues</span><button className={`switch ${sound ? "on" : ""}`} role="switch" aria-checked={sound} onClick={() => { const v = !sound; try { localStorage.setItem("tf-sound", v ? "1" : "0"); } catch { /* */ } setSoundState(v); }}>{sound ? "On" : "Off"}</button></div>
       <div className="cc-row"><span className="f-label">Private Vault</span>
         <button className={`switch ${vault.data?.enabled ? "on" : ""}`} role="switch" aria-checked={!!vault.data?.enabled} disabled={!vault.data || (vault.data.enabled && !vault.data.can_disable)}

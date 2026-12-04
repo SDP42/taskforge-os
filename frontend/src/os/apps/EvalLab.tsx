@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEPTS, deptColor, get, pollJob, post } from "../../lib/api";
 import "./forge.css";
 import "./evallab.css";
+import { narrate } from "../../voice/lines";
 
 type Item = { task_id: string; b: number; a: number; p_value: number; discriminating: boolean };
 type IRT = { fitted: boolean; reason?: string; solvers: Record<string, number>; items: Item[]; non_discriminating: number; n_items: number };
@@ -238,7 +239,8 @@ export default function EvalLab() {
   useEffect(load, []);
   const job = async (path: string, name: string) => {
     setBusy(name); setLog([]);
-    try { const j = await post(path); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-12))); } catch { setLog((x) => [...x, "job failed"]); }
+    narrate("evallab.start");
+    try { const j = await post(path); const d = await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-12))); if (d.status === "done") narrate("evallab.done"); } catch { setLog((x) => [...x, "job failed"]); }
     setBusy(""); load();
   };
   const sol = irt?.fitted ? Object.entries(irt.solvers).filter(([s]) => s !== "oracle" && s !== "null").sort((a, b) => b[1] - a[1]) : [];

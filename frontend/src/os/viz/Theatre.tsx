@@ -1,14 +1,21 @@
 /** F7 Mission Theatre — one mission replayed as a film: the agents' conversation, the engineering agent typing its patch,
  *  and the hidden tests flipping from the starter code's failures to the patched code's passes. Transport bar with a
- *  scrubber over every message, speed control and replay. */
+ *  scrubber over every message, speed control and replay. With narration on, every message is voiced (JARVIS and you by
+ *  Prabhat, the departments by Neerja) and the film moves at the pace of the voices. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { deptColor, get } from "../../lib/api";
+import { deptColor, get, post } from "../../lib/api";
+import * as narr from "../../voice/narrator";
+import { line } from "../../voice/lines";
+import { VoiceChip } from "../../voice/VoiceUI";
 import type { Wall } from "./LedWall";
 import "../apps/forge.css";
 import "./theatre.css";
 
 const colorOf = (k: string) => ({ jarvis: "#c8794a", calendar: "#e889c8", human: "#f4efe7" } as any)[k] ?? deptColor(k);
 const ABBR = (k: string) => (k === "jarvis" ? "JV" : k === "human" ? "YOU" : k.slice(0, 2).toUpperCase());
+const WHO = (k: string) => (k === "jarvis" ? "Jarvis" : k === "human" ? "The human" : k ? k[0].toUpperCase() + k.slice(1) : "");
+const vOf = (x: any): narr.VoiceId => (x.from === "jarvis" || x.from === "human" ? "narrator" : "host");
+const spokenOf = (x: any) => `${WHO(x.from)} to ${WHO(x.to)}. ${String(x.title ?? "").replace(/[.\s]+$/, "")}.${x.decision ? ` ${String(x.decision).replace(/[.\s]+$/, "")}.` : ""}`;
 
 export default function Theatre() {
   const [list, setList] = useState<any[]>([]); const [mid, setMid] = useState(""); const [m, setM] = useState<any>(null); const [err, setErr] = useState("");
@@ -24,7 +31,32 @@ export default function Theatre() {
   const codeIdx = msgs.findIndex((x) => x.kind === "code" && x.artifact?.patch);
   const code = codeIdx >= 0 ? msgs[codeIdx].artifact : null;
   const lines: string[] = useMemo(() => (code?.patch ?? "").split("\n"), [code]);
-  useEffect(() => { if (!playing || !m) return; const t = setInterval(() => setK((x) => { if (x >= msgs.length) { setPlaying(false); return x; } return x + 1; }), 1700 / speed); return () => clearInterval(t); }, [playing, m, speed]);
+  const narrOn = narr.useNarrator((s) => s.on); const scene = narr.useNarrator((s) => s.scene);
+  const voiced = narrOn && (scene === null || scene === "theatre");      // a story touring past this window keeps the voice
+  const kRef = useRef(0); kRef.current = k;
+  useEffect(() => { if (!playing || !m || voiced) return; const t = setInterval(() => setK((x) => { if (x >= msgs.length) { setPlaying(false); return x; } return x + 1; }), 1700 / speed); return () => clearInterval(t); }, [playing, m, speed, voiced]);
+  useEffect(() => {   // render every line on the server while the film starts, so the voices never wait
+    if (!m) return;
+    for (const v of ["host", "narrator"] as const) { const t = msgs.filter((x) => vOf(x) === v).map(spokenOf); for (let i = 0; i < t.length; i += 12) post("/voice/prefetch", { texts: t.slice(i, i + 12), voice: v }).catch(() => {}); }
+  }, [m]);
+  useEffect(() => {
+    if (!playing || !m || !voiced) return;
+    let alive = true; narr.beginScene("theatre", false);
+    (async () => {
+      let i = kRef.current >= msgs.length ? 0 : kRef.current;
+      if (i === 0) { setK(0); const o = await narr.say(line("theatre.start")); if (!alive || o === "stopped") return; }
+      while (alive && i < msgs.length) {
+        const x = msgs[i]; setK(i + 1);
+        msgs.slice(i + 1, i + 3).forEach((n) => narr.prefetch([spokenOf(n)], vOf(n)));
+        const o = await narr.say(spokenOf(x), { voice: vOf(x), rate: Math.min(1.2, Math.max(0.9, speed)) });
+        if (!alive || o === "stopped") return;
+        await new Promise((r) => setTimeout(r, (msgs[i + 1]?.from !== x.from ? 320 : 160) / speed));
+        i++;
+      }
+      if (alive) { await narr.say(line("theatre.end"), { gap: 0.5 }); if (alive) { setPlaying(false); narr.endScene(); } }
+    })();
+    return () => { alive = false; narr.stop(); };
+  }, [playing, m, voiced, speed]);
   useEffect(() => { if (codeIdx >= 0 && k > codeIdx) { const t = setInterval(() => setTyped((x) => (x >= lines.length ? x : x + 1)), 40 / speed); return () => clearInterval(t); } setTyped(0); }, [k > codeIdx, codeIdx, lines.length, speed]);
   useEffect(() => { codeRef.current?.scrollTo({ top: codeRef.current.scrollHeight }); }, [typed]);
   const phase: "idle" | "starter" | "oracle" = codeIdx < 0 ? (k > 0 ? "starter" : "idle") : k <= codeIdx ? (k > 0 ? "starter" : "idle") : typed >= lines.length ? "oracle" : "starter";
@@ -56,7 +88,7 @@ export default function Theatre() {
         <div className="th2-scrub" role="slider" aria-valuemin={0} aria-valuemax={msgs.length} aria-valuenow={k} aria-label="scene">
           {msgs.map((x, i) => <button key={x.id} className={`${i < k ? "past" : ""} ${x.kind === "code" ? "code" : ""} ${x.kind === "approval" ? "appr" : ""}`} style={{ ["--c" as any]: colorOf(x.from) }} title={`${i + 1}. ${x.title}`} onClick={() => { setK(i + 1); setPlaying(false); }} />)}
         </div>
-        <div className="fg-seg">{[0.5, 1, 2].map((s) => <button key={s} className={speed === s ? "on" : ""} onClick={() => setSpeed(s)}>{s}×</button>)}</div>
+        <div className="fg-seg">{[0.5, 1, 2].map((s) => <button key={s} className={speed === s ? "on" : ""} onClick={() => setSpeed(s)}>{s}×</button>)}</div><VoiceChip label="Voices" />
       </section>
 
       <div className="th2-cast">{cast.map((p) => <span key={p} className={`${last?.from === p ? "speaking" : last?.to === p ? "hearing" : ""}`} style={{ ["--c" as any]: colorOf(p) }}><i>{ABBR(p)}</i>{p}</span>)}</div>

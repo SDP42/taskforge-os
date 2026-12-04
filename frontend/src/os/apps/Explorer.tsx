@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEPTS, deptColor, get, post } from "../../lib/api";
 import { Diff, Md } from "../ui";
+import { narrate } from "../../voice/lines";
 
 export default function Explorer() {
   const [tasks, setTasks] = useState<any[]>([]);
@@ -12,7 +13,7 @@ export default function Explorer() {
   const shown = useMemo(() => tasks.filter((t) => (!dept || t.department === dept) && (!line || t.line === line)
     && (!q || (t.title + t.skills.join(" ")).toLowerCase().includes(q.toLowerCase()))), [tasks, dept, line, q]);
   const open = async (id: string) => { setVal(null); setTab("spec"); setSel(await get(`/tasks/${id}`)); };
-  const validate = async () => { setVal("running"); setVal(await post(`/tasks/${sel.id}/validate?solver=both`)); };
+  const validate = async () => { setVal("running"); narrate("explorer.validate"); setVal(await post(`/tasks/${sel.id}/validate?solver=both`)); };
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(240px, 38%) 1fr", gap: 12, height: "100%" }}>

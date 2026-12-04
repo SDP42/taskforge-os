@@ -8,6 +8,7 @@ import { cue } from "../holo";
 import { Empty, Head, Plate, Shell } from "./fgkit";
 import { Editor } from "./GrowEditor";
 import "./grow.css";
+import { narrate } from "../../voice/lines";
 
 const BADGE: Record<string, string> = { "First blood": "first to solve a task", "Clean sheet": "all three in a week", "No hints": "every solve without hints" };
 
@@ -52,7 +53,7 @@ export default function League() {
   const submit = async () => {
     setBusy(true); setErr("");
     try {
-      const r = await post("/league/submit", { handle, task_id: sel.task_id, source: src }); setRes(r); cue(r.solved ? "verified" : "fail");
+      const r = await post("/league/submit", { handle, task_id: sel.task_id, source: src }); setRes(r); cue(r.solved ? "verified" : "fail"); narrate(r.solved ? "league.solved" : "league.failed");
       if (r.rank_after && (!r.rank_before || r.rank_after < r.rank_before)) { setToast(r.rank_before ? `Up to #${r.rank_after} from #${r.rank_before}` : `Entered the table at #${r.rank_after}`); setTimeout(() => setToast(null), 2800); }
       await load();
     } catch { setErr("Submission failed."); }
@@ -60,7 +61,8 @@ export default function League() {
   };
   const playBots = async () => {
     setBots([]); setErr("");
-    try { const j = await post("/league/bots"); await pollJob(j.id, (l) => setBots((x) => [...(x ?? []), ...l])); await load(); }
+    narrate("league.bots");
+    try { const j = await post("/league/bots"); await pollJob(j.id, (l) => setBots((x) => [...(x ?? []), ...l])); narrate("league.bots.done"); await load(); }
     catch { setErr("The bot season could not run."); }
     setBots(null);
   };

@@ -1,4 +1,6 @@
 /** Voice layer for JARVIS: best available neural/natural voice, sentence-chunked speech, barge-in, wake word. */
+import { say as narratorSay, stop as narratorStop, useNarrator } from "./narrator";
+
 const PREFERRED = [
   /Microsoft .*(Ryan|Guy|Christopher|Eric|Andrew|Brian).*Natural/i,   // Edge neural voices
   /Microsoft .*(Prabhat|Neerja).*Natural/i,                           // Edge neural en-IN
@@ -29,6 +31,12 @@ export function speakable(text: string, maxSentences = 4): string {
 }
 
 export function speak(text: string, opts: { voice?: string | null; rate?: number; pitch?: number; onStart?: () => void; onEnd?: () => void } = {}) {
+  // The narrator's neural en-IN voice unless the user picked a specific browser voice; it falls back to the browser itself.
+  if (!opts.voice && useNarrator.getState().on && !useNarrator.getState().scene) {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    opts.onStart?.(); void narratorSay(speakable(text), { interrupt: true }).then(() => opts.onEnd?.());
+    return;
+  }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const chunks = speakable(text).split(/(?<=[.!?])\s+/);           // sentence chunks avoid Chrome's 15s cutoff
@@ -42,7 +50,7 @@ export function speak(text: string, opts: { voice?: string | null; rate?: number
     speechSynthesis.speak(u);
   });
 }
-export const stopSpeaking = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+export const stopSpeaking = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); if (!useNarrator.getState().scene) narratorStop(); };
 
 export type Listener = { stop: () => void };
 /** Continuous recognition. In wake mode, only utterances containing "jarvis" are forwarded (wake word stripped). */

@@ -8,6 +8,7 @@ import { cue } from "../../../kernel/sound";
 import { Empty, Head, Plate, Shell } from "../fgkit";
 import { get, post, when } from "./api";
 import "./biz.css";
+import { narrate } from "../../../voice/lines";
 
 type Node = { id: string; type: string; params?: any };
 type Dag = { nodes: Node[]; edges: [string, string][] };
@@ -57,9 +58,9 @@ function Canvas({ dag, status, onChange }: { dag: Dag; status?: Record<string, s
     </div>);
 }
 
-function LiveRun({ rid, onClose, onStatus, onDone }: { rid: string; onClose: () => void; onStatus: (s: Record<string, string>) => void; onDone: () => void }) {
+function LiveRun({ rid, onClose, onStatus, onDone }: { rid: string; onClose: () => void; onStatus: (s: Record<string, string>) => void; onDone: (fresh: boolean) => void }) {
   const [r, setR] = useState<any>(null); const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => { let on = true, was = false; const tick = () => get(`/biz/workflows/runs/${rid}`).then((x) => { if (!on) return; setR(x); onStatus(Object.fromEntries(x.steps.map((s: any) => [s.node, s.status]))); if (x.status === "running") { was = true; setTimeout(tick, 900); } else { onDone(); if (was) cue(x.status === "done" ? "verified" : "fail"); } }).catch(() => {}); tick(); return () => { on = false; }; }, [rid]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { let on = true, was = false; const tick = () => get(`/biz/workflows/runs/${rid}`).then((x) => { if (!on) return; setR(x); onStatus(Object.fromEntries(x.steps.map((s: any) => [s.node, s.status]))); if (x.status === "running") { was = true; setTimeout(tick, 900); } else { onDone(was); if (was) cue(x.status === "done" ? "verified" : "fail"); } }).catch(() => {}); tick(); return () => { on = false; }; }, [rid]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!r) return <Empty>Starting the run…</Empty>;
   const max = Math.max(1, ...r.steps.map((s: any) => s.ms ?? 0));
   return (
@@ -85,7 +86,7 @@ export default function Workflows() {
   const wf = useMemo(() => mine.find((w) => w.id === sel) ?? mine[0], [list.data, sel]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setDraft(wf ? { nodes: wf.dag.nodes, edges: wf.dag.edges } : null); setStatus({}); }, [wf?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   const lastRun = (runs.data ?? []).find((r) => r.workflow === wf?.id);
-  const runNow = () => wf && post(`/biz/workflows/${wf.id}/run`).then((r) => { setStatus({}); setLive(r.id); runs.refetch(); }).catch((e) => setErr(String(e)));
+  const runNow = () => wf && post(`/biz/workflows/${wf.id}/run`).then((r) => { setStatus({}); setLive(r.id); runs.refetch(); narrate("workflow.start"); }).catch((e) => setErr(String(e)));
   const saveCopy = () => draft && post("/biz/workflows", { name: `${wf.name} (edited)`, dag: draft }).then((w) => { list.refetch(); setSel(w.id); }).catch((e) => setErr(String(e)));
   const applyTpl = (k: string) => post(`/biz/workflows/from-template/${k}`).then((w) => { list.refetch(); setSel(w.id); setTab("mine"); }).catch((e) => setErr(String(e)));
   const edited = draft && wf && draft.edges.length !== wf.dag.edges.length;
@@ -118,6 +119,6 @@ export default function Workflows() {
             <span className="wf2-key">{Object.entries(KIND_L).map(([k, l]) => <span key={k} className={`k-${k}`}><i />{l}</span>)}</span>
             {edited && <><button className="fg-link" onClick={() => setDraft({ nodes: wf.dag.nodes, edges: wf.dag.edges })}>discard</button><button className="fg-go" onClick={saveCopy}>Save as a new workflow</button></>}</div>
         </Plate>
-        {live && <LiveRun key={live} rid={live} onClose={() => { setLive(null); setStatus({}); }} onStatus={setStatus} onDone={() => runs.refetch()} />}</>)}
+        {live && <LiveRun key={live} rid={live} onClose={() => { setLive(null); setStatus({}); }} onStatus={setStatus} onDone={(fresh) => { runs.refetch(); if (fresh) get(`/biz/workflows/runs/${live}`).then((x) => narrate(x.status === "done" ? "workflow.done" : "workflow.failed")).catch(() => {}); }} />}</>)}
     </Shell>);
 }

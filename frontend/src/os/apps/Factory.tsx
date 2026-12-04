@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DEPTS, get, pollJob, post } from "../../lib/api";
 import { Md } from "../ui";
 import "./forge.css";
+import { narrate } from "../../voice/lines";
 
 type Order = "batch" | "repo" | "example";
 type Metrics = { count: number; validation_rate: number; manifest: { batch_hash?: string; seed?: number; limit?: number; selected?: number; candidates?: number } };
@@ -63,10 +64,11 @@ export default function Factory() {
     setBusy(true); setResult(null); setErr(""); setLogs([]);
     say(`$ forge generate --seed ${seed} --limit ${limit} --departments ${depts.length}${save ? " --replace" : " --verify-only"}`);
     try {
+      narrate("factory.start");
       const job = await post("/factory/generate", { seed, limit, departments: depts, save });
       const done = await pollJob(job.id, (l) => say(...l));
       if (done.status !== "done") throw new Error(done.logs?.at(-1) ?? "job failed");
-      setResult(done.result); if (save) loadM();
+      setResult(done.result); narrate("factory.done"); if (save) loadM();
     } catch (e: any) { setErr(String(e?.message ?? e)); }
     setBusy(false);
   };

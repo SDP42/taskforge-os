@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEPTS, deptColor, get, post } from "../../lib/api";
 import "./forge.css";
 import "./library.css";
+import { narrate } from "../../voice/lines";
 
 type Sc = { key: string; title: string; lead: string; collab: string[]; trigger: string; risk: string; steps: number; what: string; why: string; how: string };
 const RISK: Record<string, { v: number; c: string }> = { low: { v: 0.25, c: "#5fd49a" }, medium: { v: 0.55, c: "#f5b83d" }, high: { v: 0.9, c: "#ea5257" }, mixed: { v: 0.6, c: "#b49ae8" } };
@@ -19,7 +20,7 @@ export default function Library({ openMission }: { openMission: (id: string) => 
   const shown = useMemo(() => (lib ?? []).filter((m) => (!lead || m.lead === lead) && (!risk || m.risk === risk) && (!q || `${m.title} ${m.what} ${m.trigger}`.toLowerCase().includes(q.toLowerCase()))), [lib, q, lead, risk]);
   const start = async (key: string) => {
     setBusy(key); setErr("");
-    try { const m = await post("/sim/missions", { template: key }); openMission(m.id); } catch { setErr("Could not launch that mission."); }
+    try { const m = await post("/sim/missions", { template: key }); narrate("mission.start"); openMission(m.id); } catch { setErr("Could not launch that mission."); }
     setBusy("");
   };
   const byRisk = (r: string) => (lib ?? []).filter((s) => s.risk === r).length;

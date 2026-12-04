@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { get, post } from "../../lib/api";
 import { Empty, Head, Plate, Shell } from "./fgkit";
 import "./guard.css";
+import { narrate } from "../../voice/lines";
 
 const W = 960, H = 260, FORK = 250, JOIN = 650, MID = 104;
 
@@ -21,7 +22,8 @@ export default function ProductionShadow() {
       try { traffic = custom.trim().split("\n").filter(Boolean).map((l) => { const j = JSON.parse(l); return Array.isArray(j) ? { args: j } : j; }); }
       catch { setErr("Traffic must be JSONL: one JSON array of arguments (or {\"args\": [...]}) per line."); setBusy(false); return; }
     }
-    try { setR(await post("/shadow/replay", { department: s.department, module: s.module, new_source: s.new_source, traffic })); setReplay((x) => x + 1); }
+    narrate("shadow.start");
+    try { setR(await post("/shadow/replay", { department: s.department, module: s.module, new_source: s.new_source, traffic })); setReplay((x) => x + 1); narrate("shadow.done"); }
     catch { setErr("Replay failed."); }
     setBusy(false);
   };

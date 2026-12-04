@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { get, post } from "../../lib/api";
 import { Code, Empty, Head, Plate, Shell } from "./fgkit";
 import "./guard.css";
+import { narrate } from "../../voice/lines";
 
 const COL: Record<string, string> = { verified: "#5fd49a", stdlib: "#6d665d", local: "#8fb4d9", undeclared: "#f5b83d", "brand-new": "#e0935d", typosquat: "#d98aa8", ghost: "#cfc8ff" };
 const LBL: Record<string, string> = { verified: "verified", local: "local module", undeclared: "not declared", "brand-new": "brand-new on registry", typosquat: "typosquat", ghost: "does not exist", stdlib: "standard library" };
@@ -16,7 +17,8 @@ export default function SlopsquatShield() {
   const [err, setErr] = useState(""); const [ghosts, setGhosts] = useState<any[]>([]); const [hover, setHover] = useState<any>(null); const [edit, setEdit] = useState(false);
   const scan = async (t = text, f = fname) => {
     setBusy(true); setErr("");
-    try { setR(await post("/supply/scan", { text: t, filename: f, online })); } catch { setErr("Scan failed — is the backend running?"); }
+    narrate("slopsquat.start");
+    try { const x = await post<any>("/supply/scan", { text: t, filename: f, online }); setR(x); narrate(x.risky ? "slopsquat.risky" : "slopsquat.clean"); } catch { setErr("Scan failed — is the backend running?"); }
     setBusy(false);
   };
   useEffect(() => {

@@ -35,3 +35,10 @@
 .baton-flight { position: fixed; left: 0; top: 0; z-index: 950; pointer-events: none; padding: 3px 10px 3px 26px; border-radius: 4px; font: 600 11px/1.4 var(--f-font-mono, ui-monospace, monospace);
   color: #1a0f05; background: linear-gradient(90deg, #ffb547, var(--f-molten, #ff7a1a)); box-shadow: 0 0 18px var(--f-molten, #ff7a1a), 0 0 40px rgba(255,122,26,.45); white-space: nowrap; will-change: transform, opacity; }
 .baton-flight::before { content: ""; position: absolute; left: 8px; top: 50%; width: 10px; height: 6px; margin-top: -3px; border-radius: 1px; background: #fff3d6; }
+
+/* narration */
+.sp-head-r { display: flex; align-items: center; gap: 6px; }
+.sp-caption { font-family: var(--f-display); font-size: 17px; line-height: 1.5; letter-spacing: .005em; }
+.sp-detail { margin: 6px 0 0; font: 400 11.5px/1.5 var(--f-mono); color: var(--f-ink-3); }
+.sp-ending .sp-said { font-family: var(--f-display); font-size: 16px; line-height: 1.5; }
+.cc-vol { flex: 1; accent-color: #d9b25a; }

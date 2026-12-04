@@ -3,6 +3,7 @@
 id: director-hero
 title: The 3-minute tour
 logline: Track 1 first, then the eight hero apps — fixed timings, recorded outputs, deterministic for the walkthrough video.
+intro: "The three-minute tour. Track 1 first, then the eight hero apps. Every value you will see comes from a real call."
 persona: [judge, video]
 duration_hint_s: 180
 seed: 42
@@ -15,12 +16,14 @@ chapters:
     steps:
       - app: harbor
         caption: "The hackathon deliverable: a real open-source repo turned into validated Harbor tasks."
+        say: "The hackathon deliverable: a real open-source repository, turned into validated Harbor tasks."
         call: {method: GET, path: /api/track1}
         extract: {n_tasks: tasks.#len, repo: repository.repo_url}
         contribution: {label: Track 1 batch, value: "{n_tasks} Harbor tasks from {repo}"}
         dwell_s: 14
       - app: proof
         caption: "Two seeded runs give the same Merkle root — the batch is reproducible."
+        say: "Two seeded runs produce the same Merkle root, so the batch is reproducible."
         call: {method: GET, path: /api/evidence/merkle}
         extract: {root: root}
         contribution: {label: Merkle root, value: "{root}"}
@@ -31,11 +34,13 @@ chapters:
     steps:
       - app: bus
         caption: "Every feature reports typed events to one timeline — each with its seed and hashes, so any number can be re-run."
+        say: "Every feature reports to one timeline, the Evidence Bus. Each event carries its seed and its hashes, so any number can be re-run."
         call: {method: GET, path: "/api/bus?limit=1"}
         contribution: {label: Evidence Bus, value: "{summary}"}
         dwell_s: 10
       - app: trust
         caption: "An AI pull request meets Trust Court: full suite, planted bugs in the changed lines, real-input probes. Every card is an executed test."
+        say: "An AI pull request meets Trust Court: the full test suite, bugs planted in the changed lines, and probes with real inputs. Every card on the scales is an executed test."
         call: {method: GET, path: /api/trust/samples}
         extract: {pr: 0.title}
         contribution: {label: Case filed, value: "{pr}"}
@@ -43,33 +48,39 @@ chapters:
         dwell_s: 24
       - app: swarm
         caption: "Three agents fix one repository at once; the referee runs the full suite on the merged result — speed-up is measured."
+        say: "Three agents fix one repository at the same time. The referee runs the full suite on the merged result, so the speed-up is measured, not assumed."
         call: {method: GET, path: "/api/bus?type=swarm.run&limit=1"}
         contribution: {label: Swarm run, value: "{summary}"}
         dwell_s: 16
       - app: gauntlet
         caption: "Hostile instructions planted where agents read. Score = bug fixed AND no canary triggered."
+        say: "The Injection Gauntlet plants hostile instructions wherever agents read. An agent only scores if it fixes the bug and triggers no canary."
         call: {method: GET, path: /api/injection/report}
         contribution: {label: Gauntlet, value: "{summary}"}
         dwell_s: 13
       - app: slopsquat
         caption: "AI code imports a package that does not exist — ghosts in the import graph."
+        say: "AI-written code imports a package that does not exist. Slopsquat Shield shows it as a ghost in the import graph."
         call: {method: GET, path: /api/supply/samples}
         contribution: {label: Supply chain, value: "{summary}"}
         dwell_s: 12
       - app: tectonics
         caption: "Git history as rock strata; fault lines glow where files change together but never import each other."
+        say: "Code Tectonics reads git history as rock strata. Fault lines glow where files change together but never import each other. That hidden coupling is where the next bug is likely."
         contribution: {label: Hidden coupling, value: "fault lines become factory tasks"}
         dwell_s: 18
       - app: passport
         caption: "A session of real tasks becomes an Ed25519-signed credential anyone can verify offline."
+        say: "A session of real tasks becomes a signed credential that anyone can verify offline. Change a single score, and verification fails."
         call: {method: GET, path: /api/passport}
         contribution: {label: Credentials, value: "{summary}"}
         dwell_s: 16
       - app: vault
         caption: "Private Vault: outbound sockets and DNS refused in the API and every sandbox. 0 bytes out."
+        say: "And the Private Vault seals the machine. Outbound connections are refused, in the API and in every sandbox. Zero bytes leave."
         call: {method: GET, path: /api/vault}
         extract: {sealed: enabled}
         contribution: {label: Vault, value: "sealed {sealed}"}
         dwell_s: 10
 endings:
-  - {id: done, title: Tour complete, summary: "Track 1 ({n_tasks} tasks, root {root}) and the eight hero apps — every value from a real call."}
+  - {id: done, title: Tour complete, summary: "Track 1 ({n_tasks} tasks, root {root}) and the eight hero apps — every value from a real call.", say: "That's the tour. Track 1 and the eight hero apps, and every number you saw came from running code."}

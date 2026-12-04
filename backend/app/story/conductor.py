@@ -47,6 +47,7 @@ class Option(BaseModel):
 
 class Decision(BaseModel):
     prompt: str
+    say: str | None = None          # what the narrator reads (defaults to the prompt)
     options: list[Option] = Field(min_length=2)
     autoplay_choice: str
 
@@ -54,6 +55,7 @@ class Decision(BaseModel):
 class Step(BaseModel):
     app: str
     caption: str
+    say: str | None = None          # what the narrator reads while the step runs (defaults to the caption)
     call: Call | None = None
     extract: dict[str, str] = {}
     contribution: dict[str, str] = Field(default_factory=lambda: {"label": "", "value": ""})
@@ -75,12 +77,14 @@ class Ending(BaseModel):
     id: str
     title: str
     summary: str = ""
+    say: str | None = None          # spoken close (defaults to the summary)
 
 
 class Story(BaseModel):
     id: str
     title: str
     logline: str
+    intro: str | None = None        # spoken opening (defaults to "title. logline")
     persona: list[str] = []
     duration_hint_s: int = 180
     seed: int = 42
@@ -205,10 +209,12 @@ def call(c: Call) -> tuple[int, Any]:
 
 # ---------------------------------------------------------------- runs
 RUNS: dict[str, "Run"] = {}
+HOLD_MAX_S = 40.0          # a narration hold never blocks a run longer than this (closed tab, muted client)
+NARRATED_DWELL_S = 0.9     # with a voice, the line sets the pace; this is the breath after it
 
 
 class Run:
-    def __init__(self, story: Story, mode: str = "live", presenter: bool = False, speed: float = 1.0, autoplay: bool = True):
+    def __init__(self, story: Story, mode: str = "live", presenter: bool = False, speed: float = 1.0, autoplay: bool = True, narrated: bool = False):
         self.id = uuid.uuid4().hex[:10]; self.story = story; self.mode = mode; self.presenter = presenter
         self.speed = max(0.25, min(4.0, speed)); self.autoplay = autoplay or presenter
         self.events: list[dict] = []; self.ledger: list[dict] = []; self.env: dict = {"seed": story.seed, **story.vars}
@@ -216,6 +222,7 @@ class Run:
         self.cursor = {"chapter": 0, "step": 0}; self.started = time.time(); self.ending: dict | None = None
         self.recording = self._load_recording(); self.new_recording: dict[str, Any] = {}; self.all_live_ok = True
         self.lock = threading.Condition()
+        self.narrated = narrated; self.held: str | None = None; self.held_at = 0.0   # narration hold: the step waits for its voice line
         RUNS[self.id] = self
 
     # -- helpers
@@ -246,6 +253,8 @@ class Run:
             elif action == "takeover": self.takeover = True; self.paused = True
             elif action == "rejoin": self.takeover = False; self.paused = False
             elif action == "stop": self.state = "stopped"
+            elif action == "release":
+                if value is None or str(value) == self.held: self.held = None
             else: raise ValueError(f"unknown control {action}")
             self.lock.notify_all()
         self.emit("control", action=action, value=value)
@@ -257,8 +266,10 @@ class Run:
         with self.lock:
             while self.state == "running":
                 if self.skip:
-                    self.skip = False; return
-                if self.paused:
+                    self.skip = False; self.held = None; return
+                if self.held and time.time() - self.held_at > HOLD_MAX_S:
+                    self.held = None
+                if self.paused or self.held:
                     self.lock.wait(0.25); end = max(end, time.time() + 0.1); continue
                 left = end - time.time()
                 if left <= 0:
@@ -269,6 +280,26 @@ class Run:
         try:
             from app import bus
             bus.emit(type_, title, severity, seed=self.story.seed, data={"run": self.id, "story": self.story.id, **(data or {})})
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _hold(self, token: str) -> str | None:
+        if not self.narrated:
+            return None
+        with self.lock:
+            self.held = token; self.held_at = time.time()
+        return token
+
+    def _prewarm(self) -> None:
+        """Render the spoken lines whose values are now known, so the client finds them cached (no gap between lines)."""
+        if not self.narrated:
+            return
+        texts = [st.say or st.caption for c in self.story.chapters for st in c.steps] + [st.decision.say or st.decision.prompt for c in self.story.chapters for st in c.steps if st.decision] \
+            + [e.say or e.summary for e in self.story.endings]
+        ready = [fill(t, self.env) for t in texts if all(v in self.env for v in re.findall(r"\{([a-zA-Z_]\w*)\}", t))]
+        try:
+            from app.voice import tts
+            tts.prewarm(ready)
         except Exception:  # noqa: BLE001
             pass
 
@@ -301,8 +332,10 @@ class Run:
 
     def _play(self) -> None:
         s = self.story; chapters = {c.id: i for i, c in enumerate(s.chapters)}; endings = {e.id: e for e in s.endings}
+        self._prewarm()
         self.emit("story_start", story=s.id, title=s.title, logline=s.logline, mode=self.mode, chapters=[{"id": c.id, "title": c.title, "space": c.space} for c in s.chapters],
-                  baton=s.baton)
+                  baton=s.baton, say=fill(s.intro or f"{s.title}. {s.logline}", self.env), hold=self._hold("intro"))
+        self._wait(0.2)
         ci = 0; goto_ending: str | None = None
         while ci < len(s.chapters) and self.state == "running" and not goto_ending:
             ch = s.chapters[ci]; self.cursor = {"chapter": ci, "step": 0}
@@ -312,16 +345,23 @@ class Run:
                 if self.state != "running":
                     break
                 self.cursor = {"chapter": ci, "step": si}; key = f"{ch.id}.{si}"; t0 = time.time()
-                self.emit("step_start", chapter=ch.id, index=si, app=st.app, caption=fill(st.caption, self.env), highlight=st.highlight, layout=st.layout)
+                self.emit("step_start", chapter=ch.id, index=si, app=st.app, caption=fill(st.caption, self.env), highlight=st.highlight, layout=st.layout,
+                          say=fill(st.say or st.caption, self.env), hold=self._hold(key))
                 if st.decision:
                     d = st.decision; prompt = fill(d.prompt, self.env)
-                    self.emit("decision_required", chapter=ch.id, index=si, app=st.app, prompt=prompt, options=[o.label for o in d.options], autoplay=d.autoplay_choice)
+                    self.emit("decision_required", chapter=ch.id, index=si, app=st.app, prompt=prompt, options=[o.label for o in d.options], autoplay=d.autoplay_choice,
+                              say=fill(d.say or d.prompt, self.env), hold=self._hold(key + ".decide"))
                     self.choice = None; waited = 0.0
                     with self.lock:
                         while self.state == "running" and self.choice is None:
-                            if self.autoplay and not self.paused and waited >= 3.0 / self.speed:
+                            if self.held and time.time() - self.held_at > HOLD_MAX_S:
+                                self.held = None
+                            if self.autoplay and not self.paused and not self.held and waited >= 3.0 / self.speed:
                                 self.choice = d.autoplay_choice; break
-                            self.lock.wait(0.25); waited += 0.25
+                            self.lock.wait(0.25)
+                            if not self.held:
+                                waited += 0.25
+                        self.held = None
                     opt = next((o for o in d.options if o.label == self.choice), d.options[0])
                     out, replayed, err = self._exec(key, opt.call)
                     self._bus("story.decision", f"{s.title}: {opt.label}", "info", {"prompt": prompt})
@@ -354,13 +394,14 @@ class Run:
                 self.emit("step_result", chapter=ch.id, index=si, app=st.app, contribution=contrib, baton=baton,
                           outputs={k: self.env.get(k) for k in st.extract})
                 self._bus("story.step", f"{s.title} · {st.app}: {contrib['label']}", "success" if contrib["material"] == "steel" else "warn")
-                self._wait(st.dwell_s)
+                self._prewarm()
+                self._wait(min(st.dwell_s, NARRATED_DWELL_S) if self.narrated else st.dwell_s)
             if not jumped:
                 ci += 1
         if self.state != "running":
             self.emit("ending", id="stopped", title="Stopped", summary="The story was stopped."); return
         e = endings.get(goto_ending) if goto_ending else s.endings[0]
-        self.ending = {"id": e.id, "title": e.title, "summary": fill(e.summary, self.env), "ledger": len(self.ledger),
+        self.ending = {"id": e.id, "title": e.title, "summary": fill(e.summary, self.env), "say": fill(e.say or e.summary, self.env), "ledger": len(self.ledger),
                        "replayed": sum(1 for x in self.ledger if x.get("replayed")), "failed": sum(1 for x in self.ledger if x.get("material") == "cracked"),
                        "seconds": round(time.time() - self.started, 1)}
         self.state = "done"
@@ -371,7 +412,7 @@ class Run:
         self.emit("ending", **self.ending)
 
 
-def start(story_id: str, mode: str | None = None, presenter: bool = False, speed: float = 1.0, background: bool = True) -> Run:
+def start(story_id: str, mode: str | None = None, presenter: bool = False, speed: float = 1.0, background: bool = True, narrated: bool = False) -> Run:
     st = get_story(story_id)
     m = mode or st.default_mode
     if m == "live":
@@ -381,7 +422,7 @@ def start(story_id: str, mode: str | None = None, presenter: bool = False, speed
                 m = "replay"   # sealed: the story still plays, from its recording (guardrail 5)
         except Exception:  # noqa: BLE001
             pass
-    r = Run(st, mode=m, presenter=presenter, speed=speed)
+    r = Run(st, mode=m, presenter=presenter, speed=speed, narrated=narrated)
     if background:
         threading.Thread(target=r.play, daemon=True, name=f"story-{r.id}").start()
     else:

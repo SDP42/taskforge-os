@@ -7,6 +7,7 @@ import { API, get, post } from "../../lib/api";
 import { cue } from "../holo";
 import { Empty, Head, Plate, Shell } from "./fgkit";
 import "./grow.css";
+import { narrate } from "../../voice/lines";
 
 const PLAYERS = [
   { v: "oracle", label: "Perfect answers", sub: "reference solutions" },
@@ -68,15 +69,15 @@ export default function SkillPassport() {
     if (id) get(`/passport/${id}`).then((x) => { setC(x); return post("/passport/verify", x); }).then(setV).catch(() => setErr(`Passport ${id} not found on this server.`));
   }, []);
   const issue = async () => {
-    setBusy(true); setErr(""); setV(null); setTampered(false); setC(null);
-    try { const x = await post("/passport/issue", { holder, role, demo_solver: player }); setC(x); cue("verified"); refresh(); }
+    setBusy(true); setErr(""); setV(null); setTampered(false); setC(null); narrate("passport.issue");
+    try { const x = await post("/passport/issue", { holder, role, demo_solver: player }); setC(x); cue("verified"); narrate("passport.issued"); refresh(); }
     catch { setErr("Issuing failed — is the backend running?"); }
     setBusy(false);
   };
   const verify = async (edit: boolean) => {
     if (!c) return;
     const body = edit ? { ...c, body: { ...c.body, holder: c.body.holder + " (edited)", score: 1 } } : c;
-    setTampered(edit); try { setV(await post("/passport/verify", body)); cue(edit ? "fail" : "verified"); } catch { setErr("Verification request failed."); }
+    setTampered(edit); try { const x = await post<any>("/passport/verify", body); setV(x); cue(edit ? "fail" : "verified"); narrate(x.valid ? "passport.valid" : "passport.tampered"); } catch { setErr("Verification request failed."); }
   };
   const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: "application/json" })); a.download = `passport-${c.id}.json`; a.click(); };
 

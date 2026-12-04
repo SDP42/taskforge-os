@@ -49,9 +49,11 @@ def build() -> dict:
             if "call" in st:
                 st["call"]["path"] = "/api" + st["call"]["path"]
     return {"id": "grand-tour", "title": "The Grand Tour", "logline": f"Every one of the {len(apps)} apps, once — what it is for and one live number from each.",
+            "intro": f"The Grand Tour. Every one of the {len(apps)} apps, once: what each one is for, and one live number from each.",
             "persona": ["judge", "anyone new"], "duration_hint_s": 4 * len(apps), "seed": 42, "default_mode": "live",
             "baton": {"kind": "story", "label": "tour"}, "chapters": chapters,
-            "endings": [{"id": "done", "title": "Tour complete", "summary": f"Visited all {len(apps)} apps across {len(chapters)} Spaces; every number came from a real call."}]}
+            "endings": [{"id": "done", "title": "Tour complete", "summary": f"Visited all {len(apps)} apps across {len(chapters)} Spaces; every number came from a real call.",
+                         "say": f"That is the whole operating system: {len(apps)} apps across {len(chapters)} spaces, and every number came from a real call."}]}
 
 
 if __name__ == "__main__":

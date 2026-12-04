@@ -7,6 +7,7 @@ import { DEPTS, post } from "../../lib/api";
 import { cue } from "../holo";
 import "./forge.css";
 import "./swarm.css";
+import { narrate } from "../../voice/lines";
 
 type Ev = { t: number; agent?: string; kind: "start" | "merge" | "collision" | "wait" | "plan"; task?: string; files?: string[]; end?: number; detail?: string };
 type Res = { strategy: string; makespan: number; single_agent: number; speedup: number; collisions: number; auto_merged: number; retries: number; wait: number;
@@ -27,7 +28,8 @@ export default function SwarmArena() {
   const raf = useRef(0); const seen = useRef(new Set<string>());
   const runIt = async () => {
     setBusy(true); setErr(""); setR(null);
-    try { const x = await post("/swarm/run", { department: dept, size: 6, seed: 42 }); setR(x); setT(0); setPlaying(true); }
+    narrate("swarm.start");
+    try { const x = await post("/swarm/run", { department: dept, size: 6, seed: 42 }); setR(x); setT(0); setPlaying(true); narrate("swarm.done"); }
     catch (e: any) { setErr(`Swarm run failed: ${e?.message ?? "is the backend running?"}`); }
     setBusy(false);
   };

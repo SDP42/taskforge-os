@@ -1,6 +1,7 @@
 id: ai-pr-gate
 title: AI PR Gate
 logline: An AI-written pull request arrives; Trust Court, Slopsquat Shield and the vaccines rule on it before a human merges.
+intro: "AI PR Gate. An AI agent has written a pull request. Before any human merges it, three courts rule on it: Trust Court, Slopsquat Shield, and the Regression Vaccines."
 persona: [engineering lead, security]
 duration_hint_s: 60
 seed: 42
@@ -13,12 +14,14 @@ chapters:
     steps:
       - app: trust
         caption: "An AI agent opens a pull request against the storefront."
+        say: "A pull request arrives. Nobody on the team wrote it. An AI agent did, against the storefront's pricing code."
         call: {method: GET, path: /api/trust/samples}
         extract: {pr_title: 0.title, pr_dept: 0.department, pr_module: 0.module, pr_src: 0.new_source}
         contribution: {label: PR received, value: "{pr_title}"}
         baton_out: {to: trust, kind: pr}
       - app: trust
         caption: "Trust Court runs the tests, mutants and behaviour diff on {pr_module}."
+        say: "Trust Court takes the case. It runs the full test suite, plants bugs in the changed lines to see if the tests notice, and probes the new behaviour with real inputs."
         call: {method: POST, path: /api/trust/evaluate, body: {department: "{pr_dept}", module: "{pr_module}", new_source: "{pr_src}"}}
         extract: {verdict: verdict, risk: risk_inr_per_hour, n_reg: regressions.#len}
         contribution: {label: Verdict, value: "{verdict} — {n_reg} regressions, ₹{risk}/hour at risk"}
@@ -29,11 +32,13 @@ chapters:
     steps:
       - app: slopsquat
         caption: "AI code often imports packages that do not exist — Slopsquat Shield checks every dependency."
+        say: "Next, the dependencies. AI code often imports packages that simply do not exist, and that is an open door for supply-chain attacks."
         call: {method: GET, path: /api/supply/samples}
         extract: {sup_text: 0.text, sup_file: 0.filename}
         contribution: {label: Diff loaded, value: "{sup_file}"}
       - app: slopsquat
         caption: "Scanning the diff's imports offline."
+        say: "Slopsquat Shield checks every import in the diff, offline."
         call: {method: POST, path: /api/supply/scan, body: {text: "{sup_text}", filename: "{sup_file}"}}
         extract: {sup_verdict: verdict, risky: risky}
         contribution: {label: Supply chain, value: "{sup_verdict} — {risky} risky dependencies"}
@@ -43,17 +48,20 @@ chapters:
     steps:
       - app: vaccines
         caption: "The pricing module's antibodies stand guard against old bugs coming back."
+        say: "The pricing module carries antibodies: tests grown from bugs we have already fixed, so old mistakes cannot quietly return."
         call: {method: GET, path: "/api/vaccines/immunity?department=sales&module=storefront/pricing.py"}
         extract: {after: immunity_after}
         contribution: {label: Immunity, value: "{after}"}
       - app: trust
         caption: "Trust Court says {verdict}. The human decides."
+        say: "The evidence is in. Trust Court rules {verdict}. Now a human makes the call."
         decision:
           prompt: "Trust Court says {verdict} and the supply scan says {sup_verdict}. Merge?"
+          say: "Trust Court says {verdict}, and the supply scan says {sup_verdict}. Do we merge?"
           options:
             - {label: Block the PR}
             - {label: Override and merge, goto: overridden}
           autoplay_choice: Block the PR
 endings:
-  - {id: blocked, title: PR blocked, summary: "The AI PR was blocked: {verdict}, {n_reg} regressions, supply verdict {sup_verdict}. ₹{risk}/hour of exposure never shipped."}
-  - {id: overridden, title: Merged by override, summary: "A human overrode a {verdict} verdict; the override is on the Evidence Bus."}
+  - {id: blocked, title: PR blocked, summary: "The AI PR was blocked: {verdict}, {n_reg} regressions, supply verdict {sup_verdict}. ₹{risk}/hour of exposure never shipped.", say: "The pull request is blocked. {n_reg} regressions never reached production, and every reason is on the record."}
+  - {id: overridden, title: Merged by override, summary: "A human overrode a {verdict} verdict; the override is on the Evidence Bus.", say: "A human overrode the verdict and merged. That override is now on the Evidence Bus, for anyone to audit."}

@@ -6,6 +6,8 @@ import { useEffect, useRef } from "react";
 import { appById } from "../kernel/registry";
 import { control, stopStory, useStory } from "../kernel/story";
 import { ALLOY, AppBadge, ContributionCard, MaterialBadge, type Material } from "../design/foundry";
+import { Karaoke, VoiceChip } from "../voice/VoiceUI";
+import { setOn, useNarrator } from "../voice/narrator";
 import "./story.css";
 
 const SPEEDS = [0.5, 1, 2];
@@ -22,13 +24,14 @@ function Ledger() {
 }
 
 function Ending() {
-  const e = useStory((s) => s.ending); const ledger = useStory((s) => s.ledger); const runId = useStory((s) => s.runId); const title = useStory((s) => s.title);
+  const e = useStory((s) => s.ending); const ledger = useStory((s) => s.ledger); const runId = useStory((s) => s.runId); const title = useStory((s) => s.title); const spoken = useStory((s) => s.spoken);
   const apps = new Set(ledger.map((x) => x.app)).size; const secs = ledger.reduce((t, x) => t + x.ms, 0) / 1000;
   return (
     <div className="sp-ending" role="dialog" aria-label="Impact Summary">
       <div className="f-label">Impact Summary · {title}</div>
       <h2 className="f-display">{e.title}</h2>
-      <p>{e.summary}</p>
+      <p className="sp-said"><Karaoke text={spoken || e.summary} /></p>
+      {spoken && spoken !== e.summary && <p className="sp-detail">{e.summary}</p>}
       <div className="sp-stats"><span><b>{ledger.length}</b> contributions</span><span><b>{apps}</b> apps</span><span><b>{secs.toFixed(1)} s</b> of backend work</span>
         {e.replayed > 0 && <span><b>{e.replayed}</b> replayed</span>}{e.failed > 0 && <span className="sp-bad"><b>{e.failed}</b> failed</span>}</div>
       <div className="sp-row">
@@ -46,6 +49,7 @@ export default function StoryPlayer() {
       const t = e.target as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(t?.tagName)) return;
       if (e.key === " " && e.shiftKey) { e.preventDefault(); control(useStory.getState().paused ? "resume" : "pause"); }
       if (e.key === "ArrowRight" && e.shiftKey) { e.preventDefault(); control("next"); }
+      if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setOn(!useNarrator.getState().on); }
     };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k);
   }, [s.state]);
@@ -55,7 +59,7 @@ export default function StoryPlayer() {
     <aside className="story-player" data-testid="story-player" aria-label={`Story: ${s.title}`}>
       <header className="sp-head">
         <div><div className="f-label">Story · {s.mode === "replay" ? "replay (recorded outputs)" : "live (real backend calls)"}</div><div className="sp-title f-display">{s.title || "Starting…"}</div></div>
-        <button className="f-btn ghost" onClick={() => stopStory()} aria-label="Stop the story">✕</button>
+        <div className="sp-head-r"><VoiceChip /><button className="f-btn ghost" onClick={() => stopStory()} aria-label="Stop the story">✕</button></div>
       </header>
       <ol className="sp-chapters" aria-label="Chapters">
         {s.chapters.map((c, i) => <li key={c.id} className={i < s.chapter || s.state === "done" ? "done" : i === s.chapter ? "on" : ""}>{c.title}</li>)}
@@ -63,7 +67,8 @@ export default function StoryPlayer() {
       {s.state === "running" && (
         <section className="sp-now">
           {app && <div className="sp-app"><AppBadge glyph={app.badgeGlyph} alloy={ALLOY[app.space]} size={22} /> <b>{app.title}</b>{s.takeover && <MaterialBadge material="stamped" label="you have control" />}</div>}
-          <p className="sp-caption" aria-live="polite">{s.step?.caption ?? s.logline}</p>
+          <p className="sp-caption" aria-live="polite"><Karaoke text={s.spoken || s.step?.caption || s.logline} /></p>
+          {s.step && s.spoken && s.step.caption !== s.spoken && <p className="sp-detail">{s.step.caption}</p>}
           {s.baton && <div className="sp-baton" key={`${s.baton.from}-${s.baton.to}`}><span className="sp-ingot" /> {s.baton.kind} → {to?.title ?? s.baton.to}</div>}
           {s.decision && (
             <div className="sp-decision" role="group" aria-label="Decision">

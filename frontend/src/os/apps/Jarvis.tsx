@@ -7,6 +7,7 @@ import { useVisibleInterval } from "../../kernel/query";
 import { Listener, listen, micLevel, speak, stopSpeaking, voices } from "../../voice/voice";
 import DecisionCard from "../DecisionCard";
 import "./jarvis.css";
+import { narrate } from "../../voice/lines";
 
 type Msg = { who: "u" | "j"; text: string; at: Date };
 const now = () => new Date();
@@ -82,7 +83,7 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
     } catch { setMsgs((m) => [...m, { who: "j", text: "I could not reach the backend. Is it running on port 8077?", at: now() }]); }
     setThinking(false);
   };
-  const scenario = async (name: string) => { await post(`/jarvis/scenario/${name}`); await post("/jarvis/cycle"); load(); };
+  const scenario = async (name: string) => { await post(`/jarvis/scenario/${name}`); narrate("jarvis.scenario"); await post("/jarvis/cycle"); load(); };
   const state = thinking ? "thinking" : speaking ? "speaking" : mode !== "off" ? "listening" : "idle";
   const pending: any[] = st?.pending ?? [];
 
@@ -105,7 +106,7 @@ export default function Jarvis({ open, openMission }: { open: (app: string) => v
               <button className={mode === "wake" ? "on" : ""} onClick={() => (mode === "wake" ? stopVoice() : startVoice("wake"))} aria-pressed={mode === "wake"} title="Only answers after you say “Jarvis”">{Icon.wake}wake word</button>
               <button className={autoSpeak ? "on" : ""} onClick={() => { setAutoSpeak(!autoSpeak); stopSpeaking(); }} aria-pressed={autoSpeak} title="Read replies aloud">{autoSpeak ? Icon.spk : Icon.mute}{autoSpeak ? "voice" : "muted"}</button>
               <select value={voiceName ?? ""} aria-label="Voice" onChange={(e) => { setVoiceName(e.target.value || null); try { localStorage.setItem("tf-voice", e.target.value); } catch { /* */ } speak("Voice updated. Ready when you are.", { voice: e.target.value }); }}>
-                <option value="">auto voice</option>
+                <option value="">Prabhat · neural (en-IN)</option>
                 {voiceList.map((v) => <option key={v.name} value={v.name}>{v.name.replace("Microsoft ", "").replace(" Online (Natural)", " · neural")} ({v.lang})</option>)}
               </select>
             </div>

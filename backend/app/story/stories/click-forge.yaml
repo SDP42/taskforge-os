@@ -1,6 +1,7 @@
 id: click-forge
 title: Forging Track 1
 logline: From a real open-source repo to six validated Harbor tasks — every gate and proof, live from the submission.
+intro: "Forging Track 1. A real open-source repository becomes validated coding tasks, with every gate and every proof shown live."
 persona: [judge, ML engineer]
 duration_hint_s: 80
 seed: 42
@@ -13,6 +14,7 @@ chapters:
     steps:
       - app: harbor
         caption: "Harbor Factory reads the Track 1 submission: a real, pinned open-source repository."
+        say: "Harbor Factory opens the Track 1 submission: a real open-source repository, pinned to an exact commit."
         call: {method: GET, path: /api/track1}
         extract: {n_tasks: tasks.#len, repo: repository.repo_url, ref: repository.ref, baseline: baseline.passed, first: tasks.0.task_id, first_title: tasks.0.title}
         contribution: {label: Tasks packaged, value: "{n_tasks} Harbor tasks from {repo} @ {ref} (baseline {baseline} tests pass)"}
@@ -20,11 +22,13 @@ chapters:
         baton_out: {to: explorer, kind: task}
       - app: explorer
         caption: "One task up close: {first_title}."
+        say: "Let's look at one task up close."
         call: {method: GET, path: "/api/track1/task/{first}"}
         extract: {n_f2p: fail_to_pass.#len, p2p: pass_to_pass_count}
         contribution: {label: Hidden tests, value: "{n_f2p} fail-to-pass + {p2p} pass-to-pass"}
       - app: ledwall
         caption: "The hidden tests light red on the starting code and green on the reference fix — the task is solvable and not trivially passing."
+        say: "On the starting code, the hidden tests light red. On the reference fix, they turn green. So the task is solvable, and it is not trivially passing."
         contribution: {label: Validation, value: "nop fails · oracle passes"}
   - id: proof
     title: The proof
@@ -32,16 +36,19 @@ chapters:
     steps:
       - app: proof
         caption: "Two seeded runs give the same Merkle root: the batch is reproducible."
+        say: "We forge the batch twice with the same seed, and get the same Merkle root. The batch is reproducible, byte for byte."
         call: {method: GET, path: /api/evidence/merkle}
         extract: {root: root, leaves: leaves}
         contribution: {label: Merkle root, value: "{root} over {leaves} leaves"}
       - app: monitor
         caption: "Evidence health grades the whole factory: validity, diversity, difficulty, test strength."
+        say: "Evidence health grades the whole factory: validity, diversity, difficulty, and how strong the tests really are."
         call: {method: GET, path: /api/evidence/health}
         extract: {grade: grade, score: score}
         contribution: {label: Evidence health, value: "grade {grade} · {score}"}
       - app: families
         caption: "Task families give the bank its variety."
+        say: "Task families give the bank its variety, so no agent can win by memorising one pattern."
         call: {method: GET, path: /api/families}
         contribution: {label: Families, value: "{summary}"}
   - id: hard
@@ -50,13 +57,15 @@ chapters:
     steps:
       - app: evallab
         caption: "Item-response theory checks every task actually separates strong solvers from weak ones."
+        say: "Item response theory checks that every task actually separates strong solvers from weak ones."
         call: {method: GET, path: /api/eval/irt}
         extract: {n_items: n_items, nondisc: non_discriminating, oracle: solvers.oracle}
         contribution: {label: Discriminating tasks, value: "{n_items} items, {nondisc} non-discriminating · oracle ability {oracle}"}
       - app: arena
         caption: "Arena runs are the receipts."
+        say: "And the Arena runs are the receipts. Every claim here traces back to a recorded, graded run."
         call: {method: GET, path: /api/runs}
         extract: {n_runs: "#len"}
         contribution: {label: Recorded runs, value: "{n_runs} graded runs on file"}
 endings:
-  - {id: done, title: Batch forged, summary: "{n_tasks} validated tasks from {repo}, reproducible (root {root}), evidence grade {grade}."}
+  - {id: done, title: Batch forged, summary: "{n_tasks} validated tasks from {repo}, reproducible (root {root}), evidence grade {grade}.", say: "Batch forged: {n_tasks} validated tasks, fully reproducible, with an evidence grade of {grade}."}

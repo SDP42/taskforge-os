@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEPTS, deptColor, get, pollJob, post } from "../../lib/api";
 import "./forge.css";
 import "./arena2.css";
+import { narrate } from "../../voice/lines";
 
 type Res = { task_id: string; solver: string; solved: boolean; wall_ms?: number; duration_ms?: number; f2p?: string; p2p?: string; department: string; line: string; oracle_similarity?: number; hybrid_score?: number; error?: string; trajectory?: any[] | null };
 type RunSum = { file: string; solver: string; solved: number; total: number; at: number };
@@ -53,8 +54,9 @@ export default function Arena() {
     try {
       const body: any = { solver };
       if (scope === "sample") { const ids = cols.filter((c) => DEPTS.some((d) => d.key === c.dept)).map((c) => c.id); const step = Math.max(1, Math.floor(ids.length / 30)); body.task_ids = ids.filter((_, i) => i % step === 0).slice(0, 30); body.save = false; }
+      narrate("arena.start");
       const job = await post<any>("/evaluate", body); const done = await pollJob(job.id, (l) => setLogs((x) => [...x, ...l].slice(-400)));
-      if (done.status === "done") setRes(done.result); else setErr("The run failed — see the console.");
+      if (done.status === "done") { setRes(done.result); narrate("arena.done"); } else setErr("The run failed — see the console.");
       refresh();
     } catch { setErr("The run could not start."); }
     setBusy(false);

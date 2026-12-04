@@ -1,6 +1,7 @@
 id: diwali-rush
 title: Diwali Wholesale Rush
 logline: A festive demand spike hits; the calendar, JARVIS, the mission playbooks, the risk map and the vaccines turn it into a campaign a human signs off.
+intro: "Diwali Wholesale Rush. A festive spike in demand hits the company. Watch it become a guarded campaign that a human signs off."
 persona: [operator, business owner]
 duration_hint_s: 90
 seed: 42
@@ -13,12 +14,14 @@ chapters:
     steps:
       - app: signals
         caption: "The public-holiday calendar is live data (nager.date) — festive days drive Indian retail demand."
+        say: "The public-holiday calendar is live data. In Indian retail, festive days drive demand."
         call: {method: GET, path: /api/intel/holidays/2026}
         extract: {n_holidays: holidays.#len, source: source}
         contribution: {label: Holidays on the calendar, value: "{n_holidays} public holidays (source {source})"}
         baton_out: {to: jarvis, kind: signal}
       - app: jarvis
         caption: "JARVIS sees the demand shock and injects it into the company's live KPIs."
+        say: "Jarvis spots the demand shock and feeds it into the company's live numbers."
         call: {method: POST, path: /api/jarvis/scenario/flash_sale}
         extract: {scenario: label, ticks: ticks}
         contribution: {label: Demand shock, value: "{scenario} — applied for {ticks} ticks"}
@@ -30,17 +33,20 @@ chapters:
     steps:
       - app: library
         caption: "JARVIS picks a playbook from the Mission Library."
+        say: "Jarvis picks a playbook from the Mission Library: the festive sale."
         call: {method: GET, path: /api/sim/library}
         extract: {n_playbooks: "#len"}
         contribution: {label: Playbooks available, value: "{n_playbooks} playbooks; chose festive_sale"}
       - app: missions
         caption: "The festive campaign mission starts: departments collaborate step by step."
+        say: "The festive campaign mission begins. Departments collaborate, step by step."
         call: {method: POST, path: /api/sim/missions, body: {template: festive_sale}}
         extract: {mission_id: id, mission_title: title, mission_steps: total}
         contribution: {label: Mission started, value: "{mission_title} · {mission_steps} steps"}
         baton_out: {to: command, kind: mission}
       - app: command
         caption: "Command Center shows the departments taking part in the {mission_title}."
+        say: "Command Center shows every department taking part, live."
         call: {method: GET, path: /api/twin/state}
         extract: {n_depts: departments.#len}
         contribution: {label: Departments on the floor, value: "{n_depts} departments live"}
@@ -50,18 +56,22 @@ chapters:
     steps:
       - app: risk
         caption: "Before discounts go out, the risk map prices every under-tested function in rupees per hour."
+        say: "Before a single discount goes out, the risk map prices every under-tested function, in rupees per hour."
         call: {method: GET, path: /api/intel/risk}
         extract: {top_loss: max(expected_loss_inr_per_hour), n_fns: "#len"}
         contribution: {label: Worst exposure, value: "₹{top_loss}/hour at risk across {n_fns} functions"}
       - app: vaccines
         caption: "Regression Vaccines check the pricing module: would a bad discount change be caught?"
+        say: "Regression Vaccines check the pricing module. Would a bad discount change be caught before it ships?"
         call: {method: GET, path: "/api/vaccines/immunity?department=sales&module=storefront/pricing.py"}
         extract: {before: immunity_before, after: immunity_after, antibodies: antibodies}
         contribution: {label: Pricing immunity, value: "{before} → {after} with {antibodies} antibodies"}
       - app: home
         caption: "Money and customers are at risk, so a human stamps the campaign."
+        say: "Money and customers are at stake, so a human has to stamp the campaign."
         decision:
           prompt: "Launch the {mission_title} with the discount guard on?"
+          say: "Launch the festive campaign with the discount guard switched on?"
           options:
             - {label: Approve the campaign}
             - {label: Hold for review, goto: held}
@@ -72,13 +82,15 @@ chapters:
     steps:
       - app: missions
         caption: "The mission carries on with the human's stamp on record."
+        say: "The mission carries on, with the human's stamp on record."
         call: {method: GET, path: "/api/sim/missions/{mission_id}"}
         extract: {status: status, step: step}
         contribution: {label: Mission progress, value: "status {status} · step {step}/{mission_steps}"}
       - app: bus
         caption: "Every hand-off above is on the Evidence Bus — the story is auditable."
+        say: "Every hand-off you just saw is on the Evidence Bus. The whole story is auditable."
         call: {method: GET, path: /api/bus}
         contribution: {label: Evidence recorded, value: "{summary}"}
 endings:
-  - {id: shipped, title: Campaign launched, summary: "The {mission_title} went out with ₹{top_loss}/hour of exposure guarded and pricing immunity at {after}."}
-  - {id: held, title: Held for review, summary: "A human held the {mission_title}; nothing shipped without a stamp."}
+  - {id: shipped, title: Campaign launched, summary: "The {mission_title} went out with ₹{top_loss}/hour of exposure guarded and pricing immunity at {after}.", say: "Campaign launched, with {top_loss} rupees an hour of exposure guarded by the discount check."}
+  - {id: held, title: Held for review, summary: "A human held the {mission_title}; nothing shipped without a stamp.", say: "The campaign is held for review. Nothing ships without a human stamp."}

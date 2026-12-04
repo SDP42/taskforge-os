@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { API, DEPTS, deptColor, get, post } from "../../lib/api";
 import { Empty, Head, Meter, Plate, Shell } from "./fgkit";
 import "./guard.css";
+import { narrate } from "../../voice/lines";
 
 export default function Lab() {
   const [clar, setClar] = useState<any[]>([]); const [risk, setRisk] = useState<any[]>([]); const [blast, setBlast] = useState<any>(null); const [fn, setFn] = useState("");
@@ -17,7 +18,7 @@ export default function Lab() {
     get<any[]>("/tasks").then(async (ts) => { if (!ts[0]) return; const c = await get(`/x/canary/${ts[0].id}`); setDemo(c.canary); }).catch(() => {});
   }, []);
   const pick = (v: string) => { setFn(v); const [d, f] = v.split(":"); setBlast(null); get(`/x/blast/${d}/${encodeURIComponent(f)}`).then(setBlast).catch(() => setErr("Blast radius lookup failed.")); };
-  const runFlake = async () => { setFlake(true); try { await post("/evidence/flake"); setTimeout(() => { get("/evidence/health").then(setHealth).finally(() => setFlake(false)); }, 25000); } catch { setFlake(false); setErr("Flake Sentinel failed to start."); } };
+  const runFlake = async () => { setFlake(true); narrate("lab.flake"); try { await post("/evidence/flake"); setTimeout(() => { get("/evidence/health").then(setHealth).finally(() => setFlake(false)); }, 25000); } catch { setFlake(false); setErr("Flake Sentinel failed to start."); } };
 
   const cl = dept ? clar.filter((c) => c.department === dept) : clar;
   const hist = useMemo(() => { const b = Array.from({ length: 20 }, () => ({ n: 0, amb: 0 })); cl.forEach((c) => { const i = Math.min(19, Math.floor(c.clarity * 20)); b[i].n++; if (c.verdict === "ambiguous") b[i].amb++; }); return b; }, [cl]);

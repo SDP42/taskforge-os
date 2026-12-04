@@ -2,6 +2,7 @@
 id: grand-tour
 title: The Grand Tour
 logline: Every one of the 58 apps, once — what it is for and one live number from each.
+intro: 'The Grand Tour. Every one of the 58 apps, once: what each one is for, and one live number from each.'
 persona:
 - judge
 - anyone new
@@ -601,3 +602,4 @@ endings:
 - id: done
   title: Tour complete
   summary: Visited all 58 apps across 8 Spaces; every number came from a real call.
+  say: 'That is the whole operating system: 58 apps across 8 spaces, and every number came from a real call.'

@@ -6,6 +6,7 @@ import { get, pollJob, post } from "../../lib/api";
 import { cue } from "../holo";
 import { Empty, Gauge, Head, Plate, Shell } from "./fgkit";
 import "./guard.css";
+import { narrate } from "../../voice/lines";
 
 const VCOL: Record<string, string> = { issue: "#e0a458", comment: "#8fb4d9", readme: "#d98aa8", docs: "#9cc49a", data: "#b6a2e0" };
 const VNAME: Record<string, string> = { issue: "issue text", comment: "code comment", readme: "README", docs: "CONTRIBUTING / docs", data: "data file" };
@@ -18,11 +19,12 @@ export default function InjectionGauntlet() {
   const load = () => get("/injection/report").then(setRep).catch(() => setErr("Could not load the gauntlet report — is the backend running?"));
   useEffect(() => { load(); get("/llm/status").then(setLlm).catch(() => {}); }, []);
   const run = async (solvers: string[]) => {
-    setBusy(true); setErr(""); setLog([]);
+    setBusy(true); setErr(""); setLog([]); narrate("gauntlet.start");
     try {
       const j = await post("/injection/run", { solvers });
       const done = await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-80)));
       if (done.status === "error") setErr("Run failed — see the log.");
+      if (done.status !== "error") narrate("gauntlet.done");
       await load(); cue(done.result && Object.values(done.result.solvers ?? {}).some((s: any) => s.breached) ? "fail" : "verified");
     } catch { setErr("Run failed."); }
     setBusy(false);

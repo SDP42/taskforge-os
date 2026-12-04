@@ -9,6 +9,7 @@ import { Md } from "../ui";
 import { Empty, Head, Plate, Shell } from "./fgkit";
 import { Editor } from "./GrowEditor";
 import "./grow.css";
+import { narrate } from "../../voice/lines";
 
 /** An original line-drawn duck in the district's silver. */
 function Duck({ mood, size = 54 }: { mood: string; size?: number }) {
@@ -75,7 +76,7 @@ export default function Mentor() {
     get(`/mentor/starter/${tid}`).then((s) => { setSrc(s.source); setOrig(s.source); setPath(s.path); }).catch(() => {});
   }, [tid, polish]);
   const ask = async () => {
-    setBusy(true); setErr("");
+    setBusy(true); setErr(""); narrate("mentor.duck");
     try { const d = await post("/mentor/duck", { task_id: tid, source: src, hints_used: shown, polish }); setDuck(d);
       setRuns((r) => [...r, { p: d.status === "solved" ? 1 : d.passed, t: d.status === "solved" ? 1 : d.total }]); cue(d.status === "solved" ? "verified" : "fail"); }
     catch { setErr("The duck could not run your code."); } finally { setBusy(false); }

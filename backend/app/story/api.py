@@ -18,6 +18,7 @@ class RunReq(BaseModel):
     mode: str | None = None          # live | replay (default: the story's default_mode)
     presenter: bool = False
     speed: float = 1.0
+    narrated: bool = False           # the client speaks each line; steps wait for it (with a cap)
 
 
 class ControlReq(BaseModel):
@@ -69,7 +70,7 @@ def story_run(req: RunReq):
     if req.mode not in (None, "live", "replay"):
         raise HTTPException(422, "mode must be live or replay")
     try:
-        r = conductor.start(req.story_id, req.mode, req.presenter, req.speed)
+        r = conductor.start(req.story_id, req.mode, req.presenter, req.speed, narrated=req.narrated)
     except KeyError as e:
         raise HTTPException(404, f"no story {req.story_id}") from e
     return {"run_id": r.id, "mode": r.mode}

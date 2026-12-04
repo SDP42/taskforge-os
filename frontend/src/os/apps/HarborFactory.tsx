@@ -15,6 +15,7 @@ import { useIntents } from "../../kernel/intents";
 import { Md } from "../ui";
 import { CodeView, Empty, ErrorPlate, MaterialBadge, Metric, PipelineRail, Plate, Skeleton, Tabs, type Material } from "../../design/foundry";
 import "./harbor.css";
+import { narrate } from "../../voice/lines";
 
 /** 3D Forge Line (three.js loads only when it is shown). Eco and the Performance tier start on the 2D rail. */
 const ForgeLine3D = lazy(() => import("../../three/ForgeLine3D"));
@@ -117,7 +118,7 @@ export default function HarborFactory() {
   useEffect(() => { if (intent) { useIntents.getState().take("harbor"); if (intent.action === "judge") setJudge(true); } }, [intent]);
   const load = () => get<any>("/track1").then((x) => { setD(x); setSel((s) => s || x.tasks[0]?.task_id); setErr(""); }).catch(() => setErr("No Track 1 output yet — run the pipeline: python -m taskfactory run"));
   useEffect(() => { load(); }, []);
-  const rerun = async () => { setBusy(true); setLog([]); try { const j = await post<any>("/track1/run"); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-200))); await load(); } finally { setBusy(false); } };
+  const rerun = async () => { setBusy(true); setLog([]); narrate("harbor.start"); try { const j = await post<any>("/track1/run"); const d = await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-200))); if (d.status === "done") narrate("harbor.done"); await load(); } finally { setBusy(false); } };
 
   const pkgs = useMemo((): Pkg[] => {
     if (!d) return [];

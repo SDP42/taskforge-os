@@ -12,3 +12,4 @@ cryptography==44.0.0
 qrcode==8.0
 coverage==7.6.9
 mcp==1.12.4
+edge-tts>=7.0  # narration voice: renders en-IN neural lines (build time; on demand for podcasts)

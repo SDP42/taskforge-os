@@ -7,6 +7,7 @@ import { get, pollJob, post } from "../../lib/api";
 import { cue } from "../holo";
 import { Empty, Head, Plate, Shell, pct } from "./fgkit";
 import "./guard.css";
+import { narrate } from "../../voice/lines";
 
 export default function Vaccines() {
   const [d, setD] = useState<any>(null); const [mod, setMod] = useState<any>(null); const [imm, setImm] = useState<any>(null);
@@ -14,8 +15,8 @@ export default function Vaccines() {
   const load = () => get("/vaccines").then((x) => { setD(x); setMod((m: any) => m ?? x.modules[0]); }).catch(() => setErr("Could not load antibodies — is the backend running?"));
   useEffect(() => { load(); }, []);
   useEffect(() => { if (!mod) return; setImm(null); get(`/vaccines/immunity?department=${mod.department}&module=${encodeURIComponent(mod.module)}`).then(setImm).catch(() => setErr("Immunity check failed.")); }, [mod?.module, d?.antibodies.length]);
-  const vacc = async (id: string) => { setBusy(id); setErr(""); try { await post(`/vaccines/vaccinate/${id}`); cue("verified"); await load(); } catch { setErr(`Could not vaccinate ${id}: no separating input, or not a single-function incident.`); } setBusy(""); };
-  const all = async () => { setBusy("all"); setErr(""); try { const j = await post("/vaccines/vaccinate-all"); await pollJob(j.id, () => {}); await load(); cue("verified"); } catch { setErr("Vaccination run failed."); } finally { setBusy(""); } };
+  const vacc = async (id: string) => { setBusy(id); setErr(""); narrate("vaccines.one"); try { await post(`/vaccines/vaccinate/${id}`); cue("verified"); narrate("vaccines.done"); await load(); } catch { setErr(`Could not vaccinate ${id}: no separating input, or not a single-function incident.`); } setBusy(""); };
+  const all = async () => { setBusy("all"); setErr(""); narrate("vaccines.all"); try { const j = await post("/vaccines/vaccinate-all"); await pollJob(j.id, () => {}); await load(); cue("verified"); narrate("vaccines.done"); } catch { setErr("Vaccination run failed."); } finally { setBusy(""); } };
   const check = async (id: string) => { setBusy(id); try { const r = await get(`/vaccines/check/${id}`); setChk((c) => ({ ...c, [id]: r })); cue(r.immune ? "pass" : "fail"); } catch { setErr("Check failed."); } finally { setBusy(""); } };
 
   const W = 560, H = 340, cx = W / 2, cy = H / 2;

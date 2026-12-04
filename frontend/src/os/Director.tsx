@@ -14,8 +14,8 @@ function pressButton(app: string, a: { click?: string; selector?: string }) {
   let el: HTMLElement | null = null;
   if (a.selector) el = win.querySelector(a.selector);
   if (a.click) el = [...win.querySelectorAll<HTMLButtonElement>("button")].find((b) => !b.disabled && (b.textContent ?? "").includes(a.click!)) ?? null;
-  if (el && a.click === "Seal vault") sealedByDirector = true;
-  if (el && a.click === "Open vault") sealedByDirector = false;
+  if (el && a.click === "Seal the vault") sealedByDirector = true;
+  if (el && a.click === "Open the vault") sealedByDirector = false;
   el?.click();
 }
 

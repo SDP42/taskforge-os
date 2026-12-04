@@ -1,10 +1,13 @@
 /** Explain-This-Fix Podcast (Grow) — any task, incident or Trust Court verdict as a two-voice walkthrough.
  *  The script is built from executed evidence (reference diff, recorded failing-test output, validation counts). The browser's
- *  own voices read it; captions follow, and the code lines under discussion light up in sync. Works offline. */
+ *  Host is voiced by Neerja and the Engineer by Prabhat (neural en-IN); the next lines render while the current one plays,
+ *  and the browser's own voice takes over offline or under the Vault. Captions follow word by word, and the code lines
+ *  under discussion light up in sync. */
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { get } from "../../lib/api";
-import { voices } from "../../voice/voice";
+import { get, post } from "../../lib/api";
+import * as narr from "../../voice/narrator";
+import { Karaoke, VoiceChip } from "../../voice/VoiceUI";
 import { Empty, Head, Plate, Shell } from "./fgkit";
 import "./grow.css";
 
@@ -13,12 +16,7 @@ const KINDS: [string, string][] = [["task", "Tasks"], ["incident", "Incidents"],
 const RATES = [0.9, 1, 1.15];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-function pickVoices(): [SpeechSynthesisVoice | undefined, SpeechSynthesisVoice | undefined] {
-  const vs = voices(); if (!vs.length) return [undefined, undefined];
-  const host = vs.find((v) => /female|samantha|karen|moira|neerja|zira|aria|jenny|google uk english female/i.test(v.name)) ?? vs[0];
-  const eng = vs.find((v) => v !== host && /male|daniel|rishi|prabhat|guy|ryan|alex|google uk english male/i.test(v.name)) ?? vs.find((v) => v !== host) ?? host;
-  return [host, eng];
-}
+const vOf = (s: Seg): narr.VoiceId => (s.speaker === "Host" ? "host" : "narrator");
 
 /** Cover art: concentric engraved rings seeded by the script hash, so each episode has its own sleeve. */
 function Cover({ hash, kind, playing }: { hash: string; kind: string; playing: boolean }) {
@@ -42,10 +40,14 @@ export default function Podcast() {
   const [ep, setEp] = useState<any>(null); const [cur, setCur] = useState(-1); const [playing, setPlaying] = useState(false);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [polish, setPolish] = useState(false); const [rate, setRate] = useState(1);
   const stopRef = useRef(false); const codeRef = useRef<HTMLDivElement>(null); const txRef = useRef<HTMLOListElement>(null);
-  const tts = typeof window !== "undefined" && "speechSynthesis" in window;
 
-  useEffect(() => { get("/podcast/sources").then((s) => { setSrc(s); setSel(s.task[0]?.id ?? ""); }).catch(() => setErr("Could not load sources — is the backend running?")); return () => { stopRef.current = true; if (tts) speechSynthesis.cancel(); }; }, []);
-  const stop = () => { stopRef.current = true; if (tts) speechSynthesis.cancel(); setPlaying(false); };
+  useEffect(() => { get("/podcast/sources").then((s) => { setSrc(s); setSel(s.task[0]?.id ?? ""); }).catch(() => setErr("Could not load sources — is the backend running?")); return () => { stopRef.current = true; narr.stop(); }; }, []);
+  const stop = () => { stopRef.current = true; narr.stop(); setPlaying(false); };
+  // render the episode's lines on the server while the listener reads the title: playback then never waits
+  useEffect(() => {
+    if (!ep) return;
+    for (const v of ["host", "narrator"] as const) { const t = ep.segments.filter((x: Seg) => vOf(x) === v).map((x: Seg) => x.text); for (let i = 0; i < t.length; i += 12) post("/voice/prefetch", { texts: t.slice(i, i + 12), voice: v }).catch(() => {}); }
+  }, [ep]);
   const load = async (k = kind, id = sel) => {
     if (!id) return; stop(); setBusy(true); setErr(""); setEp(null); setCur(-1);
     try { setEp(await get(`/podcast/${k}/${encodeURIComponent(id)}${polish ? "?polish=true" : ""}`)); }
@@ -54,17 +56,17 @@ export default function Podcast() {
   };
   useEffect(() => { if (sel) load(kind, sel); }, [sel, polish]);
   const play = (from = Math.max(0, cur)) => {
-    if (!ep || !tts) return; stop(); stopRef.current = false; setPlaying(true);
-    const [hv, ev] = pickVoices();
-    const say = (i: number) => {
-      if (stopRef.current || i >= ep.segments.length) { setPlaying(false); if (i >= ep.segments.length) setCur(-1); return; }
-      setCur(i); const s: Seg = ep.segments[i]; const u = new SpeechSynthesisUtterance(s.text);
-      const v = s.speaker === "Host" ? hv : ev; if (v) u.voice = v;
-      u.pitch = s.speaker === "Host" ? 1.1 : 0.9; u.rate = rate;
-      u.onend = () => setTimeout(() => say(i + 1), 220); u.onerror = () => setPlaying(false);
-      speechSynthesis.speak(u);
+    if (!ep) return; stop(); stopRef.current = false; setPlaying(true); narr.beginScene("podcast", false);
+    const go = async (i: number) => {
+      if (stopRef.current) return;
+      if (i >= ep.segments.length) { setPlaying(false); setCur(-1); narr.endScene(); return; }
+      setCur(i); const s: Seg = ep.segments[i];
+      ep.segments.slice(i + 1, i + 3).forEach((n: Seg) => narr.prefetch([n.text], vOf(n)));
+      const o = await narr.say(s.text, { voice: vOf(s), rate });
+      if (o === "stopped" || stopRef.current) return;
+      setTimeout(() => go(i + 1), s.speaker !== ep.segments[i + 1]?.speaker ? 260 : 140);   // a breath between speakers
     };
-    say(from);
+    void go(from);
   };
   const jump = (i: number) => { setCur(i); if (playing) play(i); };
   const seg: Seg | undefined = ep?.segments[cur];
@@ -83,7 +85,8 @@ export default function Podcast() {
   return (
     <Shell d="grow" id="podcast">
       <Head eyebrow="Grow · explain-this-fix" live={playing || busy} title="Listen to the evidence"
-        sub="A Host and an Engineer walk through a fix. Every number they say comes from running code: the reference diff, the recorded failing test and the validation counts. Speech uses your browser's own voices, offline."
+        sub="A Host and an Engineer walk through a fix. Every number they say comes from running code: the reference diff, the recorded failing test and the validation counts. Voiced by neural Indian English voices; offline, your browser's own voice reads it."
+        right={<VoiceChip label="Voices" />}
         ro={[{ l: "episodes", v: src ? src.task.length + src.incident.length + src.verdict.length : "—" }, { l: "length", v: ep ? mmss(total) : "—", c: "cu" }, { l: "wording", v: ep ? (ep.mode === "llm" ? "local model" : "template") : "—" }]} />
       {err && <p className="fg-err">{err}</p>}
 
@@ -92,7 +95,6 @@ export default function Podcast() {
         <select className="ds-sel" value={sel} onChange={(e) => setSel(e.target.value)} aria-label="episode">{list.map((x: any) => <option key={x.id} value={x.id}>{x.title.replace(/^Bug:\s*/, "")}{x.group ? ` · ${x.group}` : ""}</option>)}</select>
         <label className="mn-pol"><input type="checkbox" checked={polish} onChange={(e) => setPolish(e.target.checked)} /><span>Polish wording with the local model <em>fact-guarded</em></span></label>
       </section>
-      {!tts && <p className="fg-note">This browser has no speech synthesis. Captions and code sync still work with the step buttons.</p>}
 
       {busy && <Empty>{kind === "verdict" ? "Running Trust Court on the PR: tests, behaviour probes, planted bugs…" : "Writing the script from the evidence…"}</Empty>}
       {ep && (<>
@@ -102,12 +104,12 @@ export default function Podcast() {
             <span className="pc-ep">episode · {ep.segments.length} lines · script {ep.script_hash.slice(0, 8)}</span>
             <h3>{ep.title.replace(/^Bug:\s*/, "")}</h3>
             <div className="pc-cap" aria-live="polite">
-              {seg ? <motion.p key={cur} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}><b className={seg.speaker === "Host" ? "h" : "e"}>{seg.speaker}</b>{seg.text}</motion.p>
+              {seg ? <motion.p key={cur} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}><b className={seg.speaker === "Host" ? "h" : "e"}>{seg.speaker}</b><Karaoke text={seg.text} /></motion.p>
                 : <p className="idle">Press play or Space. Click anywhere on the timeline to jump to a line.</p>}
             </div>
             <div className="pc-tr">
               <button className="pc-b" onClick={() => jump(Math.max(0, cur - 1))} aria-label="previous line"><svg viewBox="0 0 20 20"><path d="M5 4v12M16 4 7 10l9 6z" /></svg></button>
-              <button className="pc-b pc-play" onClick={() => (playing ? stop() : play())} disabled={!tts} aria-label={playing ? "pause" : "play"}>
+              <button className="pc-b pc-play" onClick={() => (playing ? stop() : play())} aria-label={playing ? "pause" : "play"}>
                 {playing ? <svg viewBox="0 0 20 20"><path d="M6 4h3v12H6zM11 4h3v12h-3z" /></svg> : <svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" /></svg>}</button>
               <button className="pc-b" onClick={() => jump(Math.min(ep.segments.length - 1, cur + 1))} aria-label="next line"><svg viewBox="0 0 20 20"><path d="M15 4v12M4 4l9 6-9 6z" /></svg></button>
               <span className="pc-t ds-mono">{mmss(at)} <i>/ {mmss(total)}</i></span>

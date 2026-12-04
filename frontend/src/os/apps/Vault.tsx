@@ -9,6 +9,7 @@ import { useVisibleInterval } from "../../kernel/query";
 import { cue } from "../holo";
 import { Empty, Head, Plate, Shell } from "./fgkit";
 import "./biz/biz.css";
+import { narrate } from "../../voice/lines";
 
 function Door({ sealed }: { sealed: boolean }) {
   const reduce = useReducedMotion();
@@ -40,11 +41,11 @@ export default function Vault() {
   useVisibleInterval(load, 3000);
   const toggle = async () => {
     setBusy("toggle"); setErr("");
-    try { const r = await post("/vault", { on: !s.enabled }); setS(r); setTest(null); cue(r.enabled ? "verified" : "fail"); }
+    try { const r = await post("/vault", { on: !s.enabled }); setS(r); setTest(null); cue(r.enabled ? "verified" : "fail"); narrate(r.enabled ? "vault.seal" : "vault.open"); }
     catch { setErr("The vault is forced on by TASKFORGE_VAULT=1 and cannot be opened at runtime."); }
     setBusy("");
   };
-  const selftest = async () => { setBusy("test"); try { const r = await post("/vault/selftest"); setTest(r); cue(r.ok ? "verified" : "fail"); await load(); } catch { setErr("Self-test failed to run."); } finally { setBusy(""); } };
+  const selftest = async () => { setBusy("test"); narrate("vault.test"); try { const r = await post("/vault/selftest"); setTest(r); cue(r.ok ? "verified" : "fail"); narrate(r.ok ? "vault.blocked" : "vault.leak"); await load(); } catch { setErr("Self-test failed to run."); } finally { setBusy(""); } };
   const exportIt = async (details: boolean) => {
     setBusy("export");
     try {

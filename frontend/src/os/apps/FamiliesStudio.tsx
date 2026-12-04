@@ -6,6 +6,7 @@ import { get, pollJob, post } from "../../lib/api";
 import { TextLens } from "../DiffViewer";
 import { HoloCard, Metric } from "../holo";
 import { Md } from "../ui";
+import { narrate } from "../../voice/lines";
 
 export const FAMILY_META: Record<string, { n: string; name: string; blurb: string }> = {
   "merge-conflict": { n: "N14", name: "Merge-Conflict Dojo", blurb: "Two branches each fixed a bug on neighbouring lines; git stopped with a conflict. Keep both fixes." },
@@ -270,7 +271,8 @@ export default function FamiliesStudio() {
   const task = tasks.find((t: any) => t.id === sel) ?? tasks[0];
   const rebuild = async () => {
     setBusy(true); setLog([]);
-    try { const j = await post(`/families/build?line=${encodeURIComponent(fam)}`); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-40))); await load(); }
+    narrate("families.start");
+    try { const j = await post(`/families/build?line=${encodeURIComponent(fam)}`); await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-40))); narrate("families.done"); await load(); }
     catch { setErr("Build failed."); }
     setBusy(false);
   };

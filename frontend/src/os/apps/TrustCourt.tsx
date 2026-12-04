@@ -11,6 +11,7 @@ import { Md } from "../ui";
 import { useWM } from "../../kernel/windows";
 import { Empty, Head, inr, Plate, Shell } from "./fgkit";
 import "./trust.css";
+import { narrate } from "../../voice/lines";
 
 const SOURCE: Record<string, { app: string; label: string }> = {
   regression: { app: "explorer", label: "existing tests" }, "suite-green": { app: "explorer", label: "existing tests" },
@@ -72,7 +73,8 @@ export default function TrustCourt() {
   const judge = async () => {
     if (!s) return; setBusy(true); setErr(""); setR(null); setUnlocked(false); setMerged(false); setSupply(null);
     post("/supply/scan", { text: src, filename: s.module }).then(setSupply).catch(() => setSupply(false));
-    try { setR(await post("/trust/evaluate", { department: s.department, module: s.module, new_source: src })); }
+    narrate("trust.start");
+    try { const x = await post<any>("/trust/evaluate", { department: s.department, module: s.module, new_source: src }); setR(x); narrate(`trust.${x.verdict}`); }
     catch { setErr("Evaluation failed — check that the PR changes the file and the code compiles."); }
     setBusy(false);
   };
