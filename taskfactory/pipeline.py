@@ -403,7 +403,7 @@ def agent_attempt(info: dict, work: Path, name: str, edit) -> str:
     edit(agent)
     art = work / "_art" / name
     shutil.rmtree(art, ignore_errors=True)
-    sh(["bash", "-c", COLLECT.format(commit=info["commit"]).replace("/logs/artifacts", str(art)).replace("cd /app", f"cd {agent}")])
+    sh(["bash", "-c", COLLECT.format(commit=info["commit"]).replace("/logs/artifacts", art.as_posix()).replace("cd /app", f"cd {agent.as_posix()}")])   # posix: bash on Windows hosts too
     patch = (art / "agent.patch").read_text()
     sh(["git", "worktree", "remove", "--force", str(agent)], cwd=repo, check=False)
     return patch
@@ -418,9 +418,9 @@ def verify(info: dict, py: Path, root: Path, work: Path, name: str, agent_patch:
     shutil.rmtree(logs, ignore_errors=True)
     (logs / "artifacts").mkdir(parents=True)
     (logs / "artifacts" / "agent.patch").write_text(agent_patch)
-    env = {**os.environ, "PYTHONPATH": str(wt / "src"), "PYTHONDONTWRITEBYTECODE": "1", "TF_APP_DIR": str(wt),
-           "TF_TESTS_DIR": str(root / "tests"), "TF_LOGS_ROOT": str(logs), "TF_PYTHON": str(py)}
-    p = sh(["bash", str(root / "tests" / "test.sh")], cwd=wt, env=env, check=False, timeout=900)
+    env = {**os.environ, "PYTHONPATH": str(wt / "src"), "PYTHONDONTWRITEBYTECODE": "1", "TF_APP_DIR": wt.as_posix(),
+           "TF_TESTS_DIR": (root / "tests").as_posix(), "TF_LOGS_ROOT": logs.as_posix(), "TF_PYTHON": Path(py).as_posix()}
+    p = sh(["bash", (root / "tests" / "test.sh").as_posix()], cwd=wt, env=env, check=False, timeout=900)
     grading_f = logs / "verifier" / "grading.json"
     reward = float((logs / "verifier" / "reward.txt").read_text().strip()) if (logs / "verifier" / "reward.txt").exists() else None
     out = {"reward": reward, "log_tail": [ln for ln in p.stdout.strip().splitlines() if ln.startswith("[taskforge")][-2:]}

@@ -19,6 +19,15 @@ How to read the tables:
 families, the ruff-clean references (D37), and the renamed seed-42 picks `click-option-conflicts-env` and
 `click-prompt-max-attempts-confirm` (D43). The README and `submission/README.md` describe what is actually on disk.
 
+**Host dry run, 4 Dec 2026.** Run on Windows with no Docker (`PYTHONUTF8=1 python -m taskfactory run --no-harbor --out <scratch>`).
+All 9 blueprints passed:
+- derive passed on every task (the hidden tests fail before the fix, pass after, and the 2,356 baseline tests stay green);
+- 100/100 mutants killed;
+- pre-flight nop 0.0 / oracle 1.0 on every task.
+
+The host batch hash (`798c3dc3…`) is not the one to ship: packages must be built in the Linux judge container, as
+before. Docker and WSL are not installed on this laptop yet.
+
 | Step | Command | Needs |
 |---|---|---|
 | 1 | `taskfactory/judge.sh run` | Docker (WSL + Docker Desktop on this laptop), about 20 min |
