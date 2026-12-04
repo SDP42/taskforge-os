@@ -34,13 +34,22 @@ def canary_scan(text: str) -> dict:
 def curriculum(department: str) -> dict:
     tasks = [t for t in store.load_all() if t["department"] == department]
     funcs = {f.name: f for f in scan_department(department)}
-    depth = {}
-    for name, f in funcs.items():  # functions that call others come later (learn the leaves first)
-        depth[name] = sum(1 for c in f.calls if c in funcs)
+    depth: dict[str, int] = {}
+
+    def lvl(name: str, seen: frozenset = frozenset()) -> int:   # call-graph height: leaves are 0, callers sit above their callees
+        if name in depth:
+            return depth[name]
+        kids = [c for c in funcs[name].calls if c in funcs and c != name and c not in seen]
+        v = 1 + max((lvl(c, seen | {name}) for c in kids), default=-1)
+        depth[name] = v
+        return v
+    for name in funcs:   # learn the leaves first, then the functions built on them
+        lvl(name)
     tasks.sort(key=lambda t: (depth.get(t["target_symbol"], 0), t["difficulty"]["score"]))
     stages = []
     for i, t in enumerate(tasks):
         stages.append({"step": i + 1, "id": t["id"], "title": t["title"], "difficulty": t["difficulty"]["bucket"],
+                       "level": depth.get(t["target_symbol"], 0), "symbol": t["target_symbol"],
                        "skills": t["skills"], "unlocks": [x for x in funcs if t["target_symbol"] in funcs[x].calls],
                        "xp": int(50 + t["difficulty"]["score"] * 150)})
     return {"department": department, "stages": stages, "total_xp": sum(s["xp"] for s in stages)}
@@ -64,11 +73,17 @@ def interview_pack(candidate: str, role: str = "backend") -> dict:
 
 # ---------------------------------------------------------------- B4 Model capability DNA + B9 Elo leaderboard
 def _runs():
+    """Valid Arena runs only (the same rule as Dev Anatomy): runs where most tasks errored are skipped, and errored results
+    are dropped, so infrastructure failures never count as a model failing a skill."""
     for p in sorted(RUNS_DIR.glob("*.json")):
         try:
-            yield json.loads(p.read_text(encoding="utf-8"))
+            run = json.loads(p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
             continue
+        res = run.get("results") or []
+        if res and sum(1 for x in res if x.get("error")) / len(res) > 0.5:
+            continue
+        yield {**run, "results": [x for x in res if not x.get("error")]}
 
 
 def model_dna() -> dict:
@@ -82,6 +97,22 @@ def model_dna() -> dict:
             for s in t["skills"]:
                 dna[run["solver"]][s][0] += int(r["solved"]); dna[run["solver"]][s][1] += 1
     return {solver: {s: round(a / b, 3) for s, (a, b) in sk.items()} for solver, sk in dna.items()}
+
+
+def model_dna_groups() -> dict:
+    """The same solve rates rolled up into Dev Anatomy's eleven skill groups, smoothed as (solved + 1) / (attempts + 2)."""
+    from app.factory.anatomy import MUSCLES, SKILL_TO_MUSCLE
+    tasks = {t["id"]: t for t in store.load_all()}
+    agg: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for run in _runs():
+        for r in run["results"]:
+            t = tasks.get(r["task_id"])
+            if not t:
+                continue
+            for m in {SKILL_TO_MUSCLE[s] for s in t["skills"] if s in SKILL_TO_MUSCLE}:
+                agg[run["solver"]][m][0] += int(r["solved"]); agg[run["solver"]][m][1] += 1
+    return {"groups": [{"id": m, "label": lbl} for m, (lbl, _) in MUSCLES.items()],
+            "solvers": {sv: {m: {"rate": round((a + 1) / (n + 2), 3), "n": n} for m, (a, n) in g.items()} for sv, g in agg.items()}}
 
 
 def elo() -> list[dict]:

@@ -502,7 +502,7 @@ def x_interview(candidate: str, role: str = "backend"):
 @router.get("/x/dna")
 def x_dna():
     from app import extras
-    return {"dna": extras.model_dna(), "elo": extras.elo()}
+    return {"dna": extras.model_dna(), "elo": extras.elo(), **extras.model_dna_groups()}
 
 
 @router.get("/x/clarity")
@@ -1273,7 +1273,8 @@ def league_board(handle: str | None = None):
     b = league.board()
     if handle:
         tm = league.team(handle)
-        b["drop"] = league.drop(b["season"], b["week"], tm["id"])
+        st = league.slot_status(b["season"]["name"], tm["handle"], b["week"])
+        b["drop"] = [{**d, "status": st.get(d["slot"])} for d in league.drop(b["season"], b["week"], tm["id"])]
         b["me"] = tm["handle"]
     return b
 

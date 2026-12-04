@@ -6,7 +6,7 @@ Muscles = groups of the shared skill tags (the same tags the factory, Passport a
   atrophy   = days since the muscle was last exercised
 Subjects: `agent:<solver>` (valid Arena runs) or `person:<holder>` (Skill Passports and Campus League submissions).
 The weekly plan picks unsolved tasks for the three weakest exercised muscles, one difficulty step above the subject's
-current level for that muscle.
+current level for that muscle (or the nearest difficulty that has tasks for it, flagged `nearest`).
 """
 from __future__ import annotations
 
@@ -117,11 +117,14 @@ def body(subject: str, now: float | None = None) -> dict:
     weakest = sorted(exercised, key=lambda m: (out[m]["strength"], -out[m]["soreness"], m))[:3]
     plan = []
     for m in weakest:
-        target = BUCKETS[min(2, (BUCKETS.index(out[m]["level"]) + 1) if out[m]["level"] else 0)]
-        pool = [t for t in tasks.values() if t["id"] not in solved_ids and t["difficulty"]["bucket"] == target
+        want = min(2, (BUCKETS.index(out[m]["level"]) + 1) if out[m]["level"] else 0)
+        pool = [t for t in tasks.values() if t["id"] not in solved_ids
                 and any(SKILL_TO_MUSCLE.get(s) == m for s in t.get("skills", []))]
-        pool.sort(key=lambda t: (t["difficulty"]["score"], t["id"]))
+        # the step above the current level first; when that bucket has nothing for this muscle, the nearest one that does
+        pool.sort(key=lambda t: (abs(BUCKETS.index(t["difficulty"]["bucket"]) - want), BUCKETS.index(t["difficulty"]["bucket"]), t["difficulty"]["score"], t["id"]))
         for t in pool[:2]:
-            plan.append({"muscle": m, "label": out[m]["label"], "task_id": t["id"], "title": t["title"], "difficulty": target})
+            b = t["difficulty"]["bucket"]
+            plan.append({"muscle": m, "label": out[m]["label"], "task_id": t["id"], "title": t["title"], "difficulty": b,
+                         "target": BUCKETS[want], "nearest": b != BUCKETS[want]})
     return {"subject": subject, "attempts": len(attempts), "muscles": out, "weakest": weakest, "plan": plan,
             "untrained": [m for m in out if not out[m]["attempts"]]}

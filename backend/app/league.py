@@ -158,8 +158,8 @@ def board(season_name: str = "Winter 2026", _conn=None) -> dict:
             first[x["task_id"]] = x["team"]
     for tm in teams:
         mine = [x for x in subs if x["team"] == tm["id"]]
-        if not mine:
-            continue
+        if not mine and tm["bot"]:
+            continue   # a human team shows up as soon as it joins; bots only once they have played
         best: dict[tuple[int, int], dict] = {}
         for x in mine:
             k = (x["week"], x["slot"])
@@ -190,6 +190,21 @@ def board(season_name: str = "Winter 2026", _conn=None) -> dict:
         r["rank"] = i + 1
     flags = copy_flags(subs, teams)
     return {"season": s, "week": current_week(s), "teams": out, "flags": flags}
+
+
+def slot_status(season_name: str, handle: str, week: int) -> dict[int, dict]:
+    """Best submission per slot of this week's drop for one team: {slot: {solved, passed, total, xp, tries}}."""
+    out: dict[int, dict] = {}
+    with _db() as c:
+        rows = c.execute("""SELECT s.slot, s.solved, s.passed, s.total, s.xp FROM submissions s JOIN teams t ON t.id=s.team
+                            JOIN seasons z ON z.id=s.season WHERE z.name=? AND lower(t.handle)=lower(?) AND s.week=?""", (season_name, handle, week))
+        for r in rows:
+            cur = out.get(r["slot"])
+            tries = (cur["tries"] if cur else 0) + 1
+            if not cur or (r["solved"], r["passed"], r["xp"]) > (cur["solved"], cur["passed"], cur["xp"]):
+                cur = {"solved": bool(r["solved"]), "passed": r["passed"], "total": r["total"], "xp": r["xp"]}
+            out[r["slot"]] = {**cur, "tries": tries}
+    return out
 
 
 def copy_flags(subs: list[dict], teams: list[dict], threshold: float = 0.9) -> list[dict]:

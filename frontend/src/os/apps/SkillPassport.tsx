@@ -1,49 +1,58 @@
-/** N25 Skill Passport — a holographic, signed credential anyone can verify offline.
- *  Signature visual: iridescent card (shader backdrop + light sheen) that tilts with the pointer; stamp on issue. */
+/** Skill Passport (Grow) — a signed credential anyone can verify offline.
+ *  Scores come only from running each task's hidden tests in the sandbox; the result is signed with Ed25519 and every task
+ *  carries its Merkle inclusion proof. The card is an engraved document: guilloché rosette, foil seal, machine-readable line. */
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { API, get, post } from "../../lib/api";
-import { cue, HoloCard, Metric, SPRING } from "../holo";
-import ShaderBackdrop from "../ShaderBackdrop";
+import { cue } from "../holo";
+import { Empty, Head, Plate, Shell } from "./fgkit";
+import "./grow.css";
 
 const PLAYERS = [
-  { v: "oracle", label: "perfect answers (reference solutions)" },
-  { v: "reverter10", label: "a weak baseline (Reverter-10)" },
-  { v: "null", label: "no answers submitted" },
+  { v: "oracle", label: "Perfect answers", sub: "reference solutions" },
+  { v: "reverter10", label: "A weak baseline", sub: "Reverter-10" },
+  { v: "null", label: "Nothing submitted", sub: "empty patches" },
 ];
+
+function Guilloche() {
+  const paths = useMemo(() => Array.from({ length: 18 }, (_, k) => {
+    const pts: string[] = []; const R = 120, r = 34 + k * 2.2, d = 22 + k * 1.4;
+    for (let t = 0; t <= Math.PI * 2 * 7 + 0.01; t += 0.05) { const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t); const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t); pts.push(`${(x * 0.9).toFixed(1)},${(y * 0.9).toFixed(1)}`); }
+    return `M${pts.join(" L")}`; }), []);
+  return <svg className="pp2-gl" viewBox="-130 -130 260 260" aria-hidden>{paths.map((d, i) => <path key={i} d={d} />)}</svg>;
+}
 
 function Card({ c, stamped }: { c: any; stamped: boolean }) {
   const reduce = useReducedMotion();
   const mx = useMotionValue(0), my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), { stiffness: 200, damping: 20 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 14]), { stiffness: 200, damping: 20 });
-  const sheen = useTransform(mx, [-0.5, 0.5], ["0%", "100%"]);
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [7, -7]), { stiffness: 180, damping: 22 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-9, 9]), { stiffness: 180, damping: 22 });
+  const sheen = useTransform(mx, [-0.5, 0.5], ["10%", "90%"]);
   const b = c.body;
+  const mrz = `P<TFG${b.holder.toUpperCase().replace(/[^A-Z]/g, "<").padEnd(24, "<").slice(0, 24)}${String(c.id).toUpperCase().padEnd(10, "<").slice(0, 10)}<<${String(Math.round(b.score * 100)).padStart(3, "0")}`;
   return (
-    <div className="pp-stage" onPointerMove={(e) => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5); }} onPointerLeave={() => { mx.set(0); my.set(0); }}>
-      <motion.div className="pp-card" style={reduce ? {} : { rotateX: rx, rotateY: ry }} aria-label={`Skill passport for ${b.holder}`}>
-        <ShaderBackdrop preset="nebula" />
-        <motion.div className="pp-sheen" style={{ backgroundPositionX: sheen }} aria-hidden />
-        <div className="pp-body">
-          <div className="pp-top"><span className="pp-brand">⬡ TaskForge · Skill Passport</span><span className="mono pp-id">#{c.id}</span></div>
-          <div className="pp-holder">{b.holder}</div>
-          <div className="pp-role">{b.role} · {new Date(b.issued_at * 1000).toLocaleDateString()} · seed {b.seed}</div>
-          <div className="pp-tasks">
-            {b.tasks.map((t: any) => (
-              <div key={t.task_id} className={`pp-task ${t.solved ? "ok" : "no"}`}>
-                <span className="pp-diff">{t.difficulty}</span><span className="pp-tt">{t.title}</span>
-                <span className="mono">{t.solved ? "✓" : "✕"} {t.f2p}</span>
-              </div>))}
-          </div>
-          <div className="pp-skills">{b.skills.slice(0, 8).map((s: string) => <span key={s}>{s}</span>)}{b.skills.length === 0 && <span className="dim">no skills proven yet</span>}</div>
-          <div className="pp-foot">
-            <div><div className="pp-score">{Math.round(b.score * 100)}<small>/100</small></div><div className="small">{b.solved}/{b.total} solved · {b.hints} hints · {b.minutes} min</div>
-              <div className="mono pp-sig">Ed25519 {c.signature.slice(0, 22)}…</div></div>
-            <img className="pp-qr" src={`${API}/passport/${c.id}/qr.svg`} alt={`QR code linking to passport ${c.id}`} />
-          </div>
+    <div className="pp2-stage" onPointerMove={(e) => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5); }} onPointerLeave={() => { mx.set(0); my.set(0); }}>
+      <motion.article className="pp2-card" style={reduce ? {} : { rotateX: rx, rotateY: ry }} aria-label={`Skill passport for ${b.holder}`}>
+        <Guilloche />
+        <motion.div className="pp2-sheen" style={{ backgroundPositionX: sheen }} aria-hidden />
+        <header><span className="br">TASKFORGE</span><span className="ty">SKILL PASSPORT</span><span className="no">Nº {c.id}</span></header>
+        <div className="pp2-id">
+          <div><span className="k">holder</span><b className="hn">{b.holder}</b></div>
+          <div className="pp2-meta"><div><span className="k">role</span><b>{b.role}</b></div><div><span className="k">issued</span><b>{new Date(b.issued_at * 1000).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })}</b></div><div><span className="k">seed</span><b>{b.seed}</b></div></div>
         </div>
-        {stamped && <motion.div className="pp-stamp" initial={reduce ? { opacity: 0 } : { scale: 3, rotate: 14, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1 }} transition={reduce ? { duration: 0.12 } : SPRING}>SIGNED ✓</motion.div>}
-      </motion.div>
+        <div className="pp2-score"><b>{Math.round(b.score * 100)}</b><span>/ 100</span><em>{b.solved} of {b.total} solved · {b.hints} hints · {b.minutes} min</em></div>
+        <ol className="pp2-tasks">{b.tasks.map((t: any) => (
+          <li key={t.task_id} className={t.solved ? "ok" : "no"}><span className="df">{t.difficulty}</span><span className="tt">{t.title}</span><span className="rs">{t.solved ? "PASSED" : "FAILED"} · {t.f2p}</span></li>))}</ol>
+        <div className="pp2-sk">{b.skills.slice(0, 8).map((s: string) => <span key={s}>{s}</span>)}{!b.skills.length && <span className="none">no skills proven yet</span>}</div>
+        <footer>
+          <div className="pp2-sig"><span className="k">ed25519 signature</span><code>{c.signature.slice(0, 44)}…</code><span className="k">merkle root</span><code>{b.merkle_root.slice(0, 32)}…</code></div>
+          <img className="pp2-qr" src={`${API}/passport/${c.id}/qr.svg`} alt={`QR code linking to passport ${c.id}`} />
+        </footer>
+        <div className="pp2-mrz" aria-hidden>{mrz}</div>
+        {stamped && <motion.div className="pp2-seal" initial={reduce ? { opacity: 0 } : { scale: 2.6, rotate: 18, opacity: 0 }} animate={{ scale: 1, rotate: -12, opacity: 1 }} transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 220, damping: 15, delay: 0.25 }}>
+          <svg viewBox="0 0 100 100"><defs><path id="ppsa" d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0" /></defs>
+            <circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="40" className="i" /><text><textPath href="#ppsa">· SIGNED · VERIFIED · TASKFORGE </textPath></text><text x="50" y="56" className="c">✓</text></svg></motion.div>}
+      </motion.article>
     </div>
   );
 }
@@ -67,50 +76,47 @@ export default function SkillPassport() {
   const verify = async (edit: boolean) => {
     if (!c) return;
     const body = edit ? { ...c, body: { ...c.body, holder: c.body.holder + " (edited)", score: 1 } } : c;
-    setTampered(edit); setV(await post("/passport/verify", body)); cue(edit ? "fail" : "verified");
+    setTampered(edit); try { setV(await post("/passport/verify", body)); cue(edit ? "fail" : "verified"); } catch { setErr("Verification request failed."); }
   };
+  const save = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: "application/json" })); a.download = `passport-${c.id}.json`; a.click(); };
+
   return (
-    <div className="pp">
-      <HoloCard state="ai" title="Issue a Skill Passport" right={<button className="btn pri" disabled={busy || !holder.trim()} onClick={issue}>{busy ? "running the tests…" : "✦ Run session & sign"}</button>}>
-        <div className="pp-form">
-          <label className="small">Holder <input value={holder} maxLength={80} onChange={(e) => setHolder(e.target.value)} /></label>
-          <label className="small">Role <select value={role} onChange={(e) => setRole(e.target.value)}>{["backend", "frontend", "data", "fullstack"].map((r) => <option key={r}>{r}</option>)}</select></label>
-          <label className="small">In this demo the holder's submissions are <select value={player} onChange={(e) => setPlayer(e.target.value)}>{PLAYERS.map((p) => <option key={p.v} value={p.v}>{p.label}</option>)}</select></label>
+    <Shell d="grow" id="passport">
+      <Head eyebrow="Grow · skill passport" live={busy} title="Proof of skill, signed and checkable offline"
+        sub="Each holder gets a seeded pack of three validated tasks (easy, medium, hard). The score comes only from running each task's hidden tests in the sandbox; the whole result is then signed with Ed25519, and every task carries its Merkle inclusion proof."
+        ro={[{ l: "issued", v: list?.recent?.length ?? "—" }, { l: "last score", v: c ? `${Math.round(c.body.score * 100)}/100` : "—", c: "cu" }, { l: "verification", v: v ? (v.valid ? "authentic" : "rejected") : "—", c: v ? (v.valid ? "ok" : "bad") : undefined }]} />
+      {err && <p className="fg-err">{err}</p>}
+
+      <div className="pp2-grid">
+        <div className="fg-col">
+          <Plate t="Issue a passport">
+            <label className="fg-field"><span>holder</span><input className="fg-in" value={holder} maxLength={80} onChange={(e) => setHolder(e.target.value)} /></label>
+            <label className="fg-field"><span>role</span><div className="fg-seg">{["backend", "frontend", "data", "fullstack"].map((r) => <button key={r} className={role === r ? "on" : ""} onClick={() => setRole(r)}>{r}</button>)}</div></label>
+            <div className="fg-field"><span>in this demo, the holder's submissions are</span>
+              <div className="pp2-pl">{PLAYERS.map((p) => <button key={p.v} className={player === p.v ? "on" : ""} onClick={() => setPlayer(p.v)}><b>{p.label}</b><em>{p.sub}</em></button>)}</div></div>
+            <button className="fg-go" disabled={busy || !holder.trim()} onClick={issue}>{busy ? "Running the hidden tests…" : "Run the session and sign"}</button>
+            <p className="fg-note">Real submissions go through <code>POST /api/passport/issue</code> with <code>submissions</code>.</p>
+          </Plate>
+          {c && <Plate t="Verify" sub="works offline, with the issuer's public key">
+            <div className="pp2-va"><button className="fg-go" onClick={() => verify(false)}>Verify this passport</button><button className="fg-go ghost" onClick={() => verify(true)}>Try to cheat: edit name and score</button><button className="fg-link" onClick={save}>save JSON</button></div>
+            {v && <div className={`pp2-verdict ${v.valid ? "ok" : "no"}`}><b>{v.valid ? "Authentic" : "Rejected"}</b><span>{v.valid ? "Issued by TaskForge and unchanged since." : tampered ? "The edit broke the signature." : "One or more checks failed."}</span></div>}
+            {v && <ul className="pp2-checks">{v.checks.map((x: any) => <li key={x.name} className={x.ok ? "ok" : "no"}><i /><b>{x.name}</b><span>{x.detail}</span></li>)}</ul>}
+            {v && <p className="fg-note">The benchmark root at issue {v.online.root_is_current ? "is still current" : "has since grown; proofs still check against the signed root"}.</p>}
+          </Plate>}
         </div>
-        <div className="small dim">Each holder gets a seeded pack of 3 validated tasks (easy · medium · hard). Scores come only from running each task's hidden tests in the sandbox — then the whole result is signed. Real submissions go through <code>POST /api/passport/issue</code> with <code>submissions</code>.</div>
-        {err && <div className="small" style={{ color: "#ff4d5e" }}>{err}</div>}
-      </HoloCard>
-      {busy && <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /></div>}
-      {c && (
-        <div className="pp-grid">
-          <Card key={c.id} c={c} stamped />
-          <HoloCard title="Verify — works offline" state={v ? (v.valid ? "verified" : "failed") : "neutral"}>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button className="btn pri" onClick={() => verify(false)}>✓ Verify this passport</button>
-              <button className="btn" onClick={() => verify(true)}>✎ Try to cheat: edit name &amp; score</button>
-              <button className="btn" onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: "application/json" })); a.download = `passport-${c.id}.json`; a.click(); }}>⇩ Save JSON</button>
-            </div>
-            {v && (
-              <div className="pp-checks">
-                <div className={`pp-verdict ${v.valid ? "ok" : "no"}`}>{v.valid ? "Authentic — issued by TaskForge and unchanged" : tampered ? "Rejected — the edit broke the signature" : "Rejected"}</div>
-                {v.checks.map((x: any) => <div key={x.name} className={`pp-check ${x.ok ? "ok" : "no"}`}><b>{x.ok ? "✓" : "✕"} {x.name}</b> <span className="dim">{x.detail}</span></div>)}
-                <div className="small dim">Benchmark root at issue {v.online.root_is_current ? "is still current" : "has since grown (proofs still check against the signed root)"}.</div>
-              </div>
-            )}
-            <div className="grid2" style={{ marginTop: 10 }}>
-              <Metric label="score" value={`${Math.round(c.body.score * 100)}/100`} prov={{ endpoint: "POST /api/passport/issue", seed: c.body.seed, at: c.body.issued_at, note: "0.8 × FAIL_TO_PASS share + 0.2 × PASS_TO_PASS share, averaged over 3 tasks" }} onReproduce={issue} />
-              <Metric label="merkle root" value={<span className="mono">{c.body.merkle_root.slice(0, 10)}…</span>} prov={{ endpoint: "evidence.merkle", note: "root over every task's content hash; each task carries its inclusion path" }} />
-            </div>
-          </HoloCard>
+        <div className="fg-col">
+          {busy && <Empty>Running three tasks' hidden tests in the sandbox, then signing…</Empty>}
+          {!busy && c && <Card key={c.id} c={c} stamped />}
+          {!busy && !c && <Empty>Issue a passport to see the signed credential. Move the pointer over it to catch the foil.</Empty>}
         </div>
-      )}
+      </div>
+
       {list?.recent?.length > 0 && (
-        <HoloCard title="Recently issued">
-          {list.recent.map((x: any) => <div key={x.id} className="tect-row"><span>{x.holder}</span><span className="dim">{x.solved}/{x.total} · {Math.round(x.score * 100)}/100</span>
-            <button className="btn" onClick={() => get(`/passport/${x.id}`).then((y) => { setC(y); setV(null); })}>open</button></div>)}
-          <div className="small dim mono" style={{ marginTop: 6 }}>issuer key {list.issuer_public_key}</div>
-        </HoloCard>
-      )}
-    </div>
+        <Plate t="Register" sub={`issuer key ${String(list.issuer_public_key).slice(0, 24)}…`} body={false}>
+          <div className="ds-list pp2-reg">{list.recent.map((x: any) => (
+            <button key={x.id} className={`ds-row ${c?.id === x.id ? "on" : ""}`} onClick={() => get(`/passport/${x.id}`).then((y) => { setC(y); setV(null); }).catch(() => setErr("Could not open that passport."))}>
+              <code>Nº {x.id}</code><span>{x.holder}</span><span className="ds-mono ds-dim">{x.solved}/{x.total} solved</span><b className="ds-mono">{Math.round(x.score * 100)}/100</b></button>))}</div>
+        </Plate>)}
+    </Shell>
   );
 }
