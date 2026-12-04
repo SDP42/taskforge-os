@@ -7,21 +7,30 @@ and Harbor.
 | Deliverable (guide) | Where |
 |---|---|
 | Runnable source code + setup | [`../taskfactory/`](../taskfactory/), this file, [`../taskfactory/judge.sh`](../taskfactory/judge.sh) (Docker only) |
-| Sample outputs, tagged to the starting commit | [`tasks/`](tasks/) (9 submitted, 8 families), [`variants/`](variants/) (the other variant of each), [`proposed/`](proposed/) (model-proposed tasks that passed every gate), catalogue [`TASKS.md`](TASKS.md) |
-| Validation evidence | [`EVIDENCE.md`](EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases (gate self-test), variant sweep, repeatability, AI agent evaluation; raw logs in [`evidence/`](evidence/); one-page summary against the judging criteria in [`SCORECARD.md`](SCORECARD.md) |
+| Sample outputs, tagged to the starting commit | [`tasks/`](tasks/) (6 submitted, 5 families), [`variants/`](variants/) (the other variant of 4 blueprints), catalogue [`TASKS.md`](TASKS.md). Model-proposed tasks that pass every gate go in `proposed/` when `propose` is run |
+| Validation evidence | [`EVIDENCE.md`](EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases (gate self-test), variant sweep, repeatability, AI agent evaluation; raw logs in [`evidence/`](evidence/). `report` also writes a one-page `SCORECARD.md` against the judging criteria |
 | Technical explanation | [`../docs/13-technical-explanation.md`](../docs/13-technical-explanation.md) (design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations) |
 | Walkthrough demo | **[`TaskForge-Walkthrough.mp4`](TaskForge-Walkthrough.mp4)** (3½ min, narrated), script [`DEMO.md`](DEMO.md), [`../taskfactory/demo.sh`](../taskfactory/demo.sh) runs it end to end. *The video (recorded before 3 Dec) types `python -m track1`; the package is now `taskfactory`, same code — use `python -m taskfactory`.* |
+
+> **What is on disk.** This folder holds the batch from seed 42 with the first 6 blueprints:
+> - 6 tasks, 5 families, 4 extra variants;
+> - batch hash `61330c55…`;
+> - 57/58 mutants killed, 13/13 gate cases.
+>
+> The factory now has 9 blueprints. Running `taskfactory/judge.sh run`, then `sweep` and `report`, regenerates this
+> folder with all of them, and it renames two of the seed-42 picks (`click-option-conflicts-env` and
+> `click-prompt-max-attempts-confirm`). See [docs/19](../docs/19-remaining-work.md).
 
 ## 1 · Validate the shipped packages (what the judges run)
 
 Needs Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`):
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts-env -a nop -k 1 -o out/nop --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts -a nop -k 1 -o out/nop --no-delete -y
 ```
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts-env -a oracle -k 1 -o out/oracle --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
 ```
 
 Expected rewards: **nop = 0.0**, **oracle = 1.0** for every task in `tasks/` and `variants/`. The whole matrix:
@@ -47,7 +56,7 @@ Needs Python ≥ 3.11, git, [uv](https://github.com/astral-sh/uv) (recommended),
 
 | Command | What it does | Time* |
 |---|---|---|
-| `python -m taskfactory run` | clone click, check 8.5.1 is green, generate → validate → package the 9 tasks, Harbor nop/oracle, `EVIDENCE.md` | ~20 min (3 min with `--no-harbor`) |
+| `python -m taskfactory run` | clone click, check 8.5.1 is green, generate → validate → package the tasks, Harbor nop/oracle, `EVIDENCE.md` | ~20 min (3 min with `--no-harbor`) |
 | `python -m taskfactory sweep` | every variant of every blueprint validated; extras into `variants/`; cross-variant behaviour check | ~6 min |
 | `python -m taskfactory gates` | failure cases: 5 defective candidates must be rejected, 8 simulated agents (incl. 3 cheating ones) must get the right reward | ~12 min |
 | `python -m taskfactory evaluate` | run an AI coding agent on every task through Harbor (default: `terminus-2` + local Ollama `qwen2.5-coder:1.5b`) | model-dependent |

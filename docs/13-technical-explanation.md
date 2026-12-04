@@ -76,6 +76,14 @@ of FAIL_TO_PASS tests that pass. Written to `/logs/verifier/reward.txt`, with de
 
 ## 3. The nine tasks and the variation strategy
 
+> **Status on 4 Dec 2026.** This section describes the factory as the code stands: 9 blueprints in 8 families. The
+> packages now in `submission/` come from the earlier run with the first 6 blueprints:
+> - 6 tasks in 5 families, plus 4 extra variants;
+> - batch hash `61330c55…`.
+>
+> Regenerating `submission/` with all 9 blueprints needs a Docker run (`taskfactory/judge.sh run`, then `sweep` and
+> `report`). [docs/19](19-remaining-work.md) tracks it.
+
 The guide requires five tasks that differ in behaviour, rules or interactions, not wording. We generate nine from eight
 **families** (two parameter types share one), each touching a different part of click:
 

@@ -8,22 +8,31 @@ Story Mode, Business Integration); v1 is [`docs/14`](../docs/14-frontend-master-
 npm install
 npm run dev            # http://localhost:5173  (backend on :8077)
 npm run build          # tsc + vite (zero TS errors)
-npx vitest run         # registry coverage + token contrast tests
+npx vitest run         # registry coverage, token contrast, windows, narration key parity
 TF_LIVE=1 npx vitest run   # + every app's live metric against the running backend
 node scripts/perf.mjs <label>   # perf probe on `npx vite preview` → docs/perf/<label>.json
 ```
 
-## Status (3 Dec 2026)
+**More docs:**
+- [docs/22](../docs/22-app-catalogue.md): every app.
+- [docs/21](../docs/21-narration-and-voice.md): narration.
+- [docs/24](../docs/24-developer-guide.md): setup and recipes.
+
+## Status (4 Dec 2026)
+
+**58 apps in 8 Spaces.** Guard, Grow and Business were redesigned on the district kit (4 Dec). Every story, tour and
+live feature is narrated by a neural voice.
 
 | Phase | State |
 |---|---|
 | v1 Phase 0 · Stabilise | ✅ done — see [`docs/15-frontend-perf-report.md`](../docs/15-frontend-perf-report.md) |
 | v2 Phase A · Foundation | ✅ done |
-| v2 Phase B · The Foundry shell | 🟢 **live on `/os`** — perf re-measure, window tabs and Stage view open |
-| v2 Phase C · App redesign | 🟢 **done** — app frame for every app; 3D Forge Line and Galaxy/Frontier/Campus restyle open |
+| v2 Phase B · The Foundry shell | 🟢 **live on `/os`** — window tabs and Stage view done; perf re-measure open |
+| v2 Phase C · App redesign | 🟢 **done** — app frame for every app; 3D Forge Line done; Galaxy/Frontier/Campus restyle open |
 | v2 Phase D · Story Mode | ✅ **done** — 6 stories + Director story, Player, baton flight, Author tab |
-| v2 Phase E · Business Integration | 🟢 **done in Sandbox** — live connector tests with mocked APIs and Jira live send open |
-| v2 Phase F · Polish | 🟡 **partial** — landing, sound cues, a11y fixes, docs 17/18 done; axe re-run, Lighthouse, video, screenshots, README section open |
+| v2 Phase E · Business Integration | 🟢 **done in Sandbox** — live connector tests with mocked APIs and Jira live send done |
+| v2 Phase F · Polish | 🟡 **partial**: landing, sound cues, a11y fixes, docs and README are done. The axe re-run, Lighthouse, video re-record and screenshots are still open. |
+| Narration | ✅ **done**: neural en-IN narrator and host, karaoke captions, ambient bed, story holds, live-feature lines ([docs/21](../docs/21-narration-and-voice.md)) |
 
 **Everything still open, from this plan and the backend plan: [`docs/19-remaining-work.md`](../docs/19-remaining-work.md).**
 
@@ -36,7 +45,7 @@ demand-rendered wallpaper, 3D paused when unfocused/unmounted when minimised, on
 per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf HUD (`Shift+P`), lazy routes + chunks.
 
 **Phase A (foundation)**
-- `src/kernel/registry.ts` — all 47 apps: Space (docs/16 §5.6), purpose, badge glyph, live metric (real endpoint or
+- `src/kernel/registry.ts` — all apps (47 at the time, 58 now): Space (docs/16 §5.6), purpose, badge glyph, live metric (real endpoint or
   SSE key), produces/accepts entity types, intents, Story cameo. Launcher, ⌘K palette and Director tours are generated
   from it.
 - `src/kernel/__tests__/coverage.test.ts` — fails if an app is missing a field, uses an endpoint the backend does not
@@ -50,7 +59,7 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
   Empty/Skeleton/ErrorPlate/Toast/Tooltip/Kbd. `/kit` shows them all on live data.
 
 **Phase B (live on `/os`)**
-- The Floor: all 47 apps as live tiles in their Space districts, visible at default zoom on 1440×900 (checked in both
+- The Floor: every app as live tiles in their Space districts, visible at default zoom on 1440×900 (checked in both
   skins, `scripts/shots.mjs`); semantic zoom (overview / tiles / detail, `+ − 0`, ⌘/Ctrl-scroll, drag to pan); hover
   shows designed relations; live hand-off pulses from the Evidence Bus.
 - Rail (Space plates fly the Floor and filter windows, Story menu, tray: approvals, Vault, Track 1, stream, tier),
@@ -69,7 +78,7 @@ per-endpoint visibility-gated polling, ≤ 3 live blurs, Quality Governor, Perf 
 **Phase C (so far)**
 - `GET /api/track1/file` and `/api/track1/files` (backend/app/api/judge.py): read-only `submission/` text files;
   traversal, absolute paths, symlinks out and binaries refused (tests).
-- All 47 app interiors restyled at once (`shell/interiors.css`): inside windows the legacy Holo/Aurora variables point
+- All app interiors restyled at once (`shell/interiors.css`): inside windows the legacy Holo/Aurora variables point
   at Foundry tokens and common legacy classes get plate/material treatments — every skin restyles every app.
 - **Home** (new, the OS opens on it): live headline sentence, stampable HITL approvals, Track 1 card (tasks, nop/oracle,
   mutants, batch hash, Judge Mode), running missions, tours, business modes, Spaces.
@@ -113,22 +122,20 @@ sends. Docs: [`docs/17-business-integration.md`](../docs/17-business-integration
 Kept in one place for both master prompts: **[`docs/19-remaining-work.md`](../docs/19-remaining-work.md)**. In short:
 - **Open:**
   - perf re-measure
-  - window tabs + Stage view
-  - 3D Forge Line
   - Galaxy/Frontier/Campus restyle
-  - mocked live-connector tests + Jira live send
   - axe re-run
   - Lighthouse ≥ 85
-  - video re-record
+  - video re-record (now with the narrator)
   - D/E/F screenshots
-  - root README section
 - **Needs a person:** Judge Mode < 90 s timing; trying Live connectors with real credentials.
 
 ## Layout
 ```
-src/kernel/   registry, sse store, query (usePoll), windows, activity, prefs, floor   (+ __tests__)
+src/kernel/   registry (58 apps), sse store, query (usePoll), windows, intents, story client   (+ __tests__)
 src/design/   tokens.css, fonts.ts, foundry.tsx/.css primitives, Kit.tsx (/kit)       (+ __tests__)
-src/shell/    Phase B shell (Floor, Rail, Anvil, Spotlight, Inspector, FWindow, Shell)  — not routed yet
-src/os/       current desktop + every app (apps/, viz/), Director, perf (quality, PerfHud, use3D)
+src/shell/    the OS shell on /os: Floor, Rail (+ Control Center), Anvil, Spotlight, Inspector, AppFrame, StoryPlayer
+src/os/       every app (apps/, apps/biz/, viz/), window frame, Director, perf (quality, PerfHud, use3D)
+src/voice/    narrator (audio graph, queue, scenes), Karaoke captions, VoiceChip, live-feature lines (+ __tests__)
+public/voice/ pre-rendered narration: <key>.mp3 + manifest.json (built by `python -m app.voice.build`)
 src/landing/, src/twin/, src/three/   landing page, campus, 3D scenes
 ```

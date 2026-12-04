@@ -1,4 +1,4 @@
-# Remaining work (as of 3 Dec 2026)
+# Remaining work (as of 4 Dec 2026)
 
 One list of everything not finished, from both plans:
 - **Frontend + product plan:** v2 master prompt, [`docs/16`](16-master-prompt-v2.md) (and v1, [`docs/14`](14-frontend-master-prompt.md)).
@@ -9,6 +9,25 @@ What *is* done is in [`frontend/README.md`](../frontend/README.md#status-3-dec-2
 How to read the tables:
 - **Status** is one of: not started · partial (what exists is said) · needs a person.
 - **Heavy** means it needs the backend + a browser running. On this laptop, run heavy items one at a time, niced, and stop the servers after each.
+
+---
+
+## 0 · Most important: regenerate `submission/` with the new blueprints
+
+`taskfactory/blueprints.py` has **9 blueprints** (D36), but `submission/` still holds the **6-task batch** (5 families,
+4 variants, batch hash `61330c55…`). It is internally consistent and fully validated, but it predates the 3 new
+families, the ruff-clean references (D37), and the renamed seed-42 picks `click-option-conflicts-env` and
+`click-prompt-max-attempts-confirm` (D43). The README and `submission/README.md` describe what is actually on disk.
+
+| Step | Command | Needs |
+|---|---|---|
+| 1 | `taskfactory/judge.sh run` | Docker (WSL + Docker Desktop on this laptop), about 20 min |
+| 2 | `taskfactory/judge.sh sweep`, then `gates`, then `repeat` | Docker, about 25 min |
+| 3 | `taskfactory/judge.sh report` | Writes `EVIDENCE.md`, `TASKS.md` and `SCORECARD.md` |
+| 4 | Update the counts in `README.md`, `submission/README.md` and the badges | — |
+| 5 | Optional: `python -m taskfactory propose --model ollama/qwen2.5-coder:7b --n 10`, then `report` | A local Ollama model; fills `submission/proposed/` |
+
+Harbor Factory and Judge Mode in the OS read the evidence files, so they update by themselves.
 
 ---
 
@@ -108,7 +127,30 @@ Every N-feature is built, tested and in the OS. These are the limits written dow
   - regenerate `submission/` with `judge.sh run`, `sweep`, `gates`, `repeat` and `report`;
   - agent eval with a local Ollama model.
 
+## Done on 4 Dec (narration)
+- **Neural narration across the OS** ([docs/21](21-narration-and-voice.md), D48–D50):
+  - Microsoft en-IN Prabhat (narrator) and Neerja (podcast host). 180 pre-rendered lines are committed.
+  - Dynamic lines are rendered on demand. The browser voice is the fallback.
+  - Every story has `intro` / `say` lines.
+  - The conductor holds each step until its line is nearly done, so speech is continuous. Holds are capped at 40 s.
+  - Captions light up word by word.
+  - An ambient bed with swells at chapter changes and endings.
+  - "Still working" lines when a live step is slow.
+  - The Podcast and Mission Theatre are voiced.
+  - Short live-feature lines in 22 apps.
+  - Control Center toggles.
+  - Tests: `backend/tests/test_voice.py` and `frontend/src/voice/__tests__/narrator.test.ts`.
+- **Docs refresh:**
+  - A new root README, `docs/README.md` (index), `AGENTS.md` and `CONTRIBUTING.md`.
+  - New docs 21 (narration), 22 (app catalogue, generated), 23 (API reference, generated) and 24 (developer guide).
+  - Docs 03, 17, 18 and 19, `frontend/README.md` and `submission/README.md` brought up to date.
+- **Still open for narration:**
+  - Re-record the walkthrough video with the narrator (F3).
+  - A local TTS model, so the voice also works fully offline for dynamic lines (today these fall back to the browser
+    voice).
+
 ## Suggested order
+0. Regenerate `submission/` (section 0). It needs Docker but matters most for judging.
 1. Light, no servers:
    - E1 + E2 (mocked live tests, Jira live send)
    - F5 (README section)

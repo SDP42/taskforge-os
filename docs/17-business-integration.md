@@ -1,7 +1,23 @@
 # Business Integration
 
 The **Business** Space turns TaskForge into something a company plugs into its own workflow. Backend: `backend/app/business/`,
-router prefix `/api/biz`. Everything below is real code with tests (`backend/tests/test_business.py`). What isn't live says so.
+router prefix `/api/biz`. Everything below is real code with tests (`backend/tests/test_business.py`, plus `test_connectors_live.py` for the live
+paths against mocked provider APIs). Anything that isn't live is labelled as such.
+
+## The apps (Business Space, 11)
+| App | What it is for |
+|---|---|
+| Business Home | The four modes, honest connector status, pricing and gaps |
+| Onboard | Goal → connect a repo → integration mode → first batch → recommended workflow → saved workspace |
+| Integrations | Each connector with its mode (Live, Sandbox or Planned), "View payload" (exactly what would be sent) and a test send |
+| Workflows | A node-graph DAG builder, five templates and run history per step |
+| ROI | Every formula shown, measured inputs from real ledgers, assumptions marked |
+| API Keys | Create (shown once, scrypt-hashed) and revoke. The key's role drives RBAC |
+| MCP Server | Tools, JSON schemas, client config and a try-it panel |
+| Audit Log | Every business write and RBAC denial, filterable, details as key/value pairs |
+| Admin | The org, people and roles, and the Vault switch |
+| Private Vault | Seal the machine: no outbound network, local models only, signed hash-only exports |
+| Feature Map | Every app in a column per Space, with a pinned inspector, plus a searchable index of every feature |
 
 ## The four modes
 | Mode | Who | Plugs into | Template | Story |
@@ -14,10 +30,11 @@ router prefix `/api/biz`. Everything below is real code with tests (`backend/tes
 ## Connector status (honest)
 | Connector | Status | What it does |
 |---|---|---|
-| GitHub | **Sandbox** (Live with a token + open Vault) | `POST /api/biz/github/webhook` verifies `X-Hub-Signature-256`, runs the AI PR Gate, builds the check run + PR comment |
+| GitHub | **Sandbox** (Live with a token + open Vault) | `POST /api/biz/github/webhook` verifies `X-Hub-Signature-256`, runs the AI PR Gate, builds the check run (success on APPROVE, readable reasons otherwise) + PR comment |
 | CI | **Real** | `python -m app.cli gate --base <ref> [--threshold x]` exits 1 on REJECT; `GET /api/biz/ci/config?provider=github|gitlab` |
-| Slack | **Sandbox** | Block Kit approval cards; `POST /api/biz/slack/actions` verifies `X-Slack-Signature` (5-min window) and stamps the HITL item |
-| Jira | **Sandbox** | Issues from tasks via `factory/tickets.py`; `GET /api/biz/jira/status/{task}` |
+| Slack | **Sandbox** (Live with a bot token + open Vault) | Block Kit approval cards; `POST /api/biz/slack/actions` verifies `X-Slack-Signature` (5-min window) and stamps the HITL item |
+| Microsoft Teams | **Sandbox** (Live with an incoming-webhook URL + open Vault) | Adaptive Card approvals; `POST /api/biz/teams/actions` verifies the HMAC, then stamps the HITL item |
+| Jira | **Sandbox** (Live with a token + open Vault) | Issues from tasks via `factory/tickets.py`; live send with `POST /api/biz/jira/issue {"send": true}` (Basic auth, ADF description); `GET /api/biz/jira/status/{task}` |
 | Outbound webhooks | **Real** | HMAC-SHA256 `X-TaskForge-Signature-256`, retries with backoff (0.5/1/2 s), delivery log, `sandbox://` URLs stay local |
 | CSV data | **Real** | `POST /api/biz/data/upload` (raw CSV) → KPI series marked "uploaded" |
 | Shopify, Zoho Books, Freshdesk, GA4 | **Planned** | Cards only; CSV upload is today's path |
@@ -53,6 +70,8 @@ Tools: `generate_tasks` (an unsaved preview), `list_tasks`, `get_task_package`, 
   * Trust Court block rate (Evidence Bus)
   * Regression Vaccines catch rate
   * Cost Router human vs agent cost per task
-* Assumed (yours): team size, PR volume, review minutes, incident cost.
+* Assumed (yours): team size, PR volume, review minutes, incident cost, and vaccine coverage. Vaccine coverage is the
+  share of incidents that antibodies apply to, so the incident saving is not overclaimed.
+* The immunity check behind the catch rate is cached, so changing an input recomputes in about 0.1 s.
 
 Every output carries its formula. `GET /api/biz/roi.pdf` gives a one-pager.
