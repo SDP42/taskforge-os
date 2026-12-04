@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1712"/><stop offset="1" stop-color="#110e0b"/></linearGradient>
+    <linearGradient id="molten" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff5f1f"/></linearGradient>
+    <radialGradient id="core" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#ff9a3c"/><stop offset="0.55" stop-color="#d4561a"/><stop offset="1" stop-color="#5a2410"/></radialGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ff8a2a"/></marker>
+    <style>
+      .h{fill:#f3e9dc;font-size:26px;font-weight:700}
+      .sub{fill:#a8998a;font-size:14px}
+      .pb{fill:#2a1715;stroke:#7a3a35;stroke-width:1.2}
+      .card{fill:#241e17;stroke:#4a3e31;stroke-width:1.2}
+      .k{font-size:12px;font-weight:800;letter-spacing:1.3px}
+      .t{fill:#f3e9dc;font-size:15px;font-weight:700}
+      .s{fill:#a8998a;font-size:12px}
+      .ps{fill:#e2b3ae;font-size:12.5px}
+      .flow{stroke:#ff8a2a;stroke-width:2;fill:none}
+    </style>
+  </defs>
+  <rect width="1280" height="560" fill="url(#bg)"/>
+  <rect width="1280" height="4" fill="url(#molten)"/>
+  <text x="40" y="52" class="h">The problem, and what one verified task solves</text>
+  <text x="40" y="76" class="sub">AI writes more code than people can check. A task that running code has proven is a reusable test of truth.</text>
+
+  <!-- problems -->
+  <text x="40" y="118" class="k" style="fill:#e98b87">THE PROBLEM</text>
+  <rect x="40" y="132" width="330" height="70" rx="10" class="pb"/><text x="58" y="158" class="t">Benchmarks leak and go stale</text><text x="58" y="180" class="ps">public tasks end up in training data</text>
+  <rect x="40" y="214" width="330" height="70" rx="10" class="pb"/><text x="58" y="240" class="t">"Tests pass" proves little</text><text x="58" y="262" class="ps">weak tests let broken code through</text>
+  <rect x="40" y="296" width="330" height="70" rx="10" class="pb"/><text x="58" y="322" class="t">AI pull requests pile up</text><text x="58" y="344" class="ps">reviewers can't tell safe from risky</text>
+  <rect x="40" y="378" width="330" height="70" rx="10" class="pb"/><text x="58" y="404" class="t">Skills are claimed, not shown</text><text x="58" y="426" class="ps">for people and for agents alike</text>
+
+  <!-- core -->
+  <circle cx="640" cy="300" r="122" fill="url(#core)" opacity="0.95"/>
+  <circle cx="640" cy="300" r="138" fill="none" stroke="#ff8a2a" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 6"/>
+  <text x="640" y="268" text-anchor="middle" style="fill:#2a1206;font-size:12px;font-weight:800;letter-spacing:1.5px">THE FACTORY MAKES</text>
+  <text x="640" y="298" text-anchor="middle" style="fill:#1a0b03;font-size:22px;font-weight:800">one verified task</text>
+  <text x="640" y="322" text-anchor="middle" style="fill:#2a1206;font-size:12.5px">fails before · passes after</text>
+  <text x="640" y="340" text-anchor="middle" style="fill:#2a1206;font-size:12.5px">catches planted bugs · fresh</text>
+  <path d="M374 290 L496 296" class="flow" marker-end="url(#ah)"/>
+
+  <!-- uses -->
+  <text x="910" y="118" class="k" style="fill:#ff8a2a">WHAT IT IS THEN USED FOR</text>
+  <rect x="910" y="132" width="330" height="70" rx="10" class="card"/><text x="928" y="158" class="t">Evaluate · trust the right agent</text><text x="928" y="180" class="s">Arena · IRT ability · Cost Router · Agent HR</text>
+  <rect x="910" y="214" width="330" height="70" rx="10" class="card"/><text x="928" y="240" class="t">Guard · ship AI code safely</text><text x="928" y="262" class="s">Trust Court · Slopsquat · Vaccines · Shadow</text>
+  <rect x="910" y="296" width="330" height="70" rx="10" class="card"/><text x="928" y="322" class="t">Grow · prove skill</text><text x="928" y="344" class="s">Skill Passport · League · Mentor · Podcast</text>
+  <rect x="910" y="378" width="330" height="70" rx="10" class="card"/><text x="928" y="404" class="t">Business · plug into the company</text><text x="928" y="426" class="s">CI gate · GitHub · Slack · Jira · MCP · ROI</text>
+  <path d="M778 270 C 840 240, 860 170, 906 167" class="flow" marker-end="url(#ah)"/>
+  <path d="M780 290 C 840 285, 860 250, 906 249" class="flow" marker-end="url(#ah)"/>
+  <path d="M780 312 C 840 318, 860 330, 906 331" class="flow" marker-end="url(#ah)"/>
+  <path d="M776 334 C 840 370, 860 412, 906 413" class="flow" marker-end="url(#ah)"/>
+
+  <rect x="40" y="484" width="1200" height="48" rx="24" fill="#211c16" stroke="#3a3128"/>
+  <text x="640" y="514" text-anchor="middle" style="fill:#d8cbbb;font-size:14px">Track 1 proves the factory on <tspan style="fill:#ffb377;font-weight:700">pallets/click</tspan>. TaskForge OS shows the same kind of task doing real work across the company.</text>
+</svg>

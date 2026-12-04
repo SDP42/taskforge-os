@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520" font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1712"/><stop offset="1" stop-color="#110e0b"/></linearGradient>
+    <linearGradient id="molten" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff5f1f"/></linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ff8a2a"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d9534f"/></marker>
+    <style>
+      .card{fill:#241e17;stroke:#4a3e31;stroke-width:1.2}
+      .n{fill:#ff8a2a;font-size:12px;font-weight:800;letter-spacing:1px}
+      .t{fill:#f3e9dc;font-size:15px;font-weight:700}
+      .s{fill:#a8998a;font-size:11.5px}
+      .flow{stroke:#ff8a2a;stroke-width:2;fill:none}
+      .rej{stroke:#d9534f;stroke-width:1.5;fill:none;stroke-dasharray:4 4}
+      .rt{fill:#e98b87;font-size:11px}
+      .h{fill:#f3e9dc;font-size:26px;font-weight:700}
+      .sub{fill:#a8998a;font-size:14px}
+    </style>
+  </defs>
+  <rect width="1280" height="520" fill="url(#bg)"/>
+  <rect width="1280" height="4" fill="url(#molten)"/>
+  <text x="40" y="52" class="h">How the factory makes one task</text>
+  <text x="40" y="76" class="sub">Every gate runs code. A candidate passes all of them or it is rejected and logged. Nothing is fixed by hand.</text>
+
+  <!-- row 1 -->
+  <g>
+    <rect x="40" y="110" width="220" height="120" rx="12" class="card"/>
+    <text x="58" y="136" class="n">01 · BASELINE</text><text x="58" y="160" class="t">Clone a green release</text>
+    <text x="58" y="182" class="s">click 8.5.1 at cf19179e…</text><text x="58" y="198" class="s">the whole suite must pass first:</text><text x="58" y="214" class="s">2,433 tests green</text>
+
+    <rect x="290" y="110" width="220" height="120" rx="12" class="card"/>
+    <text x="308" y="136" class="n">02 · NOVELTY</text><text x="308" y="160" class="t">Not already upstream</text>
+    <text x="308" y="182" class="s">the feature's symbols must not</text><text x="308" y="198" class="s">exist on click's main branch, so</text><text x="308" y="214" class="s">no model can recall the answer</text>
+
+    <rect x="540" y="110" width="220" height="120" rx="12" class="card"/>
+    <text x="558" y="136" class="n">03 · BLUEPRINT</text><text x="558" y="160" class="t">Feature + seeded variant</text>
+    <text x="558" y="182" class="s">e.g. KB = 1000 or 1024 bytes.</text><text x="558" y="198" class="s">Variants change the rule, not</text><text x="558" y="214" class="s">the wording</text>
+
+    <rect x="790" y="110" width="220" height="120" rx="12" class="card"/>
+    <text x="808" y="136" class="n">04 · DERIVE</text><text x="808" y="160" class="t">F2P and P2P by running</text>
+    <text x="808" y="182" class="s">hidden tests must fail before</text><text x="808" y="198" class="s">and pass after; 2,434 existing</text><text x="808" y="214" class="s">tests must stay green</text>
+
+    <rect x="1040" y="110" width="200" height="120" rx="12" class="card"/>
+    <text x="1058" y="136" class="n">05 · MUTANTS</text><text x="1058" y="160" class="t">Plant bugs in the fix</text>
+    <text x="1058" y="182" class="s">one-token mutants in the</text><text x="1058" y="198" class="s">reference; the tests must</text><text x="1058" y="214" class="s">catch them (57/58 caught)</text>
+  </g>
+  <path d="M260 170 L286 170" class="flow" marker-end="url(#ah)"/><path d="M510 170 L536 170" class="flow" marker-end="url(#ah)"/>
+  <path d="M760 170 L786 170" class="flow" marker-end="url(#ah)"/><path d="M1010 170 L1036 170" class="flow" marker-end="url(#ah)"/>
+  <path d="M1140 230 C 1140 262, 1140 262, 1140 290" class="flow" marker-end="url(#ah)"/>
+
+  <!-- row 2 (right to left) -->
+  <g>
+    <rect x="1040" y="294" width="200" height="120" rx="12" class="card"/>
+    <text x="1058" y="320" class="n">06 · PACKAGE</text><text x="1058" y="344" class="t">Harbor 0.25 task</text>
+    <text x="1058" y="366" class="s">task.toml · instruction.md</text><text x="1058" y="382" class="s">Dockerfile pinned to the</text><text x="1058" y="398" class="s">commit · tests · solution</text>
+
+    <rect x="790" y="294" width="220" height="120" rx="12" class="card"/>
+    <text x="808" y="320" class="n">07 · PRE-FLIGHT</text><text x="808" y="344" class="t">Run the shipped test.sh</text>
+    <text x="808" y="366" class="s">agent container → collect hook</text><text x="808" y="382" class="s">→ clean verifier, exactly as</text><text x="808" y="398" class="s">Harbor will</text>
+
+    <rect x="540" y="294" width="220" height="120" rx="12" class="card"/>
+    <text x="558" y="320" class="n">08 · HARBOR</text><text x="558" y="344" class="t">nop 0.0 · oracle 1.0</text>
+    <text x="558" y="366" class="s">harbor lint, then harbor run in</text><text x="558" y="382" class="s">Docker with the do-nothing agent</text><text x="558" y="398" class="s">and the reference solution</text>
+
+    <rect x="290" y="294" width="220" height="120" rx="12" class="card"/>
+    <text x="308" y="320" class="n">09 · SWEEP + GATES</text><text x="308" y="344" class="t">Variants and cheaters</text>
+    <text x="308" y="366" class="s">every variant validated and</text><text x="308" y="382" class="s">proven different; 13/13 failure</text><text x="308" y="398" class="s">cases handled correctly</text>
+
+    <rect x="40" y="294" width="220" height="120" rx="12" style="fill:#1d2a1d;stroke:#4f8f55;stroke-width:1.5"/>
+    <text x="58" y="320" class="n" style="fill:#7fd18a">10 · BATCH HASH</text><text x="58" y="344" class="t">Same input, same bytes</text>
+    <text x="58" y="366" class="s">two runs from an empty folder</text><text x="58" y="382" class="s">give an identical hash:</text><text x="58" y="398" class="s" style="font-family:ui-monospace,Consolas,monospace">61330c55e6c77435…</text>
+  </g>
+  <path d="M1040 354 L1014 354" class="flow" marker-end="url(#ah)"/><path d="M790 354 L764 354" class="flow" marker-end="url(#ah)"/>
+  <path d="M540 354 L514 354" class="flow" marker-end="url(#ah)"/><path d="M290 354 L264 354" class="flow" marker-end="url(#ah)"/>
+
+  <!-- rejects -->
+  <rect x="230" y="448" width="840" height="44" rx="22" style="fill:#2a1715;stroke:#d9534f;stroke-width:1.2"/>
+  <text x="650" y="476" text-anchor="middle" style="fill:#f0b4b1;font-size:13px;font-weight:600">✗ rejected and logged with the reason: red baseline · not novel · tests don't fail first · a mutant survives · wrong reward</text>
+  <path d="M400 414 L400 444" class="rej" marker-end="url(#ar)"/><path d="M650 414 L650 444" class="rej" marker-end="url(#ar)"/><path d="M900 414 L900 444" class="rej" marker-end="url(#ar)"/>
+</svg>
