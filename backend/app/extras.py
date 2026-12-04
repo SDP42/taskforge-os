@@ -127,10 +127,24 @@ def blast_radius(department: str, func: str) -> dict:
     from app.intel.prescribe import PLAYBOOKS
     m = mutscore.load().get("functions", {}).get(f"{department}:{func}", {})
     refs = test_references(department).get(func.split(".")[-1], [])
-    callers = [f.name for f in scan_department(department) if func.split(".")[-1] in f.calls]
-    kpis = [k for k, pb in PLAYBOOKS.items() if func in pb.get("focus", [])]
+    funcs = scan_department(department)
+    callers = [f.name for f in funcs if func.split(".")[-1] in f.calls]
+    # everything that reaches this function through calls: a KPI that watches any of them is affected too
+    reach, frontier = {func}, [func]
+    while frontier:
+        cur = frontier.pop().split(".")[-1]
+        for f in funcs:
+            if cur in f.calls and f.name not in reach:
+                reach.add(f.name)
+                frontier.append(f.name)
+    kpis, via = [], {}
+    for k, pb in PLAYBOOKS.items():
+        hit = [x for x in pb.get("focus", []) if x in reach or x.split(".")[-1] in {r.split(".")[-1] for r in reach}]
+        if hit:
+            kpis.append(k)
+            via[k] = "direct" if func in hit else f"via {hit[0]}"
     return {"department": department, "function": func, "tests": refs, "guarding_tests_from_mutation": m.get("guards", []),
-            "callers": callers, "kpis": kpis, "mutation_score": m.get("score"),
+            "callers": callers, "upstream": sorted(reach - {func}), "kpis": kpis, "kpi_via": via, "mutation_score": m.get("score"),
             "tasks": [t["id"] for t in store.load_all() if t["department"] == department and t["target_symbol"] == func]}
 
 

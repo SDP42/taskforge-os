@@ -1,96 +1,138 @@
-/** N06 Production Shadow — replay traffic through old and new code; any response that differs turns red.
- *  Signature: a river of request particles that forks into OLD/NEW lanes, rejoins at the comparator, and lets any
- *  differing particle drift down into a clickable "diff basin". */
+/** Production Shadow (Guard) — tests pass, but would real traffic break?
+ *  A festival-shaped week of requests is replayed through the old and the new code in the sandbox. The river forks into
+ *  OLD / NEW lanes and rejoins at the comparator; any differing response sinks into the diff basin. */
 import { useEffect, useRef, useState } from "react";
 import { get, post } from "../../lib/api";
-import { HoloCard, Metric } from "../holo";
+import { Empty, Head, Plate, Shell } from "./fgkit";
+import "./guard.css";
 
-const W = 900, H = 300, FORK = 260, JOIN = 620;
+const W = 960, H = 260, FORK = 250, JOIN = 650, MID = 104;
 
 export default function ProductionShadow() {
   const [samples, setSamples] = useState<any[]>([]); const [sel, setSel] = useState(0); const [r, setR] = useState<any>(null);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [pick, setPick] = useState<any>(null);
-  const [custom, setCustom] = useState(""); const cv = useRef<HTMLCanvasElement>(null);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [pick, setPick] = useState<any>(null); const [day, setDay] = useState("");
+  const [custom, setCustom] = useState(""); const [own, setOwn] = useState(false); const cv = useRef<HTMLCanvasElement>(null); const [replay, setReplay] = useState(0);
   useEffect(() => { get("/trust/samples").then(setSamples).catch(() => setErr("Could not load sample PRs — is the backend running?")); }, []);
   const s = samples[sel];
   const run = async () => {
-    if (!s) return;
-    setBusy(true); setErr(""); setR(null); setPick(null);
+    if (!s) return; setBusy(true); setErr(""); setR(null); setPick(null); setDay("");
     let traffic: any = undefined;
-    if (custom.trim()) {
+    if (own && custom.trim()) {
       try { traffic = custom.trim().split("\n").filter(Boolean).map((l) => { const j = JSON.parse(l); return Array.isArray(j) ? { args: j } : j; }); }
       catch { setErr("Traffic must be JSONL: one JSON array of arguments (or {\"args\": [...]}) per line."); setBusy(false); return; }
     }
-    try { setR(await post("/shadow/replay", { department: s.department, module: s.module, new_source: s.new_source, traffic })); }
+    try { setR(await post("/shadow/replay", { department: s.department, module: s.module, new_source: s.new_source, traffic })); setReplay((x) => x + 1); }
     catch { setErr("Replay failed."); }
     setBusy(false);
   };
   useEffect(() => { if (s) run(); }, [sel, samples.length]);
 
-  useEffect(() => {   // particle river
+  useEffect(() => {
     const c = cv.current; if (!r || !c) return;
     const ctx = c.getContext("2d")!; const dpr = Math.min(devicePixelRatio, 2);
-    c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const log = r.log; const N = log.length; const SPAN = Math.max(9000, N * 22); const LIFE = 4200;
+    const log = r.log; const N = log.length; const SPAN = Math.max(8000, N * 18); const LIFE = 3800;
     const rng = (i: number) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
-    let raf = 0; const t0 = performance.now();
+    let raf = 0; const t0 = performance.now(); let sunk = 0;
+    const lane = (dy: number) => { ctx.beginPath(); ctx.moveTo(24, MID); ctx.lineTo(FORK, MID); ctx.bezierCurveTo(FORK + 70, MID, FORK + 60, MID + dy, FORK + 130, MID + dy); ctx.lineTo(JOIN - 130, MID + dy); ctx.bezierCurveTo(JOIN - 60, MID + dy, JOIN - 70, MID, JOIN, MID); ctx.lineTo(W - 24, MID); ctx.stroke(); };
     const draw = () => {
-      const now = still ? SPAN + LIFE : performance.now() - t0;
+      const now = still ? SPAN + LIFE : (performance.now() - t0) % (SPAN + LIFE + 1200);
       ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(34,225,255,.18)"; ctx.lineWidth = 26; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(20, 110); ctx.lineTo(FORK, 110); ctx.bezierCurveTo(FORK + 60, 110, FORK + 60, 70, FORK + 120, 70); ctx.lineTo(JOIN - 120, 70); ctx.bezierCurveTo(JOIN - 60, 70, JOIN - 60, 110, JOIN, 110); ctx.lineTo(W - 20, 110); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(FORK, 110); ctx.bezierCurveTo(FORK + 60, 110, FORK + 60, 150, FORK + 120, 150); ctx.lineTo(JOIN - 120, 150); ctx.bezierCurveTo(JOIN - 60, 150, JOIN - 60, 110, JOIN, 110); ctx.stroke();
-      ctx.fillStyle = "rgba(255,77,94,.10)"; ctx.fillRect(JOIN - 40, 230, 300, 60);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace";
-      ctx.fillText("traffic in", 24, 92); ctx.fillText("OLD code", FORK + 150, 52); ctx.fillText("NEW code", FORK + 150, 178); ctx.fillText("compare", JOIN - 18, 92); ctx.fillText("diff basin", JOIN - 30, 224);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(255,255,255,.035)"; ctx.lineWidth = 30; lane(-42); lane(42);
+      ctx.strokeStyle = "rgba(169,193,217,.16)"; ctx.lineWidth = 1; ctx.setLineDash([2, 5]); lane(-42); lane(42); ctx.setLineDash([]);
+      // basin
+      const g = ctx.createLinearGradient(0, 200, 0, H); g.addColorStop(0, "rgba(234,82,87,0)"); g.addColorStop(1, "rgba(234,82,87,.14)");
+      ctx.fillStyle = g; ctx.fillRect(JOIN - 20, 196, W - JOIN - 4, H - 196);
+      ctx.strokeStyle = "rgba(234,82,87,.35)"; ctx.beginPath(); ctx.moveTo(JOIN - 20, H - 6); ctx.lineTo(W - 24, H - 6); ctx.stroke();
+      // comparator gate
+      ctx.strokeStyle = "rgba(169,193,217,.5)"; ctx.lineWidth = 1.2; ctx.strokeRect(JOIN - 6, MID - 20, 12, 40);
+      ctx.font = "500 10px ui-monospace, Menlo, monospace"; ctx.fillStyle = "#8a8379";
+      ctx.fillText("TRAFFIC IN", 26, MID - 26); ctx.fillText("OLD CODE", FORK + 170, MID - 58); ctx.fillText("NEW CODE", FORK + 170, MID + 70); ctx.fillText("COMPARE", JOIN - 22, MID - 28); ctx.fillText("SHIPPED", W - 80, MID - 26);
+      ctx.fillStyle = "#ea5257"; ctx.fillText("DIFF BASIN", JOIN, 214);
+      sunk = 0;
       for (let i = 0; i < N; i++) {
-        const born = (i / N) * SPAN; const age = now - born; if (age < 0 || (age > LIFE && !log[i].diff)) continue;
-        const p = Math.min(1, age / LIFE); const x = 20 + p * (W - 40); const jit = (rng(i) - 0.5) * 16; const d = log[i];
-        let y = 110 + jit;
-        if (x > FORK && x < JOIN) { const k = Math.min(1, (x - FORK) / 120, (JOIN - x) / 120); y = 110 + jit + k * 40 * (i % 2 ? 1 : -1); }
-        if (d.diff && x >= JOIN) { const k = Math.min(1, (x - JOIN) / 140); y = 110 + jit + k * (150 + rng(i + 7) * 20); }
-        const xx = d.diff && x >= JOIN ? JOIN + Math.min(260, (x - JOIN) * 0.9) * (0.3 + rng(i + 3) * 0.7) : x;
-        ctx.fillStyle = d.diff && x >= JOIN ? "#ff4d5e" : d.event ? "#ffd36a" : "#9be8ff";
-        ctx.globalAlpha = d.diff && x >= JOIN ? 1 : 0.8; ctx.beginPath(); ctx.arc(xx, y, d.diff && x >= JOIN ? 3.2 : 2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        const born = (i / N) * SPAN; const age = now - born; const d = log[i]; if (age < 0) continue;
+        if (age > LIFE && !d.diff) continue;
+        const p = Math.min(1, age / LIFE); const x = 24 + p * (W - 48); const jit = (rng(i) - 0.5) * 14;
+        let y = MID + jit, xx = x;
+        if (x > FORK && x < JOIN) { const k = Math.min(1, (x - FORK) / 130, (JOIN - x) / 130); y = MID + jit + k * 42 * (i % 2 ? 1 : -1); }
+        const sinking = d.diff && x >= JOIN;
+        if (sinking) { sunk++; const k = Math.min(1, (x - JOIN) / 160); y = MID + jit * 0.4 + k * (120 + rng(i + 7) * 24); xx = JOIN + 10 + rng(i + 3) * (W - JOIN - 50) * Math.min(1, k * 1.4); }
+        ctx.globalAlpha = sinking ? 1 : 0.75;
+        ctx.fillStyle = sinking ? "#ea5257" : d.event ? "#f5b83d" : "#a9c1d9";
+        if (sinking) { ctx.shadowColor = "#ea5257"; ctx.shadowBlur = 8; }
+        ctx.beginPath(); ctx.arc(xx, y, sinking ? 3 : 1.7, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
       }
-      if (!still && now < SPAN + LIFE + 500) raf = requestAnimationFrame(draw);
+      if (!still) raf = requestAnimationFrame(draw);
     };
     draw(); return () => cancelAnimationFrame(raf);
-  }, [r]);
+  }, [r, replay]);
 
-  const diffs = r ? r.log.filter((x: any) => x.diff) : [];
+  const diffs = r ? r.log.filter((x: any) => x.diff && (!day || x.day === day)) : [];
+  const maxReq = r ? Math.max(...r.days.map((x: any) => x.requests), 1) : 1;
+  const grid = r ? r.days.map((d: any) => ({ d, hours: Array.from({ length: 24 }, (_, h) => { const xs = r.log.filter((x: any) => x.day === d.day && x.hour === h); return { n: xs.length, diff: xs.filter((x: any) => x.diff).length }; }) })) : [];
+  const maxCell = Math.max(1, ...grid.flatMap((g: any) => g.hours.map((h: any) => h.n)));
+
   return (
-    <div className="shadow">
-      <HoloCard state="ai" title="Production Shadow · tests pass, but would real traffic break?" right={<button className="btn pri" disabled={busy || !s} onClick={run}>{busy ? "replaying…" : "↻ Replay"}</button>}>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{samples.map((x, i) => <button key={x.id} className={`tab ${i === sel ? "on" : ""}`} onClick={() => setSel(i)}>{x.title}</button>)}</div>
-        <div className="small dim">A week of checkout traffic (24–30 Nov, incl. Black Friday and Cyber Monday) is generated from the twin's calendar — festival days carry more and bigger orders, prices cluster at round and .99 amounts — and every request is executed against the old and the new code in the sandbox.</div>
-        <details><summary className="small dim">use your own traffic (JSONL)</summary>
-          <textarea className="mono" rows={4} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={"[100.0]\n[49.99]\n{\"args\": [250.0], \"day\": \"2026-11-27\"}"} style={{ width: "100%" }} aria-label="custom traffic JSONL" /></details>
-        {err && <div className="small" style={{ color: "#ff4d5e" }}>{err}</div>}
-      </HoloCard>
-      {busy && <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /></div>}
-      {r && (
-        <>
-          <div className="shadow-river"><canvas ref={cv} style={{ width: "100%", aspectRatio: `${W}/${H}` }} aria-label={`${r.requests} requests replayed, ${r.diffs} differ`} role="img" /></div>
-          <div className="grid3">
-            <Metric label="responses that differ" value={`${r.diffs}/${r.requests}`} state={r.diffs ? "failed" : "verified"} prov={{ endpoint: "POST /api/shadow/replay", seed: r.seed, note: `${r.function} run old vs new in the sandbox`, simulated: r.simulated_traffic }} onReproduce={run} />
-            <Metric label="on festival days" value={r.festival_diffs} state={r.festival_diffs ? "uncertain" : "neutral"} prov={{ endpoint: "intel/calendar.active_multipliers", note: "requests on Black Friday / Cyber Monday etc." }} />
-            <Metric label="regression risk" value={r.level} state={r.level === "high" ? "failed" : r.level === "medium" ? "uncertain" : "verified"} prov={{ endpoint: "POST /api/shadow/replay", note: `score ${r.risk}: diff share ×4 + crash share ×10 + 0.15 if any festival-day diff; Σ output change ${r.value_delta}` }} />
-          </div>
-          <div className="grid2">
-            <HoloCard title="Traffic by day">
-              {r.days.map((d: any) => <div key={d.day} className="tect-row"><span className="mono">{d.day}</span><span>{d.event || "—"}</span><span className="shadow-bar"><i style={{ width: `${(d.requests / Math.max(...r.days.map((x: any) => x.requests))) * 100}%` }} /><b style={{ width: `${(d.diffs / Math.max(...r.days.map((x: any) => x.requests))) * 100}%` }} /></span><span className="dim">{d.diffs}/{d.requests}</span></div>)}
-            </HoloCard>
-            <HoloCard title={`Diff basin · ${diffs.length} request${diffs.length === 1 ? "" : "s"}`} state={diffs.length ? "failed" : "verified"}>
-              {diffs.length === 0 && <div className="dim small">Every replayed response matched. Safe to ship on this traffic.</div>}
-              <div className="swarm-log">{diffs.slice(0, 80).map((x: any) => <button key={x.i} className={`shadow-d ${pick?.i === x.i ? "on" : ""}`} onClick={() => setPick(x)}>
-                <span className="mono">{x.day.slice(5)} {String(x.hour).padStart(2, "0")}:00</span><span className="mono">{r.function}{x.args}</span><span className="mono">{x.old[1]} → <b>{x.new[1]}</b></span></button>)}</div>
-              {pick && <div className="small" style={{ marginTop: 6 }}>Request #{pick.i}{pick.event ? ` on ${pick.event}` : ""}: old code {pick.old[0] === "ok" ? "returned" : "raised"} <code>{pick.old[1]}</code>, new code {pick.new[0] === "ok" ? "returns" : "raises"} <code>{pick.new[1]}</code>{pick.delta !== null ? ` (change ${pick.delta > 0 ? "+" : ""}${pick.delta})` : ""}.</div>}
-            </HoloCard>
-          </div>
-        </>
-      )}
-    </div>
+    <Shell d="guard" id="shadow">
+      <Head eyebrow="Guard · production shadow" live={busy} title="Tests pass. Would real traffic break?"
+        sub="A week of checkout traffic (24–30 Nov, with Black Friday and Cyber Monday) is generated from the twin's calendar: festival days carry more and bigger orders, prices cluster at round and .99 amounts. Every request runs through the old and the new code in the sandbox."
+        ro={[{ l: "responses that differ", v: r ? `${r.diffs}/${r.requests}` : "—", c: r?.diffs ? "bad" : "ok" }, { l: "on festival days", v: r ? r.festival_diffs : "—", c: "molten" },
+          { l: "regression risk", v: r ? r.level : "—", c: r ? (r.level === "high" ? "bad" : r.level === "medium" ? "molten" : "ok") : undefined }]} />
+      {err && <p className="fg-err">{err}</p>}
+
+      <section className="tc-docket">
+        <div className="tc-cases">{samples.map((x, i) => (
+          <button key={x.id} className={`tc-case ${i === sel ? "on" : ""}`} onClick={() => setSel(i)}>
+            <span className="no">PR {String(i + 1).padStart(2, "0")} · {x.module}</span><b>{x.title.replace(/^AI PR:\s*/, "").replace(/'/g, "")}</b></button>))}</div>
+        <div className="tc-act">
+          <button className="fg-link" onClick={() => setOwn(!own)}>{own ? "use the generated week" : "replay your own traffic"}</button>
+          <button className="fg-go" disabled={busy || !s} onClick={run}>{busy ? "Replaying…" : "Replay the week"}</button>
+        </div>
+      </section>
+      {own && <textarea className="ds-ta" rows={4} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={"[100.0]\n[49.99]\n{\"args\": [250.0], \"day\": \"2026-11-27\"}"} aria-label="custom traffic JSONL" spellCheck={false} />}
+      {busy && <Empty>Executing every request against both versions in the sandbox…</Empty>}
+
+      {r && (<>
+        <Plate t="The river" sub={`${r.requests} requests · ${r.function}`} body={false} right={<button className="fg-link" onClick={() => setReplay((x) => x + 1)}>replay animation</button>}>
+          <canvas ref={cv} className="sh-cv" style={{ aspectRatio: `${W}/${H}` }} aria-label={`${r.requests} requests replayed, ${r.diffs} differ`} role="img" />
+          <div className="sh-leg"><span><i style={{ background: "#a9c1d9" }} />ordinary day</span><span><i style={{ background: "#f5b83d" }} />festival day</span><span><i style={{ background: "#ea5257" }} />response changed</span>
+            <span className="sp">score {r.risk}: diff share ×4 + crash share ×10 + 0.15 if a festival day differs · total output change {r.value_delta}</span></div>
+        </Plate>
+
+        <div className="ds-2">
+          <Plate t="The week, hour by hour" sub="cell brightness = requests · red ring = a changed response" body={false}>
+            <div className="sh-cal">
+              <div className="sh-hrs"><span />{Array.from({ length: 24 }, (_, h) => <em key={h}>{h % 6 === 0 ? String(h).padStart(2, "0") : ""}</em>)}<span /></div>
+              {grid.map(({ d, hours }: any) => (
+                <button key={d.day} className={`sh-day ${day === d.day ? "on" : ""} ${d.event ? "fest" : ""}`} onClick={() => setDay(day === d.day ? "" : d.day)}>
+                  <span className="dl"><b>{new Date(d.day + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}</b>{d.event && <em>{d.event}</em>}</span>
+                  {hours.map((h: any, i: number) => <i key={i} className={h.diff ? "x" : ""} style={{ opacity: h.n ? 0.18 + (h.n / maxCell) * 0.82 : 0.05 }} title={`${h.n} requests, ${h.diff} changed`} />)}
+                  <span className="dn"><b className={d.diffs ? "bad" : ""}>{d.diffs}</b>/{d.requests}<span className="bar"><i style={{ width: `${(d.requests / maxReq) * 100}%` }} /></span></span>
+                </button>))}
+            </div>
+          </Plate>
+
+          <Plate t="Diff basin" sub={`${diffs.length} changed${day ? ` on ${day}` : ""}`} body={false}>
+            {diffs.length === 0 ? <div style={{ padding: 12 }}><Empty>Every replayed response matched{day ? " on this day" : ""}. Safe to ship on this traffic.</Empty></div> : (
+              <div className="ds-list sh-dl">
+                <div className="ds-row th"><span>when</span><span>call</span><span>old → new</span></div>
+                {diffs.slice(0, 80).map((x: any) => (
+                  <button key={x.i} className={`ds-row ${pick?.i === x.i ? "on" : ""}`} onClick={() => setPick(x)}>
+                    <span className="ds-mono ds-dim">{x.day.slice(5)} {String(x.hour).padStart(2, "0")}:00</span><span className="ds-mono ds-ell">{r.function}{x.args}</span>
+                    <span className="ds-mono ds-ell"><s>{String(x.old[1])}</s> → <b>{String(x.new[1])}</b></span></button>))}
+              </div>)}
+            {pick && <div className="sh-pick">
+              <div><span className="ds-k">request #{pick.i}{pick.event ? ` · ${pick.event}` : ""}</span><code>{r.function}{pick.args}</code></div>
+              <div className="sh-vs"><div><span className="ds-k">old code {pick.old[0] === "ok" ? "returned" : "raised"}</span><b>{String(pick.old[1])}</b></div><i>→</i>
+                <div className="new"><span className="ds-k">new code {pick.new[0] === "ok" ? "returns" : "raises"}</span><b>{String(pick.new[1])}</b></div></div>
+              {pick.delta !== null && <p className="fg-note">Change of {pick.delta > 0 ? "+" : ""}{pick.delta} on this one request.</p>}
+            </div>}
+          </Plate>
+        </div>
+      </>)}
+    </Shell>
   );
 }

@@ -92,6 +92,11 @@ def _imports(path: Path, rel: str, known: set[str]) -> set[str]:
     return out
 
 
+def _is_test(p: str) -> bool:
+    n = p.rsplit("/", 1)[-1]
+    return "/tests/" in f"/{p}" or "__tests__/" in p or n.startswith("test_") or n.endswith(("_test.py", ".test.ts", ".test.tsx", ".spec.ts"))
+
+
 def analyse(cwd: Path = ROOT, prefix: str = "", min_support: int = 3, min_conf: float = 0.5, top: int = 40, buckets: int = 12) -> dict:
     commits = history(cwd, prefix)
     if not commits:
@@ -124,7 +129,9 @@ def analyse(cwd: Path = ROOT, prefix: str = "", min_support: int = 3, min_conf: 
         linked = b in imports.get(a, ()) or a in imports.get(b, ())
         coupling.append({"a": a, "b": b, "co_changes": co, "confidence": round(conf, 3), "import_link": linked})
     coupling.sort(key=lambda x: (-x["confidence"], -x["co_changes"], x["a"], x["b"]))
-    faults = [c for c in coupling if not c["import_link"]]
+    for c in coupling:   # a test changing with the code it tests is expected coupling, not a hidden fault line
+        c["test_pair"] = _is_test(c["a"]) != _is_test(c["b"])
+    faults = [c for c in coupling if not c["import_link"] and not c["test_pair"]]
     strongest = defaultdict(float)
     for c in coupling:
         strongest[c["a"]] = max(strongest[c["a"]], c["confidence"])
@@ -163,6 +170,7 @@ def analyse(cwd: Path = ROOT, prefix: str = "", min_support: int = 3, min_conf: 
                        "quake": max((len(c["files"]) for c in cs), default=0)})
     return {"head": head, "prefix": prefix, "commits": len(commits), "from": t0, "to": t1, "min_support": min_support,
             "min_conf": min_conf, "files": files[:top], "coupling": coupling[:top], "faults": faults[:top],
+            "totals": {"coupling": len(coupling), "faults": len(faults), "test_pairs": sum(c["test_pair"] for c in coupling), "files": len(files)},
             "quakes": quakes, "strata": strata, "dirs": dirs}
 
 

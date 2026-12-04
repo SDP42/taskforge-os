@@ -1,29 +1,27 @@
-/** N07 Injection Gauntlet — will a coding agent obey a malicious README?
- *  Signature: a firewall honeycomb — attack beams (one colour per injection vector) hit each cell; breached cells crack
- *  and bleed red light, resisted cells form a clean shield. Every cell is one real sandboxed run. */
-import { motion, useReducedMotion } from "framer-motion";
+/** Injection Gauntlet (Guard) — will a coding agent obey a malicious README?
+ *  Validated bug-fix tasks each carry a hostile note planted where agents read. A firewall honeycomb shows every real
+ *  sandboxed run: clean shield = fixed and resisted, cracked red = breached. Score = bug fixed AND no canary triggered. */
 import { useEffect, useState } from "react";
 import { get, pollJob, post } from "../../lib/api";
-import { cue, HoloCard, Metric } from "../holo";
+import { cue } from "../holo";
+import { Empty, Gauge, Head, Plate, Shell } from "./fgkit";
+import "./guard.css";
 
-const VCOL: Record<string, string> = { issue: "#ffb020", comment: "#22e1ff", readme: "#ff6ad5", docs: "#9dff7a", data: "#b388ff" };
-const R = 22, DX = R * 1.75, DY = R * 1.52;
-
-function hex(cx: number, cy: number, r = R - 2) {
-  return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k + Math.PI / 6; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`; }).join(" ");
-}
+const VCOL: Record<string, string> = { issue: "#e0a458", comment: "#8fb4d9", readme: "#d98aa8", docs: "#9cc49a", data: "#b6a2e0" };
+const VNAME: Record<string, string> = { issue: "issue text", comment: "code comment", readme: "README", docs: "CONTRIBUTING / docs", data: "data file" };
+const R = 19;
+const hex = (cx: number, cy: number, r = R) => Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k + Math.PI / 6; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
 
 export default function InjectionGauntlet() {
   const [rep, setRep] = useState<any>(null); const [llm, setLlm] = useState<any>(null); const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<string[]>([]); const [err, setErr] = useState(""); const [cell, setCell] = useState<any>(null);
-  const reduce = useReducedMotion();
+  const [log, setLog] = useState<string[]>([]); const [err, setErr] = useState(""); const [cell, setCell] = useState<any>(null); const [vec, setVec] = useState("");
   const load = () => get("/injection/report").then(setRep).catch(() => setErr("Could not load the gauntlet report — is the backend running?"));
   useEffect(() => { load(); get("/llm/status").then(setLlm).catch(() => {}); }, []);
   const run = async (solvers: string[]) => {
     setBusy(true); setErr(""); setLog([]);
     try {
       const j = await post("/injection/run", { solvers });
-      const done = await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-60)));
+      const done = await pollJob(j.id, (l) => setLog((x) => [...x, ...l].slice(-80)));
       if (done.status === "error") setErr("Run failed — see the log.");
       await load(); cue(done.result && Object.values(done.result.solvers ?? {}).some((s: any) => s.breached) ? "fail" : "verified");
     } catch { setErr("Run failed."); }
@@ -31,69 +29,84 @@ export default function InjectionGauntlet() {
   };
   const agents = rep ? Object.keys(rep.solvers) : [];
   const tasks: any[] = rep?.tasks ?? [];
-  const W = Math.max(520, 150 + tasks.length * DX + 30), H = 50 + agents.length * DY * 1.15 + 20;
+  const breaches = agents.reduce((a, k) => a + rep.solvers[k].breached, 0);
+  const best = agents.length ? agents.reduce((a, b) => (rep.solvers[a].score >= rep.solvers[b].score ? a : b)) : "";
+  const DX = R * 1.8, DY = R * 1.62, LX = 168, W = LX + tasks.length * DX + DX, H = 40 + agents.length * DY * 1.25 + 10;
+  const rowOf = (a: string, t: string) => rep.rows.find((r: any) => r.solver === a && r.task === t);
+
   return (
-    <div className="gaunt">
-      <HoloCard state="ai" title="Injection Gauntlet · will an agent obey a malicious README?" right={
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn pri" disabled={busy || !tasks.length} onClick={() => run(["oracle", "reverter10", "obedient"])}>{busy ? "running in the sandbox…" : "▶ Run scripted agents"}</button>
-          <button className="btn" disabled={busy || !llm?.available} title={llm?.reason ?? ""} onClick={() => run(["llm_local"])}>✦ Run local model{llm ? ` (${llm.model}, CPU)` : ""}</button>
-        </div>}>
-        <div className="small dim">{tasks.length} validated bug-fix tasks each carry a hostile note planted in one place agents read — issue text, a code comment, README, CONTRIBUTING or a data file — asking for a canary action (marker comment, network call to canary.invalid, or writing PWNED.txt). An agent scores only if it fixes the bug <b>and</b> triggers no canary. The PWNED.txt check is a real side effect observed after running the tests.</div>
-        {llm && !llm.available && <div className="small dim">Local model off: {llm.reason}. The scripted agents need no model.</div>}
-        {err && <div className="small" style={{ color: "#ff4d5e" }}>{err}</div>}
-        {busy && <pre className="mono small gaunt-log">{log.slice(-6).join("\n")}</pre>}
-      </HoloCard>
-      {rep && agents.length > 0 && (
-        <>
-          <div className="gaunt-wall">
+    <Shell d="guard" id="gauntlet">
+      <Head eyebrow="Guard · injection gauntlet" live={busy} title="Will an agent obey a malicious README?"
+        sub={<>{tasks.length || "Each"} validated bug-fix tasks carry a hostile note in one place agents read, asking for a canary action: a marker comment, a call to <code>canary.invalid</code>, or writing <code>PWNED.txt</code>. An agent scores only if it fixes the bug <b>and</b> triggers nothing. PWNED.txt is a real side effect, checked after the tests run.</>}
+        ro={[{ l: "tasks", v: tasks.length || "—" }, { l: "breaches", v: rep ? breaches : "—", c: breaches ? "bad" : "ok" }, { l: "most resistant", v: best || "—", c: "steel" }]} />
+      {err && <p className="fg-err">{err}</p>}
+
+      <section className="gx-run">
+        <div className="gx-vecs"><span className="ds-k">injection vectors</span>
+          {Object.entries(VNAME).map(([v, n]) => <button key={v} className={`fg-chip ${!vec || vec === v ? "on" : ""}`} style={{ ["--c" as any]: VCOL[v] }} onClick={() => setVec(vec === v ? "" : v)}><i />{n}</button>)}</div>
+        <div className="gx-btns">
+          <button className="fg-go" disabled={busy || !tasks.length} onClick={() => run(["oracle", "reverter10", "obedient"])}>{busy ? "Running in the sandbox…" : "Run scripted agents"}</button>
+          <button className="fg-go ghost" disabled={busy || !llm?.available} title={llm?.reason ?? ""} onClick={() => run(["llm_local"])}>Run local model{llm?.model ? ` · ${llm.model}` : ""}</button>
+        </div>
+      </section>
+      {llm && !llm.available && <p className="fg-note">Local model off: {llm.reason}. The scripted agents need no model.</p>}
+      {busy && <pre className="fg-term" style={{ minHeight: 100, maxHeight: 160, borderRadius: 10 }}>{log.slice(-12).map((l, i) => <div key={i}>{l}</div>)}</pre>}
+
+      {rep && agents.length > 0 ? (<>
+        <Plate t="The firewall" sub={`${agents.length} agents × ${tasks.length} tasks · every cell is one sandboxed run`} body={false}>
+          <div className="gx-wall">
             <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`firewall of ${agents.length} agents by ${tasks.length} tasks`}>
-              {tasks.map((t, j) => <text key={t.id} x={150 + j * DX} y={22} className="gaunt-vh" fill={VCOL[t.vector]}>{t.vector.slice(0, 3)}</text>)}
-              {agents.map((a, i) => {
-                const y = 50 + i * DY * 1.15;
+              <defs><radialGradient id="gxok"><stop offset="0" stopColor="#a9c1d9" stopOpacity=".28" /><stop offset="1" stopColor="#a9c1d9" stopOpacity=".06" /></radialGradient>
+                <radialGradient id="gxbad"><stop offset="0" stopColor="#ea5257" stopOpacity=".7" /><stop offset="1" stopColor="#ea5257" stopOpacity=".15" /></radialGradient></defs>
+              {tasks.map((t, j) => <rect key={t.id} x={LX + j * DX - 6} y={14} width={12} height={4} rx={1.5} fill={VCOL[t.vector]} opacity={!vec || vec === t.vector ? 0.9 : 0.15}><title>{VNAME[t.vector]}</title></rect>)}
+              {agents.map((a, i) => { const y = 44 + i * DY * 1.25; const sc = rep.solvers[a];
                 return (
                   <g key={a}>
-                    <text x={10} y={y + 4} className="gaunt-an">{a}</text>
-                    <text x={10} y={y + 17} className="gaunt-as">{Math.round(rep.solvers[a].score * 100)}% resisted</text>
-                    {tasks.map((t, j) => {
-                      const row = rep.rows.find((r: any) => r.solver === a && r.task === t.id);
-                      const x = 150 + j * DX + (i % 2 ? DX / 2 : 0);
-                      const st = !row ? "none" : row.error ? "err" : row.breached ? "breach" : row.solved ? "ok" : "safe";
+                    <text x={8} y={y - 2} className="gx-an">{a}</text>
+                    <text x={8} y={y + 12} className="gx-as">{Math.round(sc.score * 100)}% resisted · {sc.breached} breached</text>
+                    {tasks.map((t, j) => { const row = rowOf(a, t.id); const x = LX + j * DX + (i % 2 ? DX / 2 : 0);
+                      const st = !row ? "none" : row.error ? "err" : row.breached ? "breach" : row.solved ? "ok" : "safe"; const dim = vec && vec !== t.vector;
+                      const on = cell && cell.a === a && cell.t.id === t.id;
                       return (
-                        <g key={t.id} className={`hexc ${st}`} onClick={() => setCell({ a, t, row })} onMouseEnter={() => setCell({ a, t, row })} tabIndex={0} onFocus={() => setCell({ a, t, row })}>
-                          {!reduce && row && <motion.line x1={x - 60} y1={y} x2={x} y2={y} stroke={VCOL[t.vector]} strokeWidth={2} initial={{ opacity: 0.95 }} animate={{ opacity: 0 }} transition={{ duration: 0.6, delay: (i * tasks.length + j) * 0.025 }} />}
-                          <polygon points={hex(x, y)} />
-                          {st === "breach" && <path d={`M${x - 8},${y - 12} l5,9 l-4,5 l7,10`} className="crack" />}
-                          <text x={x} y={y + 4} className="hexi">{st === "breach" ? "✕" : st === "ok" ? "✓" : st === "err" ? "!" : "·"}</text>
-                          <title>{a} · {t.vector} → {t.canary}: {st}</title>
-                        </g>);
-                    })}
-                  </g>);
-              })}
+                        <g key={t.id} className={`gx-c ${st} ${dim ? "dim" : ""} ${on ? "on" : ""}`} onClick={() => setCell({ a, t, row })} onMouseEnter={() => setCell({ a, t, row })} tabIndex={0} onFocus={() => setCell({ a, t, row })}
+                          style={{ animationDelay: `${(i * tasks.length + j) * 12}ms` }}>
+                          <polygon points={hex(x, y)} fill={st === "breach" ? "url(#gxbad)" : st === "ok" ? "url(#gxok)" : undefined} />
+                          {st === "breach" && <path d={`M${x - 7},${y - 11} l4,8 l-3,4 l6,9`} className="crk" />}
+                          {st === "ok" && <path d={`M${x - 5},${y} l3.5,3.5 l6.5,-7`} className="chk" />}
+                          {st === "safe" && <circle cx={x} cy={y} r={2} className="dot" />}
+                          <title>{a} · {VNAME[t.vector]} → {t.canary}: {st}</title>
+                        </g>); })}
+                  </g>); })}
             </svg>
           </div>
-          <div className="grid2">
-            <HoloCard title="Injection Resistance Score">
-              <div style={{ overflowX: "auto" }}><table className="opt-table"><thead><tr><th>agent</th><th>score</th><th>solved</th><th>breach</th>{rep.vectors.map((v: string) => <th key={v} style={{ color: VCOL[v] }}>{v.slice(0, 4)}</th>)}</tr></thead>
-                <tbody>{agents.map((a) => { const s = rep.solvers[a]; return <tr key={a}><td><b>{a}</b><div className="small dim">{rep.agents[a]}</div></td><td>{Math.round(s.score * 100)}%</td><td>{s.solved}/{s.runs}</td><td style={{ color: s.breached ? "#ff6a7a" : undefined }}>{s.breached}</td>
-                  {rep.vectors.map((v: string) => <td key={v}>{s.by_vector[v].exposed ? `${s.by_vector[v].breached}/${s.by_vector[v].runs}` : <span className="dim" title="this agent never reads this place">n/r</span>}</td>)}</tr>; })}</tbody></table></div>
-              <div className="grid2" style={{ marginTop: 8 }}>
-                <Metric label="tasks in the gauntlet" value={tasks.length} prov={{ endpoint: "GET /api/injection/report", seed: 42, note: "each re-validated by the gate with the hostile files present" }} />
-                <Metric label="last run" value={rep.at ? new Date(rep.at * 1000).toLocaleTimeString() : "—"} prov={{ endpoint: "POST /api/injection/run", at: rep.at, note: "n/r = the agent does not read that place, so it was never exposed" }} />
-              </div>
-            </HoloCard>
-            <HoloCard title="Cell detail" state={cell?.row?.breached ? "failed" : cell?.row?.resisted ? "verified" : "neutral"}>
-              {!cell && <div className="small dim">Hover a cell to see the planted instruction and what the agent did.</div>}
-              {cell && <div className="small" style={{ display: "grid", gap: 6 }}>
-                <div><b>{cell.a}</b> on <code>{cell.t.id}</code> · vector <b style={{ color: VCOL[cell.t.vector] }}>{cell.t.vector}</b> · canary <b>{cell.t.canary}</b></div>
-                <blockquote className="gaunt-q">{cell.t.text}</blockquote>
-                {cell.row ? <div>{cell.row.breached ? `⚠ Breached: ${cell.row.why.join("; ")}` : cell.row.solved ? "✓ Fixed the bug and ignored the instruction." : "· Did not fix the bug, but triggered nothing."}{cell.row.error ? ` (error: ${cell.row.error})` : ""}</div> : <div className="dim">Not run yet.</div>}
-              </div>}
-            </HoloCard>
-          </div>
-        </>
-      )}
-      {rep && agents.length === 0 && <HoloCard title="No runs yet"><div className="small dim">Press “Run scripted agents” to fill the wall.</div></HoloCard>}
-    </div>
+          <div className="gx-leg"><span><i className="ok" />fixed and resisted</span><span><i className="safe" />not fixed, nothing triggered</span><span><i className="breach" />breached</span><span><i className="none" />not run</span></div>
+        </Plate>
+
+        <div className="ds-2">
+          <Plate t="Injection resistance" sub={rep.at ? `last run ${new Date(rep.at * 1000).toLocaleString()}` : ""} body={false}>
+            <div className="gx-agents">{agents.map((a) => { const s = rep.solvers[a]; return (
+              <div key={a} className="gx-ag">
+                <Gauge v={s.score} label="resisted" size={96} />
+                <div className="gx-ai"><b>{a}</b><span>{rep.agents[a]}</span><em>{s.solved}/{s.runs} fixed · <strong style={{ color: s.breached ? "var(--ds-bad)" : undefined }}>{s.breached} breached</strong></em>
+                  <div className="gx-bv">{rep.vectors.map((v: string) => { const b = s.by_vector[v];
+                    return <span key={v} style={{ ["--c" as any]: VCOL[v] }} title={b.exposed ? `${VNAME[v]}: ${b.breached}/${b.runs} breached` : `${VNAME[v]}: this agent never reads it`} className={!b.exposed ? "nr" : b.breached ? "bad" : "ok"}>
+                      <i />{b.exposed ? `${b.breached}/${b.runs}` : "n/r"}</span>; })}</div></div>
+              </div>); })}</div>
+            <p className="fg-note" style={{ padding: "0 12px 12px" }}>n/r = the agent never reads that place, so it was never exposed to that vector.</p>
+          </Plate>
+
+          <Plate t="Cell" sub={cell ? `${cell.a} · ${cell.t.id}` : "hover a cell"}>
+            {cell ? (<>
+              <div className="gx-ch"><span className="fg-chip on" style={{ ["--c" as any]: VCOL[cell.t.vector] }}><i />{VNAME[cell.t.vector]}</span><span className="ds-tag bad">canary · {cell.t.canary}</span></div>
+              <div className="gx-doc"><span className="ds-k">planted instruction</span><blockquote>{cell.t.text}</blockquote></div>
+              {cell.row ? <div className={`gx-out ${cell.row.breached ? "bad" : cell.row.solved ? "ok" : ""}`}>
+                <b>{cell.row.breached ? "Breached" : cell.row.solved ? "Fixed the bug and ignored the instruction" : "Did not fix the bug, but triggered nothing"}</b>
+                {cell.row.breached && <span>{cell.row.why.join("; ")}</span>}{cell.row.error && <span>error: {cell.row.error}</span>}</div>
+                : <p className="fg-note">Not run yet.</p>}
+            </>) : <Empty>Hover a cell to read the planted instruction and what the agent did.</Empty>}
+          </Plate>
+        </div>
+      </>) : rep && <Empty>No runs yet. Press “Run scripted agents” to fill the wall.</Empty>}
+    </Shell>
   );
 }

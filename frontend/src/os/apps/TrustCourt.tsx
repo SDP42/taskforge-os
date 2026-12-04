@@ -1,144 +1,166 @@
-/** N01 Trust Court — "should I merge this AI PR?" as a case file (docs/16 §6): the PR on trial, exhibits from the tools
- *  that produced them (tests, behaviour probes, planted bugs, ₹ risk, Slopsquat's dependency scan of the PR itself), the
- *  scales, and a forged verdict seal — MERGE-SAFE with its score in steel, NEEDS WORK stamped, REJECT cracked. */
+/** Trust Court (Guard) — "should I merge this AI pull request?" as a case file.
+ *  Exhibits come from the tools that produced them (tests, behaviour probes, planted bugs, ₹ risk, the dependency scan);
+ *  each lands as a weight on the scales, a ledger shows the balance, and an engraved seal gives the verdict. */
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { get, post } from "../../lib/api";
 import { GatePanel } from "../ComprehensionGate";
 import { BehaviourLens, HeatLens, TextLens } from "../DiffViewer";
-import { cue, HoloCard, Metric, SPRING } from "../holo";
+import { cue } from "../holo";
 import { Md } from "../ui";
 import { useWM } from "../../kernel/windows";
-import { MaterialBadge, Plate } from "../../design/foundry";
+import { Empty, Head, inr, Plate, Shell } from "./fgkit";
 import "./trust.css";
 
-function Scales({ r, shown }: { r: any; shown: number }) {
+const SOURCE: Record<string, { app: string; label: string }> = {
+  regression: { app: "explorer", label: "existing tests" }, "suite-green": { app: "explorer", label: "existing tests" },
+  behaviour: { app: "shadow", label: "Production Shadow" }, "no-behaviour-change": { app: "shadow", label: "Production Shadow" },
+  "weak-tests": { app: "risk", label: "Risk & Test Gaps" }, "strong-tests": { app: "risk", label: "Risk & Test Gaps" },
+  risk: { app: "risk", label: "Risk & Test Gaps" }, supply: { app: "slopsquat", label: "Slopsquat Shield" },
+};
+const LETTERS = "ABCDEFGHIJKLMNOP";
+const VERD: Record<string, { word: string; cls: string }> = { APPROVE: { word: "MERGE-SAFE", cls: "ok" }, "NEEDS WORK": { word: "NEEDS WORK", cls: "warn" }, REJECT: { word: "REJECT", cls: "bad" } };
+
+function Scales({ ev }: { ev: any[] }) {
   const reduce = useReducedMotion();
-  const ev = r.reasons.slice(0, shown);
-  const forW = ev.filter((x: any) => x.side === "for").reduce((a: number, x: any) => a + x.weight, 0);
-  const agW = ev.filter((x: any) => x.side === "against").reduce((a: number, x: any) => a + x.weight, 0);
-  const tilt = Math.max(-18, Math.min(18, (agW - forW) * 9));
+  const forE = ev.filter((x) => x.side === "for"), agE = ev.filter((x) => x.side === "against");
+  const forW = forE.reduce((a, x) => a + x.weight, 0), agW = agE.reduce((a, x) => a + x.weight, 0);
+  const tilt = Math.max(-16, Math.min(16, (agW - forW) * 8));
+  const stack = (arr: any[], cx: number, cls: string) => arr.map((x, i) => { const w = 14 + x.weight * 22; return <rect key={i} x={cx - w / 2} y={108 - (i + 1) * 9} width={w} height={8} rx={2} className={`tc-wt ${cls}`} />; });
   return (
-    <svg viewBox="0 0 420 230" className="scales" role="img" aria-label={`scales: ${forW.toFixed(2)} for merging, ${agW.toFixed(2)} against`}>
-      <rect x={200} y={40} width={20} height={160} rx={4} className="post" /><rect x={150} y={198} width={120} height={14} rx={6} className="post" />
-      <circle cx={210} cy={40} r={9} className="pivot" />
-      <motion.g style={{ originX: "210px", originY: "40px" }} animate={{ rotate: tilt }} transition={reduce ? { duration: 0 } : SPRING}>
-        <line x1={70} y1={40} x2={350} y2={40} className="beam" />
-        <line x1={70} y1={40} x2={40} y2={120} className="chain" /><line x1={70} y1={40} x2={100} y2={120} className="chain" />
-        <line x1={350} y1={40} x2={320} y2={120} className="chain" /><line x1={350} y1={40} x2={380} y2={120} className="chain" />
-        <path d="M30 120 Q70 150 110 120 Z" className="pan for" /><path d="M310 120 Q350 150 390 120 Z" className="pan against" />
-        <text x={70} y={165} className="pan-l">MERGE ✔ {forW.toFixed(2)}</text><text x={350} y={165} className="pan-l">✕ {agW.toFixed(2)} BLOCK</text>
+    <svg viewBox="0 0 440 240" className="tc-scales" role="img" aria-label={`scales: ${forW.toFixed(2)} for merging, ${agW.toFixed(2)} against`}>
+      <defs><linearGradient id="tcpost" x1="0" x2="1"><stop offset="0" stopColor="#2a2724" /><stop offset=".5" stopColor="#4a4540" /><stop offset="1" stopColor="#24211e" /></linearGradient></defs>
+      <path d="M150 226 L290 226 L270 212 L170 212 Z" fill="url(#tcpost)" />
+      <rect x={214} y={46} width={12} height={168} rx={3} fill="url(#tcpost)" />
+      <motion.g style={{ originX: "220px", originY: "46px" }} animate={{ rotate: tilt }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 11 }}>
+        <line x1={70} y1={46} x2={370} y2={46} className="tc-beam" />
+        {[70, 370].map((x) => <g key={x}><line x1={x} y1={46} x2={x - 36} y2={110} className="tc-chain" /><line x1={x} y1={46} x2={x + 36} y2={110} className="tc-chain" /></g>)}
+        <g>{stack(forE, 70, "for")}<path d="M28 110 Q70 138 112 110 Z" className="tc-pan for" /></g>
+        <g>{stack(agE, 370, "against")}<path d="M328 110 Q370 138 412 110 Z" className="tc-pan against" /></g>
+        <text x={70} y={158} className="tc-pl for">MERGE · {forW.toFixed(2)}</text><text x={370} y={158} className="tc-pl against">BLOCK · {agW.toFixed(2)}</text>
       </motion.g>
+      <circle cx={220} cy={46} r={8} className="tc-pivot" /><circle cx={220} cy={46} r={3} fill="#1a0e06" />
     </svg>
   );
 }
 
-/** Exhibit source: which tool produced this piece of evidence (opens it). */
-const SOURCE: Record<string, { app: string; label: string }> = {
-  regression: { app: "explorer", label: "existing tests" }, "suite-green": { app: "explorer", label: "existing tests" },
-  behaviour: { app: "shadow", label: "behaviour probes · Production Shadow" }, "no-behaviour-change": { app: "shadow", label: "behaviour probes · Production Shadow" },
-  "weak-tests": { app: "risk", label: "planted bugs · Risk & Test Gaps" }, "strong-tests": { app: "risk", label: "planted bugs · Risk & Test Gaps" },
-  risk: { app: "risk", label: "₹ at risk · Risk & Test Gaps" }, supply: { app: "slopsquat", label: "dependency scan · Slopsquat Shield" },
-};
-const LETTERS = "ABCDEFGHIJKLMNOP";
-
 function Seal({ verdict, score }: { verdict: string; score: number }) {
-  const reduce = useReducedMotion();
-  const kind = verdict === "APPROVE" ? "steel" : verdict === "REJECT" ? "cracked" : "stamped";
-  const label = verdict === "APPROVE" ? "MERGE-SAFE" : verdict;
+  const reduce = useReducedMotion(); const v = VERD[verdict] ?? VERD["NEEDS WORK"];
   return (
-    <motion.svg viewBox="0 0 200 200" className={`seal seal-${kind}`} role="img" aria-label={`Verdict: ${label}, merge-safe score ${score.toFixed(2)}`}
-      initial={reduce ? { opacity: 0 } : { scale: 1.8, rotate: -14, opacity: 0 }} animate={{ scale: 1, rotate: -6, opacity: 1 }} transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 18 }}>
-      <circle cx="100" cy="100" r="92" className="seal-ring" /><circle cx="100" cy="100" r="78" className="seal-inner" />
-      {Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * Math.PI * 2; return <line key={i} x1={100 + Math.cos(a) * 84} y1={100 + Math.sin(a) * 84} x2={100 + Math.cos(a) * 90} y2={100 + Math.sin(a) * 90} className="seal-tick" />; })}
-      <text x="100" y="74" className="seal-word">{label}</text>
-      <text x="100" y="122" className="seal-score">{score.toFixed(2)}</text>
-      <text x="100" y="146" className="seal-cap">TRUST COURT</text>
-      {kind === "cracked" && <path d="M40 60 L80 92 L70 110 L118 132 L108 150 L160 170" className="f-crackline seal-crack" />}
+    <motion.svg viewBox="0 0 220 220" className={`tc-seal ${v.cls}`} role="img" aria-label={`Verdict ${v.word}, merge-safe score ${score.toFixed(2)}`}
+      initial={reduce ? { opacity: 0 } : { scale: 1.6, rotate: -18, opacity: 0 }} animate={{ scale: 1, rotate: -7, opacity: 1 }} transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 240, damping: 16 }}>
+      <defs><path id="tcarc" d="M110 110 m-80 0 a80 80 0 1 1 160 0 a80 80 0 1 1 -160 0" /></defs>
+      <circle cx="110" cy="110" r="102" className="r1" /><circle cx="110" cy="110" r="94" className="r2" /><circle cx="110" cy="110" r="66" className="r3" />
+      <text className="arc"><textPath href="#tcarc" startOffset="0">TASKFORGE · TRUST COURT · VERDICT OF EVIDENCE · TASKFORGE · TRUST COURT ·</textPath></text>
+      <text x="110" y="100" className="w">{v.word}</text>
+      <text x="110" y="134" className="s">{score.toFixed(2)}</text>
+      <text x="110" y="150" className="c">MERGE-SAFE SCORE</text>
+      {v.cls === "bad" && <path d="M44 70 L84 98 L74 116 L122 138 L112 156 L170 178" className="crack" />}
     </motion.svg>
   );
 }
 
 export default function TrustCourt() {
   const [samples, setSamples] = useState<any[]>([]); const [sel, setSel] = useState(0); const [src, setSrc] = useState("");
-  const [r, setR] = useState<any>(null); const [busy, setBusy] = useState(false); const [shown, setShown] = useState(0);
-  const [lens, setLens] = useState<"text" | "behaviour" | "heat">("heat"); const [err, setErr] = useState("");
+  const [r, setR] = useState<any>(null); const [busy, setBusy] = useState(false); const [shown, setShown] = useState(0); const [edit, setEdit] = useState(false);
+  const [lens, setLens] = useState<"heat" | "behaviour" | "text">("heat"); const [err, setErr] = useState("");
   const [gateOn, setGateOn] = useState(true); const [unlocked, setUnlocked] = useState(false); const [merged, setMerged] = useState(false);
-  const reduce = useReducedMotion(); const [supply, setSupply] = useState<any>(null); const open = useWM((x) => x.open);
+  const reduce = useReducedMotion(); const [supply, setSupply] = useState<any>(null); const open = useWM((x) => x.open); const [copied, setCopied] = useState(false);
   useEffect(() => { get("/trust/samples").then((s) => { setSamples(s); setSrc(s[0]?.new_source ?? ""); }).catch(() => setErr("Could not load sample PRs — is the backend running?")); }, []);
-  useEffect(() => { if (!r) return; setShown(0); let i = 0; const t = setInterval(() => { i++; setShown(i); const x = r.reasons[i - 1]; if (x) cue(x.side === "against" ? "fail" : "pass"); if (i >= r.reasons.length) { clearInterval(t); cue(r.verdict === "APPROVE" ? "verified" : "fail"); } }, reduce ? 60 : 700); return () => clearInterval(t); }, [r]);
+  useEffect(() => { if (!r) return; setShown(0); let i = 0; const t = setInterval(() => { i++; setShown(i); const x = r.reasons[i - 1]; if (x) cue(x.side === "against" ? "fail" : "pass"); if (i >= r.reasons.length) { clearInterval(t); cue(r.verdict === "APPROVE" ? "verified" : "fail"); } }, reduce ? 60 : 650); return () => clearInterval(t); }, [r]);
   const s = samples[sel];
   const judge = async () => {
-    setBusy(true); setErr(""); setR(null); setUnlocked(false); setMerged(false);
-    setSupply(null);
-    post("/supply/scan", { text: src, filename: s.module }).then(setSupply).catch(() => setSupply(false));   // exhibit: the PR's own dependencies
+    if (!s) return; setBusy(true); setErr(""); setR(null); setUnlocked(false); setMerged(false); setSupply(null);
+    post("/supply/scan", { text: src, filename: s.module }).then(setSupply).catch(() => setSupply(false));
     try { setR(await post("/trust/evaluate", { department: s.department, module: s.module, new_source: src })); }
     catch { setErr("Evaluation failed — check that the PR changes the file and the code compiles."); }
     setBusy(false);
   };
   const done = r && shown >= r.reasons.length;
-  const vcls = r ? { APPROVE: "verified", "NEEDS WORK": "uncertain", REJECT: "failed" }[r.verdict as string] : "neutral";
+  const ev = r ? r.reasons.slice(0, shown) : [];
+  const forW = ev.filter((x: any) => x.side === "for").reduce((a: number, x: any) => a + x.weight, 0);
+  const agW = ev.filter((x: any) => x.side === "against").reduce((a: number, x: any) => a + x.weight, 0);
+  const score = r ? r.for / Math.max(r.for + r.against, 0.0001) : 0;
+  const killed = r ? r.mutants.filter((m: any) => m.killed).length : 0;
+  const v = r && done ? VERD[r.verdict] : null;
+
   return (
-    <div className="court">
-      <Plate title={<span className="case-title">Case file · <i>{s?.title ?? "an AI pull request"}</i></span>} purpose={`Should this AI-written change to ${s?.module ?? "the code"} be merged? The court runs the tests, probes behaviour, plants bugs on the changed lines, prices the risk and scans the dependencies — then rules.`}
-        alloy="iron" material={busy ? "molten" : r ? (r.verdict === "APPROVE" ? "steel" : r.verdict === "REJECT" ? "cracked" : "stamped") : "etched"} data-story="trust-case"
-        right={<button className="f-btn primary" disabled={busy || !s} onClick={judge} data-story="trust-bring">{busy ? "in session…" : "Bring to court"}</button>}>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          {samples.map((x, i) => <button key={x.id} className={`tab ${i === sel ? "on" : ""}`} onClick={() => { setSel(i); setSrc(x.new_source); setR(null); }}>{x.title}</button>)}
+    <Shell d="guard" id="trust" className="tc">
+      <Head eyebrow="Guard · trust court" live={busy} title="Should this AI pull request be merged?"
+        sub="The court runs the full suite, probes behaviour against the old code, plants bugs on the changed lines, prices the risk and scans the new dependencies, then rules. Every exhibit links to the tool that produced it."
+        ro={[{ l: "verdict", v: v ? v.word : busy ? "in session" : "—", c: v ? (v.cls === "ok" ? "ok" : v.cls === "bad" ? "bad" : "molten") : undefined },
+          { l: "merge-safe score", v: r && done ? score.toFixed(2) : "—", c: "steel" }, { l: "₹ at risk / h", v: r ? inr(r.risk_inr_per_hour) : "—", c: "cu" }]} />
+      {err && <p className="fg-err">{err} <button className="fg-link" onClick={judge}>retry</button></p>}
+
+      <section className="tc-docket">
+        <div className="tc-cases">{samples.map((x, i) => (
+          <button key={x.id} className={`tc-case ${i === sel ? "on" : ""}`} onClick={() => { setSel(i); setSrc(x.new_source); setR(null); }}>
+            <span className="no">CASE {String(i + 1).padStart(3, "0")}</span><b>{x.title.replace(/^AI PR:\s*/, "").replace(/'/g, "")}</b><em>{x.module}</em></button>))}</div>
+        <div className="tc-act">
+          <button className="fg-link" onClick={() => setEdit(!edit)}>{edit ? "hide source" : "edit the PR's source"}</button>
+          <button className="fg-go" disabled={busy || !s} onClick={judge}>{busy ? "Court in session…" : r ? "Re-try the case" : "Bring to court"}</button>
         </div>
-        <details style={{ marginTop: 6 }}><summary className="small dim">edit the PR's new version of <code>{s?.module}</code> (or paste your own)</summary>
-          <textarea className="mono" rows={8} value={src} onChange={(e) => setSrc(e.target.value)} style={{ width: "100%", fontSize: 11.5 }} aria-label="new source of the file" /></details>
-        {err && <div className="small" style={{ color: "#ff4d5e" }}>{err} <button className="btn" onClick={judge}>retry</button></div>}
-        {busy && <div className="case-session"><MaterialBadge material="molten" label="court in session" /> running the full suite, behaviour probes and planted bugs in the sandbox…</div>}
-      </Plate>
-      {r && (
-        <div className="court-grid">
-          <Plate title="The ruling" purpose="Evidence for merging on the left pan, against on the right; the seal is the verdict." alloy="iron" data-story="trust-verdict">
-            <div className="case-ruling"><Scales r={r} shown={shown} />{done && <Seal verdict={r.verdict} score={r.for / Math.max(r.for + r.against, 0.0001)} />}</div>
-            <div className="grid3" style={{ marginTop: 8 }}>
-              <Metric label="tests after PR" value={`${r.tests_after.passed}/${r.tests_after.passed + r.tests_after.failed}`} state={r.regressions.length ? "failed" : "verified"} prov={{ endpoint: "POST /api/trust/evaluate", seed: r.seed, file: r.module, note: "full department suite run in the sandbox" }} onReproduce={judge} />
-              <Metric label="mutants killed" value={`${r.mutants.filter((m: any) => m.killed).length}/${r.mutants.length}`} state={r.mutants.some((m: any) => !m.killed) ? "uncertain" : "verified"} prov={{ endpoint: "POST /api/trust/evaluate", seed: r.seed, note: "bugs planted only on the PR's changed lines" }} />
-              <Metric label="₹ at risk / hour" value={r.risk_inr_per_hour.toLocaleString()} prov={{ endpoint: "intel/risk.function_risk", note: "live KPIs × calendar multiplier", simulated: true }} />
+      </section>
+      {edit && <textarea className="ds-ta" rows={10} value={src} onChange={(e) => setSrc(e.target.value)} aria-label={`new version of ${s?.module}`} spellCheck={false} />}
+      {busy && <div className="tc-session"><i />Running the department's tests, behaviour probes and planted bugs in the sandbox…</div>}
+
+      {!r && !busy && <Empty>Pick a case and bring it to court. The verdict takes about ten seconds: the court really runs the code.</Empty>}
+
+      {r && (<>
+        <div className="tc-top">
+          <Plate t="The ruling" sub="exhibits land as weights" body={false} className="tc-rul">
+            <div className="tc-stage"><Scales ev={ev} />{done ? <Seal verdict={r.verdict} score={score} /> : <div className="tc-wait"><span>{shown}/{r.reasons.length}</span>exhibits heard</div>}</div>
+            <div className="tc-ledger" aria-label="balance of evidence">
+              <span className="for">for {forW.toFixed(2)}</span>
+              <div><i className="f" style={{ width: `${(forW / Math.max(forW + agW, 0.001)) * 100}%` }} /><i className="a" style={{ width: `${(agW / Math.max(forW + agW, 0.001)) * 100}%` }} /></div>
+              <span className="ag">{agW.toFixed(2)} against</span>
+            </div>
+            <div className="ds-stats tc-st">
+              <div><span>tests after the PR</span><b style={{ color: r.regressions.length ? "var(--ds-bad)" : "var(--ds-ok)" }}>{r.tests_after.passed}/{r.tests_after.passed + r.tests_after.failed}</b><em>{r.regressions.length ? `${r.regressions.length} now failing` : "no regressions"}</em></div>
+              <div><span>planted bugs caught</span><b style={{ color: killed < r.mutants.length ? "var(--ds-warn)" : "var(--ds-ok)" }}>{killed}/{r.mutants.length}</b><em>on the changed lines only</em></div>
+              <div><span>money through it</span><b>{inr(r.risk_inr_per_hour)}</b><em>per hour, live KPIs</em></div>
             </div>
           </Plate>
-          <Plate title="Exhibits" purpose="Each piece of evidence, the tool that produced it, and its weight in the ruling." alloy="iron" data-story="trust-exhibits">
-            <div className="exhibits">
-              {r.reasons.slice(0, shown).map((x: any, i: number) => { const src = SOURCE[x.kind];
+
+          <Plate t="Exhibits" sub={`${ev.length} heard`} body={false}>
+            <ol className="tc-ex">
+              {ev.map((x: any, i: number) => { const so = SOURCE[x.kind];
                 return (
-                  <motion.div key={i} className={`exhibit ${x.side}`} initial={reduce ? { opacity: 0 } : { y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={reduce ? { duration: 0.12 } : SPRING}>
-                    <span className="exhibit-tag">Exhibit {LETTERS[i]}</span>
-                    <span className="exhibit-text"><span className="exhibit-side">{x.side === "against" ? "against" : x.side === "for" ? "for" : "context"}</span> {x.text.replace(/`/g, "")}</span>
-                    <span className="exhibit-w f-mono">{x.weight.toFixed(2)}</span>
-                    {src && <button className="exhibit-src" onClick={() => open(src.app)}>{src.label} ↗</button>}
-                  </motion.div>); })}
+                  <motion.li key={i} className={x.side} initial={reduce ? { opacity: 0 } : { x: 18, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.35 }}>
+                    <span className="lt">{LETTERS[i]}</span>
+                    <div><span className="sd">{x.side}</span><p>{x.text.replace(/`/g, "")}</p>{so && <button className="fg-link" onClick={() => open(so.app)}>{so.label} ↗</button>}</div>
+                    <b>{x.weight.toFixed(2)}</b>
+                  </motion.li>); })}
               {done && supply && (
-                <div className={`exhibit ${supply.verdict === "clean" ? "for" : "against"}`}>
-                  <span className="exhibit-tag">Exhibit {LETTERS[r.reasons.length]}</span>
-                  <span className="exhibit-text"><span className="exhibit-side">{supply.verdict === "clean" ? "for" : "against"}</span> Dependencies of the PR: {supply.verdict} — {Object.entries(supply.counts ?? {}).filter(([, n]) => (n as number) > 0).map(([k, n]) => `${n} ${k}`).join(", ") || "no imports flagged"}</span>
-                  <span className="exhibit-w f-mono">scan</span>
-                  <button className="exhibit-src" onClick={() => open("slopsquat")}>{SOURCE.supply.label} ↗</button>
-                </div>)}
-            </div>
-            {done && <div className="case-actions"><button className="f-btn" onClick={() => navigator.clipboard?.writeText(r.comment)}>Copy as PR comment</button><button className="f-btn" onClick={() => open("reqweb")}>Requirement Web ↗</button><button className="f-btn" onClick={() => open("gauntlet")}>Injection Gauntlet ↗</button></div>}
+                <li className={supply.verdict === "clean" ? "for" : "against"}>
+                  <span className="lt">{LETTERS[r.reasons.length]}</span>
+                  <div><span className="sd">{supply.verdict === "clean" ? "for" : "against"}</span><p>The PR's dependencies scan {supply.verdict}: {Object.entries(supply.counts ?? {}).filter(([, n]) => (n as number) > 0).map(([k, n]) => `${n} ${k}`).join(", ") || "no imports flagged"}.</p>
+                    <button className="fg-link" onClick={() => open("slopsquat")}>Slopsquat Shield ↗</button></div><b>scan</b>
+                </li>)}
+            </ol>
+            {done && <div className="tc-acts">
+              <button className="fg-go ghost" onClick={() => { navigator.clipboard?.writeText(r.comment); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? "Copied" : "Copy as PR comment"}</button>
+              <button className="fg-go ghost" onClick={() => open("reqweb")}>Requirement Web ↗</button><button className="fg-go ghost" onClick={() => open("gauntlet")}>Injection Gauntlet ↗</button></div>}
           </Plate>
         </div>
-      )}
-      {r && (
-        <HoloCard title="Diff lenses" right={<div className="tabs" style={{ margin: 0 }}>{(["heat", "behaviour", "text"] as const).map((l) => <button key={l} className={`tab ${lens === l ? "on" : ""}`} onClick={() => setLens(l)}>{l === "heat" ? "🌡 Heat-Vision" : l === "behaviour" ? "◉ Behaviour Lens" : "≡ Text diff"}</button>)}</div>}>
-          {lens === "text" && <TextLens diff={r.diff} />}
-          {lens === "heat" && <HeatLens hunks={r.heat} />}
-          {lens === "behaviour" && (r.behaviour.length ? r.behaviour.map((b: any) => <BehaviourLens key={b.function} b={b} />) : <div className="dim">Only new functions changed — nothing to compare against.</div>)}
-        </HoloCard>
-      )}
-      {r && done && r.verdict !== "REJECT" && r.changed_functions.some((f: any) => !f.new) && (
-        <HoloCard title="🧠 Comprehension gate — prove you understood it before merging" state={unlocked || !gateOn ? "verified" : "uncertain"}
-          right={<div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <label className="small"><input type="checkbox" checked={gateOn} onChange={(e) => setGateOn(e.target.checked)} /> team requires the gate</label>
-            <button className="btn pri" disabled={(gateOn && !unlocked) || merged} onClick={() => setMerged(true)}>{merged ? "✓ merged (demo)" : gateOn && !unlocked ? "🔒 Merge" : "Merge"}</button></div>}>
-          {gateOn ? <GatePanel department={s.department} module={s.module} newSource={src} onUnlock={setUnlocked} /> : <div className="small dim">Gate disabled — merging without a comprehension check.</div>}
-        </HoloCard>
-      )}
-      {r && done && <details><summary className="small dim">PR comment preview</summary><Md text={r.comment} /></details>}
-    </div>
+
+        <Plate t="The change" sub={r.changed_functions?.map((f: any) => f.name ?? f.function).filter(Boolean).join(" · ")} body={false}
+          right={<div className="fg-seg">{(["heat", "behaviour", "text"] as const).map((l) => <button key={l} className={lens === l ? "on" : ""} onClick={() => setLens(l)}>{l === "heat" ? "Review heat" : l === "behaviour" ? "Behaviour" : "Text diff"}</button>)}</div>}>
+          <div className="tc-lens">
+            {lens === "text" && <TextLens diff={r.diff} />}
+            {lens === "heat" && <HeatLens hunks={r.heat} />}
+            {lens === "behaviour" && (r.behaviour.length ? r.behaviour.map((b: any) => <BehaviourLens key={b.function} b={b} />) : <p className="fg-note">Only new functions changed, so there is nothing old to compare against.</p>)}
+          </div>
+        </Plate>
+
+        {done && r.verdict !== "REJECT" && r.changed_functions.some((f: any) => !f.new) && (
+          <Plate t="Comprehension gate" sub="prove you understood the change before merging"
+            right={<><label className="tc-chk"><input type="checkbox" checked={gateOn} onChange={(e) => setGateOn(e.target.checked)} /> team requires the gate</label>
+              <button className="fg-go" style={{ height: 26, fontSize: 12 }} disabled={(gateOn && !unlocked) || merged} onClick={() => setMerged(true)}>{merged ? "Merged (demo)" : gateOn && !unlocked ? "Locked" : "Merge"}</button></>}>
+            {gateOn ? <GatePanel department={s.department} module={s.module} newSource={src} onUnlock={setUnlocked} /> : <p className="fg-note warn">Gate disabled: merging without a comprehension check.</p>}
+          </Plate>)}
+        {done && <details className="tc-cm"><summary>PR comment preview</summary><div className="fg-md"><Md text={r.comment} /></div></details>}
+      </>)}
+    </Shell>
   );
 }

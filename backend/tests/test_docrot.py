@@ -36,7 +36,7 @@ def test_doctest_examples_are_executed_in_the_sandbox():
 
 def test_spec_docs_count_unbuilt_claims_as_planned(tmp_path):
     routes, cli = docrot._routes(), docrot._cli()
-    body = "Build `POST /api/biz/github/webhook` and `GET /api/trust/samples`.\n"
+    body = "Build `POST /api/telepathy/sync` and `GET /api/trust/samples`.\n"
     plain, spec = tmp_path / "plain.md", tmp_path / "spec.md"
     plain.write_text(body, encoding="utf-8", newline="\n")
     spec.write_text(docrot.SPEC_MARKER + "\n" + body, encoding="utf-8", newline="\n")

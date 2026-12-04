@@ -1,57 +1,70 @@
-/** N29 Doc Rings — every doc as a tree-ring cross-section. Rings = the doc's git revisions (oldest at the centre);
- *  the bark shows the current state: green when every claim checks out, amber for planned-but-missing, cracked red
- *  for claims the code no longer backs up. Click a stump to see each claim. */
-import { motion, useReducedMotion } from "framer-motion";
+/** Doc Rings (Guard) — do the docs still tell the truth?
+ *  Every doc is a tree-ring cross-section: rings = its git revisions (oldest at the centre), the bark = its current state.
+ *  Each endpoint, path, link, CLI command and Python block it mentions is checked against the running code. */
 import { useEffect, useState } from "react";
 import { get } from "../../lib/api";
-import { HoloCard, Metric } from "../holo";
+import { Empty, Head, Plate, Shell } from "./fgkit";
+import "./guard.css";
+
+const SC: Record<string, string> = { fresh: "#5fd49a", planned: "#f5b83d", rot: "#ea5257", none: "#6d665d" };
+const stateOf = (d: any) => d.checked === 0 ? "none" : d.broken ? "rot" : d.planned ? "planned" : "fresh";
 
 function Stump({ d, on, pick }: { d: any; on: boolean; pick: () => void }) {
-  const reduce = useReducedMotion();
-  const n = Math.max(1, d.revisions.length); const R = 24 + Math.min(36, Math.sqrt(d.lines) * 1.4);
-  const state = d.checked === 0 ? "none" : d.broken ? "rot" : d.planned ? "planned" : "fresh";
+  const n = Math.max(1, d.revisions.length); const R = 26 + Math.min(34, Math.sqrt(d.lines) * 1.3); const st = stateOf(d);
   const cracks = Math.min(8, d.broken);
   return (
-    <button className={`stump ${on ? "on" : ""}`} onClick={pick} aria-label={`${d.doc}: ${d.checked} claims, ${d.broken} broken`}>
-      <svg viewBox="-70 -70 140 140" width="120" height="120">
-        {Array.from({ length: n }, (_, i) => { const r = (R * (i + 1)) / n; return <circle key={i} r={r} className={`ring ${i === n - 1 ? state : "old"}`} />; })}
-        <circle r={R + 4} className={`bark ${state}`} />
+    <button className={`dr-st ${on ? "on" : ""}`} onClick={pick} style={{ ["--sc" as any]: SC[st] }} aria-label={`${d.doc}: ${d.checked} claims, ${d.broken} broken`}>
+      <svg viewBox="-70 -70 140 140">
+        <defs><radialGradient id={`dw-${d.doc.replace(/\W/g, "")}`}><stop offset="0" stopColor="#3a2f25" /><stop offset=".75" stopColor="#2a221b" /><stop offset="1" stopColor="#1c1713" /></radialGradient></defs>
+        <circle r={R + 6} className="bark" />
+        <circle r={R} fill={`url(#dw-${d.doc.replace(/\W/g, "")})`} />
+        {Array.from({ length: n }, (_, i) => { const r = (R * (i + 1)) / (n + 0.4); const wob = (i % 3) * 0.6;
+          return <ellipse key={i} rx={r + wob} ry={r - wob} className={`ring ${i === n - 1 ? "last" : ""}`} />; })}
+        <circle r={2.2} className="pith" />
         {Array.from({ length: cracks }, (_, k) => { const a = (k / Math.max(1, cracks)) * Math.PI * 2 + 0.4;
-          return <motion.path key={k} d={`M${Math.cos(a) * (R + 4)},${Math.sin(a) * (R + 4)} L${Math.cos(a + 0.12) * R * 0.55},${Math.sin(a + 0.12) * R * 0.55} L${Math.cos(a - 0.08) * R * 0.2},${Math.sin(a - 0.08) * R * 0.2}`}
-            className="crackline" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + k * 0.08 }} />; })}
-        <text y={4} className="stump-t">{d.freshness === null ? "—" : `${Math.round(d.freshness * 100)}%`}</text>
+          return <path key={k} d={`M${Math.cos(a) * (R + 6)},${Math.sin(a) * (R + 6)} L${Math.cos(a + 0.12) * R * 0.6},${Math.sin(a + 0.12) * R * 0.6} L${Math.cos(a - 0.08) * R * 0.25},${Math.sin(a - 0.08) * R * 0.25}`} className="crk" />; })}
       </svg>
-      <span className="stump-n">{d.doc.replace("docs/", "")}</span>
-      <span className="dim small">{n} revision{n === 1 ? "" : "s"} · {d.checked} claims</span>
+      <b>{d.doc.replace("docs/", "")}</b>
+      <span><em>{d.freshness === null ? "—" : `${Math.round(d.freshness * 100)}%`}</em> · {n} rev · {d.checked} claims{d.broken ? ` · ${d.broken} broken` : ""}</span>
     </button>
   );
 }
 
 export default function DocRings() {
-  const [r, setR] = useState<any>(null); const [sel, setSel] = useState<string | null>(null); const [err, setErr] = useState("");
-  const load = () => get("/docs/rot").then((x) => { setR(x); setSel((s) => s ?? x.docs.find((d: any) => d.broken)?.doc ?? x.docs[0]?.doc); }).catch(() => setErr("Could not scan docs — is the backend running?"));
+  const [r, setR] = useState<any>(null); const [sel, setSel] = useState<string | null>(null); const [err, setErr] = useState(""); const [flt, setFlt] = useState<"all" | "broken">("broken"); const [busy, setBusy] = useState(false);
+  const load = () => { setBusy(true); return get("/docs/rot").then((x) => { setR(x); setSel((s) => s ?? x.docs.find((d: any) => d.broken)?.doc ?? x.docs[0]?.doc); setErr(""); }).catch(() => setErr("Could not scan docs — is the backend running?")).finally(() => setBusy(false)); };
   useEffect(() => { load(); }, []);
-  if (err) return <div className="small" style={{ color: "#ff4d5e", padding: 16 }}>{err}</div>;
-  if (!r) return <div className="app-loading"><div className="skeleton" /><div className="skeleton short" /></div>;
-  const d = r.docs.find((x: any) => x.doc === sel);
+  const d = r?.docs.find((x: any) => x.doc === sel);
+  const claims = d ? [...d.claims].filter((c: any) => flt === "all" || c.ok === false).sort((a: any, b: any) => Number(a.ok !== false) - Number(b.ok !== false) || a.line - b.line) : [];
+  const docs = r ? [...r.docs].sort((a: any, b: any) => b.broken - a.broken || b.checked - a.checked) : [];
+
   return (
-    <div className="rings">
-      <HoloCard state="ai" title="Doc Rings · do the docs still tell the truth?">
-        <div className="small dim">Every endpoint, file path, link, CLI command and Python block mentioned in README and docs/ is checked against the running code: endpoints against the live router, CLI commands against the argparse definitions, paths against the file system. Stale docs mislead people and coding agents alike.</div>
-        <div className="grid3" style={{ marginTop: 8 }}>
-          <Metric label="claims checked" value={r.checked} prov={{ endpoint: "GET /api/docs/rot", note: `${r.routes} live routes, CLI commands: ${r.cli_commands.join(", ")}` }} onReproduce={load} />
-          <Metric label="broken" value={r.broken} state={r.broken ? "failed" : "verified"} prov={{ endpoint: "GET /api/docs/rot", note: "claims the code does not back up (planned items excluded)" }} />
-          <Metric label="overall freshness" value={r.freshness === null ? "—" : `${Math.round(r.freshness * 100)}%`} state={r.freshness > 0.95 ? "verified" : "uncertain"} prov={{ endpoint: "GET /api/docs/rot", note: "1 − broken / checked" }} />
-        </div>
-      </HoloCard>
-      <div className="forest">{r.docs.map((x: any) => <Stump key={x.doc} d={x} on={x.doc === sel} pick={() => setSel(x.doc)} />)}</div>
-      {d && (
-        <HoloCard title={`${d.doc} · ${d.checked} claims`} state={d.broken ? "failed" : d.checked ? "verified" : "neutral"}>
-          {d.claims.length === 0 && <div className="small dim">Nothing checkable in this doc (prose only).</div>}
-          {[...d.claims].sort((a: any, b: any) => Number(a.ok !== false) - Number(b.ok !== false) || a.line - b.line).map((c: any, i: number) => (
-            <div key={i} className="tect-row"><span><span style={{ color: c.ok === false ? (c.future ? "#ffb020" : "#ff4d5e") : c.ok ? "#2ee59d" : "#94a3b8" }}>{c.ok === false ? (c.future ? "◷" : "✕") : c.ok ? "✓" : "·"}</span> <span className="dim">L{c.line} {c.kind}</span> <code>{c.ref}</code></span><span className="dim small">{c.note || (c.ok === false ? (c.future ? "planned, not built" : "not found in the code") : "")}</span></div>))}
-        </HoloCard>
-      )}
-    </div>
+    <Shell d="guard" id="docrings">
+      <Head eyebrow="Guard · doc rings" live={busy} title="Do the docs still tell the truth?"
+        sub={<>Every endpoint, file path, link, CLI command and Python block in the README and <code>docs/</code> is checked against the running code: endpoints against the live router{r ? ` (${r.routes} routes)` : ""}, CLI commands against argparse, paths against the file system. Stale docs mislead people and coding agents alike.</>}
+        ro={[{ l: "claims checked", v: r ? r.checked : "—" }, { l: "broken", v: r ? r.broken : "—", c: r?.broken ? "bad" : "ok" }, { l: "freshness", v: r?.freshness != null ? `${Math.round(r.freshness * 100)}%` : "—", c: "steel" }]}
+        right={<button className="fg-go ghost" onClick={load} disabled={busy}>{busy ? "Scanning…" : "Re-scan"}</button>} />
+      {err && <p className="fg-err">{err}</p>}
+      {!r && !err && <Empty>Checking every claim in the docs against the code…</Empty>}
+
+      {r && (<>
+        <Plate t="The forest" sub={`${r.docs.length} documents · rings = git revisions · bark = today`} body={false}
+          right={<span className="dr-leg">{Object.entries({ fresh: "all claims hold", planned: "planned, not built", rot: "broken claims", none: "nothing to check" }).map(([k, l]) => <span key={k}><i style={{ background: SC[k] }} />{l}</span>)}</span>}>
+          <div className="dr-forest">{docs.map((x: any) => <Stump key={x.doc} d={x} on={x.doc === sel} pick={() => setSel(x.doc)} />)}</div>
+        </Plate>
+        {d && (
+          <Plate t={d.doc} sub={`${d.checked} claims · ${d.broken} broken · ${d.planned ?? 0} planned`} body={false}
+            right={<div className="fg-seg"><button className={flt === "broken" ? "on" : ""} onClick={() => setFlt("broken")}>problems</button><button className={flt === "all" ? "on" : ""} onClick={() => setFlt("all")}>all claims</button></div>}>
+            {claims.length === 0 ? <div style={{ padding: 12 }}><Empty>{d.claims.length ? "Every claim in this document checks out." : "Nothing checkable in this document (prose only)."}</Empty></div> : (
+              <div className="ds-list dr-cl">
+                <div className="ds-row th"><span /><span>line</span><span>kind</span><span>claim</span><span>finding</span></div>
+                {claims.map((c: any, i: number) => { const st = c.ok === false ? (c.future ? "planned" : "rot") : c.ok ? "fresh" : "none"; return (
+                  <div key={i} className="ds-row"><span className="ds-dot" style={{ ["--c" as any]: SC[st] }} /><span className="ds-mono ds-dim">L{c.line}</span><span className="ds-tag">{c.kind}</span>
+                    <code className="ds-ell" title={c.ref}>{c.ref}</code><span className="ds-dim">{c.note || (c.ok === false ? (c.future ? "planned, not built yet" : "not found in the code") : c.ok ? "verified" : "not checkable")}</span></div>); })}
+              </div>)}
+          </Plate>)}
+        {r.cli_commands?.length > 0 && <p className="fg-note">CLI commands known to argparse: {r.cli_commands.map((c: string) => <code key={c} style={{ marginRight: 6 }}>{c}</code>)}</p>}
+      </>)}
+    </Shell>
   );
 }

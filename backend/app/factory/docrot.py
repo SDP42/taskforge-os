@@ -23,13 +23,26 @@ FUTURE = re.compile(r"\b(planned|deferred|future|todo|roadmap|backlog|idea|propo
 SPEC_MARKER = "<!-- doc-rings: spec -->"
 
 
-def _routes() -> list[re.Pattern]:
+def _route_paths() -> list[str]:
+    """Every API path the app serves: the main router plus Judge, Story and Business (incl. the public v1 API)."""
     from app.api.routes import router
+    routers = [router]
+    for mod, names in (("app.api.judge", ["router"]), ("app.story.api", ["router"]), ("app.business.api", ["router", "v1"])):
+        try:
+            m = __import__(mod, fromlist=names)
+            routers += [getattr(m, n) for n in names if hasattr(m, n)]
+        except Exception:  # noqa: BLE001 - a broken optional router must not break the doc check
+            pass
+    return sorted({p for r in routers for p in (getattr(x, "path", "") for x in r.routes) if p})
+
+
+def _routes() -> list[re.Pattern]:
     pats = []
-    for r in router.routes:
-        p = getattr(r, "path", "")
-        if p:
-            pats.append(re.compile("^" + re.sub(r"\{[^}]+\}", r"[^/]+", re.escape(p).replace(r"\{", "{").replace(r"\}", "}")) + "$"))
+    for p in _route_paths():
+        pats.append(re.compile("^" + re.sub(r"\\{[^}]+\\}", r"[^/]+", re.escape(p)) + "$"))
+        parts = p.rstrip("/").split("/")   # a namespace reference like `/api/biz` or `/api/biz/v1/` is valid if routes live under it
+        for k in range(3, len(parts)):
+            pats.append(re.compile("^" + re.escape("/".join(parts[:k])) + "/?$"))
     return pats
 
 
@@ -87,7 +100,7 @@ def scan_doc(path: Path, routes: list[re.Pattern], cli: dict[str, set[str]]) -> 
         claims.append({"kind": kind, "ref": ref, "ok": ok, "line": ln, "note": note, "future": (spec or bool(FUTURE.search(ctx))) and not ok})
     for i, line in enumerate(lines, 1):
         for m in re.finditer(r"(?:(GET|POST|PUT|DELETE|PATCH)\s+)?`?(?<![\w./])(/api/[A-Za-z0-9_\-/{}.]+)", line):
-            ep = m.group(2).rstrip(".,)`").split("?")[0]
+            ep = m.group(2).rstrip(".,)`}").split("?")[0]
             add("endpoint", f"{m.group(1) or ''} {ep}".strip(), any(r.match(ep) for r in routes), i)
         for m in re.finditer(r"`((?:backend|frontend|docs|app|factory|intel|os|seed_codebases)/[A-Za-z0-9_\-./]+\.(?:py|ts|tsx|js|mjs|md|json|ya?ml|txt|pdf|html|css|toml|ini|cfg|sh))`", line):
             add("path", m.group(1), _path_exists(m.group(1)), i)
