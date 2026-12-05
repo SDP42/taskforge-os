@@ -1,6 +1,6 @@
 id: click-forge
 title: Forging Track 1
-logline: From a real open-source repo to six validated Harbor tasks — every gate and proof, live from the submission.
+logline: From a real open-source repo to validated Harbor tasks — every gate and proof, live from the submission.
 intro: "Forging Track 1. A real open-source repository becomes validated coding tasks, with every gate and every proof shown live."
 persona: [judge, ML engineer]
 duration_hint_s: 80
