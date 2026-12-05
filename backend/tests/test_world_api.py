@@ -1,6 +1,7 @@
 """The three World apps (Code City, Knowledge Graph, Digital Twin) read one endpoint each; their contracts live here."""
 from fastapi.testclient import TestClient
 
+from app.config import DEPARTMENTS
 from app.main import app
 
 c = TestClient(app)
@@ -32,7 +33,10 @@ def test_risk_rows_carry_their_tasks():
 
 def test_twin_state_names_each_departments_weakest_function():
     s = c.get("/api/twin/state").json()
-    assert len(s["departments"]) == 14
+    # The 14 seed departments, plus any repository imported on this machine (each import registers a department).
+    keys = {d["key"] for d in s["departments"]}
+    seed = {k for k, d in DEPARTMENTS.items() if d.pid < 200}       # imported repositories get pid 200+
+    assert len(seed) == 14 and keys == set(DEPARTMENTS)
     for d in s["departments"]:
         assert d["weakest"] and d["weakest"]["function"] and d["functions"] > 0
         assert 0 <= d["mutation_avg"] <= 1

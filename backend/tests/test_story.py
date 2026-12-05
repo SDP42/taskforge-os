@@ -96,7 +96,7 @@ def test_story_author_saves_safely(tmp_path, monkeypatch):
     r = c.post("/api/story/library", json=good).json()
     assert r["id"] == "custom-my-demo" and (tmp_path / "custom-my-demo.yaml").exists()
     run = conductor.start("custom-my-demo", "live", background=False)
-    assert run.state == "done" and run.ending["summary"] == "6 tasks"
+    assert run.state == "done" and run.ending["summary"] == f"{len(c.get('/api/track1').json()['tasks'])} tasks"
     assert any(s["id"] == "custom-my-demo" and s["custom"] for s in c.get("/api/story/library").json())
     for bad_call in [{"method": "POST", "path": "/api/factory/generate"}, {"method": "GET", "path": "/api/../etc"}, {"method": "GET", "path": "http://evil.example/x"},
                      {"method": "GET", "path": "/api/biz/v1/tasks"}, {"method": "GET", "path": "/api/x", "body": {"a": 1}}]:
