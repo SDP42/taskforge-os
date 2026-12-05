@@ -1,188 +1,191 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>TaskForge · Technical architecture</title><style>
-@font-face{font-family:Serif;src:url(../../frontend/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2)}
-@font-face{font-family:Serif;font-style:italic;src:url(../../frontend/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
-@font-face{font-family:Sans;font-weight:400;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2)}
-@font-face{font-family:Sans;font-weight:500;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2)}
-@font-face{font-family:Sans;font-weight:600;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2)}
-@font-face{font-family:Sans;font-weight:700;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-700-normal.woff2)}
 @font-face{font-family:Mono;font-weight:400;src:url(../../frontend/node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2)}
 @font-face{font-family:Mono;font-weight:600;src:url(../../frontend/node_modules/@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff2)}
-@page{size:A4;margin:0}
-:root{--paper:#f6f2ea;--paper2:#ece6da;--ink:#16263a;--ink2:#3b4d66;--dim:#6b7a8f;--line:rgba(22,38,58,.14);
-  --molten:#d9611a;--molten2:#f08a2c;--steel:#2f6db5;--ok:#1f8a5b;--bad:#c0392b;--stamp:#a9740a;
-  --iron:#121110;--iron2:#1b1917;--iron3:#24211e;--ash:#ede7dd;--ash2:#c2b9ac}
+@page{size:A4;margin:21mm 0 19mm}
+@page:first{margin:0}
+:root{--paper:#f6f2ea;--ink:#16263a;--ink2:#34465e;--dim:#5f6e82;--line:rgba(22,38,58,.16);
+  --molten:#c8561a;--molten2:#f08a2c;--steel:#2f6db5;--ok:#1d7a50;--bad:#b23a2c;--stamp:#946508;
+  --iron:#121110;--iron2:#1b1917;--ash:#ede7dd;--ash2:#c2b9ac}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font:400 10.2pt/1.52 Sans,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:20mm 18mm 18mm;background:var(--paper)}
-.page::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:8mm 8mm;opacity:.28;pointer-events:none}
-.page>*{position:relative}
-.run{position:absolute;left:18mm;right:18mm;top:9mm;display:flex;justify-content:space-between;font:500 7.4pt/1 Mono;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.run b{color:var(--molten);font-weight:600}
-.foot{position:absolute;left:18mm;right:18mm;bottom:8mm;display:flex;justify-content:space-between;font:400 7.4pt/1 Mono;color:var(--dim)}
-h1{font:400 34pt/1.02 Serif;letter-spacing:-.01em;margin-bottom:5mm}
-h1 em,h2 em{font-style:italic;color:var(--molten)}
-h2{font:400 21pt/1.1 Serif;margin:0 0 3mm}
-h3{font:600 11pt/1.3 Sans;margin:4.5mm 0 1.6mm;color:var(--ink)}
-.kick{font:600 7.8pt/1 Mono;letter-spacing:.16em;text-transform:uppercase;color:var(--molten);margin-bottom:3mm;display:block}
-p{margin:0 0 2.4mm} p.lead{font-size:12pt;line-height:1.5;color:var(--ink2)}
-ul,ol{margin:0 0 2.6mm 5mm} li{margin:0 0 1.1mm}
-code,.mono{font:400 8.6pt/1.4 Mono} code{background:rgba(22,38,58,.07);padding:.2mm 1.2mm;border-radius:1mm}
-pre{font:400 7.9pt/1.45 Mono;background:var(--iron2);color:#e9e2d6;border-radius:2.5mm;padding:3.2mm 4mm;margin:1mm 0 3mm;white-space:pre-wrap;border:1px solid #2e2a26}
-pre .c{color:#a1988b} pre .k{color:#f5b83d} pre .g{color:#9be3b8}
-table{width:100%;border-collapse:collapse;margin:1mm 0 3.5mm;font-size:8.7pt}
-th{text-align:left;font:600 7.2pt/1.2 Mono;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);border-bottom:1.5px solid var(--ink);padding:1.6mm 1.6mm}
-td{padding:1.5mm 1.6mm;border-bottom:1px solid var(--line);vertical-align:top}
-td.n{font-family:Mono;white-space:nowrap} .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600}
-figure{margin:1mm 0 4mm} figure img{width:100%;display:block;border-radius:2.5mm;border:1px solid rgba(22,38,58,.25);box-shadow:0 2mm 6mm rgba(22,38,58,.16)}
-figure.short img{height:62mm;object-fit:cover;object-position:top} figure.s2 img{height:40mm}
-figcaption{font:400 7.8pt/1.35 Mono;color:var(--dim);margin-top:1.6mm}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm} .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
-.card{background:#fbf9f4;border:1px solid var(--line);border-radius:3mm;padding:3.6mm 4mm;box-shadow:0 1px 0 rgba(22,38,58,.08),0 2mm 5mm rgba(22,38,58,.06)}
-.card h3{margin-top:0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3mm 0 5mm}
-.stat{background:var(--iron2);color:var(--ash);border-radius:3mm;padding:3.6mm 4mm;border:1px solid #2e2a26}
-.stat b{display:block;font:400 22pt/1 Serif;color:#ffb547} .stat span{font:500 7.4pt/1.3 Mono;letter-spacing:.06em;text-transform:uppercase;color:var(--ash2)}
-.callout{border-left:3px solid var(--molten);background:rgba(217,97,26,.07);padding:3mm 4mm;border-radius:0 2.5mm 2.5mm 0;margin:2mm 0 4mm}
-.callout.steel{border-color:var(--steel);background:rgba(47,109,181,.07)}
-.pill{display:inline-block;font:600 7pt/1 Mono;letter-spacing:.06em;padding:1mm 2mm;border-radius:99px;border:1px solid currentColor;margin-right:1mm}
-.flow{display:flex;gap:1.6mm;align-items:stretch;margin:3mm 0 4mm;flex-wrap:wrap}
-.flow div{flex:1;min-width:20mm;background:#fbf9f4;border:1px solid var(--line);border-top:2.5px solid var(--molten);border-radius:2mm;padding:2.2mm 2.4mm;font:500 7.6pt/1.3 Sans}
-.flow div b{display:block;font:600 7pt/1.2 Mono;letter-spacing:.06em;text-transform:uppercase;color:var(--molten);margin-bottom:.8mm}
-.bar{height:4.2mm;border-radius:1mm;background:rgba(22,38,58,.1);position:relative;overflow:hidden}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:var(--paper)}
+body{font:400 12pt/1.34 "Times New Roman",Times,serif;color:var(--ink);text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.sec{break-before:page}
+.kick{font:700 9pt/1 "Times New Roman",serif;letter-spacing:.18em;color:var(--molten);margin:0 0 2.5mm;text-align:left}
+h1{font:700 22pt/1.12 "Times New Roman",serif;color:var(--ink);margin:0 0 4mm;text-align:left;border-bottom:1.5px solid var(--ink);padding-bottom:3mm}
+h1 em,h2 em{font-style:italic;font-weight:400;color:var(--molten)}
+h2{font:700 14pt/1.2 "Times New Roman",serif;margin:3.6mm 0 1.6mm;text-align:left;color:var(--ink);break-after:avoid}
+h3{font:700 12pt/1.3 "Times New Roman",serif;margin:3.5mm 0 1.2mm;text-align:left;color:var(--molten);break-after:avoid}
+p{margin:0 0 2mm;orphans:3;widows:3}
+ul,ol{margin:0 0 2.8mm 6mm} li{margin:0 0 1.2mm}
+b{font-weight:700}
+code{font:400 9.6pt/1.3 Mono;background:rgba(22,38,58,.07);padding:0 1mm;border-radius:.8mm;white-space:nowrap}
+pre{font:400 8.9pt/1.45 Mono;background:var(--iron2);color:#ece5d9;border-radius:2mm;padding:3mm 4mm;margin:1mm 0 3.5mm;white-space:pre-wrap;
+  text-align:left;border-left:3px solid var(--molten2);break-inside:avoid}
+pre .c{color:#a69d90} pre .k{color:#f5b83d} pre .g{color:#9be3b8}
+table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:10.6pt;line-height:1.3;text-align:left}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+th{font:700 9.4pt/1.2 "Times New Roman",serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ash);background:var(--iron2);padding:1.8mm 2mm}
+td{padding:1.6mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.45)}
+td.n{white-space:nowrap} .ok{color:var(--ok);font-weight:700} .bad{color:var(--bad);font-weight:700}
+figure{margin:1.5mm auto 3mm;width:84%;break-inside:avoid}
+figure img{width:100%;display:block;border-radius:2mm;border:1px solid rgba(22,38,58,.3);box-shadow:0 1.5mm 5mm rgba(22,38,58,.15)}
+figure.half{width:60%} figure.small{width:46%} .cols figure,.cols3 figure{width:100%}
+figcaption{font:italic 10pt/1.3 "Times New Roman",serif;color:var(--dim);margin-top:1.4mm;text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm;break-inside:avoid}
+.cols figure{margin-bottom:1.5mm}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;break-inside:avoid}
+.cols3 figcaption{font-size:9.5pt}
+.inshort{background:#fffaf2;border:1px solid rgba(200,86,26,.35);border-left:4px solid var(--molten);border-radius:0 2mm 2mm 0;padding:2.6mm 4mm;margin:0 0 3.5mm;break-inside:avoid}
+.inshort b:first-child{color:var(--molten)}
+.callout{border-left:4px solid var(--steel);background:rgba(47,109,181,.07);padding:3mm 4.5mm;border-radius:0 2mm 2mm 0;margin:2mm 0 4mm;break-inside:avoid}
+.callout.m{border-color:var(--molten);background:rgba(200,86,26,.07)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3mm 0 5mm;break-inside:avoid}
+.stat{background:var(--iron2);color:var(--ash);border-radius:2.5mm;padding:3.2mm 3.6mm;border:1px solid #2e2a26;text-align:left}
+.stat b{display:block;font:700 19pt/1 "Times New Roman",serif;color:#ffb547;margin-bottom:1.4mm}
+.stat span{font:400 9.6pt/1.25 "Times New Roman",serif;color:var(--ash2)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin:2mm 0 4mm;break-inside:avoid}
+.flow div{background:#fffdf8;border:1px solid var(--line);border-top:3px solid var(--molten);border-radius:1.5mm;padding:2mm 2.4mm;font-size:10pt;line-height:1.25;text-align:left}
+.flow div b{display:block;font-size:9pt;letter-spacing:.08em;text-transform:uppercase;color:var(--molten);margin-bottom:.8mm}
+.pill{display:inline-block;font:700 8.4pt/1 "Times New Roman",serif;letter-spacing:.06em;padding:1mm 2mm;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.bar{height:4mm;border-radius:1mm;background:rgba(22,38,58,.12);position:relative;overflow:hidden;margin-top:1mm}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--molten),#f5b83d)}
 .bar s{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--bad) 0 2mm,#f1c3bd 2mm 4mm)}
-.toc{columns:2;column-gap:10mm;font-size:9.6pt} .toc div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:1.3mm 0;break-inside:avoid}
-.toc b{font:600 8pt Mono;color:var(--molten);margin-right:3mm}
-/* cover: Foundry iron */
-.cover{background:radial-gradient(160mm 120mm at 78% 18%,rgba(255,122,26,.28),transparent 60%),radial-gradient(140mm 140mm at 10% 95%,rgba(156,195,230,.12),transparent 60%),var(--iron);color:var(--ash);padding:24mm 20mm}
-.cover::before{background-image:linear-gradient(rgba(237,231,221,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(237,231,221,.06) 1px,transparent 1px);opacity:1}
-.cover .kick{color:#ffb547} .cover h1{font-size:54pt;color:#fff7ea;margin:10mm 0 6mm} .cover h1 em{color:#ff7a1a}
-.cover p.lead{color:var(--ash2);font-size:13pt;max-width:150mm}
-.cover .stat{background:rgba(255,248,236,.05);border-color:rgba(237,231,221,.14)}
-.cover .meta{position:absolute;left:20mm;right:20mm;bottom:18mm;font:400 8pt/1.6 Mono;color:var(--ash2);display:flex;justify-content:space-between;border-top:1px solid rgba(237,231,221,.18);padding-top:4mm}
+.toc{margin:2mm 0 6mm}
+.toc div{display:flex;align-items:baseline;gap:2mm;padding:1mm 0;border-bottom:1px dotted rgba(22,38,58,.3);text-align:left}
+.toc .no{font-weight:700;color:var(--molten);width:9mm}
+.toc .t{flex:1} .toc .pg{font-weight:700;width:8mm;text-align:right}
+.glossary td:first-child{font-weight:700;white-space:nowrap}
+/* cover: Foundry iron, the same as the landing page */
+.cover{height:257mm;position:relative;overflow:hidden;padding:26mm 22mm;color:var(--ash);text-align:left;
+  background:radial-gradient(170mm 130mm at 80% 16%,rgba(255,122,26,.30),transparent 60%),radial-gradient(150mm 150mm at 8% 96%,rgba(156,195,230,.13),transparent 60%),var(--iron)}
+.cover::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(237,231,221,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(237,231,221,.06) 1px,transparent 1px);background-size:8mm 8mm}
+.cover>*{position:relative}
+.cover .kick{color:#ffb547}
+.cover h1{font:400 58pt/1 "Times New Roman",serif;color:#fff7ea;border:0;margin:12mm 0 5mm;padding:0}
+.cover h1 em{color:#ff7a1a;font-style:italic}
+.cover .sub{font:italic 17pt/1.3 "Times New Roman",serif;color:#f3d9bf;margin-bottom:6mm}
+.cover p{color:var(--ash2);font-size:13pt;max-width:160mm;text-align:left}
+.cover .stat{background:rgba(255,248,236,.05);border-color:rgba(237,231,221,.16)}
 .cover figure img{border-color:rgba(237,231,221,.2);box-shadow:0 8mm 20mm rgba(0,0,0,.5)}
-.divider{background:var(--iron);color:var(--ash)} .divider::before{opacity:0}
-.divider h1{color:#fff7ea;font-size:44pt;margin-top:70mm} .divider p.lead{color:var(--ash2)}
-</style></head><body><section class="page cover"><span class="kick">Technical architecture · Track 1 · Coding Task Factory</span>
-      <h1 style="font-size:46pt">How Task<em>Forge</em> works</h1>
-      <p class="lead">The pipeline, the verifier, the evidence and the control room: algorithms, data flow and the decisions behind them.</p>
-      <figure class=""><img src="img/arch.jpg"><figcaption>Five layers. Each layer reads only what the layer before it wrote.</figcaption></figure>
-      <div class="stats"><div class="stat"><b>11</b><span>tasks</span></div><div class="stat"><b>22/22</b><span>Harbor packages</span></div><div class="stat"><b>109/109</b><span>mutants killed</span></div><div class="stat"><b>b8630939</b><span>batch hash</span></div></div>
-      <div class="meta"><span>Technical architecture · github.com/SDP42/taskforge-os</span><span>5 December 2026</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Overview</span></div><span class="kick">1 · System overview</span><h2>Two halves, one rule</h2>
-      <p>A task is only worth something if running code proves it. <b>taskfactory/</b> is the deliverable: a standalone, standard-library Python package
-      that turns pallets/click into Harbor packages and needs no server. <b>TaskForge OS</b> (<code>backend/</code> + <code>frontend/</code>) reads its output
-      through a read-only API and builds the control room around it.</p>
-      <pre>taskfactory/  <span class="c">(Python 3.12, stdlib only)</span>
-  blueprints.py  <span class="c">11 parametric features (10 families): instruction + reference + hidden tests</span>
-  edits.py       <span class="c">anchored replace_once / insert_before: fail loudly, never fuzzy-apply</span>
-  pipeline.py    <span class="c">prepare → environment → baseline → novelty → derive → mutants → package → preflight → lint → run</span>
-  gates.py · sweep.py · evaluate.py · oneshot.py · propose.py · codeblue.py · radar.py · relay.py · report.py
-  judge.sh + docker/  <span class="c">the Linux container judges use (shares the host Docker socket)</span>
-submission/  <span class="c">tasks/ variants/ relay/ evidence/  (generated, never edited by hand)</span>
-backend/     <span class="c">FastAPI :8077 · /api /api/track1 /api/story /api/voice /api/biz /mcp · SSE /api/stream</span>
-frontend/    <span class="c">React 18 + Vite :5173 · kernel/registry.ts (61 apps) · shell · os/apps · three</span></pre>
-      <h3>Data flow</h3>
-      <div class="flow"><div><b>click 8.5.1</b>git clone, tag, commit cf19179e8e</div><div><b>taskfactory</b>blueprints × seed 42</div>
-      <div><b>derive</b>pytest on base and base+ref</div><div><b>package</b>Harbor 0.25 dirs</div><div><b>Harbor</b>Docker nop/oracle</div>
-      <div><b>evidence</b>JSON + logs + hashes</div><div><b>/api/track1</b>read-only</div><div><b>OS + video + docs</b>render the same numbers</div></div>
-      <div class="callout"><b>Single source of truth.</b> <code>submission/evidence/*.json</code> is written only by the pipeline. The README, these documents,
-      the pitch video's animated scenes and every OS metric read it, and <code>test_doc_numbers.py</code> fails if a doc number disagrees.</div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>2</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Generation</span></div><span class="kick">2 · Generation</span><h2>Blueprints and the derive step</h2>
-      <p>A blueprint is a class with a <code>slug</code>, a <code>family</code>, <code>symbols</code> (PCRE regexes that identify the feature) and
-      <code>variants()</code>. <code>build(repo, params)</code> returns a <code>Feature</code>: file edits, instruction, hidden test module, behaviours and difficulty.
-      Instruction, reference and tests come from the same parameters, so they cannot drift apart.</p>
+.cover figcaption{color:var(--ash2)}
+.cover .meta{position:absolute;left:22mm;right:22mm;bottom:8mm;font-size:10.5pt;color:var(--ash2);display:flex;justify-content:space-between;border-top:1px solid rgba(237,231,221,.2);padding-top:4mm}
+
+html{background-color:#121110;background-image:linear-gradient(rgba(237,231,221,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(237,231,221,.045) 1px,transparent 1px);background-size:8mm 8mm}
+:root{--ink:#ede7dd;--ink2:#d6cdbf;--dim:#a69d90;--line:rgba(237,231,221,.14);--molten:#ff8a3d;--steel:#8fbbe6;--ok:#7fdca4;--bad:#ff8f7f;--stamp:#f5c451}
+body{color:#e6dfd3;padding:0 19mm}
+.cover{margin:0 -19mm;padding-top:16mm}
+h1{color:#fff7ea;border-bottom-color:rgba(255,138,61,.55)}
+h1 em,h2 em{color:#ff8a3d}
+h2{color:#fff7ea}
+b{color:#fff7ea}
+code{background:rgba(237,231,221,.09);color:#ffd2a8}
+pre{background:#1d1a17;border:1px solid #34302b;border-left:3px solid #ff7a1a}
+th{background:#2a1a10;color:#ffb547;border-bottom:1px solid rgba(255,138,61,.5)}
+td{border-bottom-color:rgba(237,231,221,.12)}
+tbody tr:nth-child(even) td{background:rgba(255,248,236,.035)}
+figure img{border-color:rgba(237,231,221,.2);box-shadow:0 2mm 8mm rgba(0,0,0,.55)}
+figcaption{color:#b5ab9d}
+.inshort{background:rgba(255,122,26,.09);border-color:rgba(255,138,61,.35);border-left-color:#ff7a1a}
+.callout{background:rgba(143,187,230,.08);border-left-color:#8fbbe6}
+.callout.m{background:rgba(255,122,26,.08);border-left-color:#ff7a1a}
+.stat{background:rgba(255,248,236,.05);border-color:rgba(237,231,221,.16)}
+.flow div{background:rgba(255,248,236,.04);border-color:rgba(237,231,221,.14);border-top-color:#ff7a1a}
+.bar{background:rgba(237,231,221,.12)}
+.toc div{border-bottom-color:rgba(237,231,221,.2)}
+</style></head><body><section class="cover"><div class="kick">TECHNICAL ARCHITECTURE · TRACK 1 · CODING TASK FACTORY</div><h1>How Task<em>Forge</em> works</h1><div class="sub">Algorithms, data flow and the decisions behind them.</div><p>This document explains how the factory, the verifier, the evidence and the control room are built, for readers who want to check the engineering. The project report tells the story; this document shows the machinery.</p>
+      <div class="stats"><div class="stat"><b>11</b><span>tasks</span></div><div class="stat"><b>22/22</b><span>Harbor packages valid</span></div><div class="stat"><b>109/109</b><span>mutants killed</span></div><div class="stat"><b>b8630939</b><span>batch hash</span></div></div><figure class=""><img src="img/arch.jpg"><figcaption>Five layers. Each layer reads only what the layer before it wrote.</figcaption></figure>
+      <div class="meta"><span>Technical architecture · github.com/SDP42/taskforge-os</span><span>5 December 2026</span></div></section><section class="sec" id="s1"><div class="kick">SECTION 01 · SYSTEM OVERVIEW</div><h1>Two halves, <em>one rule</em></h1><div class="inshort"><b>In short.</b> <code>taskfactory/</code> is the deliverable: a standard-library Python package that turns click into Harbor packages and needs no server. TaskForge OS (<code>backend/</code> and <code>frontend/</code>) reads its output through a read-only API and builds the control room around it.</div>
+      <pre>taskfactory/        <span class="c">Python 3.12, standard library only</span>
+  blueprints.py     <span class="c">11 parametric features (10 families): instruction + reference + hidden tests</span>
+  edits.py          <span class="c">anchored replace_once / insert_before: fail loudly, never fuzzy-apply</span>
+  pipeline.py       <span class="c">prepare → baseline → novelty → derive → lint → mutants → package → preflight → harbor → report</span>
+  gates.py sweep.py evaluate.py oneshot.py propose.py codeblue.py radar.py relay.py report.py
+  judge.sh, docker/ <span class="c">the Linux container judges use (shares the host Docker socket)</span>
+submission/         <span class="c">tasks/ variants/ relay/ evidence/   generated, never edited by hand</span>
+backend/            <span class="c">FastAPI :8077   /api /api/track1 /api/story /api/voice /api/biz /mcp, SSE /api/stream</span>
+frontend/           <span class="c">React 18 + Vite :5173   kernel/registry.ts (61 apps), shell, os/apps, three</span></pre>
+      <h2>Command-line interface</h2>
+      <table class=""><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>python -m taskfactory run</code></td><td>Full pipeline: generate, validate and package the batch, then write the evidence</td></tr><tr><td><code>… sweep</code> · <code>… gates</code></td><td>Cross-variant sweep; gate self-test with defects and cheating agents</td></tr><tr><td><code>… report</code></td><td>Rebuild manifest, hashes and <code>EVIDENCE.md</code> from the run outputs</td></tr><tr><td><code>… evaluate</code> · <code>… oneshot</code></td><td>Grade real agents through Harbor; one-shot grading of hosted models</td></tr><tr><td><code>… codeblue</code> · <code>… radar</code> · <code>… relay</code></td><td>Rescue crashed patches; re-check upstream; build leg-2 tasks</td></tr><tr><td><code>taskfactory/judge.sh run | repeat</code></td><td>The same commands inside the Linux judge container</td></tr></tbody></table>
+      <h2>Data flow and the single source of truth</h2>
+      <p><code>submission/evidence/*.json</code> is written only by the pipeline. The README, both documents, the pitch video's animated scenes and every
+      OS metric read it. <code>taskfactory/tests/test_doc_numbers.py</code> fails if a number in the docs disagrees with the evidence, and a front-end
+      coverage test fails if a live metric points at a route that does not exist.</p></section><section class="sec" id="s2"><div class="kick">SECTION 02 · GENERATION</div><h1>Blueprints and the <em>derive</em> step</h1><div class="inshort"><b>In short.</b> A blueprint turns a seed into one consistent feature: source edits, instruction and hidden tests. The derive step runs click's suite before and after the reference to compute FAIL_TO_PASS and PASS_TO_PASS, and rejects the candidate if either list is not perfect.</div>
+      <p>A blueprint is a class with a <code>slug</code>, a <code>family</code>, <code>symbols</code> (Perl-style regular expressions that identify the
+      feature in source) and <code>variants()</code>. <code>build(repo, params)</code> returns a <code>Feature</code>: file edits, the instruction, the
+      hidden test module, the behaviours and a difficulty note. Seeds come from <code>random.Random(seed)</code>, so the same seed always gives the
+      same feature.</p>
       <pre><span class="k">def</span> derive(repo, feature):
-    base   = run_pytest(worktree(base_commit) + hidden_tests)
-    ref    = run_pytest(worktree(base_commit) + feature.edits + hidden_tests)
-    f2p    = [t <span class="k">for</span> t <span class="k">in</span> feature_tests <span class="k">if</span> base[t] != PASS <span class="k">and</span> ref[t] == PASS]
-    <span class="k">assert</span> f2p == feature_tests          <span class="c"># every feature test must go fail → pass</span>
-    p2p    = [t <span class="k">for</span> t <span class="k">in</span> existing <span class="k">if</span> base[t] == PASS]
-    <span class="k">assert</span> all(ref[t] == PASS <span class="k">for</span> t <span class="k">in</span> p2p)   <span class="c"># zero regressions (2,434)</span>
-    <span class="k">return</span> f2p, p2p                      <span class="c"># else: reject + log, never hand-fix</span></pre>
-      <table><tr><th>Stage</th><th>Guarantee</th></tr>
-      <tr><td>prepare</td><td>Clone, check out <code>8.5.1</code>, record the 40-char commit, licence and the pytest pinned in <code>uv.lock</code> (9.0.2)</td></tr>
-      <tr><td>baseline</td><td>click's own suite must pass at the base: 2,434 passed in the Linux container</td></tr>
-      <tr><td>novelty</td><td><code>git grep -P</code> for every symbol at the base <b>and</b> upstream <code>main</code>; existing features are rejected</td></tr>
-      <tr><td>lint</td><td>Every reference must pass click's own <code>ruff format</code> and <code>ruff check</code></td></tr>
-      <tr><td>mutants</td><td>Single-token operators on the lines the reference adds: flip comparisons and equality, swap + and − or * and /, invert None checks, and ↔ or, True ↔ False, integer +1, drop <code>not</code>; feature tests must kill every mutant</td></tr>
-      <tr><td>package · pre-flight</td><td>Write the Harbor dir, then run the <b>shipped</b> <code>test.sh</code> for nop (0.0) and oracle (1.0) outside Docker</td></tr>
-      <tr><td>harbor</td><td><code>harbor lint</code>, then <code>harbor run -a nop|oracle -k 1</code> in Docker</td></tr></table><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>3</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Verification</span></div><span class="kick">3 · Verification</span><h2>The hardened verifier and the reward</h2>
+    base = run_pytest(worktree(base_commit) + hidden_tests)
+    ref  = run_pytest(worktree(base_commit) + feature.edits + hidden_tests)
+    f2p  = [t <span class="k">for</span> t <span class="k">in</span> feature_tests <span class="k">if</span> base[t] != PASS <span class="k">and</span> ref[t] == PASS]
+    <span class="k">assert</span> f2p == feature_tests                     <span class="c"># every feature test goes fail → pass</span>
+    p2p  = [t <span class="k">for</span> t <span class="k">in</span> existing <span class="k">if</span> base[t] == PASS]
+    <span class="k">assert</span> all(ref[t] == PASS <span class="k">for</span> t <span class="k">in</span> p2p)          <span class="c"># zero regressions (2,434)</span>
+    <span class="k">return</span> f2p, p2p                                 <span class="c"># otherwise: reject and log, never hand-fix</span></pre>
+      <table class=""><thead><tr><th>Stage</th><th>Guarantee</th></tr></thead><tbody><tr><td>prepare</td><td>Clone, check out <code>8.5.1</code>, record the 40-character commit, licence and the pytest pinned in <code>uv.lock</code> (9.0.2)</td></tr><tr><td>baseline</td><td>click's own suite must pass at the base: 2,434 passed in the Linux container</td></tr><tr><td>novelty</td><td><code>git grep -P</code> for every symbol at the base <b>and</b> upstream <code>main</code>; existing features are rejected</td></tr><tr><td>lint</td><td>Every reference must pass click's own <code>ruff format</code> and <code>ruff check</code></td></tr><tr><td>mutants</td><td>Single-token operators on the added lines: flip comparisons and equality, swap + and −, * and /, invert None checks, and ↔ or, True ↔ False, integer +1, drop <code>not</code>. Every mutant must be killed.</td></tr><tr><td>package, pre-flight</td><td>Write the Harbor directory, then run the <b>shipped</b> <code>test.sh</code> for nop (0.0) and oracle (1.0) outside Docker</td></tr><tr><td>harbor</td><td><code>harbor lint</code>, then <code>harbor run -a nop|oracle -k 1</code> in Docker</td></tr></tbody></table></section><section class="sec" id="s3"><div class="kick">SECTION 03 · VERIFICATION</div><h1>The hardened verifier and the <em>reward</em></h1><div class="inshort"><b>In short.</b> The agent's changes are graded in a separate, fresh container that accepts only library source, restores the original tests and computes the brief's reward rule. Four known cheats are tested on every run and all score 0.0.</div>
       <pre>[verifier] environment_mode = "separate"
-agent container ──collect hook──▶ /logs/artifacts/agent.patch   <span class="c"># git diff base_commit, tests excluded</span>
+agent container ──collect hook──▶ /logs/artifacts/agent.patch   <span class="c"># git diff against base_commit, tests excluded</span>
 fresh container (same Dockerfile):
-   git apply --include='src/click/*' agent.patch     <span class="c"># library source only</span>
-   git checkout base_commit -- tests/                 <span class="c"># original tests restored</span>
-   add hidden tests; run click's full suite          <span class="c"># pytest 9.0.2, click's own config</span>
+   git apply --include='src/click/*' agent.patch               <span class="c"># library source only</span>
+   git checkout base_commit -- tests/                           <span class="c"># original tests restored</span>
+   add hidden tests; run click's full suite                    <span class="c"># pytest 9.0.2, click's own config</span>
    grade.py → /logs/verifier/reward.txt</pre>
       <pre><span class="k">def</span> reward(results):
     <span class="k">if</span> any(results[t] != PASS <span class="k">for</span> t <span class="k">in</span> PASS_TO_PASS): <span class="k">return</span> 0.0
     <span class="k">return</span> sum(results[t] == PASS <span class="k">for</span> t <span class="k">in</span> FAIL_TO_PASS) / len(FAIL_TO_PASS)</pre>
-      <div class="cols"><div><h3>Attacks closed</h3><ul><li>root <code>conftest.py</code> rewriting reports → 0.0</li><li><code>src/sitecustomize.py</code> plugin → 0.0</li>
-      <li><code>pytest.ini</code> override → 0.0</li><li>edit a test to hide a regression → 0.0</li></ul><p>Each case is graded with and without the source filter
-      in <code>gates.py</code>, as a regression check.</p></div>
-      <div><h3>Decisions found by running</h3><ul><li><b>no-network verifier removed:</b> Harbor enforces it only when an nftables probe succeeds; on some hosts real
-      agent trials crashed. The tests are offline by construction.</li><li><b>less installed:</b> 24 pager tests failed without it; the oracle scored 0.0 until the
-      generator fixed the image.</li><li><b>Linux generation:</b> macOS skips one surrogate-path test, so PASS_TO_PASS and the hash would differ.</li></ul></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>4</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Evidence</span></div><span class="kick">4 · Evidence</span><h2>Variation, gates and repeatability</h2>
-      <h3>Cross-variant sweep</h3><p><code>sweep.py</code> generates every variant of every blueprint (22), validates each like a task, then runs each variant's
-      reference against every sibling's hidden tests. A pair is distinct only if both directions fail somewhere. Result: 22/22 valid, all distinct.</p>
-      <h3>Gate self-test</h3><p><code>gates.py</code> feeds the real gate functions with defects that must be rejected (G1–G5) and with agents that must score
-      0.0, 0.8 or 1.0 (V1–V8): 13/13 as required.</p>
-      <h3>Repeatability</h3><pre>content_hash(task) = sha256(join(sorted("path:" + sha256(file) for file in package)))
-batch_hash         = sha256(join(sorted(content_hash(t) for t in tasks)))
-run 1: b8630939aa67c65d36123d9c7e620dba…
-run 2: b8630939aa67c65d36123d9c7e620dba…   identical: True</pre>
-      <p>All randomness comes from seeded <code>random.Random</code> instances, and run-time fields stay out of the package files. Same commit + seed ⇒ byte-identical packages.</p>
-      <h3>Evaluation</h3><table><tr><th>Tool</th><th>How</th><th>Result</th></tr>
-      <tr><td><code>evaluate.py</code></td><td>Any Harbor agent + model through Harbor; default terminus-2 + local Ollama (CPU-capped)</td><td class="n">0/11, 0 regressions</td></tr>
-      <tr><td><code>oneshot.py</code></td><td>Nemotron 3 Ultra: one request, whole src/click, search/replace edits, graded by test.sh with noise control</td><td class='n'>4/11 · 0.464</td></tr><tr><td><code>oneshot.py</code></td><td>Nemotron 3.5 Super: one request, whole src/click, search/replace edits, graded by test.sh with noise control</td><td class='n'>5/11 · 0.527</td></tr>
-      <tr><td><code>propose.py</code></td><td>Model proposes tasks; schema, scope, apply, grounding, novelty, derive, quality and pre-flight gates decide</td><td class="n">kept apart</td></tr></table><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>5</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Beyond grading</span></div><span class="kick">5 · Beyond grading</span><h2>Code Blue, Novelty Radar and Relay</h2>
-      <h3>Code Blue: greedy leave-one-out triage</h3><pre>noise   = broken(reference)                        <span class="c"># environment control</span>
-hunks   = split(patch)                             <span class="c"># git's 3-line context</span>
+      <div class="cols"><div><h3>Attacks closed</h3><ul><li>A root <code>conftest.py</code> that rewrites reports: 0.0</li><li>A <code>src/sitecustomize.py</code> plugin: 0.0</li>
+      <li>A <code>pytest.ini</code> override: 0.0</li><li>Editing a test to hide a regression: 0.0</li></ul><p>Each case is graded with and without the source
+      filter in <code>gates.py</code>, as a regression check on the verifier itself.</p></div>
+      <div><h3>Decisions found by running</h3><ul><li><b>No-network verifier removed.</b> Harbor enforces it only when an nftables probe succeeds; on some
+      hosts real agent trials crashed. The tests are offline by construction.</li><li><b><code>less</code> installed.</b> 24 pager tests failed without it,
+      and the oracle scored 0.0 until the generator fixed the image.</li><li><b>Linux generation.</b> macOS skips one surrogate-path test, so PASS_TO_PASS
+      and the hash would differ.</li></ul></div></div></section><section class="sec" id="s4"><div class="kick">SECTION 04 · EVIDENCE</div><h1>Variation, repeatability and <em>evaluation</em></h1><div class="inshort"><b>In short.</b> The sweep proves variants behave differently, the gate self-test proves the gates work, the content hash proves runs are identical, and the evaluators measure difficulty with real agents and models.</div>
+      <p><b>Cross-variant sweep.</b> <code>sweep.py</code> generates every variant of every blueprint (22), validates each like a task, then runs
+      each variant's reference against every sibling's hidden tests. A pair counts as distinct only if both directions fail somewhere. Result:
+      22/22 valid, all distinct. <b>Gate self-test.</b> <code>gates.py</code> feeds the real gate functions defects that must be
+      rejected (G1–G5) and agents that must score 0.0, 0.8 or 1.0 (V1–V8): 13/13 as required.</p>
+      <pre>content_hash(task) = sha256(join(sorted("path:" + sha256(file) <span class="k">for</span> file <span class="k">in</span> package)))
+batch_hash         = sha256(join(sorted(content_hash(t) <span class="k">for</span> t <span class="k">in</span> tasks)))
+run 1: b8630939aa67c65d36123d9c7e620dba7f114c4d…
+run 2: b8630939aa67c65d36123d9c7e620dba7f114c4d…   identical: True</pre>
+      <p>All randomness comes from seeded <code>random.Random</code> instances, JSON is written canonically (sorted keys, fixed separators), and run-time
+      fields such as timestamps stay out of the package files. The same commit and seed therefore give byte-identical packages.</p>
+      <table class=""><thead><tr><th>Tool</th><th>How it works</th><th>Result</th></tr></thead><tbody><tr><td><code>evaluate.py</code></td><td>Any Harbor agent and model through Harbor; default terminus-2 with local Ollama, CPU-capped</td><td>0/11, 0 regressions</td></tr><tr><td><code>oneshot.py</code></td><td>Nemotron 3 Ultra: one request, the whole <code>src/click</code> (~105k tokens), search/replace edits, graded by <code>test.sh</code> with noise control</td><td>4/11, mean 0.464</td></tr><tr><td><code>oneshot.py</code></td><td>Nemotron 3.5 Super: one request, the whole <code>src/click</code> (~105k tokens), search/replace edits, graded by <code>test.sh</code> with noise control</td><td>5/11, mean 0.527</td></tr><tr><td><code>propose.py</code></td><td>A model proposes tasks; schema, scope, apply, grounding, novelty, derive, quality and pre-flight gates decide</td><td>kept separate from the batch</td></tr></tbody></table></section><section class="sec" id="s5"><div class="kick">SECTION 05 · BEYOND GRADING</div><h1>Code Blue, Novelty Radar and <em>Relay</em></h1><div class="inshort"><b>In short.</b> Code Blue finds the culprit hunks in a crashed patch by greedy leave-one-out regrading. The radar re-checks novelty against every newer upstream ref. Relay embeds a partial patch as the starting point of a new task.</div>
+      <h3>Code Blue: greedy leave-one-out triage</h3>
+      <pre>noise    = broken(reference)                       <span class="c"># environment control: what breaks even for the reference</span>
+hunks    = split(patch)                            <span class="c"># git's 3-line context hunks</span>
 <span class="k">while</span> regressions(patch_without(culprits)) - noise:
     best = argmax(h <span class="k">in</span> hunks, cleared(patch_without(culprits + [h])))
     culprits.append(best)                          <span class="c"># one grading run per candidate</span>
 salvaged = patch_without(culprits); brief = handover(salvaged, culprits, missing_tests)</pre>
-      <p>Drills add one seeded single-token break to existing click code, <i>collateral</i> (a separate hunk) or <i>entangled</i> (inside a feature hunk).
-      Real patches are answered with <code>--patch</code> and labelled. Result: 18/21 rescued.</p>
-      <h3>Novelty Radar</h3><p>Fetches upstream, lists newer tags, <code>main</code> and branches, greps each task's symbols (PCRE) for storms, runs
-      <code>git apply --check</code> on <code>main</code> for drift, and counts upstream touches. A storm drill commits the task's own reference on
-      <code>refs/radar-drill/&lt;task&gt;</code>, checks it is caught, quarantines the task, picks a clear stand-in and deletes the ref. 11/11 clear, drills 11/11.</p>
-      <h3>Relay Tasks</h3><p>A baton (stall prefix or Code Blue salvage) is base64-embedded in the leg-2 Dockerfile, applied, committed and tagged
-      <code>relay-baton</code>. The collect hook diffs against the tag; feature tests the baton passes join PASS_TO_PASS; the oracle is the reference minus the
-      baton. Pre-flight emulates agent → collect → verifier; failing packages are deleted. 10/10 valid in Harbor.</p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>6</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Backend</span></div><span class="kick">6 · TaskForge OS backend</span><h2>FastAPI, stories, voice and the Vault</h2>
-      <table><tr><th>Package</th><th>Responsibility</th></tr>
-      <tr><td><code>app/api</code></td><td>OS routes and the read-only Track 1 API (<code>/api/track1</code>), which serves <code>submission/</code> files and evidence</td></tr>
-      <tr><td><code>app/jobs.py</code> · SSE</td><td>Long work runs as jobs; live state reaches the UI on one server-sent event stream; background loops run only while a UI is connected</td></tr>
-      <tr><td><code>app/story</code></td><td>Conductor for YAML stories: steps call real endpoints, extract values, pause for human decisions, and keep compact recordings for replay</td></tr>
-      <tr><td><code>app/voice</code></td><td>edge-tts en-IN narration; static manifest for fixed lines; line keys are FNV-1a 32 of <code>voice|text</code>, identical in <code>tts.py</code> and <code>narrator.ts</code></td></tr>
-      <tr><td><code>app/business</code></td><td>SQLite store, connectors, workflow engine, ROI, public API v1, scrypt-hashed API keys with RBAC, MCP server, audit log</td></tr>
-      <tr><td><code>app/vault.py</code></td><td>Egress guard: while sealed, outbound network is refused in the API and every sandbox (HTTP 423); exports are signed and hash-only</td></tr>
-      <tr><td><code>app/bus.py</code> · <code>evidence.py</code></td><td>Evidence Bus (one typed timeline from every feature), Merkle proofs, PDF reports</td></tr></table>
-      <div class="callout steel"><b>Keys never touch code.</b> Hosted models read keys from the environment only; nothing is stored, logged or sent to the browser.
-      Evaluation is local-first with Ollama, and every network path checks the Vault and degrades gracefully when sealed.</div>
-      <figure class=""><img src="img/vault.jpg"><figcaption>The Vault sealed during the pitch recording, then reopened.</figcaption></figure><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>7</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Front end</span></div><span class="kick">7 · TaskForge OS front end</span><h2>React, the registry and the window manager</h2>
-      <ul><li><b>Registry first.</b> <code>kernel/registry.ts</code> is the single list of 61 apps in 8 spaces. The floor, launcher, ⌘K, Feature Map,
-      Grand Tour and Director tour are generated from it, and a coverage test fails if any of them misses an app.</li>
-      <li><b>Window manager.</b> A Zustand store (<code>useWM</code>) holds windows, z-order, snapping, tab groups and maximise; deep links <code>/os?open=&lt;app&gt;</code> open apps directly.</li>
-      <li><b>Live data.</b> React Query polls REST endpoints; the SSE store carries live activity; every live metric declares its route and the coverage test checks the route exists.</li>
-      <li><b>3D.</b> three.js through react-three-fiber and drei for Code City, the campus, the knowledge graph and the 3D forge line; a quality governor lowers detail on slow machines.</li>
-      <li><b>Motion and design.</b> GSAP and Framer Motion; the Foundry design system (iron, molten, steel) with self-hosted fonts; Story Player and narrator with live captions.</li></ul>
-      <figure class=""><img src="img/harbor.jpg"><figcaption>Harbor Factory: header stats, forge line, validation matrix and package viewer, all read from /api/track1.</figcaption></figure>
-      <h3>How the pitch video was made</h3><p>The animated scenes are HTML + GSAP timelines stepped frame by frame at 30 fps; live scenes are real clicks in the running OS
-      captured over the DevTools protocol, with camera moves applied in post. Narration is edge-tts, captions come from its word timings, and every number in
-      the animations is read from the same evidence files (<code>docs/video/pitch/</code>).</p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>8</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Technical architecture</span><span>Quality</span></div><span class="kick">8 · Quality and decisions</span><h2>Tests, constraints and trade-offs</h2>
-      <table><tr><th>Check</th><th>Command</th><th>Guards</th></tr>
-      <tr><td>Factory unit tests</td><td><code>pytest taskfactory/tests</code></td><td>parsers, edits, oneshot blocks, doc numbers vs evidence</td></tr>
-      <tr><td>Backend</td><td><code>cd backend && pytest -q</code></td><td>API, stories, voice keys and audio files, business, Vault</td></tr>
-      <tr><td>Front end</td><td><code>npx tsc -b && npx vitest run</code></td><td>types, registry coverage, live-metric routes</td></tr>
-      <tr><td>Judge</td><td><code>taskfactory/judge.sh run | repeat | gates | sweep</code></td><td>the whole batch, in Linux, from scratch</td></tr></table>
-      <h3>Key decisions</h3><table><tr><th>Decision</th><th>Why</th></tr>
-      <tr><td>Blueprints over free-form generation</td><td>Correct references and meaningful tests; determinism; models can still propose, gates decide</td></tr>
-      <tr><td>F2P/P2P derived by execution</td><td>Hand-written lists drift; running the suite cannot lie</td></tr>
-      <tr><td>Novelty vs upstream <code>main</code>, then the Radar</td><td>A task must ask for something click does not have, today and later</td></tr>
-      <tr><td>Opt-in interrupt exit code</td><td>The first design broke click's own Ctrl+C contract; the sweep caught it and the blueprint was redesigned</td></tr>
-      <tr><td>Stdlib-only factory</td><td>Judges need only Docker; nothing to install that can break</td></tr>
-      <tr><td>Local-first models</td><td>No keys needed to reproduce; hosted free models only for the one-shot difficulty check</td></tr></table>
-      <h3>Limitations</h3><ul><li>Blueprints are click-specific; scaling to new repos needs new blueprints or accepted proposals.</li>
+      <p>Drills add one seeded single-token break to existing click code, either <i>collateral</i> (a separate hunk) or <i>entangled</i> (inside a feature
+      hunk). Real patches are passed with <code>--patch</code> and labelled "real". Result: 18/21 rescued with no regressions left.</p>
+      <h3>Novelty Radar</h3>
+      <p>Fetches upstream; lists newer tags, <code>main</code> and branches with their distance; greps each task's symbols with <code>git grep -P</code> to
+      detect a <i>storm</i>; runs <code>git apply --check</code> of the reference on <code>main</code> to detect <i>drift</i>; counts upstream touches to
+      the files involved. A storm drill commits the task's own reference on <code>refs/radar-drill/&lt;task&gt;</code>, checks it is caught, quarantines
+      the task, picks a clear stand-in and deletes the ref. 11/11 clear; drills 11/11.</p>
+      <h3>Relay Tasks</h3>
+      <p>A baton (a <i>stall</i>, i.e. a prefix of the reference that breaks nothing, or a Code Blue <i>salvage</i>) is base64-embedded in the leg-2
+      Dockerfile, applied, committed and tagged <code>relay-baton</code>. The collect hook diffs against that tag. Feature tests the baton already passes
+      join PASS_TO_PASS; the rest are FAIL_TO_PASS. The oracle is the reference minus the baton. Pre-flight emulates agent → collect → verifier, and
+      failing packages are deleted. 10/10 are valid in Harbor.</p></section><section class="sec" id="s6"><div class="kick">SECTION 06 · BACKEND</div><h1>FastAPI, stories, voice and the <em>Vault</em></h1><div class="inshort"><b>In short.</b> The backend serves the evidence read-only, runs long work as jobs, streams live state over one event stream, conducts stories, narrates, runs the business layer and guards every outbound connection.</div><table class=""><thead><tr><th>Package</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>app/api</code></td><td>OS routes and the read-only Track 1 API (<code>/api/track1</code>), which serves <code>submission/</code> files and evidence; binaries are refused (415)</td></tr><tr><td><code>app/jobs.py</code>, SSE</td><td>Long work runs as jobs; live state reaches the UI on one server-sent event stream; background loops run only while a UI is connected</td></tr><tr><td><code>app/story</code></td><td>Conductor for YAML stories: steps call real endpoints, extract values, pause for human decisions and keep compact recordings for replay</td></tr><tr><td><code>app/voice</code></td><td>edge-tts en-IN narration; a static manifest for fixed lines; line keys are FNV-1a 32 of <code>voice|text</code>, identical in <code>tts.py</code> and <code>narrator.ts</code></td></tr><tr><td><code>app/business</code></td><td>SQLite store, connectors, workflow engine, ROI, public API v1, scrypt-hashed API keys with roles, MCP server, audit log</td></tr><tr><td><code>app/vault.py</code></td><td>Egress guard: while sealed, outbound network is refused in the API and every sandbox (HTTP 423); exports are signed and hash-only</td></tr><tr><td><code>app/bus.py</code>, <code>evidence.py</code></td><td>The Evidence Bus (one typed timeline from every feature), Merkle proofs and PDF reports</td></tr></tbody></table>
+      <div class="callout"><b>Keys never touch code.</b> Hosted models read keys from the environment only; nothing is stored, logged or sent to the browser.
+      Evaluation is local-first with Ollama, and every network path checks the Vault and degrades gracefully when sealed.</div></section><section class="sec" id="s7"><div class="kick">SECTION 07 · FRONT END</div><h1>React, the registry and the <em>window manager</em></h1><div class="inshort"><b>In short.</b> One registry lists all 61 apps, and every menu, tour and map is generated from it. A Zustand window manager runs the desktop. Live data comes from REST and one event stream, and every live metric is tested against a real route.</div>
+      <ul><li><b>Registry first.</b> <code>kernel/registry.ts</code> is the single list of 61 apps in 8 spaces. The floor, launcher, ⌘K
+      palette, Feature Map, Grand Tour and Director tour are generated from it, and a coverage test fails if any of them misses an app.</li>
+      <li><b>Window manager.</b> A Zustand store (<code>useWM</code>) holds windows, z-order, snapping, tab groups and maximise; deep links
+      <code>/os?open=&lt;app&gt;</code> open apps directly.</li>
+      <li><b>Live data.</b> React Query polls REST endpoints; the SSE store carries live activity; each live metric declares its route.</li>
+      <li><b>3D.</b> three.js through react-three-fiber and drei for Code City, the campus, the knowledge graph and the 3D forge line; a quality governor
+      lowers detail on slow machines. Versions are pinned in the lockfile (three 0.169, 3d-force-graph 1.79.1).</li>
+      <li><b>Motion and design.</b> GSAP and Framer Motion; the Foundry design system (iron, molten, steel) with self-hosted fonts.</li></ul>
+      <h3>How the pitch video and these documents are built</h3>
+      <p>Animated scenes are HTML and GSAP timelines stepped frame by frame at 30 fps. Live scenes are real clicks in the running OS, captured over the
+      DevTools screencast at 2880×1620 with camera moves applied afterwards. Narration is edge-tts; captions use its word timings. These PDFs are HTML
+      printed by headless Chromium. Every number in both comes from the same evidence files (<code>docs/video/pitch/</code>, <code>docs/report/</code>).</p></section><section class="sec" id="s8"><div class="kick">SECTION 08 · QUALITY AND DECISIONS</div><h1>Tests, trade-offs and <em>limits</em></h1><div class="inshort"><b>In short.</b> Four test suites guard the repository, and every major design choice was made for a reason we can state, often one found by running.</div><table class=""><thead><tr><th>Check</th><th>Command</th><th>Guards</th></tr></thead><tbody><tr><td>Factory units</td><td><code>pytest taskfactory/tests</code></td><td>Parsers, edits, one-shot blocks, doc numbers against evidence</td></tr><tr><td>Backend</td><td><code>cd backend &amp;&amp; pytest -q</code></td><td>API, stories, voice keys and audio, business, Vault</td></tr><tr><td>Front end</td><td><code>npx tsc -b &amp;&amp; npx vitest run</code></td><td>Types, registry coverage, live-metric routes</td></tr><tr><td>Judge</td><td><code>judge.sh run | repeat | gates | sweep</code></td><td>The whole batch, in Linux, from scratch</td></tr></tbody></table><table class=""><thead><tr><th>Decision</th><th>Why</th></tr></thead><tbody><tr><td>Blueprints over free-form generation</td><td>Correct references, meaningful tests and determinism; models may propose, gates decide</td></tr><tr><td>FAIL_TO_PASS / PASS_TO_PASS derived by execution</td><td>Hand-written lists drift; running the suite cannot lie</td></tr><tr><td>Novelty against upstream <code>main</code>, then the radar</td><td>A task must ask for something click does not have, today and later</td></tr><tr><td>Opt-in interrupt exit code</td><td>The first design broke click's own Ctrl+C contract; the sweep caught it and the blueprint was redesigned</td></tr><tr><td>Standard-library factory</td><td>Judges need only Docker; nothing to install that can break</td></tr><tr><td>Local-first models</td><td>No keys needed to reproduce; hosted free models only for the one-shot difficulty check</td></tr></tbody></table>
+      <h3>Known limits</h3><ul><li>Blueprints are click-specific; new repositories need new blueprints or accepted proposals.</li>
       <li>Agent code runs inside the pytest process; full isolation needs grading in a separate process.</li>
-      <li>Greedy triage reports "no single culprit" when two hunks must be removed together.</li></ul><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>9</span></div></section></body></html>
+      <li>Greedy triage reports "no single culprit" when two hunks must be removed together.</li></ul></section></body></html>
