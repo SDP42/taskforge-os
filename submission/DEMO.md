@@ -18,18 +18,21 @@ steps 1–7 in order (output goes to `.work/demo`; the submitted packages are un
 
 ## The video
 
-[`TaskForge-Pitch.mp4`](TaskForge-Pitch.mp4) (4:43, narrated, captioned) is the pitch and walkthrough. Every number on
-screen comes from `evidence/`, and the OS scenes are real clicks in the running app. Script:
+[`TaskForge-Pitch.mp4`](TaskForge-Pitch.mp4) (5:40, narrated, captioned) is the pitch. Most of it (3:15) is the live
+prototype. Every number on screen comes from `evidence/`, and the OS scenes are real clicks in the running app. Script:
 [`../docs/video/pitch-script.md`](../docs/video/pitch-script.md). Rebuild it with the backend (:8077) and the frontend
 dev server (:5173) running:
 
 ```bash
 backend/.venv/bin/python docs/video/pitch/gen_data.py
-backend/.venv/bin/python docs/video/pitch/voice.py
-cd docs/video && node pitch/record.mjs && node pitch/overlays.mjs && ../../backend/.venv/bin/python pitch/compose.py
+cd docs/video && export VIDEO=pitch3                # scenes in docs/video/pitch3/scenes.json
+../../backend/.venv/bin/python pitch/voice.py         # narration (edge-tts) and word timings
+node pitch/record.mjs && node demo/record.mjs         # animated scenes, then live clicks in the OS
+node pitch/overlays.mjs && ../../backend/.venv/bin/python pitch/compose.py
 ```
 
-It writes `docs/TaskForge-Pitch.mp4`; copy it here.
+It writes `docs/TaskForge-Pitch3.mp4`; copy it here as `TaskForge-Pitch.mp4`. The same pipeline builds the optional
+9:38 full prototype demo with `VIDEO=demo` (not included in the submission).
 
 ## Recording a live version
 

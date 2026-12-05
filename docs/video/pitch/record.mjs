@@ -10,11 +10,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const WORK = path.resolve(HERE, "../../../.work/pitch-video");
+const SET = process.env.VIDEO || "pitch"; // scenes in docs/video/<SET>/, work in .work/<SET>-video
+const WORK = path.resolve(HERE, `../../../.work/${SET}-video`);
 const OS = "http://localhost:5173/os";
 const W = 1920, H = 1080, DSF = 1.5, FPS = 30;
 const LEAD = 0.25, TAIL = 0.35;
-const scenes = JSON.parse(fs.readFileSync(path.join(HERE, "scenes.json"), "utf8"));
+const scenes = JSON.parse(fs.readFileSync(path.join(HERE, "..", SET, "scenes.json"), "utf8"));
 const only = process.argv[2]?.split(",");
 const metaPath = path.join(WORK, "meta.json");
 const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf8")) : {};
@@ -46,8 +47,9 @@ async function main() {
   const live = await chromium.launch({ headless: true, args: ["--hide-scrollbars", `--force-device-scale-factor=${DSF}`] });
   for (const sc of scenes) {
     if (only && !only.some((o) => sc.id.startsWith(o))) continue;
+    if (SET !== "pitch" && sc.kind !== "anim") continue; // other sets record their live scenes with demo/record.mjs
     const a = JSON.parse(fs.readFileSync(path.join(WORK, "audio", `${sc.id}.json`), "utf8"));
-    const D = a.dur, extra = sc.id === "25-finale" ? 2.2 : 0, LEN = LEAD + D + TAIL + extra;
+    const D = a.dur, extra = (sc.id === "25-finale" || sc.end) ? 2.2 : 0, LEN = LEAD + D + TAIL + extra;
     const dir = path.join(WORK, "frames", sc.id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const t0 = Date.now();
     if (sc.kind === "anim") {

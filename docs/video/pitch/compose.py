@@ -13,6 +13,7 @@
 import bisect
 import json
 import math
+import os
 import subprocess
 import sys
 from io import BytesIO
@@ -22,12 +23,13 @@ from PIL import Image
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
-WORK = ROOT / ".work" / "pitch-video"
-OUT = ROOT / "docs" / "TaskForge-Pitch.mp4"
+SET = os.environ.get("VIDEO", "pitch")  # "pitch" or "demo"; scenes in docs/video/<SET>/
+WORK = ROOT / ".work" / f"{SET}-video"
+OUT = ROOT / "docs" / f"TaskForge-{SET.title()}.mp4"
 FPS, W, H = 30, 1920, 1080
-SCENES = json.loads((HERE / "scenes.json").read_text())
+SCENES = json.loads((HERE.parent / SET / "scenes.json").read_text())
 META = json.loads((WORK / "meta.json").read_text())
-ACT_ENDS = {"02-brand", "05-brief", "07-gates", "13-judge", "20-relay-live", "22-story", "23-arch", "24-wall"}
+ACT_ENDS = {"02-brand", "05-brief", "07-gates", "13-judge", "20-relay-live", "22-story", "23-arch", "24-wall"} if SET == "pitch" else {s["id"] for s in SCENES if s.get("act_end")}
 
 
 def ease(x):  # cubic-bezier(.45,0,.2,1)-ish ease-in-out
@@ -152,6 +154,18 @@ def assemble():
     impact = synth("impact", "0.9*sin(2*PI*(48+40*exp(-12*t))*t)*exp(-5*t)", "0.9")
     whoosh = synth("whoosh", "0.35*(random(0)*2-1)*sin(PI*t/0.55)", "0.55")
     tick = synth("tick", "0.5*sin(2*PI*1800*t)*exp(-90*t)", "0.08")
+    sfx = []
+    if SET == "pitch":
+        sfx = pitch_sfx(starts, impact, whoosh, tick)
+    else:  # demo and pitch2: a soft whoosh into each new chapter, and an impact when the hook's library breaks
+        sfx = [(whoosh, starts[ids[i + 1]] - 0.2, 0.16) for i, sid in enumerate(ids[:-1]) if sid in ACT_ENDS]
+        if "01-hook" in starts:
+            h = json.loads((WORK / "audio" / "01-hook.json").read_text())
+            sfx.append((impact, starts["01-hook"] + META["01-hook"]["lead"] + h["cues"][2] + 0.3, 0.5))
+    return mix(ids, starts, total, joined, pad, sfx)
+
+
+def pitch_sfx(starts, impact, whoosh, tick):
     h = json.loads((WORK / "audio" / "01-hook.json").read_text())
     hook_red = starts["01-hook"] + META["01-hook"]["lead"] + h["cues"][2] + 0.3
     sfx = [(impact, hook_red, 0.55), (impact, starts["02-brand"] - 0.05, 0.35), (whoosh, starts["02-brand"] + 0.25 + 3.0, 0.25)]
@@ -161,6 +175,10 @@ def assemble():
     for i in range(6):
         sfx.append((tick, starts["24-wall"] + 0.25 + 0.2 + i * 0.55 * (0.88 ** i), 0.35))
     sfx.append((impact, starts["25-finale"] + META["25-finale"]["lead"] + json.loads((WORK / "audio" / "25-finale.json").read_text())["cues"][1] - 0.2, 0.4))
+    return sfx
+
+
+def mix(ids, starts, total, joined, pad, sfx):
     inputs = ["-i", str(joined), "-i", str(pad)]
     for f, _, _ in sfx:
         inputs += ["-i", str(f)]
@@ -184,7 +202,7 @@ def assemble():
         if k not in seen:
             seen.add(k)
             lines.append(c)
-    (ROOT / "docs" / "video" / "pitch" / "chapters.txt").write_text("\n".join(lines) + "\n")
+    (HERE.parent / SET / "chapters.txt").write_text("\n".join(lines) + "\n")
     print(f"BUILD_DONE {OUT} {float(d):.1f}s")
 
 
@@ -198,6 +216,10 @@ def main():
                 continue
             n = render_scene(sid)
             encode_scene(sid, i == 0, sid in ACT_ENDS or i == len(ids) - 1, sid in acts_first)
+            if os.environ.get("LEAN"):  # low disk: drop this scene's frames once its segment is encoded
+                for d in (WORK / "comp" / sid, WORK / "frames" / sid):
+                    for f in d.glob("*.jpg"):
+                        f.unlink()
             print(f"composed {sid} {n} frames", flush=True)
     if not only:
         assemble()

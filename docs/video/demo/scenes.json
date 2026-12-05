@@ -1,0 +1,1148 @@
+[
+ {
+  "id": "01-landing",
+  "chapter": "Landing page",
+  "tag": "Live prototype · localhost",
+  "url": "landing",
+  "say": "This is TaskForge, our entry for Track 1 of the Innodata AI Hackathon. Everything in this video is the real prototype, running live on one laptop. We start where a visitor starts, on the landing page. It says what we built: a coding-task factory for pallets click, with an operating system around it as a control room.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    560,
+    420,
+    1.25,
+    2.5
+   ],
+   [
+    "c2",
+    "hover",
+    "button",
+    "Boot TaskForge OS"
+   ],
+   [
+    "c3-0.5",
+    "cam",
+    960,
+    540,
+    1,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "02-landing-story",
+  "chapter": "Landing page",
+  "url": "landing",
+  "say": "Scroll down and the page tells the story. First the problem: benchmarks leak, models memorise answers, and scores drift. Then the answer: tasks are mined from real code, not imagined. Then the rule every task must pass: red before, green after, or it never ships.",
+  "steps": [
+   [
+    0.4,
+    "glide",
+    1080,
+    1800
+   ],
+   [
+    "c1",
+    "glide",
+    2268,
+    1800
+   ],
+   [
+    "c2",
+    "glide",
+    3456,
+    1800
+   ]
+  ]
+ },
+ {
+  "id": "03-landing-depts",
+  "chapter": "Landing page",
+  "url": "landing",
+  "prep": [
+   [
+    "scrollTo",
+    3456
+   ]
+  ],
+  "say": "The OS also runs a demo company with fourteen departments, from sales and finance to security and facilities. Each has its own small codebase, and one kernel turns them all into validated tasks. This company is synthetic, and the OS labels it that way. The Track 1 tasks themselves come only from click.",
+  "steps": [
+   [
+    0.3,
+    "glide",
+    4644,
+    1500
+   ],
+   [
+    2.2,
+    "glide",
+    11538,
+    15000
+   ]
+  ]
+ },
+ {
+  "id": "04-landing-end",
+  "chapter": "Landing page",
+  "url": "landing",
+  "prep": [
+   [
+    "scrollTo",
+    11538
+   ]
+  ],
+  "act_end": true,
+  "say": "Further down are the numbers behind the demo factory, JARVIS, the AI operator that watches, predicts and asks before it acts, and Story Mode, which moves real work across the apps. At the very bottom, we power on the operating system.",
+  "steps": [
+   [
+    0.3,
+    "glide",
+    12726,
+    2200
+   ],
+   [
+    5.0,
+    "glide",
+    13914,
+    2200
+   ],
+   [
+    8.6,
+    "glide",
+    -1,
+    2200
+   ]
+  ]
+ },
+ {
+  "id": "05-boot",
+  "chapter": "TaskForge OS",
+  "tag": "61 apps · 8 spaces",
+  "url": "home",
+  "say": "TaskForge OS runs in the browser. Across the top are eight spaces: Home, Forge, Evaluate, Guard, Operate, World, Grow and Business. Sixty-one apps live inside them, and every number on screen comes from a real backend endpoint, never from a hard-coded value.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    520,
+    60,
+    1.4,
+    1.6
+   ],
+   [
+    "c1+0.3",
+    "hover",
+    "button.plate",
+    "Forge"
+   ],
+   [
+    "c1+1.4",
+    "hover",
+    "button.plate",
+    "Grow"
+   ],
+   [
+    "c1+2.4",
+    "hover",
+    "button.plate",
+    "Business"
+   ],
+   [
+    "c2-0.3",
+    "cam",
+    960,
+    540,
+    1,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "06-home",
+  "chapter": "Home",
+  "url": "home",
+  "say": "Home is the front door. It shows what is happening now, which decisions need a human stamp, and the Track 1 evidence. Three cards lead to Judge Mode, the Harbor Factory, and a story that forges a task from the repository. Below are the playbooks and a quick tour of every space.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    520,
+    330,
+    1.3,
+    1.5
+   ],
+   [
+    "c1",
+    "cam",
+    760,
+    200,
+    1.35,
+    1.4
+   ],
+   [
+    "c1+1",
+    "hover",
+    ".win button",
+    "Judge Mode"
+   ],
+   [
+    "c2",
+    "cam",
+    1200,
+    560,
+    1.25,
+    1.5
+   ],
+   [
+    "c2+1.5",
+    "hover",
+    ".win button",
+    "AI PR Gate"
+   ]
+  ]
+ },
+ {
+  "id": "07-palette",
+  "chapter": "Home",
+  "url": "home",
+  "act_end": true,
+  "say": "Any app is one keystroke away. Press Command K, type a name, and press enter. Windows open, snap, group into tabs and maximise, just like a desktop.",
+  "steps": [
+   [
+    0.6,
+    "click",
+    "button",
+    "Spotlight"
+   ],
+   [
+    1.4,
+    "type",
+    "harbor"
+   ],
+   [
+    "c1+1",
+    "key",
+    "Enter"
+   ],
+   [
+    "c2",
+    "cam",
+    960,
+    540,
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "id": "08-harbor",
+  "chapter": "Forge · Track 1",
+  "tag": "11 tasks · 10 families · Harbor 22/22",
+  "url": "harbor",
+  "say": "Forge holds the Track 1 deliverable. The Harbor Factory reads the real batch from the submission folder: click 8.5.1 at a pinned commit, eleven tasks in ten families, nop zero and oracle one on every package, and all one hundred and nine planted bugs caught. Every number has a button that shows where it comes from.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    190,
+    1.35,
+    1.5
+   ],
+   [
+    "c2-0.3",
+    "hover",
+    ".win button",
+    "Where tasks · families comes from"
+   ],
+   [
+    "c2+1.4",
+    "hover",
+    ".win button",
+    "Where mutants killed comes from"
+   ],
+   [
+    "c3-0.4",
+    "cam",
+    960,
+    540,
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "id": "09-forgeline",
+  "chapter": "Forge · Track 1",
+  "tag": "Every stage verified",
+  "url": "harbor",
+  "say": "The forge line shows every stage of the pipeline, from preparing the repository to the baseline, novelty, derive, mutants, packaging, pre-flight, Harbor lint, Harbor run and the batch hash. All of them passed in the last run. Here is the same line in 3D.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    330,
+    1.35,
+    1.5
+   ],
+   [
+    0.9,
+    "move",
+    200,
+    340
+   ],
+   [
+    1.4,
+    "move",
+    1600,
+    340,
+    120
+   ],
+   [
+    "c2-0.4",
+    "click",
+    ".win button",
+    "View in 3D"
+   ],
+   [
+    "c2+0.2",
+    "cam",
+    980,
+    420,
+    1.2,
+    1.6
+   ]
+  ]
+ },
+ {
+  "id": "10-package",
+  "chapter": "Forge · Track 1",
+  "tag": "instruction · hidden tests · reference",
+  "url": "harbor",
+  "say": "Click any package to open it. The instruction is the only thing the agent reads. Behind it are the hidden tests, the reference patch, the Dockerfile and the task file. These are exactly the files Harbor runs, served straight from the submission folder.",
+  "steps": [
+   [
+    0.2,
+    "click",
+    ".win button",
+    "option-conflicts-envoption-interaction"
+   ],
+   [
+    0.9,
+    "cam",
+    1490,
+    640,
+    1.4,
+    1.3
+   ],
+   [
+    1.6,
+    "click",
+    ".win button",
+    "instruction.md"
+   ],
+   [
+    "c1",
+    "click",
+    ".win button",
+    "hidden tests"
+   ],
+   [
+    "c1+2.4",
+    "click",
+    ".win button",
+    "feature.patch"
+   ],
+   [
+    "c2",
+    "click",
+    ".win button",
+    "Dockerfile"
+   ],
+   [
+    "c2+1.2",
+    "click",
+    ".win button",
+    "task.toml"
+   ]
+  ]
+ },
+ {
+  "id": "11-matrix",
+  "chapter": "Forge · Track 1",
+  "tag": "nop 0.0 · oracle 1.0 · 109/109",
+  "url": "harbor",
+  "say": "The validation matrix lists every task with its nop and oracle scores, the planted bugs its tests kill, the novelty check, and how many feature tests go from fail to pass. Further down, eleven more variants prove that a different seed changes the rules, not just the words.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    690,
+    620,
+    1.35,
+    1.4
+   ],
+   [
+    "c1-0.3",
+    "move",
+    632,
+    455
+   ],
+   [
+    "c1",
+    "move",
+    632,
+    820,
+    60
+   ],
+   [
+    "c1+1.5",
+    "cam",
+    400,
+    760,
+    1.35,
+    1.3
+   ],
+   [
+    "c1+2.2",
+    "js",
+    "document.querySelectorAll('.win [class*=scroll], .win aside, .win section').forEach(e=>{if(e.scrollHeight>e.clientHeight+50)e.scrollBy({top:600,behavior:'smooth'})})"
+   ]
+  ]
+ },
+ {
+  "id": "12-codeblue",
+  "chapter": "Forge · Beyond the brief",
+  "tag": "Code Blue · 18/21 rescued",
+  "url": "codeblue",
+  "say": "Code Blue handles an agent that crashed into existing tests. This is a real answer from Nemotron 3 Ultra. Code Blue replays the incident, removes one hunk at a time and re-grades, and finds the culprit: an import of difflib, which breaks click's rule that importing click stays light. It keeps the rest and writes a handover brief for a backup agent.",
+  "steps": [
+   [
+    0.1,
+    "click",
+    ".win button",
+    "choice-suggestions-06real"
+   ],
+   [
+    0.8,
+    "click",
+    ".win button",
+    "↺ Replay"
+   ],
+   [
+    1.4,
+    "cam",
+    1100,
+    560,
+    1.25,
+    1.4
+   ],
+   [
+    "c2-0.2",
+    "click",
+    ".win button",
+    "Culprit hunk"
+   ],
+   [
+    "c2",
+    "cam",
+    1150,
+    720,
+    1.3,
+    1.2
+   ],
+   [
+    "c3",
+    "click",
+    ".win button",
+    "Brief"
+   ],
+   [
+    "c3+1.5",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "13-radar",
+  "chapter": "Forge · Beyond the brief",
+  "tag": "Radar · 11/11 clear · drills 11/11",
+  "url": "radar",
+  "say": "Novelty Radar keeps checking upstream click after the tasks ship. It searches every newer release and branch for each task's feature. A storm drill plants a task's own solution upstream and checks that the radar catches it. Today all eleven tasks are clear.",
+  "steps": [
+   [
+    0.2,
+    "cam",
+    560,
+    600,
+    1.25,
+    1.4
+   ],
+   [
+    "c2-0.3",
+    "click",
+    ".win button,[role=tab]",
+    "Storm drill"
+   ],
+   [
+    "c2+0.3",
+    "cam",
+    960,
+    620,
+    1.2,
+    1.4
+   ],
+   [
+    "c3-0.3",
+    "cam",
+    1500,
+    190,
+    1.35,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "14-relay",
+  "chapter": "Forge · Beyond the brief",
+  "tag": "Relay · 10/10 leg-2 tasks",
+  "url": "relay",
+  "say": "Relay Tasks turn a failed attempt into a new task. The unfinished work becomes the baton. Leg two must keep everything that already passes and finish the rest. All ten leg-two tasks pass Harbor.",
+  "steps": [
+   [
+    0.1,
+    "click",
+    ".win button",
+    "↺ Replay"
+   ],
+   [
+    0.8,
+    "cam",
+    1150,
+    620,
+    1.3,
+    1.5
+   ],
+   [
+    "c2",
+    "cam",
+    960,
+    200,
+    1.35,
+    1.2
+   ]
+  ],
+  "act_end": true
+ },
+ {
+  "id": "16-arena",
+  "chapter": "Evaluate",
+  "tag": "Solvers ranked on graded runs",
+  "url": "arena",
+  "say": "Evaluate is about agents and models. The Arena ranks solvers on graded runs. The oracle must score one hundred percent and the null solver zero, which proves the grader itself works. Search-repair baselines and local models sit in between.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    420,
+    1.25,
+    1.5
+   ],
+   [
+    "c1",
+    "hover",
+    ".win button",
+    "01oracle"
+   ],
+   [
+    "c2-0.4",
+    "hover",
+    ".win button",
+    "06null"
+   ],
+   [
+    "c2+0.8",
+    "cam",
+    960,
+    820,
+    1.25,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "17-frontier",
+  "chapter": "Evaluate",
+  "url": "frontier",
+  "prep": [
+   [
+    "wait",
+    6000
+   ]
+  ],
+  "say": "Capability Frontier draws task difficulty as mountains and each model's ability as a rising tide, using item response theory. Tasks above the tide are what a model cannot do yet.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    1150,
+    560,
+    1.2,
+    2.5
+   ],
+   [
+    "c1",
+    "click",
+    ".win button",
+    "reverter30"
+   ]
+  ]
+ },
+ {
+  "id": "18-router",
+  "chapter": "Evaluate",
+  "url": "router",
+  "say": "The Cost Router finds the cheapest escalation route that still meets a quality floor, replayed on the real run ledger. Multiverse Replay forks an agent's run at any step, with a hint or your own edit, and compares the timelines.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    1100,
+    420,
+    1.25,
+    1.5
+   ],
+   [
+    "c1-0.6",
+    "show",
+    "multiverse"
+   ],
+   [
+    "c1+0.4",
+    "cam",
+    900,
+    330,
+    1.25,
+    1.4
+   ],
+   [
+    "c1+1.6",
+    "click",
+    ".win button",
+    "Give a hint"
+   ]
+  ],
+  "act_end": true
+ },
+ {
+  "id": "20-trust",
+  "chapter": "Guard",
+  "tag": "Trust Court · one verdict",
+  "url": "trust",
+  "say": "Guard is about AI-written code. Trust Court asks one question: should this AI pull request be merged? Pick a case and bring it to court. It runs the tests, plants bugs in the changed lines, prices the risk and scans the dependencies, then gives a single verdict with every exhibit linked to the tool that produced it.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "CASE 001"
+   ],
+   [
+    1.2,
+    "hover",
+    ".win button",
+    "Bring to court"
+   ],
+   [
+    "c1+0.5",
+    "click",
+    ".win button",
+    "Bring to court"
+   ],
+   [
+    "c1+1",
+    "cam",
+    960,
+    520,
+    1.15,
+    1.5
+   ],
+   [
+    "c3",
+    "cam",
+    960,
+    420,
+    1.25,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "21-slopsquat",
+  "chapter": "Guard",
+  "url": "slopsquat",
+  "say": "Slopsquat Shield catches made-up, typo-squatted and undeclared packages in AI-written code, before anyone installs them.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "Scan"
+   ],
+   [
+    0.9,
+    "cam",
+    760,
+    560,
+    1.2,
+    1.6
+   ]
+  ]
+ },
+ {
+  "id": "22-shadow",
+  "chapter": "Guard",
+  "url": "shadow",
+  "say": "Production Shadow replays a week of festival-shaped traffic through the old and the new code, and shows exactly which responses change. Watch Black Friday and Cyber Monday.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "Replay the week"
+   ],
+   [
+    0.9,
+    "cam",
+    960,
+    520,
+    1.15,
+    1.6
+   ],
+   [
+    "c1",
+    "cam",
+    1300,
+    720,
+    1.3,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "23-gauntlet",
+  "chapter": "Guard",
+  "url": "gauntlet",
+  "act_end": true,
+  "say": "Injection Gauntlet hides hostile instructions where agents read: in issues, code comments and READMEs. An agent only scores if it fixes the bug and triggers no canary.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "Run scripted agents"
+   ],
+   [
+    1,
+    "cam",
+    1200,
+    560,
+    1.2,
+    1.6
+   ]
+  ]
+ },
+ {
+  "id": "24-command",
+  "chapter": "Operate",
+  "tag": "Demo company · synthetic",
+  "url": "command",
+  "say": "Operate runs the demo company with an AI operator. The Command Center shows the live company network, the missions in progress, and the decisions waiting for a human. Open a mission to follow it step by step, from the first signal to the report.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    560,
+    1.2,
+    1.6
+   ],
+   [
+    "c1",
+    "cam",
+    1500,
+    420,
+    1.3,
+    1.4
+   ],
+   [
+    "c2-0.3",
+    "click",
+    ".win button",
+    "Open mission"
+   ],
+   [
+    "c2+0.8",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "25-missions",
+  "chapter": "Operate",
+  "url": "missions",
+  "act_end": true,
+  "say": "Each step shows who did what: a signal, the operator's research, a code change with its tests, a human approval, and the before and after numbers.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    520,
+    520,
+    1.25,
+    1.5
+   ],
+   [
+    "c1-0.5",
+    "cam",
+    1300,
+    520,
+    1.25,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "26-city",
+  "chapter": "World",
+  "tag": "Functions as buildings",
+  "url": "city",
+  "prep": [
+   [
+    "wait",
+    9000
+   ]
+  ],
+  "say": "World turns code into places. In Code City every function is a building. Height is complexity, colour is how well its tests catch bugs, and a red pulsing tower is a live incident.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    1150,
+    520,
+    1.2,
+    3
+   ],
+   [
+    "c1",
+    "hover",
+    ".win button",
+    "sales_tax"
+   ]
+  ]
+ },
+ {
+  "id": "27-twin",
+  "chapter": "World",
+  "url": "campus",
+  "prep": [
+   [
+    "wait",
+    7000
+   ]
+  ],
+  "act_end": true,
+  "say": "The Digital Twin shows the company as a campus, one building per department. The Knowledge Graph links the kernel to departments, modules, functions and coding tasks.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    1150,
+    560,
+    1.2,
+    2.5
+   ],
+   [
+    "c1-0.5",
+    "show",
+    "twin"
+   ],
+   [
+    "c1+1.2",
+    "cam",
+    960,
+    560,
+    1.15,
+    2
+   ]
+  ]
+ },
+ {
+  "id": "28-passport",
+  "chapter": "Grow",
+  "tag": "Signed · offline-verifiable",
+  "url": "passport",
+  "say": "Grow is for people. The Skill Passport runs a short session on real tasks and signs the result, so anyone can verify the skill offline, without trusting us.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "Perfect answers"
+   ],
+   [
+    1,
+    "click",
+    ".win button",
+    "Run the session and sign"
+   ],
+   [
+    1.6,
+    "cam",
+    760,
+    520,
+    1.25,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "29-gate",
+  "chapter": "Grow",
+  "url": "gate",
+  "act_end": true,
+  "say": "The Comprehension Gate asks you to predict what an AI change will return, then checks your answer by running the code. It tracks whether you really understand the change before you approve it.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    480,
+    1.2,
+    1.5
+   ],
+   [
+    1.2,
+    "click",
+    ".win button",
+    "returns 9.0"
+   ],
+   [
+    "c1",
+    "click",
+    ".win button",
+    "returns 17.6"
+   ]
+  ]
+ },
+ {
+  "id": "30-bizhome",
+  "chapter": "Business",
+  "tag": "Live · Sandbox · Planned",
+  "url": "bizhome",
+  "say": "The Business Space shows how a company plugs TaskForge in: gate AI pull requests, benchmark agents on its own code, operate with approvals, and grow its engineers. Every connector is honestly labelled Live, Sandbox or Planned.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    330,
+    1.25,
+    1.5
+   ],
+   [
+    "c1",
+    "cam",
+    760,
+    640,
+    1.3,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "31-integrations",
+  "chapter": "Business",
+  "url": "integrations",
+  "say": "Integrations lists GitHub, CI, Slack, Jira and more, each with the exact payload it sends. The ROI app shows every formula, with measured inputs from real ledgers and your own assumptions.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    520,
+    1.25,
+    1.5
+   ],
+   [
+    1.4,
+    "click",
+    ".win button",
+    "View the payload"
+   ],
+   [
+    "c1-0.4",
+    "show",
+    "roi"
+   ],
+   [
+    "c1+0.5",
+    "cam",
+    960,
+    460,
+    1.2,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "32-mcp",
+  "chapter": "Business",
+  "url": "mcp",
+  "say": "TaskForge is also an MCP server. Any agent can list the tasks, fetch a Harbor package, or ask Trust Court for a verdict. Here we call get evidence and see the live answer.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    420,
+    1.25,
+    1.5
+   ],
+   [
+    "c2-0.4",
+    "click",
+    ".win button",
+    "Call get_evidence"
+   ],
+   [
+    "c2+0.3",
+    "cam",
+    760,
+    300,
+    1.3,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "33-vault",
+  "chapter": "Business",
+  "tag": "Private Vault",
+  "url": "vault",
+  "clean": "vault",
+  "act_end": true,
+  "say": "The Private Vault seals the machine with one switch. Outbound network is refused in the API and in every sandbox, and only local models run. Open it again when you are done.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    520,
+    1.2,
+    1.4
+   ],
+   [
+    1.2,
+    "click",
+    ".win button",
+    "Seal the vault"
+   ],
+   [
+    "c2-0.4",
+    "click",
+    ".win button",
+    "Open the vault"
+   ]
+  ]
+ },
+ {
+  "id": "34-story",
+  "chapter": "Story Mode",
+  "tag": "Real calls · human decisions",
+  "url": "stories",
+  "prep": [
+   [
+    "story"
+   ]
+  ],
+  "say": "Story Mode ties it all together. A story moves one piece of work from app to app, with real backend calls and narration. Here an AI pull request reaches Trust Court, the supply chain scan says block, and a human decides. We block the pull request, and the contribution ledger records every step.",
+  "steps": [
+   [
+    0.2,
+    "cam",
+    400,
+    430,
+    1.35,
+    1.3
+   ],
+   [
+    "c2",
+    "click",
+    ".sp-decision button",
+    "Block the PR"
+   ],
+   [
+    "c2+1",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ],
+   [
+    "c3",
+    "cam",
+    1300,
+    430,
+    1.25,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "35-atlas",
+  "chapter": "Feature Map",
+  "url": "atlas",
+  "act_end": true,
+  "say": "The Feature Map shows every app and how they connect: what one app produces, another accepts. Sixty-one apps, eight spaces, one evidence trail.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    420,
+    1.2,
+    2.5
+   ]
+  ]
+ },
+ {
+  "id": "36-end",
+  "chapter": "TaskForge",
+  "url": "landing",
+  "end": true,
+  "say": "That is the TaskForge prototype: a factory that proves every task by running code, and a control room where every number comes from the evidence. Thank you for watching.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    560,
+    420,
+    1.2,
+    4
+   ]
+  ]
+ }
+]

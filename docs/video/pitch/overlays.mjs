@@ -7,9 +7,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const WORK = path.resolve(HERE, "../../../.work/pitch-video");
+const SET = process.env.VIDEO || "pitch"; // scenes in docs/video/<SET>/, work in .work/<SET>-video
+const WORK = path.resolve(HERE, `../../../.work/${SET}-video`);
 const FONTS = path.resolve(HERE, "../../../frontend/node_modules/@fontsource");
-const scenes = JSON.parse(fs.readFileSync(path.join(HERE, "scenes.json"), "utf8"));
+const scenes = JSON.parse(fs.readFileSync(path.join(HERE, "..", SET, "scenes.json"), "utf8"));
 const meta = JSON.parse(fs.readFileSync(path.join(WORK, "meta.json"), "utf8"));
 
 const CSS = `
@@ -48,7 +49,9 @@ const shot = async (html, file) => {
   await page.screenshot({ path: file, omitBackground: true });
 };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const only = process.argv[2]?.split(",");
 for (const sc of scenes) {
+  if (only && !only.some((o) => sc.id.startsWith(o))) continue;
   const m = meta[sc.id]; if (!m) continue;
   const a = JSON.parse(fs.readFileSync(path.join(WORK, "audio", `${sc.id}.json`), "utf8"));
   const dir = path.join(WORK, "ovl", sc.id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });

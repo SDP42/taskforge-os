@@ -68,7 +68,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 | **Proof they differ** | Each task changes a different part of click (types, errors, option rules, help, prompts, dispatch, colour, environment, shell completion, exit status). Each variant changes a rule, and the sweep proves the two variants behave differently. |
 | **Beyond the minimum** | [Code Blue](docs/13-technical-explanation.md#4f-code-blue-rescuing-an-agent-that-crashes-into-existing-tests) rescues agents that crash into existing tests · [Novelty Radar](docs/13-technical-explanation.md#4g-novelty-radar-are-the-shipped-tasks-still-novel) re-checks tasks against newer upstream · [Relay Tasks](docs/13-technical-explanation.md#4h-relay-tasks-unfinished-work-becomes-a-new-task) turn unfinished work into new tasks |
 | **Read next** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md) (every number) · [`docs/13`](docs/13-technical-explanation.md) (how and why) |
-| **Watch / read** | [▶ 4:43 pitch video](submission/TaskForge-Pitch.mp4) · [📄 project report](docs/report/TaskForge-Report.pdf) · [⚙ technical architecture](docs/report/TaskForge-Technical.pdf) |
+| **Watch / read** | [▶ 5:40 pitch video](submission/TaskForge-Pitch.mp4) · [📄 project report](docs/report/TaskForge-Report.pdf) · [⚙ technical architecture](docs/report/TaskForge-Technical.pdf) |
 
 You need Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`).
 
@@ -101,7 +101,7 @@ taskfactory/judge.sh run
 | **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 11 tasks in 10 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 11 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
 | **Validation evidence** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor matrix, mutation testing, failure cases, variant sweep, repeatability, agent evaluation. Raw logs: [`submission/evidence/`](submission/evidence/) |
 | **Technical explanation** | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations |
-| **Pitch and walkthrough video (4:43)** | [`submission/TaskForge-Pitch.mp4`](submission/TaskForge-Pitch.mp4): problem → approach → live product → unique features → architecture → proof. Script: [`docs/video/pitch-script.md`](docs/video/pitch-script.md) · chapters: [`docs/video/pitch/chapters.txt`](docs/video/pitch/chapters.txt) |
+| **Pitch video (5:40)** | [`submission/TaskForge-Pitch.mp4`](submission/TaskForge-Pitch.mp4): the problem and the brief, then 3:15 of the live prototype with the results explained on screen, how a company plugs in, and scale. Script: [`docs/video/pitch-script.md`](docs/video/pitch-script.md) · chapters: [`docs/video/pitch3/chapters.txt`](docs/video/pitch3/chapters.txt) |
 | **Project report (PDF)** | [`docs/report/TaskForge-Report.pdf`](docs/report/TaskForge-Report.pdf): the whole project, from the problem to the evidence, the control room and the architecture |
 | **Technical architecture (PDF)** | [`docs/report/TaskForge-Technical.pdf`](docs/report/TaskForge-Technical.pdf): pipeline, verifier, evidence, Code Blue, Radar, Relay, backend, front end and decisions |
 
@@ -347,7 +347,7 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 | If you want to… | Read |
 |---|---|
 | Read the whole project in one designed document | [Project report (PDF)](docs/report/TaskForge-Report.pdf) · [Technical architecture (PDF)](docs/report/TaskForge-Technical.pdf) |
-| Watch it | [Pitch video, 4:43](submission/TaskForge-Pitch.mp4) |
+| Watch it | [Pitch video, 5:40](submission/TaskForge-Pitch.mp4) |
 | Understand the Track 1 design and its limits | [13 · Technical explanation](docs/13-technical-explanation.md) |
 | See how the whole system fits together | [03 · Architecture](docs/03-architecture.md) |
 | Find an app and what it does | [22 · App catalogue](docs/22-app-catalogue.md) |

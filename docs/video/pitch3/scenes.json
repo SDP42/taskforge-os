@@ -1,0 +1,668 @@
+[
+ {
+  "id": "01-hook",
+  "kind": "anim",
+  "s": "hook",
+  "say": "An AI model wrote this feature. Every hidden test passed. And it still broke the library.",
+  "chapter": "The problem"
+ },
+ {
+  "id": "02-problem",
+  "kind": "anim",
+  "s": "priya2",
+  "say": "AI coding agents are judged by benchmarks, but public benchmarks leak into training data. Generated tests often pass on broken code. And run the same generator twice, and you get different tasks. So nobody can trust the score.",
+  "chapter": "The problem"
+ },
+ {
+  "id": "03-brand",
+  "kind": "anim",
+  "s": "brand",
+  "say": "TaskForge fixes this. It is a factory that turns a real codebase into coding tasks you can trust, with an operating system to run them.",
+  "chapter": "The problem"
+ },
+ {
+  "id": "04-brief",
+  "kind": "anim",
+  "s": "brief",
+  "say": "Innodata's brief for Track 1: generate feature tasks from a real repository, each with a reference solution and automated tests, and prove they are diverse, reliable and repeatable. Here is how our prototype does it.",
+  "chapter": "The brief and our solution",
+  "act_end": true
+ },
+ {
+  "id": "06-os",
+  "kind": "live",
+  "url": "home",
+  "chapter": "The prototype",
+  "say": "This is the prototype, running live. TaskForge OS runs in the browser: sixty-one apps in eight spaces, and every number on screen comes from a real backend endpoint.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    520,
+    60,
+    1.4,
+    1.6
+   ],
+   [
+    "c1",
+    "hover",
+    "button.plate",
+    "Forge"
+   ],
+   [
+    "c1+1",
+    "hover",
+    "button.plate",
+    "Evaluate"
+   ],
+   [
+    "c1+2",
+    "hover",
+    "button.plate",
+    "Business"
+   ],
+   [
+    "c1+3.2",
+    "cam",
+    960,
+    540,
+    1,
+    1.4
+   ]
+  ],
+  "tag": "Live prototype · 61 apps · 8 spaces"
+ },
+ {
+  "id": "07-harbor",
+  "kind": "live",
+  "url": "harbor",
+  "chapter": "The prototype",
+  "say": "Track 1 lives in the Forge space. Harbor Factory reads the real batch from the submission folder: pallets click 8.5.1 at a pinned commit, and eleven tasks in ten families. Every number links to the file that proves it.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    190,
+    1.35,
+    1.4
+   ],
+   [
+    "c1+0.3",
+    "hover",
+    ".win button",
+    "Where tasks · families comes from"
+   ],
+   [
+    "c2-0.3",
+    "hover",
+    ".win button",
+    "Where mutants killed comes from"
+   ],
+   [
+    "c2+1.5",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ]
+  ],
+  "tag": "11 tasks · 10 families"
+ },
+ {
+  "id": "08-gates",
+  "kind": "live",
+  "url": "harbor",
+  "chapter": "The prototype",
+  "say": "Every task went through this forge line. The tests must fail before the change, and pass after it. All two thousand, four hundred and thirty-four existing click tests must stay green. And two clean runs must give the same hash.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    330,
+    1.35,
+    1.5
+   ],
+   [
+    0.9,
+    "move",
+    200,
+    340
+   ],
+   [
+    1.4,
+    "move",
+    1600,
+    340,
+    120
+   ],
+   [
+    "c3-0.4",
+    "click",
+    ".win button",
+    "View in 3D"
+   ],
+   [
+    "c3+0.2",
+    "cam",
+    980,
+    420,
+    1.2,
+    1.6
+   ]
+  ],
+  "tag": "Five gates · every stage verified"
+ },
+ {
+  "id": "09-matrix",
+  "kind": "live",
+  "url": "harbor",
+  "chapter": "The prototype",
+  "say": "The validation matrix shows every check, for every task. Harbor runs each package twice: doing nothing scores zero, the reference scores one, on twenty-two of twenty-two. Mutation testing planted one hundred and nine bugs, and the hidden tests caught every one.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    690,
+    620,
+    1.35,
+    1.4
+   ],
+   [
+    "c1-0.3",
+    "move",
+    632,
+    455
+   ],
+   [
+    "c1",
+    "move",
+    632,
+    820,
+    60
+   ],
+   [
+    "c1+1.5",
+    "cam",
+    400,
+    760,
+    1.35,
+    1.3
+   ],
+   [
+    "c1+2.2",
+    "js",
+    "document.querySelectorAll('.win [class*=scroll], .win aside, .win section').forEach(e=>{if(e.scrollHeight>e.clientHeight+50)e.scrollBy({top:600,behavior:'smooth'})})"
+   ]
+  ],
+  "tag": "Harbor 22/22 · 109/109 bugs caught"
+ },
+ {
+  "id": "10-package",
+  "kind": "live",
+  "url": "harbor",
+  "chapter": "The prototype",
+  "say": "Open any package. The instruction is all the agent sees. The hidden tests, the reference patch and the Dockerfile are exactly the files Harbor runs.",
+  "steps": [
+   [
+    0.2,
+    "click",
+    ".win button",
+    "option-conflicts-envoption-interaction"
+   ],
+   [
+    0.9,
+    "cam",
+    1490,
+    640,
+    1.4,
+    1.3
+   ],
+   [
+    1.6,
+    "click",
+    ".win button",
+    "instruction.md"
+   ],
+   [
+    "c1",
+    "click",
+    ".win button",
+    "hidden tests"
+   ],
+   [
+    "c1+1.6",
+    "click",
+    ".win button",
+    "feature.patch"
+   ],
+   [
+    "c2-0.3",
+    "click",
+    ".win button",
+    "Dockerfile"
+   ]
+  ],
+  "tag": "instruction · hidden tests · reference"
+ },
+ {
+  "id": "11-agents",
+  "kind": "live",
+  "url": "harbor",
+  "chapter": "The prototype",
+  "say": "Are the tasks hard? We gave them to free frontier models, one shot each. The best solved five of eleven. Five answers passed every feature test but broke click, and the verifier gave them zero.",
+  "steps": [
+   [
+    0.3,
+    "js",
+    "(()=>{const t=[...document.querySelectorAll('.win *')].filter(e=>e.children.length===0&&e.textContent.trim().startsWith('AI agents on the tasks')).pop();t?.scrollIntoView({behavior:'smooth',block:'start'})})()"
+   ],
+   [
+    1.2,
+    "cam",
+    960,
+    560,
+    1.15,
+    1.6
+   ]
+  ],
+  "tag": "Best free model: 5/11"
+ },
+ {
+  "id": "12-judge",
+  "kind": "live",
+  "url": "harbor",
+  "chapter": "The prototype",
+  "say": "And a judge can check every claim. Judge Mode tests each one against the evidence, and one command, judge dot s h, reruns the whole proof.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "Judge Mode"
+   ],
+   [
+    1.1,
+    "cam",
+    960,
+    500,
+    1.15,
+    1.5
+   ]
+  ],
+  "tag": "./judge.sh run",
+  "act_end": true
+ },
+ {
+  "id": "13-codeblue",
+  "kind": "live",
+  "url": "codeblue",
+  "chapter": "The prototype",
+  "say": "When an agent breaks an existing test, Code Blue finds the exact hunk that did it, keeps the rest, and briefs a backup agent. Eighteen of twenty-one crashed answers are rescued.",
+  "steps": [
+   [
+    0.1,
+    "click",
+    ".win button",
+    "choice-suggestions-06real"
+   ],
+   [
+    0.8,
+    "click",
+    ".win button",
+    "↺ Replay"
+   ],
+   [
+    1.4,
+    "cam",
+    1100,
+    560,
+    1.25,
+    1.4
+   ],
+   [
+    5.0,
+    "click",
+    ".win button",
+    "Culprit hunk"
+   ],
+   [
+    5.3,
+    "cam",
+    1150,
+    720,
+    1.3,
+    1.2
+   ],
+   [
+    "c1",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ]
+  ],
+  "tag": "Code Blue · 18/21 rescued"
+ },
+ {
+  "id": "14-radar",
+  "kind": "live",
+  "url": "radar",
+  "chapter": "The prototype",
+  "say": "Upstream keeps moving, so Novelty Radar rechecks every task against newer click, and storm drills prove it catches a clash. Eleven of eleven tasks are still new.",
+  "steps": [
+   [
+    0.2,
+    "cam",
+    560,
+    600,
+    1.25,
+    1.4
+   ],
+   [
+    "c1-1.6",
+    "click",
+    ".win button,[role=tab]",
+    "Storm drill"
+   ],
+   [
+    "c1-1",
+    "cam",
+    960,
+    620,
+    1.2,
+    1.4
+   ]
+  ],
+  "tag": "Radar · 11/11 clear"
+ },
+ {
+  "id": "15-relay",
+  "kind": "live",
+  "url": "relay",
+  "chapter": "The prototype",
+  "say": "A failed attempt is not wasted. Relay turns it into a new task: keep what works, and finish the rest. Ten of ten relay tasks pass Harbor.",
+  "steps": [
+   [
+    0.1,
+    "click",
+    ".win button",
+    "↺ Replay"
+   ],
+   [
+    0.8,
+    "cam",
+    1150,
+    620,
+    1.3,
+    1.5
+   ],
+   [
+    "c2",
+    "cam",
+    960,
+    200,
+    1.35,
+    1.2
+   ]
+  ],
+  "tag": "Relay · 10/10"
+ },
+ {
+  "id": "16-trust",
+  "kind": "live",
+  "url": "trust",
+  "chapter": "The prototype",
+  "say": "Trust Court puts an AI pull request on trial. It runs the tests, plants bugs in the changed lines, scans the dependencies, and gives one verdict, with every exhibit linked.",
+  "steps": [
+   [
+    0.3,
+    "click",
+    ".win button",
+    "CASE 001"
+   ],
+   [
+    1.0,
+    "hover",
+    ".win button",
+    "Bring to court"
+   ],
+   [
+    1.8,
+    "click",
+    ".win button",
+    "Bring to court"
+   ],
+   [
+    2.4,
+    "cam",
+    960,
+    520,
+    1.15,
+    1.5
+   ],
+   [
+    "c1+1",
+    "cam",
+    960,
+    420,
+    1.25,
+    1.5
+   ]
+  ],
+  "tag": "Trust Court · one verdict"
+ },
+ {
+  "id": "17-city",
+  "kind": "live",
+  "url": "city",
+  "chapter": "The prototype",
+  "say": "World turns code into places. In Code City every function is a building, and a red tower is a live incident.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    1150,
+    520,
+    1.2,
+    3
+   ],
+   [
+    "c1",
+    "hover",
+    ".win button",
+    "sales_tax"
+   ]
+  ],
+  "prep": [
+   [
+    "wait",
+    9000
+   ]
+  ]
+ },
+ {
+  "id": "18-story",
+  "kind": "live",
+  "url": "stories",
+  "chapter": "The prototype",
+  "say": "Story Mode moves real work across the apps. Here an AI pull request reaches Trust Court, the supply-chain scan says block, and a human decides.",
+  "steps": [
+   [
+    0.2,
+    "cam",
+    400,
+    430,
+    1.35,
+    1.3
+   ],
+   [
+    "c1+2.4",
+    "click",
+    ".sp-decision button",
+    "Block the PR"
+   ],
+   [
+    "c1+3.2",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ]
+  ],
+  "prep": [
+   [
+    "story"
+   ]
+  ],
+  "tag": "Real calls · human decisions"
+ },
+ {
+  "id": "19-vault",
+  "kind": "live",
+  "url": "vault",
+  "chapter": "The prototype",
+  "say": "And the Vault seals the machine with one switch: no outbound network, and only local models.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    520,
+    1.2,
+    1.4
+   ],
+   [
+    1.2,
+    "click",
+    ".win button",
+    "Seal the vault"
+   ],
+   [
+    "end-1.2",
+    "click",
+    ".win button",
+    "Open the vault"
+   ]
+  ],
+  "clean": "vault",
+  "tag": "Private Vault",
+  "act_end": true
+ },
+ {
+  "id": "20-business",
+  "kind": "live",
+  "url": "bizhome",
+  "chapter": "How a company plugs in",
+  "say": "How does a company use it? The Business space shows four ways in: gate AI pull requests, benchmark agents on your own code, operate with approvals, and grow your engineers.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    960,
+    330,
+    1.25,
+    1.5
+   ],
+   [
+    "c1",
+    "cam",
+    760,
+    640,
+    1.3,
+    1.5
+   ]
+  ],
+  "tag": "Live · Sandbox · Planned"
+ },
+ {
+  "id": "21-integrations",
+  "kind": "live",
+  "url": "integrations",
+  "chapter": "How a company plugs in",
+  "say": "It connects to GitHub, CI, Slack and Jira, and shows the exact payload each one sends. They run in Sandbox until you add your own keys.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    520,
+    1.25,
+    1.5
+   ],
+   [
+    1.4,
+    "click",
+    ".win button",
+    "View the payload"
+   ],
+   [
+    "c1",
+    "cam",
+    960,
+    540,
+    1,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "22-mcp",
+  "kind": "live",
+  "url": "mcp",
+  "chapter": "How a company plugs in",
+  "say": "And TaskForge is an MCP server, so any agent can fetch a task, a Harbor package, or a Trust Court verdict.",
+  "steps": [
+   [
+    0.3,
+    "cam",
+    700,
+    420,
+    1.25,
+    1.5
+   ],
+   [
+    2.6,
+    "click",
+    ".win button",
+    "Call get_evidence"
+   ],
+   [
+    3.2,
+    "cam",
+    760,
+    300,
+    1.3,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "23-plug",
+  "kind": "anim",
+  "s": "plug",
+  "say": "So the path is simple. Connect your repository and CI. TaskForge returns Harbor tasks to evaluate and train agents, verdicts on AI pull requests, and tools any agent can call. And every result comes with evidence your team can audit.",
+  "chapter": "How a company plugs in",
+  "act_end": true
+ },
+ {
+  "id": "24-scale",
+  "kind": "anim",
+  "s": "scale",
+  "say": "And it scales. Any Python repository with tests can feed the factory: write blueprints, and the same gates apply. The OS already forges hundreds of tasks from fourteen demo codebases. Seeded blueprints give many distinct tasks, and hashing makes a thousand repeat like one. All of it runs in Docker, on one laptop.",
+  "chapter": "Scale",
+  "act_end": true
+ },
+ {
+  "id": "25-finale",
+  "kind": "anim",
+  "s": "finale2",
+  "say": "TaskForge. Tasks you can trust, and proof you can rerun.",
+  "chapter": "TaskForge",
+  "end": true
+ }
+]

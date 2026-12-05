@@ -5,6 +5,7 @@ Writes .work/pitch-video/audio/<id>.mp3 and <id>.json: {"dur", "words": [[start,
 """
 import asyncio
 import json
+import os
 import re
 import subprocess
 import sys
@@ -13,8 +14,9 @@ from pathlib import Path
 import edge_tts
 
 HERE = Path(__file__).parent
-OUT = HERE.parents[2] / ".work" / "pitch-video" / "audio"
-VOICE, RATE = "en-IN-NeerjaNeural", "+0%"
+SET = os.environ.get("VIDEO", "pitch")  # "pitch3" (the 5:40 submission pitch), "pitch" (the first cut) or "demo" (full prototype demo); scenes in docs/video/<SET>/
+OUT = HERE.parents[2] / ".work" / f"{SET}-video" / "audio"
+VOICE, RATE = "en-IN-NeerjaNeural", {"demo": "+5%", "pitch2": "+0%"}.get(SET, "+0%")
 
 
 async def render(text: str, mp3: Path) -> dict:
@@ -45,7 +47,7 @@ async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     only = sys.argv[1].split(",") if len(sys.argv) > 1 else None
     total = 0.0
-    for sc in json.loads((HERE / "scenes.json").read_text()):
+    for sc in json.loads((HERE.parent / SET / "scenes.json").read_text()):
         if only and not any(sc["id"].startswith(o) for o in only):
             continue
         r = await render(sc["say"], OUT / f"{sc['id']}.mp3")

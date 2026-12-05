@@ -406,6 +406,83 @@ S.finale = () => {
   tl.to(st, { opacity: 0, duration: .6 }, D + 1.4);
 };
 
+/* ---------- pitch2: scale, plug-in, clean finale ---------- */
+S.scale = () => {
+  el(`<div class="abs kicker" style="left:140px;top:90px">Scale · from one repository to many</div>`);
+  const depts = ["finance", "hr", "legal", "sales", "support", "data", "security", "product", "marketing", "operations", "procurement", "facilities", "success", "engineering"];
+  const cards = [
+    ["Any repository", "Python + a test suite. Write blueprints; the five gates, packaging and proof apply as they are.", `<div style="display:flex;flex-direction:column;gap:12px;margin-top:6px">${["pallets/click", "your/service", "your/billing-lib", "your/api"].map((r, i) => `<div class="repo mono" style="font-size:26px;padding:12px 18px;border-radius:12px;border:1px solid ${i ? "#2a3a5e" : "#e8925a"};color:${i ? "#c8d2e6" : "#e8925a"};background:#0d1426">${r}</div>`).join("")}</div><div class="gate mono" style="margin-top:22px;font-size:28px;color:#3ddc84;opacity:0">→ ⛩ 5 gates</div>`],
+    ["14 codebases", "Inside the OS the same idea already forges hundreds of validated tasks from 14 demo department codebases.", `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px">${depts.map((d) => `<div class="dp mono" style="font-size:21px;padding:10px 4px;text-align:center;border-radius:10px;background:#141c30;color:#8a96ad">${d}</div>`).join("")}</div>`],
+    ["Seeded variants", "One blueprint, many distinct tasks. Every run is hashed, so a thousand tasks repeat like one.", `<div class="vg" style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:6px">${Array.from({ length: 48 }, () => `<div class="v" style="height:30px;border-radius:7px;background:#e8925a"></div>`).join("")}</div><div class="mono" style="margin-top:22px;font-size:44px;color:var(--gold)"><span class="cnt">1</span> seeds</div><div class="mono" style="font-size:24px;color:#8a96ad;margin-top:8px">hash ${TF.batch.slice(0, 8)} · ×2 identical</div>`],
+    ["Runs anywhere", "Docker for every run, one laptop, local models. Nothing has to leave the machine.", `<svg width="330" height="190" viewBox="0 0 330 190"><rect x="45" y="10" width="240" height="150" rx="14" fill="#111a2e" stroke="#2a3a5e" stroke-width="4"/><rect x="60" y="25" width="210" height="120" rx="6" fill="#06090f"/><rect x="10" y="160" width="310" height="16" rx="8" fill="#26324d"/>
+      <g class="ctr"><rect x="80" y="45" width="50" height="34" rx="6" fill="#22e1ff"/><rect x="140" y="45" width="50" height="34" rx="6" fill="#22e1ff"/><rect x="200" y="45" width="50" height="34" rx="6" fill="#22e1ff"/><rect x="80" y="92" width="50" height="34" rx="6" fill="#3ddc84"/><rect x="140" y="92" width="50" height="34" rx="6" fill="#3ddc84"/><rect x="200" y="92" width="50" height="34" rx="6" fill="#ffc861"/></g></svg>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${["Docker", "Harbor", "Ollama"].map((c) => `<span class="chip" style="font-size:24px;padding:8px 16px">${c}</span>`).join("")}</div>`],
+  ];
+  const cs = cards.map(([t, s, body], i) => el(`<div class="abs card" style="left:${100 + i * 440}px;top:180px;width:400px;height:790px;padding:34px;overflow:hidden">
+    <div style="font:700 46px/1.05 Grotesk;color:${["#e8925a", "#22e1ff", "#ffc861", "#3ddc84"][i]}">${t}</div>
+    <div style="font:500 26px/1.35 Plex;color:#c8d2e6;margin:16px 0 26px;min-height:140px">${s}</div>${body}</div>`));
+  const at = [cue(1, .15), cue(2, .35), cue(3, .55), cue(4, .8)];
+  cs.forEach((c, i) => {
+    tl.from(c, { y: 90, opacity: 0, duration: .7, ease: E }, at[i] - .3);
+    tl.to(c, { borderColor: ["#e8925a", "#22e1ff", "#ffc861", "#3ddc84"][i], boxShadow: "0 0 70px rgba(255,255,255,.08)", duration: .4 }, at[i] + .3);
+  });
+  tl.from(cs[0].querySelectorAll(".repo"), { x: -60, opacity: 0, stagger: .22, duration: .4, ease: E }, at[0]);
+  tl.to(cs[0].querySelector(".gate"), { opacity: 1, duration: .4 }, at[0] + 1.2);
+  cs[1].querySelectorAll(".dp").forEach((d, i) => tl.to(d, { background: "#123a3f", color: "#c9f7ff", duration: .2 }, at[1] + .3 + i * .12));
+  tl.from(cs[2].querySelectorAll(".v"), { scale: 0, opacity: 0, stagger: { each: .03, from: "start" }, duration: .25, ease: "back.out(2)" }, at[2] + .2);
+  const n = { v: 1 }; tl.to(n, { v: 1000, duration: 1.8, ease: "power2.in", onUpdate: () => (cs[2].querySelector(".cnt").textContent = fmt(Math.round(n.v))) }, at[2] + .4);
+  tl.from(cs[3].querySelectorAll(".ctr rect"), { scale: 0, transformOrigin: "center", stagger: .12, duration: .3, ease: "back.out(2)" }, at[3] + .2);
+};
+
+S.plug = () => {
+  el(`<div class="abs kicker" style="left:140px;top:100px">How a company plugs in</div>`);
+  const src = el(`<div class="abs card" style="left:110px;top:400px;width:360px;padding:34px;border-color:#e8925a">
+    <div style="font:700 42px/1.1 Grotesk;color:#e8925a">Your repository</div><div class="mono" style="font-size:26px;color:#8a96ad;margin-top:12px">+ CI · + tests · + agents</div></div>`);
+  const hub = el(`<div class="abs card" style="left:690px;top:380px;width:420px;height:230px;display:grid;place-items:center;text-align:center;border-color:#22e1ff;box-shadow:0 0 90px rgba(34,225,255,.2)">
+    <div><div style="font:700 66px/1 Grotesk"><span style="color:var(--cu)">Task</span>Forge</div><div class="mono" style="font-size:24px;color:#8a96ad;margin-top:12px">factory · gates · OS · MCP</div></div></div>`);
+  const outs = [["Harbor tasks", "evaluate and train AI coding agents", "AI labs", "#ffc861"], ["PR verdicts", "GitHub check runs, Slack, Jira (Sandbox until you add keys)", "Engineering teams", "#3ddc84"],
+    ["MCP tools", "any agent fetches tasks, packages, verdicts", "Agent builders", "#22e1ff"], ["Evidence", "JSON + logs behind every number", "Leaders and audit", "#c9a7ff"]];
+  const os = outs.map(([t, s, who, c], i) => el(`<div class="abs card" style="left:1330px;top:${150 + i * 205}px;width:500px;padding:22px 28px;border-left:6px solid ${c}">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font:700 36px/1 Grotesk;color:${c}">${t}</div><div class="mono" style="font-size:20px;color:#8a96ad">${who}</div></div>
+    <div style="font:500 24px/1.3 Plex;color:#c8d2e6;margin-top:10px">${s}</div></div>`));
+  const svg = el(`<svg class="abs" width="1920" height="1080" style="pointer-events:none"><path id="in" d="M470 495 L690 495" stroke="#e8925a" stroke-width="6" fill="none"/>
+    ${outs.map((_, i) => `<path class="o" d="M1110 495 C 1220 495, 1220 ${215 + i * 205}, 1330 ${215 + i * 205}" stroke="#2f4470" stroke-width="5" fill="none"/>`).join("")}
+    <circle id="p0" r="11" fill="#e8925a" opacity="0"/>${outs.map((_, i) => `<circle class="po" r="10" fill="${outs[i][3]}" opacity="0"/>`).join("")}</svg>`);
+  const c1 = cue(1, .2), c2 = cue(2, .4), c3 = cue(3, .8);
+  tl.from(hub, { scale: .7, opacity: 0, duration: .7, ease: "back.out(1.6)" }, .2);
+  tl.from(src, { x: -200, opacity: 0, duration: .6, ease: E }, c1 - .2);
+  const pin = svg.querySelector("#in"), L0 = pin.getTotalLength(); pin.style.strokeDasharray = L0;
+  tl.fromTo(pin, { strokeDashoffset: L0 }, { strokeDashoffset: 0, duration: .5 }, c1 + .3);
+  const p0 = svg.querySelector("#p0"), o0 = { t: 0 };
+  tl.set(p0, { opacity: 1 }, c1 + .8);
+  tl.to(o0, { t: 1, duration: .6, repeat: 2, ease: "none", onUpdate: () => { const pt = pin.getPointAtLength(o0.t * L0); p0.setAttribute("cx", pt.x); p0.setAttribute("cy", pt.y); } }, c1 + .8);
+  const span = Math.max(1.2, (c3 - c2) - 1.2);
+  const paths = [...svg.querySelectorAll(".o")], dots = [...svg.querySelectorAll(".po")];
+  os.forEach((o, i) => {
+    const t = c2 + (i < 3 ? i * span / 3 : 0);
+    const when = i === 3 ? c3 - .3 : t;
+    const p = paths[i], L = p.getTotalLength(); p.style.strokeDasharray = L;
+    tl.fromTo(p, { strokeDashoffset: L }, { strokeDashoffset: 0, stroke: outs[i][3], duration: .5 }, when);
+    tl.from(o, { x: 120, opacity: 0, duration: .55, ease: E }, when + .3);
+    const od = { t: 0 }; tl.set(dots[i], { opacity: 1 }, when + .5);
+    tl.to(od, { t: 1, duration: .7, repeat: 3, ease: "none", onUpdate: () => { const pt = p.getPointAtLength(od.t * L); dots[i].setAttribute("cx", pt.x); dots[i].setAttribute("cy", pt.y); } }, when + .5);
+  });
+};
+
+S.finale2 = () => {
+  const word = el(`<div class="abs center" style="top:450px;text-align:center"><div style="font:700 170px/1 Grotesk;letter-spacing:-.03em"><span style="color:var(--cu)">Task</span>Forge</div>
+    <div class="serif" style="font-size:60px;color:#c8d2e6;margin-top:10px">tasks you can trust, proof you can rerun</div></div>`);
+  const end = el(`<div class="abs mono" style="left:0;right:0;top:880px;text-align:center;font-size:36px;color:var(--cy)">github.com/SDP42/taskforge-os · ./judge.sh run</div>`);
+  const pieces = [[`⚓ Harbor ${TF.harbor[0]}/${TF.harbor[1]}`, -700, -330], [`◉ ${TF.mutants[0]}/${TF.mutants[1]} bugs caught`, 0, -400], ["⛩ 5 gates", 700, -330], [`✚ Code Blue ${TF.codeblue[0]}/${TF.codeblue[1]}`, -800, -40],
+    [`◎ Radar ${TF.radar[0]}/${TF.radar[1]}`, 800, -40], [`⟿ Relay ${TF.relay[0]}/${TF.relay[1]}`, -560, 230], [`▦ ${TF.apps} apps · 8 spaces`, 560, 230]];
+  const ps = pieces.map(([t]) => el(`<div class="abs chip" style="left:960px;top:540px;transform:translate(-50%,-50%);opacity:0;white-space:nowrap;font-size:34px">${t}</div>`));
+  tl.fromTo(word, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .9, ease: "power4.out" }, .2);
+  ps.forEach((p, i) => { const [, dx, dy] = pieces[i]; const a = Math.atan2(dy, dx);
+    tl.fromTo(p, { x: Math.cos(a) * 1400, y: Math.sin(a) * 900, opacity: 1 }, { x: dx, y: dy, duration: .75 - i * .05, ease: "power4.out" }, .7 + i * .12 * Math.pow(.85, i)); });
+  tl.from(end, { opacity: 0, y: 20, duration: .5 }, 1.8);
+  tl.to(st, { opacity: 0, duration: .6 }, D + 1.4);
+};
+
 (S[SCENE] || S.hook)();
 window.__ready = document.fonts.ready.then(() => true);
 window.__play = () => tl.play(0);
