@@ -243,7 +243,7 @@ Deliberately defective task candidates and cheating agents are fed through the s
 
 The reward rule gives 0.0 for a single broken PASS_TO_PASS test. Code Blue grades a crashed patch with the shipped verifier (SOS), re-grades it with each hunk left out to find the culprit (triage), keeps the rest (salvage) and writes a handover brief for a second agent. Drills are built from each task's reference solution plus one damaging, seeded edit of existing click code: *collateral* (far from the feature) or *entangled* (next to it, inside a feature hunk).
 
-**12/14 crashes rescued to 0 regressions; reward recovered +10.2494.**
+**18/21 crashes rescued to 0 regressions; reward recovered +13.6514.**
 
 | Incident | Drill | Damaging edit | Before | Broken tests | Culprit hunk(s) | Grading runs | After | Feature after |
 |---|---|---|---|---|---|---|---|---|
@@ -261,6 +261,13 @@ The reward rule gives 0.0 for a single broken PASS_TO_PASS test. Code Blue grade
 | `click-option-conflicts-env-entangled` | entangled | `src/click/core.py:3206` `not → ∅` | 0.0 | 1 | #2 src/click/core.py · class Option(Parameter): — raise TypeError("'count' is not valid wi | 5 | **0.46153846153846156** | 6/13 |
 | `click-prompt-max-attempts-confirm-collateral` | collateral | `src/click/termui.py:366` `is not None → is None` | 0.0 | 14 | #6 src/click/termui.py · def confirm( — elif default is not None and value == "": | 8 | **1.0** | 11/11 |
 | `click-prompt-max-attempts-confirm-entangled` | entangled | `src/click/termui.py:296` `not → ∅` | 0.0 | 34 | #4 src/click/termui.py · def prompt( — attempts += 1 | 7 | **0.45454545454545453** | 5/11 |
+| `click-completion-deprecated-hide-collateral` | collateral | `src/click/core.py:3699` `not → ∅` | 0.0 | 50 | #4 src/click/core.py · class Option(Parameter): — and not ctx.resilient_parsing | 6 | **1.0** | 9/9 |
+| `click-completion-deprecated-hide-entangled` | entangled | `src/click/core.py:1477` `not → ∅` | 0.0 | 1 | #2 src/click/core.py · class Command: — CompletionItem(name, help=command.get_short_help_s | 5 | **0.7777777777777778** | 7/9 |
+| `click-interrupt-exit-code-collateral` | collateral | `src/click/core.py:1458` `not → ∅` | 0.0 | 27 | #4 src/click/core.py · class Command: — while ctx.parent is not None: | 10 | **1.0** | 15/15 |
+| `click-interrupt-exit-code-entangled` | entangled | `src/click/core.py:1592` `not → ∅` | 0.0 | 9 | #4 src/click/core.py · class Command: — except Abort: | 9 | **0.26666666666666666** | 4/15 |
+| `click-bytesize-param-type-1024-nemotron-3-5-super` | nemotron-3-5-super | agent patch | 0.0 | 1 | — | 4 | **0.0** | 24/24 |
+| `click-choice-suggestions-06-nemotron-3-ultra` | nemotron-3-ultra | agent patch | 0.0 | 1 | #0 src/click/types.py · from __future__ import annotations — import difflib | 5 | **0.09090909090909091** | 1/11 |
+| `click-interrupt-exit-code-nemotron-3-5-super` | nemotron-3-5-super | agent patch | 0.0 | 1 | #3 src/click/core.py · class Command: — except Abort: | 8 | **0.26666666666666666** | 4/15 |
 
 Per incident: `evidence/codeblue/<incident>/agent.patch`, `salvaged.patch` and `handover.md`.
 

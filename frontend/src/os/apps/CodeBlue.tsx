@@ -15,7 +15,7 @@ import "./codeblue.css";
 type Grade = { reward: number | null; applies: boolean; feature_passed: number; feature_total: number; regressions: number | null; broken: string[]; missing_features: string[] };
 type Hunk = { i: number; file: string; summary: string; added: number; removed: number; diff: string };
 type Ev = { t: number; kind: string; [k: string]: any };
-type Incident = { id: string; task_id: string; drill: { kind: string; story: string; file?: string; line?: number; mutation?: string }; hunks: Hunk[];
+type Incident = { id: string; task_id: string; drill: { kind: string; story: string; file?: string; line?: number; mutation?: string; real?: boolean }; hunks: Hunk[];
   before: Grade; after: Grade; culprits: { i: number; summary: string; cleared: string[]; cleared_count: number }[]; events: Ev[]; brief: string | null; scans?: number; seconds: number };
 type Data = { incidents: Incident[]; crashes: number; rescued: number; reward_recovered: number; seconds: number; at: string; repository: { commit: string; ref: string } };
 
@@ -165,7 +165,7 @@ export default function CodeBlue() {
   const [frame, setFrame] = useState(0); const [k, setK] = useState(0); const [playing, setPlaying] = useState(false); const [speed, setSpeed] = useState(1);
   const [tab, setTab] = useState<"brief" | "culprit" | "hunks" | "broken">("brief");
   const [busy, setBusy] = useState(false); const [log, setLog] = useState<string[]>([]);
-  const load = () => get<Data>("/track1/codeblue").then((x) => { setD(x); setErr(""); setSel((s) => s || x.incidents[0]?.id || ""); }).catch(() => setErr("No Code Blue evidence yet. Run `python -m taskfactory codeblue` or press “Run drills”."));
+  const load = () => get<Data>("/track1/codeblue").then((x) => { setD(x); setErr(""); setSel((s) => s || (x.incidents.find((i) => i.drill.real) ?? x.incidents[0])?.id || ""); }).catch(() => setErr("No Code Blue evidence yet. Run `python -m taskfactory codeblue` or press “Run drills”."));
   useEffect(() => { load(); }, []);
   const inc = d?.incidents.find((i) => i.id === sel);
   const frames = useMemo(() => (inc ? script(inc) : []), [inc]);
@@ -223,11 +223,11 @@ export default function CodeBlue() {
       </div>
       {busy && <pre className="cb-log">{log.join("\n")}</pre>}
       <div className="cb-panes">
-        <Plate title="Incidents" purpose="Drills: a crashed patch built from the task's reference solution" className="cb-list">
-          {d.incidents.map((i) => (
+        <Plate title="Incidents" purpose="Real: a model's own crashed patch. Drill: the reference solution plus one damaging edit" className="cb-list">
+          {[...d.incidents].sort((a, b) => Number(!!b.drill.real) - Number(!!a.drill.real)).map((i) => (
             <button key={i.id} className={`cb-inc ${sel === i.id ? "on" : ""}`} onClick={() => setSel(i.id)}>
               <span className="mono">{i.task_id.replace("click-", "")}</span>
-              <span className="cb-kind" data-k={i.drill.kind}>{i.drill.kind}</span>
+              <span className="cb-kind" data-k={i.drill.real ? "real" : i.drill.kind}>{i.drill.real ? `real · ${i.drill.kind}` : i.drill.kind}</span>
               <span className="cb-rr"><b className="bad">{fmtR(i.before.reward)}</b> → <b className={i.after.regressions ? "bad" : "ok"}>{fmtR(i.after.reward)}</b> <em>{i.before.regressions ?? 0} broken</em></span>
             </button>
           ))}

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T05:34:12",
+ "at": "2026-12-05T08:51:15",
  "repository": {
   "repo_url": "https://github.com/pallets/click.git",
   "ref": "8.5.1",
@@ -3162,11 +3162,1520 @@
    "scans": 6,
    "brief": "# Handover brief \u2014 `click-prompt-max-attempts-confirm`\n\nThe first attempt crashed: **34 existing click test(s) broke**, so the reward rule scored it **0.0** even though 6/11 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.45454545454545453** (5/11 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 if max_attempts is not None and max_attempts < 1:\n- src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1\n\n## Do not repeat\n\n- src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1\n  broke 34 test(s), e.g. `tests/test_options.py::test_callback_validates_prompt`, `tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt`, `tests/test_termui.py::test_editor_path_normalization[quoted windows path with spaces]`\n\n```diff\n@@ -273,8 +281,19 @@ def prompt(\n         except UsageError as e:\n             message = _mask_hidden_input(e.message, value) if hide_input else e.message\n             echo(_(\"Error: {message}\").format(message=message), err=err)\n+            attempts += 1\n+\n+            if max_attempts is not None and attempts >= max_attempts:\n+                echo(\n+                    _(\"Error: Giving up after {count} failed attempts.\").format(\n+                        count=attempts\n+                    ),\n+                    err=err,\n+                )\n+                raise Abort() from None\n+\n             continue\n-        if not confirmation_prompt:\n+        if confirmation_prompt:\n             return result\n         while True:\n             value2 = prompt_func(confirmation_prompt)\n```\n\n## Still to deliver\n\n- `tests/test_tf_prompt_attempts.py::test_a_single_attempt`\n- `tests/test_tf_prompt_attempts.py::test_conversion_failures_and_mismatches_share_the_count`\n- `tests/test_tf_prompt_attempts.py::test_custom_value_proc_failures_count`\n- `tests/test_tf_prompt_attempts.py::test_empty_input_without_default_is_not_an_attempt`\n- `tests/test_tf_prompt_attempts.py::test_gives_up_after_max_attempts`\n- `tests/test_tf_prompt_attempts.py::test_messages_go_to_the_error_stream`\n",
    "seconds": 35.3
+  },
+  {
+   "id": "click-completion-deprecated-hide-collateral",
+   "task_id": "click-completion-deprecated-hide",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/core.py",
+    "line": 3699,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "9/9",
+    "environment_noise": []
+   },
+   "name": "click-completion-deprecated-hide-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 def _complete_visible_commands( \u2014 def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:",
+     "added": 11,
+     "removed": 0,
+     "diff": "@@ -79,6 +79,17 @@ def _complete_visible_commands(\n                 yield name, command\n \n \n+def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:\n+    \"\"\"Leave deprecated commands and options out of the completions,\n+    unless nothing else matches, so an old name can still be\n+    completed.\n+\n+    :param items: Completions, in the order they were found.\n+    \"\"\"\n+    current = [item for item in items if not item.deprecated]\n+    return current or items\n+\n+\n def _check_nested_chain(\n     base_command: Group, cmd_name: str, cmd: Command, register: bool = False\n ) -> None:"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=param.help)",
+     "added": 5,
+     "removed": 1,
+     "diff": "@@ -1443,7 +1454,11 @@ class Command:\n                     continue\n \n                 results.extend(\n-                    CompletionItem(name, help=param.help)\n+                    CompletionItem(\n+                        name,\n+                        help=param.help,\n+                        deprecated=bool(param.deprecated),\n+                    )\n                     for name in [*param.opts, *param.secondary_opts]\n                     if name.startswith(incomplete)\n                 )"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=command.get_short_help_str())",
+     "added": 6,
+     "removed": 2,
+     "diff": "@@ -1453,12 +1468,16 @@ class Command:\n \n             if isinstance(ctx.command, Group) and ctx.command.chain:\n                 results.extend(\n-                    CompletionItem(name, help=command.get_short_help_str())\n+                    CompletionItem(\n+                        name,\n+                        help=command.get_short_help_str(),\n+                        deprecated=bool(command.deprecated),\n+                    )\n                     for name, command in _complete_visible_commands(ctx, incomplete)\n                     if name not in ctx._protected_args\n                 )\n \n-        return results\n+        return _arrange_deprecated(results)\n \n     @t.overload\n     def main("
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 CompletionItem(name, help=command.get_short_help_str())",
+     "added": 6,
+     "removed": 2,
+     "diff": "@@ -2124,11 +2143,15 @@ class Group(Command):\n         from click.shell_completion import CompletionItem\n \n         results = [\n-            CompletionItem(name, help=command.get_short_help_str())\n+            CompletionItem(\n+                name,\n+                help=command.get_short_help_str(),\n+                deprecated=bool(command.deprecated),\n+            )\n             for name, command in _complete_visible_commands(ctx, incomplete)\n         ]\n         results.extend(super().shell_complete(ctx, incomplete))\n-        return results\n+        return _arrange_deprecated(results)\n \n \n class _MultiCommand(Group, metaclass=_FakeSubclassCheck):"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 and not ctx.resilient_parsing",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -3673,7 +3696,7 @@ class Option(Parameter):\n             (value is UNSET or source >= ParameterSource.DEFAULT_MAP)\n             and self.prompt is not None\n             and (self.required or self.prompt_required)\n-            and not ctx.resilient_parsing\n+            and ctx.resilient_parsing\n         ):\n             value = self.prompt_for_value(ctx)\n             source = ParameterSource.PROMPT"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 9,
+    "feature_total": 9,
+    "regressions": 50,
+    "broken": [
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+     "tests/test_options.py::test_callback_validates_prompt",
+     "tests/test_options.py::test_string_show_default_shows_custom_string_in_prompt",
+     "tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt",
+     "tests/test_termui.py::test_choices_list_in_prompt",
+     "tests/test_termui.py::test_confirmation_prompt[Confirm Password-password\\npassword\\n-None-password]",
+     "tests/test_termui.py::test_confirmation_prompt[True-password\\npassword-None-password]",
+     "tests/test_termui.py::test_file_prompt_default_format[file_kwargs0]",
+     "tests/test_termui.py::test_file_prompt_default_format[file_kwargs1]",
+     "tests/test_termui.py::test_file_prompt_default_format[file_kwargs2]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params42-args42--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params43-args43--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params44-args44--foo-foo]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params45-args45-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params46-args46-[y/N]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params47-args47-[y/N]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params48-args48-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params49-args49-[y/N]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params50-args50-[y/N]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params51-args51---expected51]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params52-args52--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params53-args53--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params54-args54---expected54]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params55-args55--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params56-args56--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params57-args57-[Y/n]--True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params58-args58-[Y/n]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params59-args59-[Y/n]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params60-args60-[Y/n]--True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params61-args61-[Y/n]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params62-args62-[Y/n]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params63-args63-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params64-args64-[y/N]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params65-args65-[y/N]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params66-args66-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params67-args67-[y/N]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params68-args68-[y/N]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params70-args70-[y/n]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params71-args71-[y/n]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params73-args73-[y/n]-y-True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params74-args74-[y/n]-n-False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params75-args75---expected75]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params76-args76--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params77-args77--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params78-args78-[False]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params79-args79-[False]-y-y]"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 4,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 and not ctx.resilient_parsing",
+     "cleared": [
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+      "tests/test_options.py::test_callback_validates_prompt",
+      "tests/test_options.py::test_string_show_default_shows_custom_string_in_prompt",
+      "tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt",
+      "tests/test_termui.py::test_choices_list_in_prompt",
+      "tests/test_termui.py::test_confirmation_prompt[Confirm Password-password\\npassword\\n-None-password]",
+      "tests/test_termui.py::test_confirmation_prompt[True-password\\npassword-None-password]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs0]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs1]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs2]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]"
+     ],
+     "cleared_count": 50
+    }
+   ],
+   "events": [
+    {
+     "t": 5.54,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "9/9",
+     "regressions": 50,
+     "broken": [
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+      "tests/test_options.py::test_callback_validates_prompt",
+      "tests/test_options.py::test_string_show_default_shows_custom_string_in_prompt",
+      "tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt",
+      "tests/test_termui.py::test_choices_list_in_prompt",
+      "tests/test_termui.py::test_confirmation_prompt[Confirm Password-password\\npassword\\n-None-password]",
+      "tests/test_termui.py::test_confirmation_prompt[True-password\\npassword-None-password]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs0]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs1]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs2]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]"
+     ],
+     "hunks": 5
+    },
+    {
+     "t": 12.24,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/9",
+     "reward": 0.0
+    },
+    {
+     "t": 17.77,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "6/9",
+     "reward": 0.0
+    },
+    {
+     "t": 23.25,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "7/9",
+     "reward": 0.0
+    },
+    {
+     "t": 28.74,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 50,
+     "feature": "3/9",
+     "reward": 0.0
+    },
+    {
+     "t": 33.28,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 0,
+     "feature": "9/9",
+     "reward": 1.0
+    },
+    {
+     "t": 33.28,
+     "kind": "culprit",
+     "hunk": 4,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 and not ctx.resilient_parsing",
+     "regressions_left": 0
+    },
+    {
+     "t": 33.28,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "9/9",
+     "regressions": 0,
+     "kept": 4
+    },
+    {
+     "t": 33.28,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 9,
+    "feature_total": 9,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "scans": 5,
+   "brief": "# Handover brief \u2014 `click-completion-deprecated-hide`\n\nThe first attempt crashed: **50 existing click test(s) broke**, so the reward rule scored it **0.0** even though 9/9 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (9/9 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 def _complete_visible_commands( \u2014 def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:\n- src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=param.help)\n- src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=command.get_short_help_str())\n- src/click/core.py \u00b7 class Group(Command): \u2014 CompletionItem(name, help=command.get_short_help_str())\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 and not ctx.resilient_parsing\n  broke 50 test(s), e.g. `tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]`, `tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]`, `tests/test_options.py::test_callback_validates_prompt`\n\n```diff\n@@ -3673,7 +3696,7 @@ class Option(Parameter):\n             (value is UNSET or source >= ParameterSource.DEFAULT_MAP)\n             and self.prompt is not None\n             and (self.required or self.prompt_required)\n-            and not ctx.resilient_parsing\n+            and ctx.resilient_parsing\n         ):\n             value = self.prompt_for_value(ctx)\n             source = ParameterSource.PROMPT\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 33.3
+  },
+  {
+   "id": "click-completion-deprecated-hide-entangled",
+   "task_id": "click-completion-deprecated-hide",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/core.py",
+    "line": 1477,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "9/9",
+    "environment_noise": []
+   },
+   "name": "click-completion-deprecated-hide-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 def _complete_visible_commands( \u2014 def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:",
+     "added": 11,
+     "removed": 0,
+     "diff": "@@ -79,6 +79,17 @@ def _complete_visible_commands(\n                 yield name, command\n \n \n+def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:\n+    \"\"\"Leave deprecated commands and options out of the completions,\n+    unless nothing else matches, so an old name can still be\n+    completed.\n+\n+    :param items: Completions, in the order they were found.\n+    \"\"\"\n+    current = [item for item in items if not item.deprecated]\n+    return current or items\n+\n+\n def _check_nested_chain(\n     base_command: Group, cmd_name: str, cmd: Command, register: bool = False\n ) -> None:"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=param.help)",
+     "added": 5,
+     "removed": 1,
+     "diff": "@@ -1443,7 +1454,11 @@ class Command:\n                     continue\n \n                 results.extend(\n-                    CompletionItem(name, help=param.help)\n+                    CompletionItem(\n+                        name,\n+                        help=param.help,\n+                        deprecated=bool(param.deprecated),\n+                    )\n                     for name in [*param.opts, *param.secondary_opts]\n                     if name.startswith(incomplete)\n                 )"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=command.get_short_help_str())",
+     "added": 7,
+     "removed": 3,
+     "diff": "@@ -1453,12 +1468,16 @@ class Command:\n \n             if isinstance(ctx.command, Group) and ctx.command.chain:\n                 results.extend(\n-                    CompletionItem(name, help=command.get_short_help_str())\n+                    CompletionItem(\n+                        name,\n+                        help=command.get_short_help_str(),\n+                        deprecated=bool(command.deprecated),\n+                    )\n                     for name, command in _complete_visible_commands(ctx, incomplete)\n-                    if name not in ctx._protected_args\n+                    if name in ctx._protected_args\n                 )\n \n-        return results\n+        return _arrange_deprecated(results)\n \n     @t.overload\n     def main("
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 CompletionItem(name, help=command.get_short_help_str())",
+     "added": 6,
+     "removed": 2,
+     "diff": "@@ -2124,11 +2143,15 @@ class Group(Command):\n         from click.shell_completion import CompletionItem\n \n         results = [\n-            CompletionItem(name, help=command.get_short_help_str())\n+            CompletionItem(\n+                name,\n+                help=command.get_short_help_str(),\n+                deprecated=bool(command.deprecated),\n+            )\n             for name, command in _complete_visible_commands(ctx, incomplete)\n         ]\n         results.extend(super().shell_complete(ctx, incomplete))\n-        return results\n+        return _arrange_deprecated(results)\n \n \n class _MultiCommand(Group, metaclass=_FakeSubclassCheck):"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 8,
+    "feature_total": 9,
+    "regressions": 1,
+    "broken": [
+     "tests/test_shell_completion.py::test_chained"
+    ],
+    "missing_features": [
+     "tests/test_tf_completion_deprecated.py::test_chained_siblings_follow_the_same_rule"
+    ]
+   },
+   "culprits": [
+    {
+     "i": 2,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=command.get_short_help_str())",
+     "cleared": [
+      "tests/test_shell_completion.py::test_chained"
+     ],
+     "cleared_count": 1
+    }
+   ],
+   "events": [
+    {
+     "t": 4.36,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "8/9",
+     "regressions": 1,
+     "broken": [
+      "tests/test_shell_completion.py::test_chained"
+     ],
+     "hunks": 4
+    },
+    {
+     "t": 10.0,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 33,
+     "feature": "0/9",
+     "reward": 0.0
+    },
+    {
+     "t": 14.46,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 1,
+     "feature": "5/9",
+     "reward": 0.0
+    },
+    {
+     "t": 18.72,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 0,
+     "feature": "7/9",
+     "reward": 0.7777777777777778
+    },
+    {
+     "t": 22.94,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 1,
+     "feature": "2/9",
+     "reward": 0.0
+    },
+    {
+     "t": 22.94,
+     "kind": "culprit",
+     "hunk": 2,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=command.get_short_help_str())",
+     "regressions_left": 0
+    },
+    {
+     "t": 22.94,
+     "kind": "salvage",
+     "reward": 0.7777777777777778,
+     "feature": "7/9",
+     "regressions": 0,
+     "kept": 3
+    },
+    {
+     "t": 22.94,
+     "kind": "handover",
+     "missing": 2,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.7777777777777778,
+    "applies": true,
+    "feature_passed": 7,
+    "feature_total": 9,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_completion_deprecated.py::test_chained_siblings_follow_the_same_rule",
+     "tests/test_tf_completion_deprecated.py::test_deprecated_options_are_left_out"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    3
+   ],
+   "scans": 4,
+   "brief": "# Handover brief \u2014 `click-completion-deprecated-hide`\n\nThe first attempt crashed: **1 existing click test(s) broke**, so the reward rule scored it **0.0** even though 8/9 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.7777777777777778** (7/9 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 def _complete_visible_commands( \u2014 def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:\n- src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=param.help)\n- src/click/core.py \u00b7 class Group(Command): \u2014 CompletionItem(name, help=command.get_short_help_str())\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Command: \u2014 CompletionItem(name, help=command.get_short_help_str())\n  broke 1 test(s), e.g. `tests/test_shell_completion.py::test_chained`\n\n```diff\n@@ -1453,12 +1468,16 @@ class Command:\n \n             if isinstance(ctx.command, Group) and ctx.command.chain:\n                 results.extend(\n-                    CompletionItem(name, help=command.get_short_help_str())\n+                    CompletionItem(\n+                        name,\n+                        help=command.get_short_help_str(),\n+                        deprecated=bool(command.deprecated),\n+                    )\n                     for name, command in _complete_visible_commands(ctx, incomplete)\n-                    if name not in ctx._protected_args\n+                    if name in ctx._protected_args\n                 )\n \n-        return results\n+        return _arrange_deprecated(results)\n \n     @t.overload\n     def main(\n```\n\n## Still to deliver\n\n- `tests/test_tf_completion_deprecated.py::test_chained_siblings_follow_the_same_rule`\n- `tests/test_tf_completion_deprecated.py::test_deprecated_options_are_left_out`\n",
+   "seconds": 22.9
+  },
+  {
+   "id": "click-interrupt-exit-code-collateral",
+   "task_id": "click-interrupt-exit-code",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/core.py",
+    "line": 1458,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "15/15",
+    "environment_noise": []
+   },
+   "name": "click-interrupt-exit-code-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 :param interrupt_exit_code: the exit status when the user",
+     "added": 4,
+     "removed": 0,
+     "diff": "@@ -984,6 +984,10 @@ class Command:\n                         indicating that the command is deprecated and highlights\n                         its deprecation in --help. The message can be customized\n                         by using a string as the value.\n+    :param interrupt_exit_code: the exit status when the user\n+                                interrupts the program with Ctrl+C. Only\n+                                the command whose ``main`` runs uses it.\n+                                ``None`` keeps the default status 1.\n \n     .. versionchanged:: 8.2\n         This is the base class for all commands, not ``BaseCommand``."
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1032,6 +1036,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    interrupt_exit_code: int | None\n \n     def __init__(\n         self,"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1047,6 +1052,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        interrupt_exit_code: int | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 self.interrupt_exit_code = interrupt_exit_code",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1076,6 +1082,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.interrupt_exit_code = interrupt_exit_code\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 while ctx.parent is not None:",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -1448,7 +1455,7 @@ class Command:\n                     if name.startswith(incomplete)\n                 )\n \n-        while ctx.parent is not None:\n+        while ctx.parent is None:\n             ctx = ctx.parent\n \n             if isinstance(ctx.command, Group) and ctx.command.chain:"
+    },
+    {
+     "i": 5,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "added": 13,
+     "removed": 2,
+     "diff": "@@ -1581,17 +1588,28 @@ class Command:\n                     return e.exit_code\n \n                 exit_code = e.exit_code\n-            except Abort:\n+            except Abort as e:\n                 if not standalone_mode:\n                     raise\n \n+                if e.interrupted and self.interrupt_exit_code is not None:\n+                    exit_code = self.interrupt_exit_code\n+\n                 report = _echo_aborted\n             except (EOFError, KeyboardInterrupt) as e:\n                 # The blank line closes the terminal's ``^C`` echo.\n                 echo(file=sys.stderr)\n \n                 if not standalone_mode:\n-                    raise Abort() from e\n+                    abort = Abort()\n+                    abort.interrupted = isinstance(e, KeyboardInterrupt)\n+                    raise abort from e\n+\n+                if (\n+                    isinstance(e, KeyboardInterrupt)\n+                    and self.interrupt_exit_code is not None\n+                ):\n+                    exit_code = self.interrupt_exit_code\n \n                 report = _echo_aborted\n             except ClickException as e:"
+    },
+    {
+     "i": 6,
+     "file": "src/click/exceptions.py",
+     "summary": "src/click/exceptions.py \u00b7 class FileError(ClickException): \u2014 \"\"\"An internal signalling exception that signals Click to abort.\"\"\"",
+     "added": 9,
+     "removed": 1,
+     "diff": "@@ -360,7 +360,15 @@ class FileError(ClickException):\n \n \n class Abort(RuntimeError):\n-    \"\"\"An internal signalling exception that signals Click to abort.\"\"\"\n+    \"\"\"An internal signalling exception that signals Click to abort.\n+\n+    :param interrupted: The user interrupted the program (Ctrl+C), as\n+        opposed to declining a confirmation or closing the input.\n+    \"\"\"\n+\n+    def __init__(self, *args: t.Any, interrupted: bool = False) -> None:\n+        super().__init__(*args)\n+        self.interrupted = interrupted\n \n \n class Exit(RuntimeError):"
+    },
+    {
+     "i": 7,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 except (KeyboardInterrupt, EOFError):",
+     "added": 2,
+     "removed": 2,
+     "diff": "@@ -236,13 +236,13 @@ def prompt(\n         f = hidden_prompt_func if hide_input else visible_prompt_func\n         try:\n             return _readline_prompt(f, text, err)\n-        except (KeyboardInterrupt, EOFError):\n+        except (KeyboardInterrupt, EOFError) as e:\n             # getpass doesn't print a newline if the user aborts input with ^C.\n             # Allegedly this behavior is inherited from getpass(3).\n             # A doc bug has been filed at https://bugs.python.org/issue24711\n             if hide_input:\n                 echo(None, err=err)\n-            raise Abort() from None\n+            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n \n     if value_proc is None:\n         value_proc = convert_type(type, default)"
+    },
+    {
+     "i": 8,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def confirm( \u2014 except (KeyboardInterrupt, EOFError):",
+     "added": 2,
+     "removed": 2,
+     "diff": "@@ -328,8 +328,8 @@ def confirm(\n     while True:\n         try:\n             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n-        except (KeyboardInterrupt, EOFError):\n-            raise Abort() from None\n+        except (KeyboardInterrupt, EOFError) as e:\n+            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n         if value in (\"y\", \"yes\"):\n             rv = True\n         elif value in (\"n\", \"no\"):"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 15,
+    "feature_total": 15,
+    "regressions": 27,
+    "broken": [
+     "tests/test_shell_completion.py::test_add_different_name",
+     "tests/test_shell_completion.py::test_chained",
+     "tests/test_shell_completion.py::test_choice_conflicting_prefix",
+     "tests/test_shell_completion.py::test_command",
+     "tests/test_shell_completion.py::test_double_dash",
+     "tests/test_shell_completion.py::test_files_closed",
+     "tests/test_shell_completion.py::test_full_complete[bash-env0-plain,a\\nplain,b\\n]",
+     "tests/test_shell_completion.py::test_full_complete[bash-env1-plain,b\\n]",
+     "tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\\nplain,b\\tbee\\n]",
+     "tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\\tbee\\n]",
+     "tests/test_shell_completion.py::test_full_complete[fish-env6-plain,b\\tbee\\n]",
+     "tests/test_shell_completion.py::test_full_complete[powershell-env7-plain\\na\\n_\\nplain\\nb\\nbee\\n]",
+     "tests/test_shell_completion.py::test_full_complete[powershell-env8-plain\\nb\\nbee\\n]",
+     "tests/test_shell_completion.py::test_full_complete[zsh-env2-plain\\na\\n_\\nplain\\nb\\nbee\\n]",
+     "tests/test_shell_completion.py::test_full_complete[zsh-env3-plain\\nb\\nbee\\n]",
+     "tests/test_shell_completion.py::test_group",
+     "tests/test_shell_completion.py::test_group_command_same_option",
+     "tests/test_shell_completion.py::test_hidden",
+     "tests/test_shell_completion.py::test_nested_group[args0--expect0]",
+     "tests/test_shell_completion.py::test_option_count",
+     "tests/test_shell_completion.py::test_option_flag",
+     "tests/test_shell_completion.py::test_option_multiple",
+     "tests/test_shell_completion.py::test_option_nargs",
+     "tests/test_shell_completion.py::test_option_optional",
+     "tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env0-plain\\na\\n_\\nplain\\nb\\nbee\\nplain\\nc\\\\:d\\ncee:dee\\nplain\\nc:e\\n_\\n]",
+     "tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env1-plain\\nc\\\\:d\\ncee:dee\\nplain\\nc:e\\n_\\n]",
+     "tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env2-plain\\nc\\\\:d\\ncee:dee\\nplain\\nc:e\\n_\\n]"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 4,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 while ctx.parent is not None:",
+     "cleared": [
+      "tests/test_shell_completion.py::test_add_different_name",
+      "tests/test_shell_completion.py::test_chained",
+      "tests/test_shell_completion.py::test_choice_conflicting_prefix",
+      "tests/test_shell_completion.py::test_command",
+      "tests/test_shell_completion.py::test_double_dash",
+      "tests/test_shell_completion.py::test_files_closed",
+      "tests/test_shell_completion.py::test_full_complete[bash-env0-plain,a\\nplain,b\\n]",
+      "tests/test_shell_completion.py::test_full_complete[bash-env1-plain,b\\n]",
+      "tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\\nplain,b\\tbee\\n]",
+      "tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\\tbee\\n]",
+      "tests/test_shell_completion.py::test_full_complete[fish-env6-plain,b\\tbee\\n]",
+      "tests/test_shell_completion.py::test_full_complete[powershell-env7-plain\\na\\n_\\nplain\\nb\\nbee\\n]"
+     ],
+     "cleared_count": 27
+    }
+   ],
+   "events": [
+    {
+     "t": 4.94,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "15/15",
+     "regressions": 27,
+     "broken": [
+      "tests/test_shell_completion.py::test_add_different_name",
+      "tests/test_shell_completion.py::test_chained",
+      "tests/test_shell_completion.py::test_choice_conflicting_prefix",
+      "tests/test_shell_completion.py::test_command",
+      "tests/test_shell_completion.py::test_double_dash",
+      "tests/test_shell_completion.py::test_files_closed",
+      "tests/test_shell_completion.py::test_full_complete[bash-env0-plain,a\\nplain,b\\n]",
+      "tests/test_shell_completion.py::test_full_complete[bash-env1-plain,b\\n]",
+      "tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\\nplain,b\\tbee\\n]",
+      "tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\\tbee\\n]",
+      "tests/test_shell_completion.py::test_full_complete[fish-env6-plain,b\\tbee\\n]",
+      "tests/test_shell_completion.py::test_full_complete[powershell-env7-plain\\na\\n_\\nplain\\nb\\nbee\\n]"
+     ],
+     "hunks": 9
+    },
+    {
+     "t": 9.86,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 27,
+     "feature": "15/15",
+     "reward": 0.0
+    },
+    {
+     "t": 14.73,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 27,
+     "feature": "15/15",
+     "reward": 0.0
+    },
+    {
+     "t": 77.26,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/15",
+     "reward": 0.0
+    },
+    {
+     "t": 82.51,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 31,
+     "feature": "4/15",
+     "reward": 0.0
+    },
+    {
+     "t": 87.05,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 0,
+     "feature": "15/15",
+     "reward": 1.0
+    },
+    {
+     "t": 92.32,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 27,
+     "feature": "4/15",
+     "reward": 0.0
+    },
+    {
+     "t": 97.54,
+     "kind": "scan",
+     "hunk": 6,
+     "applies": true,
+     "regressions": 30,
+     "feature": "4/15",
+     "reward": 0.0
+    },
+    {
+     "t": 102.47,
+     "kind": "scan",
+     "hunk": 7,
+     "applies": true,
+     "regressions": 27,
+     "feature": "12/15",
+     "reward": 0.0
+    },
+    {
+     "t": 107.42,
+     "kind": "scan",
+     "hunk": 8,
+     "applies": true,
+     "regressions": 27,
+     "feature": "14/15",
+     "reward": 0.0
+    },
+    {
+     "t": 107.42,
+     "kind": "culprit",
+     "hunk": 4,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 while ctx.parent is not None:",
+     "regressions_left": 0
+    },
+    {
+     "t": 107.42,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "15/15",
+     "regressions": 0,
+     "kept": 8
+    },
+    {
+     "t": 107.42,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 15,
+    "feature_total": 15,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+   ],
+   "scans": 9,
+   "brief": "# Handover brief \u2014 `click-interrupt-exit-code`\n\nThe first attempt crashed: **27 existing click test(s) broke**, so the reward rule scored it **0.0** even though 15/15 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (15/15 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 :param interrupt_exit_code: the exit status when the user\n- src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None\n- src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None = None,\n- src/click/core.py \u00b7 class Command: \u2014 self.interrupt_exit_code = interrupt_exit_code\n- src/click/core.py \u00b7 class Command: \u2014 except Abort:\n- src/click/exceptions.py \u00b7 class FileError(ClickException): \u2014 \"\"\"An internal signalling exception that signals Click to abort.\"\"\"\n- src/click/termui.py \u00b7 def prompt( \u2014 except (KeyboardInterrupt, EOFError):\n- src/click/termui.py \u00b7 def confirm( \u2014 except (KeyboardInterrupt, EOFError):\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Command: \u2014 while ctx.parent is not None:\n  broke 27 test(s), e.g. `tests/test_shell_completion.py::test_add_different_name`, `tests/test_shell_completion.py::test_chained`, `tests/test_shell_completion.py::test_choice_conflicting_prefix`\n\n```diff\n@@ -1448,7 +1455,7 @@ class Command:\n                     if name.startswith(incomplete)\n                 )\n \n-        while ctx.parent is not None:\n+        while ctx.parent is None:\n             ctx = ctx.parent\n \n             if isinstance(ctx.command, Group) and ctx.command.chain:\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 107.4
+  },
+  {
+   "id": "click-interrupt-exit-code-entangled",
+   "task_id": "click-interrupt-exit-code",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/core.py",
+    "line": 1592,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "15/15",
+    "environment_noise": []
+   },
+   "name": "click-interrupt-exit-code-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 :param interrupt_exit_code: the exit status when the user",
+     "added": 4,
+     "removed": 0,
+     "diff": "@@ -984,6 +984,10 @@ class Command:\n                         indicating that the command is deprecated and highlights\n                         its deprecation in --help. The message can be customized\n                         by using a string as the value.\n+    :param interrupt_exit_code: the exit status when the user\n+                                interrupts the program with Ctrl+C. Only\n+                                the command whose ``main`` runs uses it.\n+                                ``None`` keeps the default status 1.\n \n     .. versionchanged:: 8.2\n         This is the base class for all commands, not ``BaseCommand``."
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1032,6 +1036,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    interrupt_exit_code: int | None\n \n     def __init__(\n         self,"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1047,6 +1052,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        interrupt_exit_code: int | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 self.interrupt_exit_code = interrupt_exit_code",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1076,6 +1082,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.interrupt_exit_code = interrupt_exit_code\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "added": 14,
+     "removed": 3,
+     "diff": "@@ -1581,17 +1588,28 @@ class Command:\n                     return e.exit_code\n \n                 exit_code = e.exit_code\n-            except Abort:\n-                if not standalone_mode:\n+            except Abort as e:\n+                if standalone_mode:\n                     raise\n \n+                if e.interrupted and self.interrupt_exit_code is not None:\n+                    exit_code = self.interrupt_exit_code\n+\n                 report = _echo_aborted\n             except (EOFError, KeyboardInterrupt) as e:\n                 # The blank line closes the terminal's ``^C`` echo.\n                 echo(file=sys.stderr)\n \n                 if not standalone_mode:\n-                    raise Abort() from e\n+                    abort = Abort()\n+                    abort.interrupted = isinstance(e, KeyboardInterrupt)\n+                    raise abort from e\n+\n+                if (\n+                    isinstance(e, KeyboardInterrupt)\n+                    and self.interrupt_exit_code is not None\n+                ):\n+                    exit_code = self.interrupt_exit_code\n \n                 report = _echo_aborted\n             except ClickException as e:"
+    },
+    {
+     "i": 5,
+     "file": "src/click/exceptions.py",
+     "summary": "src/click/exceptions.py \u00b7 class FileError(ClickException): \u2014 \"\"\"An internal signalling exception that signals Click to abort.\"\"\"",
+     "added": 9,
+     "removed": 1,
+     "diff": "@@ -360,7 +360,15 @@ class FileError(ClickException):\n \n \n class Abort(RuntimeError):\n-    \"\"\"An internal signalling exception that signals Click to abort.\"\"\"\n+    \"\"\"An internal signalling exception that signals Click to abort.\n+\n+    :param interrupted: The user interrupted the program (Ctrl+C), as\n+        opposed to declining a confirmation or closing the input.\n+    \"\"\"\n+\n+    def __init__(self, *args: t.Any, interrupted: bool = False) -> None:\n+        super().__init__(*args)\n+        self.interrupted = interrupted\n \n \n class Exit(RuntimeError):"
+    },
+    {
+     "i": 6,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 except (KeyboardInterrupt, EOFError):",
+     "added": 2,
+     "removed": 2,
+     "diff": "@@ -236,13 +236,13 @@ def prompt(\n         f = hidden_prompt_func if hide_input else visible_prompt_func\n         try:\n             return _readline_prompt(f, text, err)\n-        except (KeyboardInterrupt, EOFError):\n+        except (KeyboardInterrupt, EOFError) as e:\n             # getpass doesn't print a newline if the user aborts input with ^C.\n             # Allegedly this behavior is inherited from getpass(3).\n             # A doc bug has been filed at https://bugs.python.org/issue24711\n             if hide_input:\n                 echo(None, err=err)\n-            raise Abort() from None\n+            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n \n     if value_proc is None:\n         value_proc = convert_type(type, default)"
+    },
+    {
+     "i": 7,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def confirm( \u2014 except (KeyboardInterrupt, EOFError):",
+     "added": 2,
+     "removed": 2,
+     "diff": "@@ -328,8 +328,8 @@ def confirm(\n     while True:\n         try:\n             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n-        except (KeyboardInterrupt, EOFError):\n-            raise Abort() from None\n+        except (KeyboardInterrupt, EOFError) as e:\n+            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n         if value in (\"y\", \"yes\"):\n             rv = True\n         elif value in (\"n\", \"no\"):"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 5,
+    "feature_total": 15,
+    "regressions": 9,
+    "broken": [
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params51-args51---expected51]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params54-args54---expected54]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params75-args75---expected75]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params81-args81---expected81]"
+    ],
+    "missing_features": [
+     "tests/test_tf_interrupt_exit_code.py::test_code_can_report_an_interrupt_itself",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_confirmation",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_hidden_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_an_option_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_still_reports_aborted",
+     "tests/test_tf_interrupt_exit_code.py::test_declined_confirmation_still_exits_1",
+     "tests/test_tf_interrupt_exit_code.py::test_end_of_input_at_a_prompt_still_exits_1",
+     "tests/test_tf_interrupt_exit_code.py::test_explicit_abort_still_exits_1",
+     "tests/test_tf_interrupt_exit_code.py::test_without_the_setting_nothing_changes"
+    ]
+   },
+   "culprits": [
+    {
+     "i": 4,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "cleared": [
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params51-args51---expected51]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params54-args54---expected54]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params75-args75---expected75]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params81-args81---expected81]"
+     ],
+     "cleared_count": 9
+    }
+   ],
+   "events": [
+    {
+     "t": 4.86,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "5/15",
+     "regressions": 9,
+     "broken": [
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params51-args51---expected51]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params54-args54---expected54]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params75-args75---expected75]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params81-args81---expected81]"
+     ],
+     "hunks": 8
+    },
+    {
+     "t": 9.81,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 9,
+     "feature": "5/15",
+     "reward": 0.0
+    },
+    {
+     "t": 14.93,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 9,
+     "feature": "5/15",
+     "reward": 0.0
+    },
+    {
+     "t": 75.36,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/15",
+     "reward": 0.0
+    },
+    {
+     "t": 80.05,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 11,
+     "feature": "2/15",
+     "reward": 0.0
+    },
+    {
+     "t": 84.31,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 0,
+     "feature": "4/15",
+     "reward": 0.26666666666666666
+    },
+    {
+     "t": 88.87,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 3,
+     "feature": "4/15",
+     "reward": 0.0
+    },
+    {
+     "t": 93.47,
+     "kind": "scan",
+     "hunk": 6,
+     "applies": true,
+     "regressions": 9,
+     "feature": "5/15",
+     "reward": 0.0
+    },
+    {
+     "t": 98.08,
+     "kind": "scan",
+     "hunk": 7,
+     "applies": true,
+     "regressions": 9,
+     "feature": "5/15",
+     "reward": 0.0
+    },
+    {
+     "t": 98.08,
+     "kind": "culprit",
+     "hunk": 4,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "regressions_left": 0
+    },
+    {
+     "t": 98.08,
+     "kind": "salvage",
+     "reward": 0.26666666666666666,
+     "feature": "4/15",
+     "regressions": 0,
+     "kept": 7
+    },
+    {
+     "t": 98.08,
+     "kind": "handover",
+     "missing": 11,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.26666666666666666,
+    "applies": true,
+    "feature_passed": 4,
+    "feature_total": 15,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_interrupt_exit_code.py::test_code_can_report_an_interrupt_itself",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_confirmation",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_hidden_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_an_option_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_in_a_command_uses_the_configured_status",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_still_reports_aborted",
+     "tests/test_tf_interrupt_exit_code.py::test_explicit_abort_still_exits_1",
+     "tests/test_tf_interrupt_exit_code.py::test_other_exit_codes_are_unchanged",
+     "tests/test_tf_interrupt_exit_code.py::test_outside_standalone_mode_the_abort_says_why",
+     "tests/test_tf_interrupt_exit_code.py::test_the_program_entry_point_decides"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "scans": 8,
+   "brief": "# Handover brief \u2014 `click-interrupt-exit-code`\n\nThe first attempt crashed: **9 existing click test(s) broke**, so the reward rule scored it **0.0** even though 5/15 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.26666666666666666** (4/15 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 :param interrupt_exit_code: the exit status when the user\n- src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None\n- src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None = None,\n- src/click/core.py \u00b7 class Command: \u2014 self.interrupt_exit_code = interrupt_exit_code\n- src/click/exceptions.py \u00b7 class FileError(ClickException): \u2014 \"\"\"An internal signalling exception that signals Click to abort.\"\"\"\n- src/click/termui.py \u00b7 def prompt( \u2014 except (KeyboardInterrupt, EOFError):\n- src/click/termui.py \u00b7 def confirm( \u2014 except (KeyboardInterrupt, EOFError):\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Command: \u2014 except Abort:\n  broke 9 test(s), e.g. `tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]`, `tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]`, `tests/test_termui.py::test_flag_value_prompt[--flag-opt_params41-args41---expected41]`\n\n```diff\n@@ -1581,17 +1588,28 @@ class Command:\n                     return e.exit_code\n \n                 exit_code = e.exit_code\n-            except Abort:\n-                if not standalone_mode:\n+            except Abort as e:\n+                if standalone_mode:\n                     raise\n \n+                if e.interrupted and self.interrupt_exit_code is not None:\n+                    exit_code = self.interrupt_exit_code\n+\n                 report = _echo_aborted\n             except (EOFError, KeyboardInterrupt) as e:\n                 # The blank line closes the terminal's ``^C`` echo.\n                 echo(file=sys.stderr)\n \n                 if not standalone_mode:\n-                    raise Abort() from e\n+                    abort = Abort()\n+                    abort.interrupted = isinstance(e, KeyboardInterrupt)\n+                    raise abort from e\n+\n+                if (\n+                    isinstance(e, KeyboardInterrupt)\n+                    and self.interrupt_exit_code is not None\n+                ):\n+                    exit_code = self.interrupt_exit_code\n \n                 report = _echo_aborted\n             except ClickException as e:\n```\n\n## Still to deliver\n\n- `tests/test_tf_interrupt_exit_code.py::test_code_can_report_an_interrupt_itself`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_confirmation`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_hidden_prompt`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_prompt`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_an_option_prompt`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_in_a_command_uses_the_configured_status`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_still_reports_aborted`\n- `tests/test_tf_interrupt_exit_code.py::test_explicit_abort_still_exits_1`\n- `tests/test_tf_interrupt_exit_code.py::test_other_exit_codes_are_unchanged`\n- `tests/test_tf_interrupt_exit_code.py::test_outside_standalone_mode_the_abort_says_why`\n- `tests/test_tf_interrupt_exit_code.py::test_the_program_entry_point_decides`\n",
+   "seconds": 98.1
+  },
+  {
+   "id": "click-bytesize-param-type-1024-nemotron-3-5-super",
+   "task_id": "click-bytesize-param-type-1024",
+   "drill": {
+    "kind": "nemotron-3-5-super",
+    "story": "A real patch from nemotron-3.5-super (click-bytesize-param-type-1024.patch), not a drill.",
+    "real": true
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "24/24",
+    "environment_noise": []
+   },
+   "name": "click-bytesize-param-type-1024-nemotron-3-5-super",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/__init__.py",
+     "summary": "src/click/__init__.py \u00b7 from .termui import secho as secho \u2014 from .types import ByteSize as ByteSize",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -54,6 +54,7 @@ from .termui import secho as secho\n from .termui import style as style\n from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n+from .types import ByteSize as ByteSize\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n from .types import File as File"
+    },
+    {
+     "i": 1,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 import abc \u2014 import re",
+     "added": 2,
+     "removed": 0,
+     "diff": "@@ -4,10 +4,12 @@ import abc\n import collections.abc as cabc\n import enum\n import os\n+import re\n import stat\n import sys\n import typing as t\n import uuid\n+from decimal import Decimal\n from datetime import datetime\n from gettext import gettext as _\n from gettext import ngettext"
+    },
+    {
+     "i": 2,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class UUIDParameterType(ParamType[uuid.UUID]): \u2014 class ByteSizeInfoDict(ParamTypeInfoDict):",
+     "added": 103,
+     "removed": 0,
+     "diff": "@@ -907,6 +909,109 @@ class UUIDParameterType(ParamType[uuid.UUID]):\n         return \"UUID\"\n \n \n+class ByteSizeInfoDict(ParamTypeInfoDict):\n+    min: int | None\n+    max: int | None\n+\n+\n+class ByteSize(ParamType[int]):\n+    \"\"\"A parameter type that converts a human-friendly size string to an\n+    integer number of bytes.\n+\n+    Accepts a non-negative number (an integer, a decimal, or a\n+    leading-dot decimal) optionally followed by a unit. A bare number,\n+    or the unit ``B``, is a number of bytes. The units ``K``/``KB``,\n+    ``M``/``MB``, ``G``/``GB``, and ``T``/``TB`` are powers of 1024\n+    (the JEDEC convention), as are the IEC units ``KiB``, ``MiB``,\n+    ``GiB``, and ``TiB``. Units are case-insensitive. Fractional results\n+    are rounded down to a whole byte, computed exactly.\n+\n+    :param min: The minimum number of bytes accepted (inclusive).\n+    :param max: The maximum number of bytes accepted (inclusive).\n+\n+    .. versionadded:: 8.5.0\n+    \"\"\"\n+\n+    name = \"byte size\"\n+\n+    _units: dict[str, int] = {\n+        \"b\": 1,\n+        \"k\": 1024,\n+        \"kb\": 1024,\n+        \"m\": 1024**2,\n+        \"mb\": 1024**2,\n+        \"g\": 1024**3,\n+        \"gb\": 1024**3,\n+        \"t\": 1024**4,\n+        \"tb\": 1024**4,\n+        \"kib\": 1024,\n+        \"mib\": 1024**2,\n+        \"gib\": 1024**3,\n+        \"tib\": 1024**4,\n+    }\n+\n+    _bytes_size_re = re.compile(\n+        r\"\\s*(?P<number>\\d+(?:\\.\\d+)?|\\.\\d+)\\s*(?P<unit>[A-Za-z]*)\\s*\"\n+    )\n+\n+    def __init__(self, min: int | None = None, max: int | None = None) -> None:\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> ByteSizeInfoDict:\n+        return {\n+            **super().to_info_dict(),\n+            \"min\": self.min,\n+            \"max\": self.max,\n+        }\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> int:\n+        if isinstance(value, bool):\n+            self.fail(f\"{value!r} is not a valid size.\", param, ctx)\n+\n+        if isinstance(value, int):\n+            result = value\n+        elif isinstance(value, str):\n+            result = self._convert_string(value, param, ctx)\n+        else:\n+            self.fail(f\"{value!r} is not a valid size.\", param, ctx)\n+\n+        if self.min is not None and result < self.min:\n+            self.fail(\n+                f\"{result} bytes is smaller than the minimum of {self.min} bytes.\",\n+  "
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 24,
+    "feature_total": 24,
+    "regressions": 1,
+    "broken": [
+     "tests/test_imports.py::test_light_imports"
+    ],
+    "missing_features": []
+   },
+   "culprits": [],
+   "events": [
+    {
+     "t": 4.25,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "24/24",
+     "regressions": 1,
+     "broken": [
+      "tests/test_imports.py::test_light_imports"
+     ],
+     "hunks": 3
+    },
+    {
+     "t": 8.59,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 1,
+     "feature": "0/24",
+     "reward": 0.0
+    },
+    {
+     "t": 9.18,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/24",
+     "reward": 0.0
+    },
+    {
+     "t": 9.74,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/24",
+     "reward": 0.0
+    },
+    {
+     "t": 9.74,
+     "kind": "no-single-culprit",
+     "note": "no single hunk removal reduces the regressions"
+    },
+    {
+     "t": 9.74,
+     "kind": "salvage",
+     "reward": 0.0,
+     "feature": "24/24",
+     "regressions": 1,
+     "kept": 3
+    },
+    {
+     "t": 9.74,
+     "kind": "handover",
+     "missing": 0,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 24,
+    "feature_total": 24,
+    "regressions": 1,
+    "broken": [
+     "tests/test_imports.py::test_light_imports"
+    ],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2
+   ],
+   "scans": 3,
+   "brief": "# Handover brief \u2014 `click-bytesize-param-type-1024`\n\nThe first attempt crashed: **1 existing click test(s) broke**, so the reward rule scored it **0.0** even though 24/24 feature tests passed.\nCode Blue removed 0 culprit hunk(s) and re-graded the rest: reward **0.0** (24/24 feature tests, 1 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/__init__.py \u00b7 from .termui import secho as secho \u2014 from .types import ByteSize as ByteSize\n- src/click/types.py \u00b7 import abc \u2014 import re\n- src/click/types.py \u00b7 class UUIDParameterType(ParamType[uuid.UUID]): \u2014 class ByteSizeInfoDict(ParamTypeInfoDict):\n\n## Do not repeat\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n\nWarning: 1 regression(s) remain; no single hunk could be removed to clear them.\n",
+   "seconds": 9.7
+  },
+  {
+   "id": "click-choice-suggestions-06-nemotron-3-ultra",
+   "task_id": "click-choice-suggestions-06",
+   "drill": {
+    "kind": "nemotron-3-ultra",
+    "story": "A real patch from nemotron-3-ultra (click-choice-suggestions-06.patch), not a drill.",
+    "real": true
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "11/11",
+    "environment_noise": []
+   },
+   "name": "click-choice-suggestions-06-nemotron-3-ultra",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 from __future__ import annotations \u2014 import difflib",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -2,6 +2,7 @@ from __future__ import annotations\n \n import abc\n import collections.abc as cabc\n+import difflib\n import enum\n import os\n import stat"
+    },
+    {
+     "i": 1,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 :param suggest: If true, suggest a close match when an invalid value",
+     "added": 2,
+     "removed": 0,
+     "diff": "@@ -352,6 +353,8 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n \n     :param case_sensitive: Set to false to make choices case\n         insensitive. Defaults to true.\n+    :param suggest: If true, suggest a close match when an invalid value\n+        is provided. Defaults to false.\n \n     .. versionchanged:: 8.4.0\n         Now generic in the choice value type. Parameterize with the type of"
+    },
+    {
+     "i": 2,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 suggest: bool",
+     "added": 6,
+     "removed": 1,
+     "diff": "@@ -371,12 +374,17 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n \n     choices: tuple[_ValueT_co, ...]\n     case_sensitive: bool\n+    suggest: bool\n \n     def __init__(\n-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True\n+        self,\n+        choices: cabc.Iterable[_ValueT_co],\n+        case_sensitive: bool = True,\n+        suggest: bool = False,\n     ) -> None:\n         self.choices = tuple(choices)\n         self.case_sensitive = case_sensitive\n+        self.suggest = suggest\n \n     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:\n         return {"
+    },
+    {
+     "i": 3,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 return ngettext(",
+     "added": 12,
+     "removed": 1,
+     "diff": "@@ -483,12 +491,23 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n         .. versionadded:: 8.2\n         \"\"\"\n         choices_str = \", \".join(map(repr, self._normalized_mapping(ctx=ctx).values()))\n-        return ngettext(\n+        message = ngettext(\n             \"{value!r} is not {choice}.\",\n             \"{value!r} is not one of {choices}.\",\n             len(self.choices),\n         ).format(value=value, choice=choices_str, choices=choices_str)\n \n+        if self.suggest:\n+            normalized_value = self.normalize_choice(value, ctx)\n+            normalized_choices = list(self._normalized_mapping(ctx=ctx).values())\n+            matches = difflib.get_close_matches(\n+                normalized_value, normalized_choices, n=1, cutoff=0.6\n+            )\n+            if matches:\n+                message += f\" Did you mean {matches[0]!r}?\"\n+\n+        return message\n+\n     def __repr__(self) -> str:\n         return _(\"Choice({choices})\").format(choices=list(self.choices))\n "
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 11,
+    "feature_total": 11,
+    "regressions": 1,
+    "broken": [
+     "tests/test_imports.py::test_light_imports"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 0,
+     "summary": "src/click/types.py \u00b7 from __future__ import annotations \u2014 import difflib",
+     "cleared": [
+      "tests/test_imports.py::test_light_imports"
+     ],
+     "cleared_count": 1
+    }
+   ],
+   "events": [
+    {
+     "t": 4.23,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "11/11",
+     "regressions": 1,
+     "broken": [
+      "tests/test_imports.py::test_light_imports"
+     ],
+     "hunks": 4
+    },
+    {
+     "t": 8.58,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 0,
+     "feature": "1/11",
+     "reward": 0.09090909090909091
+    },
+    {
+     "t": 12.82,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 1,
+     "feature": "11/11",
+     "reward": 0.0
+    },
+    {
+     "t": 17.47,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 18,
+     "feature": "0/11",
+     "reward": 0.0
+    },
+    {
+     "t": 21.99,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 1,
+     "feature": "2/11",
+     "reward": 0.0
+    },
+    {
+     "t": 21.99,
+     "kind": "culprit",
+     "hunk": 0,
+     "summary": "src/click/types.py \u00b7 from __future__ import annotations \u2014 import difflib",
+     "regressions_left": 0
+    },
+    {
+     "t": 21.99,
+     "kind": "salvage",
+     "reward": 0.09090909090909091,
+     "feature": "1/11",
+     "regressions": 0,
+     "kept": 3
+    },
+    {
+     "t": 21.99,
+     "kind": "handover",
+     "missing": 10,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.09090909090909091,
+    "applies": true,
+    "feature_passed": 1,
+    "feature_total": 11,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_choice_suggest.py::test_argument_integration",
+     "tests/test_tf_choice_suggest.py::test_case_insensitive_choices_suggest_the_original_spelling",
+     "tests/test_tf_choice_suggest.py::test_case_sensitive_choice_suggests_the_correct_case",
+     "tests/test_tf_choice_suggest.py::test_command_line_integration",
+     "tests/test_tf_choice_suggest.py::test_cutoff_is_0_6",
+     "tests/test_tf_choice_suggest.py::test_no_suggestion_when_nothing_is_close",
+     "tests/test_tf_choice_suggest.py::test_picks_the_best_of_several_close_choices",
+     "tests/test_tf_choice_suggest.py::test_prompt_integration_reasks_with_the_suggestion",
+     "tests/test_tf_choice_suggest.py::test_single_choice_keeps_the_singular_message",
+     "tests/test_tf_choice_suggest.py::test_suggests_the_closest_choice"
+    ]
+   },
+   "kept": [
+    1,
+    2,
+    3
+   ],
+   "scans": 4,
+   "brief": "# Handover brief \u2014 `click-choice-suggestions-06`\n\nThe first attempt crashed: **1 existing click test(s) broke**, so the reward rule scored it **0.0** even though 11/11 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.09090909090909091** (1/11 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 :param suggest: If true, suggest a close match when an invalid value\n- src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 suggest: bool\n- src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 return ngettext(\n\n## Do not repeat\n\n- src/click/types.py \u00b7 from __future__ import annotations \u2014 import difflib\n  broke 1 test(s), e.g. `tests/test_imports.py::test_light_imports`\n\n```diff\n@@ -2,6 +2,7 @@ from __future__ import annotations\n \n import abc\n import collections.abc as cabc\n+import difflib\n import enum\n import os\n import stat\n```\n\n## Still to deliver\n\n- `tests/test_tf_choice_suggest.py::test_argument_integration`\n- `tests/test_tf_choice_suggest.py::test_case_insensitive_choices_suggest_the_original_spelling`\n- `tests/test_tf_choice_suggest.py::test_case_sensitive_choice_suggests_the_correct_case`\n- `tests/test_tf_choice_suggest.py::test_command_line_integration`\n- `tests/test_tf_choice_suggest.py::test_cutoff_is_0_6`\n- `tests/test_tf_choice_suggest.py::test_no_suggestion_when_nothing_is_close`\n- `tests/test_tf_choice_suggest.py::test_picks_the_best_of_several_close_choices`\n- `tests/test_tf_choice_suggest.py::test_prompt_integration_reasks_with_the_suggestion`\n- `tests/test_tf_choice_suggest.py::test_single_choice_keeps_the_singular_message`\n- `tests/test_tf_choice_suggest.py::test_suggests_the_closest_choice`\n",
+   "seconds": 22.0
+  },
+  {
+   "id": "click-interrupt-exit-code-nemotron-3-5-super",
+   "task_id": "click-interrupt-exit-code",
+   "drill": {
+    "kind": "nemotron-3-5-super",
+    "story": "A real patch from nemotron-3.5-super (click-interrupt-exit-code.patch), not a drill.",
+    "real": true
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "15/15",
+    "environment_noise": []
+   },
+   "name": "click-interrupt-exit-code-nemotron-3-5-super",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1032,6 +1032,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    interrupt_exit_code: int | None\n \n     def __init__(\n         self,"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1047,6 +1048,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        interrupt_exit_code: int | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 self.interrupt_exit_code = interrupt_exit_code",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1076,6 +1078,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.interrupt_exit_code = interrupt_exit_code\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "added": 14,
+     "removed": 2,
+     "diff": "@@ -1581,19 +1584,31 @@ class Command:\n                     return e.exit_code\n \n                 exit_code = e.exit_code\n-            except Abort:\n+            except Abort as e:\n                 if not standalone_mode:\n                     raise\n \n                 report = _echo_aborted\n+\n+                if (\n+                    self.interrupt_exit_code is not None\n+                    and getattr(e, \"interrupted\", False)\n+                ):\n+                    exit_code = self.interrupt_exit_code\n             except (EOFError, KeyboardInterrupt) as e:\n                 # The blank line closes the terminal's ``^C`` echo.\n                 echo(file=sys.stderr)\n \n                 if not standalone_mode:\n-                    raise Abort() from e\n+                    raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from e\n \n                 report = _echo_aborted\n+\n+                if (\n+                    self.interrupt_exit_code is not None\n+                    and isinstance(e, KeyboardInterrupt)\n+                ):\n+                    exit_code = self.interrupt_exit_code\n             except ClickException as e:\n                 if not standalone_mode:\n                     raise"
+    },
+    {
+     "i": 4,
+     "file": "src/click/exceptions.py",
+     "summary": "src/click/exceptions.py \u00b7 class FileError(ClickException): \u2014 interrupted: bool",
+     "added": 6,
+     "removed": 0,
+     "diff": "@@ -362,6 +362,12 @@ class FileError(ClickException):\n class Abort(RuntimeError):\n     \"\"\"An internal signalling exception that signals Click to abort.\"\"\"\n \n+    interrupted: bool\n+\n+    def __init__(self, *args: t.Any, interrupted: bool = False) -> None:\n+        super().__init__(*args)\n+        self.interrupted = interrupted\n+\n \n class Exit(RuntimeError):\n     \"\"\"An exception that indicates that the application should exit with some"
+    },
+    {
+     "i": 5,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 except (KeyboardInterrupt, EOFError):",
+     "added": 2,
+     "removed": 2,
+     "diff": "@@ -236,13 +236,13 @@ def prompt(\n         f = hidden_prompt_func if hide_input else visible_prompt_func\n         try:\n             return _readline_prompt(f, text, err)\n-        except (KeyboardInterrupt, EOFError):\n+        except (KeyboardInterrupt, EOFError) as e:\n             # getpass doesn't print a newline if the user aborts input with ^C.\n             # Allegedly this behavior is inherited from getpass(3).\n             # A doc bug has been filed at https://bugs.python.org/issue24711\n             if hide_input:\n                 echo(None, err=err)\n-            raise Abort() from None\n+            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n \n     if value_proc is None:\n         value_proc = convert_type(type, default)"
+    },
+    {
+     "i": 6,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def confirm( \u2014 except (KeyboardInterrupt, EOFError):",
+     "added": 2,
+     "removed": 2,
+     "diff": "@@ -328,8 +328,8 @@ def confirm(\n     while True:\n         try:\n             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n-        except (KeyboardInterrupt, EOFError):\n-            raise Abort() from None\n+        except (KeyboardInterrupt, EOFError) as e:\n+            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n         if value in (\"y\", \"yes\"):\n             rv = True\n         elif value in (\"n\", \"no\"):"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 15,
+    "feature_total": 15,
+    "regressions": 1,
+    "broken": [
+     "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 3,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "cleared": [
+      "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode"
+     ],
+     "cleared_count": 1
+    }
+   ],
+   "events": [
+    {
+     "t": 4.46,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "15/15",
+     "regressions": 1,
+     "broken": [
+      "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode"
+     ],
+     "hunks": 7
+    },
+    {
+     "t": 8.88,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 1,
+     "feature": "15/15",
+     "reward": 0.0
+    },
+    {
+     "t": 72.11,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/15",
+     "reward": 0.0
+    },
+    {
+     "t": 76.94,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 5,
+     "feature": "2/15",
+     "reward": 0.0
+    },
+    {
+     "t": 81.54,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 0,
+     "feature": "4/15",
+     "reward": 0.26666666666666666
+    },
+    {
+     "t": 86.58,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 6,
+     "feature": "4/15",
+     "reward": 0.0
+    },
+    {
+     "t": 91.23,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 1,
+     "feature": "12/15",
+     "reward": 0.0
+    },
+    {
+     "t": 95.8,
+     "kind": "scan",
+     "hunk": 6,
+     "applies": true,
+     "regressions": 1,
+     "feature": "14/15",
+     "reward": 0.0
+    },
+    {
+     "t": 95.81,
+     "kind": "culprit",
+     "hunk": 3,
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 except Abort:",
+     "regressions_left": 0
+    },
+    {
+     "t": 95.81,
+     "kind": "salvage",
+     "reward": 0.26666666666666666,
+     "feature": "4/15",
+     "regressions": 0,
+     "kept": 6
+    },
+    {
+     "t": 95.81,
+     "kind": "handover",
+     "missing": 11,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.26666666666666666,
+    "applies": true,
+    "feature_passed": 4,
+    "feature_total": 15,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_interrupt_exit_code.py::test_code_can_report_an_interrupt_itself",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_confirmation",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_hidden_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_an_option_prompt",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_in_a_command_uses_the_configured_status",
+     "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_still_reports_aborted",
+     "tests/test_tf_interrupt_exit_code.py::test_explicit_abort_still_exits_1",
+     "tests/test_tf_interrupt_exit_code.py::test_other_exit_codes_are_unchanged",
+     "tests/test_tf_interrupt_exit_code.py::test_outside_standalone_mode_the_abort_says_why",
+     "tests/test_tf_interrupt_exit_code.py::test_the_program_entry_point_decides"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "scans": 7,
+   "brief": "# Handover brief \u2014 `click-interrupt-exit-code`\n\nThe first attempt crashed: **1 existing click test(s) broke**, so the reward rule scored it **0.0** even though 15/15 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.26666666666666666** (4/15 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None\n- src/click/core.py \u00b7 class Command: \u2014 interrupt_exit_code: int | None = None,\n- src/click/core.py \u00b7 class Command: \u2014 self.interrupt_exit_code = interrupt_exit_code\n- src/click/exceptions.py \u00b7 class FileError(ClickException): \u2014 interrupted: bool\n- src/click/termui.py \u00b7 def prompt( \u2014 except (KeyboardInterrupt, EOFError):\n- src/click/termui.py \u00b7 def confirm( \u2014 except (KeyboardInterrupt, EOFError):\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Command: \u2014 except Abort:\n  broke 1 test(s), e.g. `tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode`\n\n```diff\n@@ -1581,19 +1584,31 @@ class Command:\n                     return e.exit_code\n \n                 exit_code = e.exit_code\n-            except Abort:\n+            except Abort as e:\n                 if not standalone_mode:\n                     raise\n \n                 report = _echo_aborted\n+\n+                if (\n+                    self.interrupt_exit_code is not None\n+                    and getattr(e, \"interrupted\", False)\n+                ):\n+                    exit_code = self.interrupt_exit_code\n             except (EOFError, KeyboardInterrupt) as e:\n                 # The blank line closes the terminal's ``^C`` echo.\n                 echo(file=sys.stderr)\n \n                 if not standalone_mode:\n-                    raise Abort() from e\n+                    raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from e\n \n                 report = _echo_aborted\n+\n+                if (\n+                    self.interrupt_exit_code is not None\n+                    and isinstance(e, KeyboardInterrupt)\n+                ):\n+                    exit_code = self.interrupt_exit_code\n             except ClickException as e:\n                 if not standalone_mode:\n                     raise\n```\n\n## Still to deliver\n\n- `tests/test_tf_interrupt_exit_code.py::test_code_can_report_an_interrupt_itself`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_confirmation`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_hidden_prompt`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_prompt`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_an_option_prompt`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_in_a_command_uses_the_configured_status`\n- `tests/test_tf_interrupt_exit_code.py::test_ctrl_c_still_reports_aborted`\n- `tests/test_tf_interrupt_exit_code.py::test_explicit_abort_still_exits_1`\n- `tests/test_tf_interrupt_exit_code.py::test_other_exit_codes_are_unchanged`\n- `tests/test_tf_interrupt_exit_code.py::test_outside_standalone_mode_the_abort_says_why`\n- `tests/test_tf_interrupt_exit_code.py::test_the_program_entry_point_decides`\n",
+   "seconds": 95.8
   }
  ],
- "crashes": 14,
- "rescued": 12,
+ "crashes": 21,
+ "rescued": 18,
  "environment_noise": [],
- "reward_recovered": 10.2494,
- "seconds": 1510.7
+ "reward_recovered": 13.6514,
+ "seconds": 105.0
 }

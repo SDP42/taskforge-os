@@ -21,6 +21,7 @@
 .cb-kind[data-k="collateral"] { border-color: color-mix(in srgb, var(--f-steel) 55%, transparent); }
 .cb-kind[data-k="entangled"] { border-color: color-mix(in srgb, var(--f-molten) 60%, transparent); }
 .cb-kind[data-k="agent"] { border-color: var(--f-crack); color: var(--f-crack); }
+.cb-kind[data-k="real"] { border-color: var(--f-crack); color: var(--f-crack); background: color-mix(in srgb, var(--f-crack) 12%, transparent); font-weight: 600; }
 .cb-rr b.bad { color: var(--f-crack); } .cb-rr b.ok { color: var(--f-steel); } .cb-rr em { color: var(--f-ink-3); font-style: normal; margin-left: 4px; }
 .cb-centre { display: grid; gap: 12px; min-width: 0; }
 .cb-reward { font-size: var(--f-t12); color: var(--f-ink-2); } .cb-reward b { font: 600 18px var(--f-mono); color: var(--f-ink-1); margin-left: 4px; }

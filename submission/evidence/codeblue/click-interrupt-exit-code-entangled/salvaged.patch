@@ -1,0 +1,91 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..97080cb 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -984,6 +984,10 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param interrupt_exit_code: the exit status when the user
++                                interrupts the program with Ctrl+C. Only
++                                the command whose ``main`` runs uses it.
++                                ``None`` keeps the default status 1.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1036,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    interrupt_exit_code: int | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1052,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        interrupt_exit_code: int | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1082,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.interrupt_exit_code = interrupt_exit_code
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..73cfd41 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -360,7 +360,15 @@ class FileError(ClickException):
+ 
+ 
+ class Abort(RuntimeError):
+-    """An internal signalling exception that signals Click to abort."""
++    """An internal signalling exception that signals Click to abort.
++
++    :param interrupted: The user interrupted the program (Ctrl+C), as
++        opposed to declining a confirmation or closing the input.
++    """
++
++    def __init__(self, *args: t.Any, interrupted: bool = False) -> None:
++        super().__init__(*args)
++        self.interrupted = interrupted
+ 
+ 
+ class Exit(RuntimeError):
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..417e37c 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -236,13 +236,13 @@ def prompt(
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+         try:
+             return _readline_prompt(f, text, err)
+-        except (KeyboardInterrupt, EOFError):
++        except (KeyboardInterrupt, EOFError) as e:
+             # getpass doesn't print a newline if the user aborts input with ^C.
+             # Allegedly this behavior is inherited from getpass(3).
+             # A doc bug has been filed at https://bugs.python.org/issue24711
+             if hide_input:
+                 echo(None, err=err)
+-            raise Abort() from None
++            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None
+ 
+     if value_proc is None:
+         value_proc = convert_type(type, default)
+@@ -328,8 +328,8 @@ def confirm(
+     while True:
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+-        except (KeyboardInterrupt, EOFError):
+-            raise Abort() from None
++        except (KeyboardInterrupt, EOFError) as e:
++            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None
+         if value in ("y", "yes"):
+             rv = True
+         elif value in ("n", "no"):

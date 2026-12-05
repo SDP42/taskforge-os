@@ -1,0 +1,57 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..e8d8857 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -352,6 +353,8 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param suggest: If true, suggest a close match when an invalid value
++        is provided. Defaults to false.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,12 +374,17 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    suggest: bool
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        suggest: bool = False,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.suggest = suggest
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+         return {
+@@ -483,12 +491,23 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         .. versionadded:: 8.2
+         """
+         choices_str = ", ".join(map(repr, self._normalized_mapping(ctx=ctx).values()))
+-        return ngettext(
++        message = ngettext(
+             "{value!r} is not {choice}.",
+             "{value!r} is not one of {choices}.",
+             len(self.choices),
+         ).format(value=value, choice=choices_str, choices=choices_str)
+ 
++        if self.suggest:
++            normalized_value = self.normalize_choice(value, ctx)
++            normalized_choices = list(self._normalized_mapping(ctx=ctx).values())
++            matches = difflib.get_close_matches(
++                normalized_value, normalized_choices, n=1, cutoff=0.6
++            )
++            if matches:
++                message += f" Did you mean {matches[0]!r}?"
++
++        return message
++
+     def __repr__(self) -> str:
+         return _("Choice({choices})").format(choices=list(self.choices))
+ 
