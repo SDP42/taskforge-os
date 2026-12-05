@@ -18,7 +18,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 ![Harbor](https://img.shields.io/badge/Harbor-0.25-1f6feb?style=for-the-badge)
 
 ![nop/oracle](https://img.shields.io/badge/nop%20%2F%20oracle-0.0%20%2F%201.0-2ea043?style=flat-square)
-![mutants](https://img.shields.io/badge/mutants%20caught-100%2F100-2ea043?style=flat-square)
+![mutants](https://img.shields.io/badge/mutants%20caught-109%2F109-2ea043?style=flat-square)
 ![gates](https://img.shields.io/badge/failure%20cases-13%2F13-2ea043?style=flat-square)
 ![repeatable](https://img.shields.io/badge/batch%20hash-identical%20×2-8957e5?style=flat-square)
 ![apps](https://img.shields.io/badge/control%20room-61%20apps%20·%208%20Spaces-c27a3a?style=flat-square)

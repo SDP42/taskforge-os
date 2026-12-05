@@ -283,7 +283,7 @@ def drill(info: dict, py: Path, root: Path, work: Path, kind: str, seed: int, at
 # ---------------------------------------------------------------------------------------------------------- run
 def run(repo_url: str, ref: str, tasks_dir: Path, out: Path, work: Path, only: list[str] | None = None, seed: int = 42,
         attempts: int = 8, kinds: tuple[str, ...] = ("collateral", "entangled"), patch_file: Path | None = None,
-        task: str | None = None, log=print) -> dict:
+        task: str | None = None, label: str | None = None, log=print) -> dict:
     t0 = time.time()
     info = pipeline.prepare(repo_url, ref, work, log)
     py = pipeline.environment(info, work, log)
@@ -302,7 +302,9 @@ def run(repo_url: str, ref: str, tasks_dir: Path, out: Path, work: Path, only: l
     if patch_file:
         roots = [tasks_dir / task]
         control(roots[0])
-        jobs = [(roots[0], {"kind": "agent", "story": f"A real agent patch ({patch_file.name}).", "patch": patch_file.read_text()})]
+        kind = re.sub(r"[^a-z0-9-]+", "-", (label or "agent").lower()).strip("-") or "agent"
+        jobs = [(roots[0], {"kind": kind, "story": f"A real patch from {label or 'an agent'} ({patch_file.name}), not a drill.",
+                            "patch": patch_file.read_text(), "real": True})]
     else:
         roots = [p for p in sorted(tasks_dir.iterdir()) if (p / "task.toml").exists() and (not only or p.name in only)]
         jobs = []
@@ -328,6 +330,13 @@ def run(repo_url: str, ref: str, tasks_dir: Path, out: Path, work: Path, only: l
         incidents.append({"id": name, "task_id": root.name, "drill": {k: v for k, v in d.items() if k != "patch"},
                           "control": {"reference_reward": ctl["reward"], "feature": ctl["feature"], "environment_noise": sorted(ctl["noise"])},
                           **{k: v for k, v in r.items() if k not in ("salvaged_patch",)}})
+    old = out / "codeblue.json"
+    if (only or patch_file) and old.exists():   # a partial run adds to the evidence instead of replacing it
+        mine = {i["id"] for i in incidents}
+        incidents = [i for i in json.loads(old.read_text())["incidents"] if i["id"] not in mine] + incidents
+        for i in incidents:
+            n = i.get("control", {}).get("environment_noise") or []
+            controls.setdefault(i["task_id"], {"noise": frozenset(n)})
     rescued = [i for i in incidents if i["before"]["regressions"] and i["after"]["regressions"] == 0]
     summary = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "repository": {k: info[k] for k in ("repo_url", "ref", "commit")},
                "seed": seed, "incidents": incidents, "crashes": sum(1 for i in incidents if i["before"]["regressions"]),

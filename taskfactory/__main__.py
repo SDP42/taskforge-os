@@ -72,6 +72,7 @@ def main() -> None:
     cb.add_argument("--attempts", type=int, default=8, help="damaging edits tried per drill before giving up")
     cb.add_argument("--patch", help="a real agent.patch to rescue instead of drills (needs --task)")
     cb.add_argument("--task", help="the task id the --patch was written for")
+    cb.add_argument("--label", help="who wrote the --patch (e.g. the model); names the incident")
     rd = sub.add_parser("radar", help="Novelty Radar: re-check shipped tasks against the newest upstream; storm drills")
     rd.add_argument("--repo", default="https://github.com/pallets/click.git")
     rd.add_argument("--ref", default="8.5.1")
@@ -158,7 +159,7 @@ def main() -> None:
             ap.error("--patch needs --task")
         sub_dir = pipeline.ROOT / "submission"
         codeblue.run(a.repo, a.ref, sub_dir / "tasks", sub_dir / "evidence", Path(a.work), a.only, a.seed, a.attempts,
-                     patch_file=Path(a.patch) if a.patch else None, task=a.task)
+                     patch_file=Path(a.patch) if a.patch else None, task=a.task, label=a.label)
         print(report.build(sub_dir))
         return
     if a.cmd == "gates":
