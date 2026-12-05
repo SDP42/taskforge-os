@@ -11,7 +11,7 @@ and Harbor.
 | Validation evidence | [`EVIDENCE.md`](EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases (gate self-test), variant sweep, repeatability, AI agent evaluation; raw logs in [`evidence/`](evidence/). `report` also writes a one-page `SCORECARD.md` against the judging criteria |
 | Technical explanation | [`../docs/13-technical-explanation.md`](../docs/13-technical-explanation.md) (design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations) |
 | Pitch video | **[`TaskForge-Pitch.mp4`](TaskForge-Pitch.mp4)** (4:43, narrated, captioned, 1080p). Problem, the brief, our approach, live clicks through the OS, Code Blue, Radar, Relay, Story Mode and the architecture. Every number comes from the evidence. Built by [`../docs/video/pitch/`](../docs/video/pitch/). |
-| Walkthrough demo | **[`TaskForge-Walkthrough.mp4`](TaskForge-Walkthrough.mp4)** (3½ min, narrated), script [`DEMO.md`](DEMO.md), [`../taskfactory/demo.sh`](../taskfactory/demo.sh) runs it end to end. *The video (recorded before 3 Dec) types `python -m track1`; the package is now `taskfactory`, same code — use `python -m taskfactory`.* |
+| Terminal demo | Script [`DEMO.md`](DEMO.md), [`../taskfactory/demo.sh`](../taskfactory/demo.sh) runs it end to end. |
 
 > **What is on disk.** This folder holds the seed-42 batch with all 11 blueprints, built in the Linux judge container
 > on 5 Dec 2026:

@@ -46,6 +46,6 @@ def test_refuses_symlinks_out_of_submission(tmp_path, monkeypatch):
 
 
 def test_refuses_binaries_and_missing_files():
-    assert c.get("/api/track1/file", params={"path": "TaskForge-Walkthrough.mp4"}).status_code == 415
+    assert c.get("/api/track1/file", params={"path": "TaskForge-Pitch.mp4"}).status_code == 415
     assert c.get("/api/track1/file", params={"path": "nope.md"}).status_code == 404
     assert c.get("/api/track1/file", params={"path": ""}).status_code == 400

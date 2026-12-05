@@ -18,17 +18,18 @@ steps 1–7 in order (output goes to `.work/demo`; the submitted packages are un
 
 ## The video
 
-[`TaskForge-Walkthrough.mp4`](TaskForge-Walkthrough.mp4) (about 3½ minutes, 12 scenes, narrated) is built
-from a real run: the captured output of `taskfactory/demo.sh` and the files in `evidence/`. No terminal line is typed by
-hand. Rebuild it after a new run:
+[`TaskForge-Pitch.mp4`](TaskForge-Pitch.mp4) (4:43, narrated, captioned) is the pitch and walkthrough. Every number on
+screen comes from `evidence/`, and the OS scenes are real clicks in the running app. Script:
+[`../docs/video/pitch-script.md`](../docs/video/pitch-script.md). Rebuild it with the backend (:8077) and the frontend
+dev server (:5173) running:
 
 ```bash
-DEMO_PAUSE=0 taskfactory/demo.sh > .work/demo-run.log 2>&1
+backend/.venv/bin/python docs/video/pitch/gen_data.py
+backend/.venv/bin/python docs/video/pitch/voice.py
+cd docs/video && node pitch/record.mjs && node pitch/overlays.mjs && ../../backend/.venv/bin/python pitch/compose.py
 ```
 
-```bash
-python3 docs/tools/build_walkthrough_video.py
-```
+It writes `docs/TaskForge-Pitch.mp4`; copy it here.
 
 ## Recording a live version
 

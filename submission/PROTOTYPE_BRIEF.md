@@ -35,4 +35,4 @@ Our gate self-test feeds the pipeline defective candidates and cheating agents. 
 - `EVIDENCE.md`: matrix, mutation testing, failure cases, sweep, repeatability, agent evaluation
 - `TASKS.md`
 - `docs/13-technical-explanation.md`
-- `TaskForge-Walkthrough.mp4` (narrated walkthrough), `DEMO.md`, `taskfactory/demo.sh`
+- `TaskForge-Pitch.mp4` (4:43 narrated pitch and walkthrough), `DEMO.md`, `taskfactory/demo.sh`
