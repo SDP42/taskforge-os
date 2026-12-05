@@ -82,6 +82,14 @@ def main() -> None:
     rl.add_argument("--ref", default="8.5.1")
     rl.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-relay"))
     rl.add_argument("--only", nargs="*", help="task ids (default: every shipped task)")
+    os_ = sub.add_parser("oneshot", help="one-shot difficulty check: a hosted model answers each task in one request; the shipped verifier grades it")
+    os_.add_argument("--model", required=True, help="OpenRouter model id, e.g. nvidia/nemotron-3-ultra-550b-a55b:free")
+    os_.add_argument("--key-env", default="OPENROUTER_API_KEY", help="environment variable that holds the key")
+    os_.add_argument("--repo", default="https://github.com/pallets/click.git")
+    os_.add_argument("--ref", default="8.5.1")
+    os_.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-oneshot"))
+    os_.add_argument("--only", nargs="*", help="task ids (default: every shipped task)")
+    os_.add_argument("--max-requests", type=int, default=20, help="stop after this many requests (free tiers allow few a day)")
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
@@ -136,6 +144,13 @@ def main() -> None:
         r = radar.run(a.repo, a.ref, pipeline.ROOT / "submission", Path(a.work), not a.no_drill)
         print(report.build(pipeline.ROOT / "submission"))
         raise SystemExit(0 if r["drills_caught"] == len(r["drills"]) else 1)
+    if a.cmd == "oneshot":
+        from . import oneshot
+        sub_dir = pipeline.ROOT / "submission"
+        oneshot.run(a.repo, a.ref, sub_dir / "tasks", sub_dir / "evidence", Path(a.work), a.model, a.key_env, a.only,
+                    a.max_requests)
+        print(report.build(sub_dir))
+        return
     if a.cmd == "codeblue":
         from . import codeblue
         if a.patch and not a.task:
