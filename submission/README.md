@@ -7,16 +7,16 @@ and Harbor.
 | Deliverable (guide) | Where |
 |---|---|
 | Runnable source code + setup | [`../taskfactory/`](../taskfactory/), this file, [`../taskfactory/judge.sh`](../taskfactory/judge.sh) (Docker only) |
-| Sample outputs, tagged to the starting commit | [`tasks/`](tasks/) (9 submitted, 8 families), [`variants/`](variants/) (the other variant of each of the 9 blueprints), catalogue [`TASKS.md`](TASKS.md). Model-proposed tasks that pass every gate go in `proposed/` when `propose` is run |
+| Sample outputs, tagged to the starting commit | [`tasks/`](tasks/) (11 submitted, 10 families), [`variants/`](variants/) (the other variant of each of the 9 blueprints), catalogue [`TASKS.md`](TASKS.md). Model-proposed tasks that pass every gate go in `proposed/` when `propose` is run |
 | Validation evidence | [`EVIDENCE.md`](EVIDENCE.md): Harbor nop/oracle matrix, mutation testing, failure cases (gate self-test), variant sweep, repeatability, AI agent evaluation; raw logs in [`evidence/`](evidence/). `report` also writes a one-page `SCORECARD.md` against the judging criteria |
 | Technical explanation | [`../docs/13-technical-explanation.md`](../docs/13-technical-explanation.md) (design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations) |
 | Walkthrough demo | **[`TaskForge-Walkthrough.mp4`](TaskForge-Walkthrough.mp4)** (3½ min, narrated), script [`DEMO.md`](DEMO.md), [`../taskfactory/demo.sh`](../taskfactory/demo.sh) runs it end to end. *The video (recorded before 3 Dec) types `python -m track1`; the package is now `taskfactory`, same code — use `python -m taskfactory`.* |
 
-> **What is on disk.** This folder holds the seed-42 batch with all 9 blueprints, built in the Linux judge container
+> **What is on disk.** This folder holds the seed-42 batch with all 11 blueprints, built in the Linux judge container
 > on 5 Dec 2026:
-> - 9 tasks, 8 families, 9 extra variants;
-> - batch hash `f929a37a…` (identical on two clean runs);
-> - 100/100 mutants killed, 13/13 gate cases, 18/18 variants valid;
+> - 11 tasks, 10 families, 11 extra variants;
+> - batch hash `b8630939…` (identical on two clean runs);
+> - 109/109 mutants killed, 13/13 gate cases, 22/22 variants valid;
 > - Harbor nop 0.0 / oracle 1.0 on every task and variant.
 
 ## 1 · Validate the shipped packages (what the judges run)

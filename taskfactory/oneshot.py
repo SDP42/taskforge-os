@@ -68,7 +68,7 @@ def ask(model: str, system: str, user: str, key: str, api: str = API, timeout: i
                     "provider": j.get("provider"), "seconds": round(time.time() - t0, 1)}
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:500]
-            if e.code == 429 and attempt < 3 and "per-day" not in detail and "daily" not in detail.lower():
+            if e.code == 429 and attempt < 3 and "per-day" not in detail and "daily" not in detail.lower() and "upstream" not in detail:
                 wait = 65
                 log(f"    429 (per-minute limit) — waiting {wait}s")
                 time.sleep(wait)

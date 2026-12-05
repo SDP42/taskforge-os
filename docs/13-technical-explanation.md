@@ -20,7 +20,7 @@ clone + checkout tag ─▶ baseline (all existing tests must pass) ─▶ for e
 |---|---|---|
 | prepare | `taskfactory/pipeline.py: prepare` | Clones the repo, checks out the tag (`8.5.1`), records the full 40-char commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, reads the licence and the pytest version pinned in `uv.lock` (9.0.2). |
 | baseline | `baseline` | The repository's own suite runs at the base commit; any failure stops the pipeline (2434 passed, 0 failed in the Linux judge container). |
-| generate | `taskfactory/blueprints.py` | Nine feature generators (eight families). Each produces the reference implementation, the hidden tests and `instruction.md` from the same parameters. |
+| generate | `taskfactory/blueprints.py` | Eleven feature generators (ten families). Each produces the reference implementation, the hidden tests and `instruction.md` from the same parameters. |
 | novelty | `novelty` | `git grep` for every public symbol a blueprint introduces, in the base commit **and** upstream `main`: features that already exist upstream are rejected. |
 | derive | `derive` | Runs the full suite twice (base, base+reference). FAIL_TO_PASS must equal **all** feature tests; the reference must not break any existing test. Otherwise the candidate is rejected (not hand-fixed). |
 | mutate | `mutants`, `derive` | Plants single-token bugs in the lines the reference adds; the hidden tests must catch them. |
@@ -74,14 +74,14 @@ script itself** outside Docker instead of a re-implementation of it.
 **Reward** (`tests/grade.py`, exactly the guide's rule): any PASS_TO_PASS test not passing → `0.0`; otherwise the share
 of FAIL_TO_PASS tests that pass. Written to `/logs/verifier/reward.txt`, with details in `grading.json`.
 
-## 3. The nine tasks and the variation strategy
+## 3. The eleven tasks and the variation strategy
 
-> **Status on 5 Dec 2026.** `submission/` holds all 9 blueprints, built and validated in the Linux judge container
-> (`taskfactory/judge.sh run`, `sweep`, `gates`, `repeat`, `report`): 9 tasks in 8 families plus 9 variants, Harbor
-> nop 0.0 / oracle 1.0 on all 18 packages, 100/100 mutants caught, 13/13 gate cases, batch hash `f929a37a…`
+> **Status on 5 Dec 2026.** `submission/` holds all 11 blueprints, built and validated in the Linux judge container
+> (`taskfactory/judge.sh run`, `sweep`, `gates`, `repeat`, `report`): 11 tasks in 10 families plus 11 variants, Harbor
+> nop 0.0 / oracle 1.0 on all 22 packages, 109/109 mutants caught, 13/13 gate cases, batch hash `b8630939…`
 > (identical on two clean runs).
 
-The guide requires five tasks that differ in behaviour, rules or interactions, not wording. We generate nine from eight
+The guide requires five tasks that differ in behaviour, rules or interactions, not wording. We generate eleven from ten
 **families** (two parameter types share one), each touching a different part of click:
 
 | Task | Family | Where | What changes for users |
@@ -95,12 +95,15 @@ The guide requires five tasks that differ in behaviour, rules or interactions, n
 | Command aliases | command-dispatch | `Command`, `Group` | `aliases=` → resolve, list in help, reject clashes, `to_info_dict` |
 | `NO_COLOR` | environment-behaviour | `globals.resolve_color_default` | `NO_COLOR` strips colour unless the context or caller says otherwise |
 | Envvar separator | configuration-sources | `Option` | `envvar_separator=` splits multi-value options read from the environment |
+| Deprecated items in completion | shell-completion | `Command`, `Group` `shell_complete` | deprecated commands and options are left out (or listed last); `CompletionItem.deprecated` |
+| Exit status for Ctrl+C | exit-status | `Command.main`, `termui`, `Abort` | opt-in `interrupt_exit_code=`; Ctrl+C vs end of input vs a declined confirmation |
 
 **Inside a family, seeds change the rules, not the words.** `ByteSize` variants differ in what `1KB` means (1000 vs
 1024); `Duration` variants differ in what a bare number means (seconds vs minutes) and whether weeks exist; the Choice
 variant changes the similarity cut-off (and the generated tests probe both sides of it); Examples variants change the
 rendered format; aliases may match case-insensitively; `FORCE_COLOR` may override `NO_COLOR`; envvar items may be
-stripped and empty ones dropped, or kept exactly. Every blueprint has two variants (18 in total), and the sweep proves
+stripped and empty ones dropped, or kept exactly; deprecated completions may be hidden or listed last; an interrupted
+program may still print `Aborted!` or exit quietly. Every blueprint has two variants (22 in total), and the sweep proves
 each pair differs in behaviour. Instructions, references and tests are generated from the same parameters, so they always agree.
 
 **Measured distinctness** (in `EVIDENCE.md`): no two tasks share a public API or a behaviour rule, and the highest
@@ -141,6 +144,17 @@ and grades it with the same hardened verifier. By default it uses Harbor's `term
 other Harbor agent/model works the same way (`--agent claude-code --model anthropic/claude-…` with `ANTHROPIC_API_KEY`
 in the environment). Results: `submission/evidence/agent-eval/*.json` and the "AI agent evaluation" table.
 
+**One-shot difficulty with free hosted models** (`python -m taskfactory oneshot --model <openrouter id>`). OpenRouter's
+free models allow 50 requests a day, and an agent loop spends one per step, so this check spends **one request per
+task**. The model sees `instruction.md` and the whole of `src/click` at the base commit (about 105k tokens, so no file is
+hinted), cannot run anything, and answers with search/replace edits. The edits are applied to a clean checkout and
+graded by the task's own `tests/test.sh`. Every answer and patch is kept in `evidence/agent-eval/oneshot/<model>/`.
+The key is read from the environment only. On the 11 tasks, `nvidia/nemotron-3-ultra-550b-a55b:free` solved 4, got 4
+partly right and scored 0 on 3 (two of them because it broke an existing test): mean reward 0.464. So the tasks are
+solvable, not trivial, and the zero-regression rule bites. `google/gemma-4-31b-it:free` was rate-limited at its provider
+on 5 Dec, so the second model is `nvidia/nemotron-3.5-super-vl:free`. This measures writing the feature without running
+it; it is not an agent score.
+
 ## 4d. Model-proposed tasks: the gates decide
 
 `python -m taskfactory propose --model <backend> --n <count>` asks a model for new feature tasks
@@ -164,7 +178,7 @@ Backends: `fake` (canned good and bad proposals, used by the tests and the gate 
 `anthropic/<model>` and `openai/<model>` (keys from the environment only), and `replay:<proposals.json>#<run>`, which
 re-judges recorded replies without the model. Model output is not repeatable, so every raw reply is stored in
 `submission/evidence/proposals.json` with its verdict and the acceptance rate; a run made on a GPU laptop can be
-re-judged with pre-flight inside the judge container. Proposed tasks are kept apart from the submitted nine.
+re-judged with pre-flight inside the judge container. Proposed tasks are kept apart from the submitted eleven.
 
 **What a small local model achieves.** With qwen2.5-coder:7b on an 8 GB laptop GPU, the first trial got 0 of 5
 proposals past the schema gate: 4 replies were invalid JSON. With the tagged format, 4 of 5 parsed and 3 reached
@@ -341,5 +355,5 @@ regenerated and re-validated.
 - The verifier runs the agent's library code inside the pytest process, so code under `src/click/` could in principle
   tamper with pytest at import time. Tests, configuration, `conftest.py` and import-path hooks are excluded (§2); fully
   closing this would need grading in a separate process from the code under test.
-- Variants are finite per blueprint (18 in total across 9 blueprints); the sweep validates all of them.
+- Variants are finite per blueprint (22 in total across 11 blueprints); the sweep validates all of them.
 - Mutation testing uses single-token mutants on the added lines only; it shows the tests are sharp, not complete.

@@ -62,9 +62,9 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 | | |
 |---|---|
 | **What it is** | A pipeline (`taskfactory/`) that reads pallets/click 8.5.1 and writes Harbor 0.25 feature tasks. Nothing in `submission/` is written by hand. |
-| **What it made** | **9 tasks in 8 families** in [`submission/tasks/`](submission/tasks/), plus the other variant of each in [`submission/variants/`](submission/variants/) |
-| **Proof they work** | Harbor **nop 0.0 / oracle 1.0** on all 18 packages · **100/100** planted bugs caught · **13/13** failure cases · same batch hash on two clean runs. All in the Linux judge container. |
-| **Proof they differ** | Each task changes a different part of click (types, errors, option rules, help, prompts, dispatch, colour, environment). Each variant changes a rule, and the sweep proves the two variants behave differently. |
+| **What it made** | **11 tasks in 10 families** in [`submission/tasks/`](submission/tasks/), plus the other variant of each in [`submission/variants/`](submission/variants/) |
+| **Proof they work** | Harbor **nop 0.0 / oracle 1.0** on all 22 packages · **109/109** planted bugs caught · **13/13** failure cases · same batch hash on two clean runs. All in the Linux judge container. |
+| **Proof they differ** | Each task changes a different part of click (types, errors, option rules, help, prompts, dispatch, colour, environment, shell completion, exit status). Each variant changes a rule, and the sweep proves the two variants behave differently. |
 | **Beyond the minimum** | [Code Blue](docs/13-technical-explanation.md#4f-code-blue-rescuing-an-agent-that-crashes-into-existing-tests) rescues agents that crash into existing tests · [Novelty Radar](docs/13-technical-explanation.md#4g-novelty-radar-are-the-shipped-tasks-still-novel) re-checks tasks against newer upstream · [Relay Tasks](docs/13-technical-explanation.md#4h-relay-tasks-unfinished-work-becomes-a-new-task) turn unfinished work into new tasks |
 | **Read next** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md) (every number) · [`docs/13`](docs/13-technical-explanation.md) (how and why) |
 
@@ -96,7 +96,7 @@ taskfactory/judge.sh run
 | What the guide asks for | Where it is |
 |---|---|
 | **Runnable source code + setup** | [`taskfactory/`](taskfactory/) · [`submission/README.md`](submission/README.md) · [`taskfactory/judge.sh`](taskfactory/judge.sh) (needs only Docker) |
-| **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 9 tasks in 8 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 9 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
+| **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 11 tasks in 10 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 9 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
 | **Validation evidence** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor matrix, mutation testing, failure cases, variant sweep, repeatability, agent evaluation. Raw logs: [`submission/evidence/`](submission/evidence/) |
 | **Technical explanation** | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations |
 | **Walkthrough demo** | [`submission/TaskForge-Walkthrough.mp4`](submission/TaskForge-Walkthrough.mp4) · script [`submission/DEMO.md`](submission/DEMO.md) |
@@ -114,11 +114,13 @@ taskfactory/judge.sh run
 | `click-command-aliases-icase` | command dispatch | Commands can have aliases, matched case-insensitively | 16 | 10/10 |
 | `click-no-color-force-color` | environment behaviour | click honours `NO_COLOR` and `FORCE_COLOR` | 13 | 7/7 |
 | `click-envvar-separator-strip` | configuration sources | Options can set a custom separator for multi-value environment variables; items are stripped, empties dropped | 12 | 12/12 |
+| `click-completion-deprecated-hide` | shell completion | Shell completion leaves out deprecated commands and options unless nothing else matches | 9 | 2/2 |
+| `click-interrupt-exit-code` | exit status | Commands can choose their exit status for Ctrl+C (`interrupt_exit_code=130`); `click.Abort` records whether it was an interrupt | 15 | 7/7 |
 
-Every task also keeps click's whole existing suite green: **2,434 pass-to-pass tests**. All 9 were built and validated
+Every task also keeps click's whole existing suite green: **2,434 pass-to-pass tests**. All 11 were built and validated
 in the Linux judge container (`taskfactory/judge.sh run`, 5 Dec 2026): Harbor nop **0.0** and oracle **1.0** on every
-task, **100/100** mutants caught, **18/18** variants valid in the sweep, **13/13** gate cases. The batch hash is
-`f929a37a97702dd6…`, and it is the same on both clean runs.
+task, **109/109** mutants caught, **22/22** variants valid in the sweep, **13/13** gate cases. The batch hash is
+`b8630939aa67c65d…`, and it is the same on both clean runs.
 
 ---
 
@@ -626,7 +628,7 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 
 | | |
 |---|---|
-| ✅ **Done** | Track 1 factory and evidence · 9 blueprints · the proposal stage · 61 apps · Story Mode · narration · Business Space |
+| ✅ **Done** | Track 1 factory and evidence · 11 blueprints · the proposal stage · 61 apps · Story Mode · narration · Business Space |
 | 🟡 **Next** | Re-record the walkthrough with the narrator |
 | 🧑 **Needs a person** | Trying Live connectors with real credentials · timing Judge Mode with a first-time viewer |
 
