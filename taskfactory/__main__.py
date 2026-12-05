@@ -72,6 +72,11 @@ def main() -> None:
     cb.add_argument("--attempts", type=int, default=8, help="damaging edits tried per drill before giving up")
     cb.add_argument("--patch", help="a real agent.patch to rescue instead of drills (needs --task)")
     cb.add_argument("--task", help="the task id the --patch was written for")
+    rd = sub.add_parser("radar", help="Novelty Radar: re-check shipped tasks against the newest upstream; storm drills")
+    rd.add_argument("--repo", default="https://github.com/pallets/click.git")
+    rd.add_argument("--ref", default="8.5.1")
+    rd.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-radar"))
+    rd.add_argument("--no-drill", action="store_true")
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
@@ -116,6 +121,11 @@ def main() -> None:
         if (Path(a.submission) / "evidence" / "manifest.json").exists():   # a scratch --submission has no batch to report on
             print(report.build(Path(a.submission)))
         return
+    if a.cmd == "radar":
+        from . import radar
+        r = radar.run(a.repo, a.ref, pipeline.ROOT / "submission", Path(a.work), not a.no_drill)
+        print(report.build(pipeline.ROOT / "submission"))
+        raise SystemExit(0 if r["drills_caught"] == len(r["drills"]) else 1)
     if a.cmd == "codeblue":
         from . import codeblue
         if a.patch and not a.task:

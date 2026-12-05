@@ -201,11 +201,23 @@ def worktree(repo: Path, commit: str, where: Path) -> Path:
     return where
 
 
+_GREP_MODE: list[str] = []
+
+
+def git_grep(repo: Path, pattern: str, ref: str, *paths: str) -> subprocess.CompletedProcess:
+    """`git grep` for a blueprint symbol. Symbols use Perl-style \\b; POSIX -E silently ignores it on some builds (Apple
+    Git matches nothing), so use -P when this git has PCRE and fall back to -E otherwise."""
+    if not _GREP_MODE:
+        probe = sh(["git", "grep", "-q", "-P", r"\bx\b", "HEAD", "--", "."], cwd=repo, check=False)
+        _GREP_MODE.append("-P" if probe.returncode in (0, 1) else "-E")
+    return sh(["git", "grep", "-n", _GREP_MODE[0], pattern, ref, "--", *(paths or ("src",))], cwd=repo, check=False)
+
+
 def novelty(repo: Path, bp, base_ref: str) -> dict:
     hits = {}
     for ref in (base_ref, "origin/main"):
         for pat in bp.symbols:
-            p = sh(["git", "grep", "-n", "-E", pat, ref, "--", "src"], cwd=repo, check=False)
+            p = git_grep(repo, pat, ref)
             if p.stdout.strip():
                 hits.setdefault(ref, []).append(pat)
     return {"novel": not hits, "hits": hits}
