@@ -92,7 +92,7 @@ function RouteMap({ inc, frame, k }: { inc: Incident; frame: number; k: number }
   // ambulance: from the hospital to the crash site, then parks beside it
   const crashPt = at(crashP);
   const ambT = cur.kind === "dispatch" ? easeInOut(k) : passed("dispatch") ? 1 : 0;
-  const amb = { x: HOSPITAL.x + (crashPt.x + 26 - HOSPITAL.x) * ambT, y: HOSPITAL.y + (crashPt.y - 30 - HOSPITAL.y) * ambT };
+  const amb = { x: HOSPITAL.x + (crashPt.x + 30 - HOSPITAL.x) * ambT, y: HOSPITAL.y + (crashPt.y + 46 - HOSPITAL.y) * ambT };
   // backup truck: from the crash site to delivery, hopping over cordoned hunks
   const backupP = cur.kind === "backup" ? crashP + (1 - crashP) * easeInOut(k) : 1;
   const showBackup = crashed && (cur.kind === "backup" || cur.kind === "handover");
@@ -119,6 +119,14 @@ function RouteMap({ inc, frame, k }: { inc: Incident; frame: number; k: number }
       {/* depot and delivery */}
       <g transform={`translate(${at(0).x} ${at(0).y})`} className="cb-depot"><rect x="-14" y="-30" width="28" height="22" rx="3" /><text y="16">base commit</text><text y="28" className="dim">{inc.task_id.replace("click-", "")}</text></g>
       <g transform={`translate(${at(1).x} ${at(1).y})`} className={`cb-flag ${delivered ? "done" : ""}`}><path d="M0 0 V-40 M0 -40 h22 l-6 7 l6 7 h-22" /><text y="16">feature tests</text><text y="28" className="dim">{inc.after.feature_passed}/{inc.after.feature_total || inc.before.feature_total}</text></g>
+      {/* the crash */}
+      {crashed && (cur.kind !== "drive") && (
+        <g transform={`translate(${crashPt.x} ${crashPt.y - 8})`} className="cb-crash">
+          <circle r="60" fill="url(#cb-glow)" className="glow" />
+          <circle r="16" className="ring r1" /><circle r="16" className="ring r2" /><circle r="16" className="ring r3" />
+          <text y="-62" className="sos">SOS · {inc.before.regressions} tests broken</text>
+        </g>
+      )}
       {/* one checkpoint per hunk of the agent's patch */}
       {inc.hunks.map((h) => {
         const p = at(posOf(h.i)); const s = scanned.get(h.i); const q = quarantined.has(h.i);
@@ -133,14 +141,6 @@ function RouteMap({ inc, frame, k }: { inc: Incident; frame: number; k: number }
           </g>
         );
       })}
-      {/* the crash */}
-      {crashed && (cur.kind !== "drive") && (
-        <g transform={`translate(${crashPt.x} ${crashPt.y - 8})`} className="cb-crash">
-          <circle r="60" fill="url(#cb-glow)" className="glow" />
-          <circle r="16" className="ring r1" /><circle r="16" className="ring r2" /><circle r="16" className="ring r3" />
-          <text y="-34" className="sos">SOS · {inc.before.regressions} tests broken</text>
-        </g>
-      )}
       {crashed && passed("crash") && <Ambulance x={amb.x} y={amb.y} on={cur.kind === "dispatch" || cur.kind === "scan" || cur.kind === "quarantine"} />}
       <Truck x={agent.x} y={agent.y} a={crashed && cur.kind !== "drive" ? agent.a + 24 : agent.a} tone={crashed && cur.kind !== "drive" ? "crashed" : "agent"} />
       {showBackup && <Truck x={backup.x} y={backup.y} a={backup.a} tone="backup" hop={hop} />}
