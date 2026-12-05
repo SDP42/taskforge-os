@@ -229,7 +229,7 @@ at generation time. `python -m taskfactory radar` checks it again later, against
 | Activity | Counts upstream commits that touched the task's files since the base. | `upstream_touches`, `recent_touches` |
 | Storm drill | Commits the task's own reference on a scratch ref (`refs/radar-drill/<task>`), checks that the radar catches it, quarantines the task, picks a stand-in variant from another blueprint whose symbols are clear, then deletes the ref. | `drills` |
 
-Today: 9 clear, 0 drifting, 0 storms; `main` is 28 commits ahead of 8.5.1; drills caught 9/9. The **Novelty Radar** app
+Today (Linux judge container): 11 clear, 0 drifting, 0 storms; drills caught 11/11. The **Novelty Radar** app
 shows this on a radar scope and plays a drill.
 
 **A real bug it found.** Apple's git ignores `\b` in `git grep -E`, so on a Mac the drills for ByteSize and Duration
@@ -256,7 +256,7 @@ stopped.
 Packages: `submission/relay/`, results in `submission/evidence/relay.json`. The **Relay Tasks** app replays each relay
 on an athletics track.
 
-**Limits.** Relay packages are extra evidence, not part of the 9-task batch. Stall batons are cut from the reference, so
+**Limits.** Relay packages are extra evidence, not part of the 11-task batch. Stall batons are cut from the reference, so
 they model "ran out of time", not "went the wrong way".
 
 ## 4e. Running it the way judges do
@@ -359,7 +359,7 @@ regenerated and re-validated.
 
 ## 9. Limitations
 
-- Nine blueprints are hand-designed generators for click. Adding a family means writing a blueprint or getting a model
+- Eleven blueprints are hand-designed generators for click. Adding a family means writing a blueprint or getting a model
   proposal through the gates; a small local model gets few proposals through (see the acceptance rate in
   `proposals.json`).
 - The verifier runs the agent's library code inside the pytest process, so code under `src/click/` could in principle

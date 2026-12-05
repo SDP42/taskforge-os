@@ -57,6 +57,8 @@ def test_mutation_counts():
     for name, t in _text().items():
         for a, b in re.findall(r"\*?\*?(\d+)/(\d+)\*?\*? (?:planted bugs|mutants)", t):
             assert (int(a), int(b)) == f["mutants"], f"{name}: {a}/{b} mutants"
+        for a, b in re.findall(r"\*?\*?(\d+) of (\d+)\*?\*? (?:planted bugs|planted mutants|mutants)", t):
+            assert (int(a), int(b)) == f["mutants"], f"{name}: {a} of {b} mutants"
         for a, b in re.findall(r"mutants%20caught-(\d+)%2F(\d+)", t):
             assert (int(a), int(b)) == f["mutants"], f"{name}: badge {a}/{b}"
 

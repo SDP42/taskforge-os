@@ -16,7 +16,7 @@ TaskForge has two halves that share one idea: **a coding task is only worth some
 ```mermaid
 flowchart TB
     subgraph T1["taskfactory/  (Track 1 deliverable)"]
-        BP[blueprints.py<br/>9 parametric features] --> PL[pipeline.py<br/>baseline · novelty · derive · mutants · package]
+        BP[blueprints.py<br/>11 parametric features] --> PL[pipeline.py<br/>baseline · novelty · derive · mutants · package]
         PR[propose.py<br/>model-proposed tasks] --> PL
         PL --> HB[Harbor 0.25 in Docker<br/>nop / oracle matrix]
         PL --> SUB[(submission/<br/>tasks · variants · evidence)]
@@ -58,7 +58,7 @@ flowchart TB
 
 | Module | Role |
 |---|---|
-| `blueprints.py` | 9 parametric features for click. Each has variants, a reference implementation, hidden tests and an instruction template. |
+| `blueprints.py` | 11 parametric features for click. Each has variants, a reference implementation, hidden tests and an instruction template. |
 | `edits.py` | Anchored find/replace edits (`replace_once`). They fail loudly instead of applying a fuzzy diff. |
 | `pipeline.py` | The stages: prepare → environment → baseline → novelty → generate → derive → mutants → package → pre-flight → `harbor lint` → `harbor run` → batch hash. |
 | `gates.py` | Failure cases. Defective candidates must be rejected, and cheating agents must score 0. |
