@@ -1,0 +1,76 @@
+/* Code Blue (Foundry kit): an emergency route map for crashed agent patches */
+.cb { display: grid; gap: 12px; padding: 14px 16px 16px; min-height: 0; overflow: auto; color: var(--f-ink-1); font-family: var(--f-ui); }
+.cb-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.cb-head h2 { margin: 2px 0 4px; font-size: 22px; letter-spacing: -.01em; }
+.cb-head p { margin: 0; max-width: 720px; color: var(--f-ink-2); font-size: var(--f-t13); line-height: 1.5; }
+.cb-eyebrow { display: flex; align-items: center; gap: 7px; color: var(--f-ink-3); font: 500 var(--f-t11) var(--f-ui); letter-spacing: .08em; text-transform: uppercase; }
+.cb-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--f-crack); box-shadow: 0 0 10px var(--f-crack); animation: cb-blink 1.2s steps(2) infinite; }
+.cb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cb-seg { display: inline-flex; border: 1px solid var(--f-line-2); border-radius: var(--f-r-1); overflow: hidden; }
+.cb-seg button { padding: 6px 10px; background: var(--f-bg-1); border: 0; color: var(--f-ink-2); font: inherit; font-size: var(--f-t12); cursor: pointer; }
+.cb-seg button.on { background: var(--f-bg-2); color: var(--f-ink-1); box-shadow: inset 0 -2px 0 var(--f-molten); }
+.cb-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cb-log { margin: 0; padding: 8px 10px; background: var(--f-bg-0); border-radius: var(--f-r-1); font: var(--f-t11)/1.45 var(--f-mono); color: var(--f-ink-2); max-height: 150px; overflow: auto; white-space: pre-wrap; }
+.cb-panes { display: grid; grid-template-columns: minmax(210px, .7fr) minmax(0, 2.6fr); gap: 12px; align-items: start; }
+@media (max-width: 980px) { .cb-panes { grid-template-columns: 1fr; } .cb-metrics { grid-template-columns: 1fr 1fr; } }
+.cb-list .f-plate-body { display: grid; gap: 6px; max-height: 640px; overflow: auto; }
+.cb-inc { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 8px 10px; border-radius: var(--f-r-2); border: 1px solid var(--f-line-1); background: var(--f-bg-1); color: var(--f-ink-1); font: inherit; font-size: var(--f-t12); cursor: pointer; }
+.cb-inc:hover { border-color: var(--f-ink-3); } .cb-inc.on { border-color: var(--f-crack); box-shadow: inset 3px 0 0 var(--f-crack); }
+.cb-inc .mono, .cb .mono { font-family: var(--f-mono); }
+.cb-kind { font-size: var(--f-t11); padding: 1px 6px; border-radius: 99px; border: 1px solid var(--f-line-2); color: var(--f-ink-2); }
+.cb-kind[data-k="collateral"] { border-color: color-mix(in srgb, var(--f-steel) 55%, transparent); }
+.cb-kind[data-k="entangled"] { border-color: color-mix(in srgb, var(--f-molten) 60%, transparent); }
+.cb-kind[data-k="agent"] { border-color: var(--f-crack); color: var(--f-crack); }
+.cb-rr b.bad { color: var(--f-crack); } .cb-rr b.ok { color: var(--f-steel); } .cb-rr em { color: var(--f-ink-3); font-style: normal; margin-left: 4px; }
+.cb-centre { display: grid; gap: 12px; min-width: 0; }
+.cb-reward { font-size: var(--f-t12); color: var(--f-ink-2); } .cb-reward b { font: 600 18px var(--f-mono); color: var(--f-ink-1); margin-left: 4px; }
+.cb-reward.bad b { color: var(--f-crack); } .cb-reward.ok b { color: var(--f-steel); }
+
+/* the map */
+.cb-map { width: 100%; height: auto; display: block; border-radius: var(--f-r-2); background: var(--f-bg-0); border: 1px solid var(--f-line-1); }
+.cb-map .grid { fill: none; stroke: var(--f-line-1); stroke-width: .5; opacity: .6; }
+.cb-map text { font: 500 11px var(--f-ui); fill: var(--f-ink-2); text-anchor: middle; } .cb-map text.dim { fill: var(--f-ink-3); font-size: 10px; }
+.cb-road { fill: none; stroke: var(--f-bg-2); stroke-width: 22; stroke-linecap: round; }
+.cb-lane { fill: none; stroke: var(--f-line-2); stroke-width: 1.5; stroke-dasharray: 10 9; }
+.cb-trail { fill: none; stroke: var(--f-molten); stroke-width: 4; stroke-linecap: round; opacity: .85; filter: drop-shadow(0 0 4px var(--f-molten)); }
+.cb-hosp rect { fill: var(--f-bg-1); stroke: var(--f-line-2); } .cb-hosp .x { stroke: var(--f-crack); stroke-width: 4; stroke-linecap: round; }
+.cb-depot rect { fill: var(--f-bg-2); stroke: var(--f-ink-3); }
+.cb-flag path { fill: none; stroke: var(--f-ink-3); stroke-width: 2; } .cb-flag.done path { stroke: var(--f-steel); fill: color-mix(in srgb, var(--f-steel) 30%, transparent); }
+.cb-cp .dot { fill: var(--f-bg-1); stroke: var(--f-ink-3); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.cb-cp text { font: 600 10px var(--f-mono); }
+.cb-cp.clear .dot { stroke: var(--f-steel); fill: color-mix(in srgb, var(--f-steel) 25%, var(--f-bg-1)); }
+.cb-cp.suspect .dot { stroke: var(--f-molten); fill: color-mix(in srgb, var(--f-molten) 35%, var(--f-bg-1)); }
+.cb-cp.culprit .dot { stroke: var(--f-crack); fill: var(--f-crack); } .cb-cp.culprit text { fill: var(--f-crack); }
+.cb-cp .cordon { fill: none; stroke: var(--f-crack); stroke-width: 2; stroke-dasharray: 5 4; animation: cb-march 1s linear infinite; }
+.cb-cp .beam { fill: color-mix(in srgb, var(--f-steel) 16%, transparent); stroke: var(--f-steel); stroke-width: 1.5; animation: cb-scan .52s ease-out; }
+.cb-crash .ring { fill: none; stroke: var(--f-crack); stroke-width: 2; animation: cb-ripple 1.8s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+.cb-crash .r2 { animation-delay: .6s; } .cb-crash .r3 { animation-delay: 1.2s; }
+.cb-crash .glow { animation: cb-pulse 1.2s ease-in-out infinite; }
+.cb-crash .sos { fill: var(--f-crack); font: 700 12px var(--f-mono); letter-spacing: .04em; }
+.cb-truck .box { fill: var(--f-ink-2); } .cb-truck .cab { fill: var(--f-ink-1); } .cb-truck .wheel { fill: var(--f-bg-0); stroke: var(--f-ink-1); stroke-width: 1.5; }
+.cb-truck.crashed .box, .cb-truck.crashed .cab { fill: var(--f-crack); } .cb-truck.crashed { animation: cb-shake .35s 2; }
+.cb-truck.backup .box { fill: var(--f-molten); } .cb-truck.backup .cab { fill: var(--f-molten-2); }
+.cb-amb .body { fill: #f4f1ea; stroke: var(--f-crack); stroke-width: 1.5; } .cb-amb .cross { stroke: var(--f-crack); stroke-width: 2.4; stroke-linecap: round; }
+.cb-amb .wheel { fill: var(--f-bg-0); stroke: #f4f1ea; stroke-width: 1.5; } .cb-amb .light { fill: var(--f-ink-3); } .cb-amb .light.on { animation: cb-siren .5s steps(2) infinite; }
+
+/* timeline + handover */
+.cb-tl { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; max-height: 210px; overflow: auto; font-size: var(--f-t12); }
+.cb-tl li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 4px 8px; border-radius: var(--f-r-1); color: var(--f-ink-3); transition: color .2s, background .2s; }
+.cb-tl li.seen { color: var(--f-ink-1); } .cb-tl li.now { background: var(--f-bg-1); box-shadow: inset 2px 0 0 var(--f-molten); }
+.cb-tl li[data-k="sos"].seen .t, .cb-tl li[data-k="culprit"].seen .t { color: var(--f-crack); } .cb-tl li[data-k="salvage"].seen .t { color: var(--f-steel); }
+.cb-tl .t { font-family: var(--f-mono); }
+.cb-view { max-height: 420px; overflow: auto; } .cb-md { font-size: var(--f-t13); line-height: 1.55; } .cb-md pre { white-space: pre-wrap; }
+.cb-hunks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--f-t12); }
+.cb-hunks li { padding: 5px 8px; border-radius: var(--f-r-1); background: var(--f-bg-1); overflow-wrap: anywhere; } .cb-hunks li[data-c="true"] { box-shadow: inset 3px 0 0 var(--f-crack); }
+.cb-hunks em { color: var(--f-ink-3); font-style: normal; }
+.cb-foot { margin: 0; color: var(--f-ink-3); font-size: var(--f-t11); }
+
+@keyframes cb-ripple { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes cb-pulse { 50% { opacity: .45; } }
+@keyframes cb-shake { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes cb-scan { from { r: 4; opacity: 1; } to { r: 26; opacity: .5; } }
+@keyframes cb-march { to { stroke-dashoffset: -18; } }
+@keyframes cb-siren { 0% { fill: var(--f-crack); } 100% { fill: #4aa3ff; } }
+@keyframes cb-blink { 50% { opacity: .25; } }
+:root[data-motion="reduced"] .cb *, :root[data-motion="off"] .cb * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .cb * { animation: none !important; } }

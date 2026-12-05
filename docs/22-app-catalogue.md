@@ -1,6 +1,6 @@
 # 22 · App catalogue
 
-TaskForge OS has **58 apps in 8 Spaces**. This page is generated from `frontend/src/kernel/registry.ts`, the single
+TaskForge OS has **59 apps in 8 Spaces**. This page is generated from `frontend/src/kernel/registry.ts`, the single
 source the Floor, the launcher, ⌘K, the Feature Map, the Grand Tour and the coverage tests are all built from. If an
 app is added there, regenerate this page with `python docs/tools/build_app_catalogue.py`.
 
@@ -14,7 +14,7 @@ How to read the tables:
 | Space | Alloy | Purpose | Apps |
 |---|---|---|---:|
 | [Home](#home) | gold-leaf | What's happening, what needs me, where to go | 3 |
-| [Forge](#forge) | copper | Turn a repo into validated coding tasks — Track 1 lives here | 8 |
+| [Forge](#forge) | copper | Turn a repo into validated coding tasks — Track 1 lives here | 9 |
 | [Evaluate](#evaluate) | steel | Which agent or model can we trust, at what cost | 8 |
 | [Guard](#guard) | iron | Ship AI-written code safely | 11 |
 | [Operate](#operate) | brass | Run the company with an AI operator | 7 |
@@ -41,6 +41,7 @@ How to read the tables:
 | **Diversity Galaxy** `galaxy` | Tasks as stars, clusters as nebulae | task diversity · `/api/viz/galaxy` | — → task |
 | **Task Families** `families` | Phase 3 task families: merge conflicts, flaky tests, pipelines, legacy ports, data pipes, a11y, Bharat, upgrades | task families · `/api/families` | task → dept |
 | ★ **Harbor Factory** `harbor` | Track 1 submission: pallets/click → validated Harbor 0.25 feature tasks, validation matrix, mutation and variation evidence | Track 1 packages · `/api/track1` | track1, batch → track1 |
+| **Code Blue** `codeblue` | Emergency response for an agent that crashed into existing tests: SOS, hunk-by-hunk triage, salvage and a handover brief for a backup agent | crashes rescued · `/api/track1/codeblue` | track1 → track1 |
 | **Task Explorer** `explorer` | Every generated coding task with spec, patch, tests | tasks in the bank · `/api/tasks` | task → task, dept |
 | **Factory** `factory` | Generate a new seeded batch of validated tasks | validated tasks · `/api/metrics` | task, batch → dept, signal |
 | **Kernel Monitor** `monitor` | Counts, diversity, difficulty, skills | diversity · `/api/metrics/diversity` | — → batch |
