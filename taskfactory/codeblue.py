@@ -102,8 +102,10 @@ def assemble(headers: dict[str, list[str]], hunks: list[Hunk], keep: list[int]) 
 
 
 # ---------------------------------------------------------------------------------------------------------- grading
-def grade(info: dict, py: Path, root: Path, work: Path, name: str, patch: str) -> dict:
-    """pipeline.verify (the shipped tests/test.sh against a clean checkout) plus the failing test names from grading.json."""
+def grade(info: dict, py: Path, root: Path, work: Path, name: str, patch: str, noise: frozenset[str] = frozenset()) -> dict:
+    """pipeline.verify (the shipped tests/test.sh against a clean checkout) plus the failing test names from grading.json.
+    `noise`: existing tests that fail even for the reference solution in THIS environment (the control run, e.g. a
+    filesystem test on macOS). They are reported, not counted; in the Linux judge container the set is empty."""
     if not patch.strip():
         patch = ""
     r = pipeline.verify(info, py, root, work, name, patch)
@@ -113,14 +115,17 @@ def grade(info: dict, py: Path, root: Path, work: Path, name: str, patch: str) -
            "broken": [], "missing_features": []}
     if applies:
         j = json.loads(g.read_text())
-        out.update(feature_passed=j["fail_to_pass"]["passed"], feature_total=j["fail_to_pass"]["total"],
-                   regressions=len(j["pass_to_pass"]["failing"]), broken=sorted(j["pass_to_pass"]["failing"]),
+        broken = sorted(set(j["pass_to_pass"]["failing"]) - noise)
+        fp, ft = j["fail_to_pass"]["passed"], j["fail_to_pass"]["total"]
+        out.update(feature_passed=fp, feature_total=ft, regressions=len(broken), broken=broken,
                    missing_features=sorted(j["fail_to_pass"]["failing"]))
+        if noise:   # the guide's rule, applied to the tests that are real in this environment
+            out["reward"] = 0.0 if broken else round(fp / ft, 6) if ft else 0.0
     shutil.rmtree(work / f"logs-{name}", ignore_errors=True)
     return out
 
 
-def respond(info: dict, py: Path, root: Path, work: Path, patch: str, name: str, log=print) -> dict:
+def respond(info: dict, py: Path, root: Path, work: Path, patch: str, name: str, log=print, noise: frozenset[str] = frozenset()) -> dict:
     """SOS → triage → salvage → handover, as a timeline of real grading runs."""
     t0 = time.time()
     events: list[dict] = []
@@ -128,7 +133,7 @@ def respond(info: dict, py: Path, root: Path, work: Path, patch: str, name: str,
     def ev(kind: str, **kw):
         events.append({"t": round(time.time() - t0, 2), "kind": kind, **kw})
 
-    first = grade(info, py, root, work, f"{name}-sos", patch)
+    first = grade(info, py, root, work, f"{name}-sos", patch, noise)
     headers, hunks = split(patch)
     ev("sos", reward=first["reward"], feature=f"{first['feature_passed']}/{first['feature_total']}",
        regressions=first["regressions"], broken=first["broken"][:12], hunks=len(hunks))
@@ -147,7 +152,7 @@ def respond(info: dict, py: Path, root: Path, work: Path, patch: str, name: str,
         best = None
         for i in keep:
             trial = assemble(headers, hunks, [k for k in keep if k != i])
-            r = grade(info, py, root, work, f"{name}-scan{scans}", trial)
+            r = grade(info, py, root, work, f"{name}-scan{scans}", trial, noise)
             scans += 1
             ev("scan", hunk=i, applies=r["applies"], regressions=r["regressions"],
                feature=f"{r['feature_passed']}/{r['feature_total']}", reward=r["reward"])
@@ -245,7 +250,7 @@ def _candidates(src: str, added: set[int], kind: str) -> list[tuple[int, str, st
     return out
 
 
-def drill(info: dict, py: Path, root: Path, work: Path, kind: str, seed: int, attempts: int, log=print) -> dict | None:
+def drill(info: dict, py: Path, root: Path, work: Path, kind: str, seed: int, attempts: int, log=print, noise: frozenset[str] = frozenset()) -> dict | None:
     """Build a crashed agent patch for a shipped task: its reference solution plus one damaging edit of existing code."""
     ref = (root / "solution" / "feature.patch").read_text()
     files = [f for f in split(ref)[0] if f.endswith(".py") and not f.startswith("tests/")]
@@ -268,7 +273,7 @@ def drill(info: dict, py: Path, root: Path, work: Path, kind: str, seed: int, at
                 (app / f).write_text(mutated)
 
             patch = pipeline.agent_attempt(info, work, f"drill-{root.name}-{kind}", edit)
-            g = grade(info, py, root, work, f"drill-{root.name}-{kind}-probe", patch)
+            g = grade(info, py, root, work, f"drill-{root.name}-{kind}-probe", patch, noise)
             log(f"  drill {kind} {root.name}: {f}:{line_no} {mutation} → {g['regressions']} regression(s)")
             if g["applies"] and g["regressions"]:
                 return {"kind": kind, "story": DRILLS[kind], "file": f, "line": line_no, "mutation": mutation, "patch": patch}
@@ -284,22 +289,34 @@ def run(repo_url: str, ref: str, tasks_dir: Path, out: Path, work: Path, only: l
     py = pipeline.environment(info, work, log)
     ev_dir = out / "codeblue"
     incidents = []
+    controls: dict[str, dict] = {}
+
+    def control(root: Path) -> frozenset[str]:
+        """Grade the task's own reference solution here: whatever it breaks is this environment, not the agent."""
+        if root.name not in controls:
+            c = grade(info, py, root, work, f"control-{root.name}", (root / "solution" / "feature.patch").read_text())
+            controls[root.name] = {"reward": c["reward"], "feature": f"{c['feature_passed']}/{c['feature_total']}", "noise": frozenset(c["broken"])}
+            log(f"  control {root.name}: reference reward {c['reward']}" + (f" · environment noise: {sorted(c['broken'])}" if c["broken"] else " · no environment noise"))
+        return controls[root.name]["noise"]
+
     if patch_file:
         roots = [tasks_dir / task]
+        control(roots[0])
         jobs = [(roots[0], {"kind": "agent", "story": f"A real agent patch ({patch_file.name}).", "patch": patch_file.read_text()})]
     else:
         roots = [p for p in sorted(tasks_dir.iterdir()) if (p / "task.toml").exists() and (not only or p.name in only)]
         jobs = []
         for root in roots:
+            noise = control(root)
             for k in kinds:
-                d = drill(info, py, root, work, k, seed, attempts, log)
+                d = drill(info, py, root, work, k, seed, attempts, log, noise)
                 if d:
                     jobs.append((root, d))
                 else:
                     log(f"  drill {k} {root.name}: no damaging edit found in {attempts} tries — skipped")
     for root, d in jobs:
         name = f"{root.name}-{d['kind']}"
-        r = respond(info, py, root, work, d["patch"], name, log)
+        r = respond(info, py, root, work, d["patch"], name, log, controls[root.name]["noise"])
         folder = ev_dir / name
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
@@ -307,12 +324,14 @@ def run(repo_url: str, ref: str, tasks_dir: Path, out: Path, work: Path, only: l
         (folder / "salvaged.patch").write_text(r["salvaged_patch"])
         if r["brief"]:
             (folder / "handover.md").write_text(r["brief"])
+        ctl = controls[root.name]
         incidents.append({"id": name, "task_id": root.name, "drill": {k: v for k, v in d.items() if k != "patch"},
+                          "control": {"reference_reward": ctl["reward"], "feature": ctl["feature"], "environment_noise": sorted(ctl["noise"])},
                           **{k: v for k, v in r.items() if k not in ("salvaged_patch",)}})
     rescued = [i for i in incidents if i["before"]["regressions"] and i["after"]["regressions"] == 0]
     summary = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "repository": {k: info[k] for k in ("repo_url", "ref", "commit")},
                "seed": seed, "incidents": incidents, "crashes": sum(1 for i in incidents if i["before"]["regressions"]),
-               "rescued": len(rescued),
+               "rescued": len(rescued), "environment_noise": sorted({t for c in controls.values() for t in c["noise"]}),
                "reward_recovered": round(sum((i["after"]["reward"] or 0) - (i["before"]["reward"] or 0) for i in rescued), 4),
                "seconds": round(time.time() - t0, 1)}
     out.mkdir(parents=True, exist_ok=True)
