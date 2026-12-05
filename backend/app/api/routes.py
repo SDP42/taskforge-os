@@ -1510,6 +1510,47 @@ def track1_radar_run():
     return jobs.submit("radar", go)
 
 
+@router.get("/track1/relay")
+def track1_relay():
+    """Relay Tasks: stalled or salvaged partial work turned into leg-2 Harbor packages (taskfactory/relay.py →
+    submission/evidence/relay.json, packages in submission/relay/), with Harbor results when they were run."""
+    sub = _track1_root()
+    f = sub / "evidence" / "relay.json"
+    if not f.exists():
+        raise HTTPException(404, "run `python -m taskfactory relay` first")
+    d = json.loads(f.read_text(encoding="utf-8"))
+    hm = sub / "evidence" / "harbor-matrix-relay.json"
+    harbor = json.loads(hm.read_text(encoding="utf-8")) if hm.exists() else {}
+    for leg in d["legs"]:
+        pkg = sub / "relay" / leg["relay_id"]
+        leg["harbor"] = harbor.get(leg["relay_id"])
+        if pkg.exists():
+            ins = (pkg / "instruction.md").read_text(encoding="utf-8")
+            leg["instruction_head"] = "\n".join(ln for ln in ins.splitlines()[:3] if ln.startswith(">"))
+            leg["dockerfile_tail"] = "\n".join((pkg / "environment" / "Dockerfile").read_text(encoding="utf-8").splitlines()[-4:])
+    return d
+
+
+@router.post("/track1/relay/run")
+def track1_relay_run(only: str | None = None):
+    """Rebuild the relay packages (optionally for one task) as a background job."""
+    import re as _re
+    import subprocess
+    import sys as _sys
+    if only and not _re.fullmatch(r"[a-z0-9-]+", only):
+        raise HTTPException(400, "bad task id")
+    root = _track1_root().parent
+
+    def go(log):
+        p = subprocess.Popen([_sys.executable, "-u", "-m", "taskfactory", "relay", *(["--only", only] if only else [])], cwd=root,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        for line in p.stdout:
+            log(line.rstrip())
+        p.wait()
+        return {"exit_code": p.returncode}
+    return jobs.submit("relay", go)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
