@@ -1,0 +1,3172 @@
+{
+ "at": "2026-12-05T05:34:12",
+ "repository": {
+  "repo_url": "https://github.com/pallets/click.git",
+  "ref": "8.5.1",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+ },
+ "seed": 42,
+ "incidents": [
+  {
+   "id": "click-bytesize-param-type-1024-collateral",
+   "task_id": "click-bytesize-param-type-1024",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/types.py",
+    "line": 1102,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "24/24",
+    "environment_noise": []
+   },
+   "name": "click-bytesize-param-type-1024-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/__init__.py",
+     "summary": "src/click/__init__.py \u00b7 from .termui import secho as secho \u2014 from .types import ByteSize as ByteSize",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -54,6 +54,7 @@ from .termui import secho as secho\n from .termui import style as style\n from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n+from .types import ByteSize as ByteSize\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n from .types import File as File"
+    },
+    {
+     "i": 1,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class UUIDParameterType(ParamType[uuid.UUID]): \u2014 _BYTE_UNITS = {",
+     "added": 101,
+     "removed": 0,
+     "diff": "@@ -907,6 +907,107 @@ class UUIDParameterType(ParamType[uuid.UUID]):\n         return \"UUID\"\n \n \n+_BYTE_UNITS = {\n+    \"\": 1,\n+    \"b\": 1,\n+    \"k\": 1024,\n+    \"kb\": 1024,\n+    \"m\": 1024**2,\n+    \"mb\": 1024**2,\n+    \"g\": 1024**3,\n+    \"gb\": 1024**3,\n+    \"t\": 1024**4,\n+    \"tb\": 1024**4,\n+    \"kib\": 1024,\n+    \"mib\": 1024**2,\n+    \"gib\": 1024**3,\n+    \"tib\": 1024**4,\n+}\n+\n+\n+class ByteSize(ParamType[int]):\n+    \"\"\"Parse a human-readable size such as ``\"512\"``, ``\"10KB\"``, ``\"1.5MiB\"``\n+    or ``\"2 g\"`` into a whole number of bytes.\n+\n+    ``K``/``KB``, ``M``/``MB``, ``G``/``GB`` and ``T``/``TB`` are powers of\n+    1024. ``KiB``, ``MiB``, ``GiB`` and ``TiB`` are always powers of 1024.\n+    Units are case-insensitive and may be separated from the number by\n+    spaces. A bare number, or the unit ``B``, is a byte count. Fractional\n+    results are rounded down to a whole byte.\n+\n+    :param min: Smallest accepted size in bytes, inclusive.\n+    :param max: Largest accepted size in bytes, inclusive.\n+\n+    .. versionadded:: 8.6\n+    \"\"\"\n+\n+    name = \"byte size\"\n+\n+    def __init__(self, min: int | None = None, max: int | None = None) -> None:\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> dict[str, t.Any]:\n+        info_dict: dict[str, t.Any] = dict(super().to_info_dict())\n+        info_dict.update(min=self.min, max=self.max)\n+        return info_dict\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> int:\n+        if isinstance(value, int) and not isinstance(value, bool):\n+            size = value\n+        else:\n+            import re\n+            from decimal import Decimal\n+\n+            match = re.fullmatch(\n+                r\"\\s*(\\d+(?:\\.\\d+)?|\\.\\d+)\\s*([A-Za-z]*)\\s*\", str(value)\n+            )\n+\n+            if match is None:\n+                self.fail(\n+                    _(\"{value!r} is not a valid size.\").format(value=value),\n+                    param,\n+                    ctx,\n+                )\n+\n+            number, unit = match.groups()\n+            factor = _BYTE_UNITS.get(unit.lower())\n+\n+            if factor is None:\n+                self.fail(\n+                    _(\"{unit!r} is not a known size unit.\").format(unit=unit),\n+                    param,\n+                    ctx,\n+                )\n+\n+            size = int(Decimal(number) * factor)\n+\n+        if"
+    },
+    {
+     "i": 2,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class File(ParamType[t.IO[t.Any]]): \u2014 if ctx is not None:",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -998,7 +1099,7 @@ class File(ParamType[t.IO[t.Any]]):\n                     value, self.mode, self.encoding, self.errors, atomic=self.atomic\n                 )\n \n-                if ctx is not None:\n+                if ctx is None:\n                     ctx.call_on_close(lf.close_intelligently)\n \n                 return t.cast(\"t.IO[t.Any]\", lf)"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 24,
+    "feature_total": 24,
+    "regressions": 6,
+    "broken": [
+     "tests/test_arguments.py::test_file_args",
+     "tests/test_arguments.py::test_file_atomics",
+     "tests/test_basic.py::test_file_option",
+     "tests/test_basic.py::test_path_option",
+     "tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer",
+     "tests/test_termui.py::test_progressbar_item_show_func"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 2,
+     "summary": "src/click/types.py \u00b7 class File(ParamType[t.IO[t.Any]]): \u2014 if ctx is not None:",
+     "cleared": [
+      "tests/test_arguments.py::test_file_args",
+      "tests/test_arguments.py::test_file_atomics",
+      "tests/test_basic.py::test_file_option",
+      "tests/test_basic.py::test_path_option",
+      "tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer",
+      "tests/test_termui.py::test_progressbar_item_show_func"
+     ],
+     "cleared_count": 6
+    }
+   ],
+   "events": [
+    {
+     "t": 4.44,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "24/24",
+     "regressions": 6,
+     "broken": [
+      "tests/test_arguments.py::test_file_args",
+      "tests/test_arguments.py::test_file_atomics",
+      "tests/test_basic.py::test_file_option",
+      "tests/test_basic.py::test_path_option",
+      "tests/test_stream_lifecycle.py::test_wrapper_del_does_not_close_underlying_buffer",
+      "tests/test_termui.py::test_progressbar_item_show_func"
+     ],
+     "hunks": 3
+    },
+    {
+     "t": 8.89,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 6,
+     "feature": "0/24",
+     "reward": 0.0
+    },
+    {
+     "t": 9.49,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/24",
+     "reward": 0.0
+    },
+    {
+     "t": 13.85,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 0,
+     "feature": "24/24",
+     "reward": 1.0
+    },
+    {
+     "t": 13.85,
+     "kind": "culprit",
+     "hunk": 2,
+     "summary": "src/click/types.py \u00b7 class File(ParamType[t.IO[t.Any]]): \u2014 if ctx is not None:",
+     "regressions_left": 0
+    },
+    {
+     "t": 13.85,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "24/24",
+     "regressions": 0,
+     "kept": 2
+    },
+    {
+     "t": 13.85,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 24,
+    "feature_total": 24,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1
+   ],
+   "scans": 3,
+   "brief": "# Handover brief \u2014 `click-bytesize-param-type-1024`\n\nThe first attempt crashed: **6 existing click test(s) broke**, so the reward rule scored it **0.0** even though 24/24 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (24/24 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/__init__.py \u00b7 from .termui import secho as secho \u2014 from .types import ByteSize as ByteSize\n- src/click/types.py \u00b7 class UUIDParameterType(ParamType[uuid.UUID]): \u2014 _BYTE_UNITS = {\n\n## Do not repeat\n\n- src/click/types.py \u00b7 class File(ParamType[t.IO[t.Any]]): \u2014 if ctx is not None:\n  broke 6 test(s), e.g. `tests/test_arguments.py::test_file_args`, `tests/test_arguments.py::test_file_atomics`, `tests/test_basic.py::test_file_option`\n\n```diff\n@@ -998,7 +1099,7 @@ class File(ParamType[t.IO[t.Any]]):\n                     value, self.mode, self.encoding, self.errors, atomic=self.atomic\n                 )\n \n-                if ctx is not None:\n+                if ctx is None:\n                     ctx.call_on_close(lf.close_intelligently)\n \n                 return t.cast(\"t.IO[t.Any]\", lf)\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 13.8
+  },
+  {
+   "id": "click-choice-suggestions-06-collateral",
+   "task_id": "click-choice-suggestions-06",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/types.py",
+    "line": 1136,
+    "mutation": "False \u2192 True"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "11/11",
+    "environment_noise": []
+   },
+   "name": "click-choice-suggestions-06-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True",
+     "added": 5,
+     "removed": 1,
+     "diff": "@@ -373,10 +373,14 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n     case_sensitive: bool\n \n     def __init__(\n-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True\n+        self,\n+        choices: cabc.Iterable[_ValueT_co],\n+        case_sensitive: bool = True,\n+        suggest: bool = False,\n     ) -> None:\n         self.choices = tuple(choices)\n         self.case_sensitive = case_sensitive\n+        self.suggest = suggest\n \n     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:\n         return {"
+    },
+    {
+     "i": 1,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 return ngettext(",
+     "added": 19,
+     "removed": 1,
+     "diff": "@@ -483,12 +487,30 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n         .. versionadded:: 8.2\n         \"\"\"\n         choices_str = \", \".join(map(repr, self._normalized_mapping(ctx=ctx).values()))\n-        return ngettext(\n+        message = ngettext(\n             \"{value!r} is not {choice}.\",\n             \"{value!r} is not one of {choices}.\",\n             len(self.choices),\n         ).format(value=value, choice=choices_str, choices=choices_str)\n \n+        if self.suggest:\n+            from difflib import get_close_matches\n+\n+            mapping = self._normalized_mapping(ctx=ctx)\n+            normalized_to_original = {norm: orig for orig, norm in mapping.items()}\n+            matches = get_close_matches(\n+                self.normalize_choice(choice=value, ctx=ctx),\n+                list(normalized_to_original),\n+                cutoff=0.6,\n+            )\n+\n+            if matches:\n+                message += \" \" + _(\"Did you mean {possibility!r}?\").format(\n+                    possibility=mapping[normalized_to_original[matches[0]]]\n+                )\n+\n+        return message\n+\n     def __repr__(self) -> str:\n         return _(\"Choice({choices})\").format(choices=list(self.choices))\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]): \u2014 resolve_path: bool = False,",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -1111,7 +1133,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         dir_okay: bool = True,\n         writable: bool = False,\n         readable: bool = True,\n-        resolve_path: bool = False,\n+        resolve_path: bool = True,\n         allow_dash: bool = False,\n         path_type: type[_PathT_co] | None = None,\n         executable: bool = False,"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 11,
+    "feature_total": 11,
+    "regressions": 6,
+    "broken": [
+     "tests/test_options.py::test_envvar_container_type",
+     "tests/test_types/test_Path.py::test_path_surrogates",
+     "tests/test_types/test_Path.py::test_path_type[None-a/b/c.txt]",
+     "tests/test_types/test_Path.py::test_path_type[Path-expect3]",
+     "tests/test_types/test_Path.py::test_path_type[bytes-a/b/c.txt]",
+     "tests/test_types/test_Path.py::test_path_type[str-a/b/c.txt]"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 2,
+     "summary": "src/click/types.py \u00b7 class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]): \u2014 resolve_path: bool = False,",
+     "cleared": [
+      "tests/test_options.py::test_envvar_container_type",
+      "tests/test_types/test_Path.py::test_path_surrogates",
+      "tests/test_types/test_Path.py::test_path_type[None-a/b/c.txt]",
+      "tests/test_types/test_Path.py::test_path_type[Path-expect3]",
+      "tests/test_types/test_Path.py::test_path_type[bytes-a/b/c.txt]",
+      "tests/test_types/test_Path.py::test_path_type[str-a/b/c.txt]"
+     ],
+     "cleared_count": 6
+    }
+   ],
+   "events": [
+    {
+     "t": 4.52,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "11/11",
+     "regressions": 6,
+     "broken": [
+      "tests/test_options.py::test_envvar_container_type",
+      "tests/test_types/test_Path.py::test_path_surrogates",
+      "tests/test_types/test_Path.py::test_path_type[None-a/b/c.txt]",
+      "tests/test_types/test_Path.py::test_path_type[Path-expect3]",
+      "tests/test_types/test_Path.py::test_path_type[bytes-a/b/c.txt]",
+      "tests/test_types/test_Path.py::test_path_type[str-a/b/c.txt]"
+     ],
+     "hunks": 3
+    },
+    {
+     "t": 9.2,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 23,
+     "feature": "0/11",
+     "reward": 0.0
+    },
+    {
+     "t": 13.57,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 6,
+     "feature": "2/11",
+     "reward": 0.0
+    },
+    {
+     "t": 18.36,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 0,
+     "feature": "11/11",
+     "reward": 1.0
+    },
+    {
+     "t": 18.36,
+     "kind": "culprit",
+     "hunk": 2,
+     "summary": "src/click/types.py \u00b7 class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]): \u2014 resolve_path: bool = False,",
+     "regressions_left": 0
+    },
+    {
+     "t": 18.36,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "11/11",
+     "regressions": 0,
+     "kept": 2
+    },
+    {
+     "t": 18.36,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 11,
+    "feature_total": 11,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1
+   ],
+   "scans": 3,
+   "brief": "# Handover brief \u2014 `click-choice-suggestions-06`\n\nThe first attempt crashed: **6 existing click test(s) broke**, so the reward rule scored it **0.0** even though 11/11 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (11/11 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True\n- src/click/types.py \u00b7 class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]): \u2014 return ngettext(\n\n## Do not repeat\n\n- src/click/types.py \u00b7 class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]): \u2014 resolve_path: bool = False,\n  broke 6 test(s), e.g. `tests/test_options.py::test_envvar_container_type`, `tests/test_types/test_Path.py::test_path_surrogates`, `tests/test_types/test_Path.py::test_path_type[None-a/b/c.txt]`\n\n```diff\n@@ -1111,7 +1133,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         dir_okay: bool = True,\n         writable: bool = False,\n         readable: bool = True,\n-        resolve_path: bool = False,\n+        resolve_path: bool = True,\n         allow_dash: bool = False,\n         path_type: type[_PathT_co] | None = None,\n         executable: bool = False,\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 18.4
+  },
+  {
+   "id": "click-command-aliases-icase-collateral",
+   "task_id": "click-command-aliases-icase",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/core.py",
+    "line": 2878,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "16/16",
+    "environment_noise": []
+   },
+   "name": "click-command-aliases-icase-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 aliases: cabc.Sequence[str] | str | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1047,6 +1047,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        aliases: cabc.Sequence[str] | str | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 if isinstance(aliases, str):",
+     "added": 6,
+     "removed": 0,
+     "diff": "@@ -1077,6 +1078,12 @@ class Command:\n         self.hidden = hidden\n         self.deprecated = deprecated\n \n+        if isinstance(aliases, str):\n+            aliases = (aliases,)\n+\n+        #: Alternative names a :class:`Group` also accepts for this command.\n+        self.aliases: tuple[str, ...] = tuple(aliases or ())\n+\n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n             \"name\": self.name,"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 **({\"aliases\": list(self.aliases)} if self.aliases else {}),",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1086,6 +1093,7 @@ class Command:\n             \"short_help\": self.short_help,\n             \"hidden\": self.hidden,\n             \"deprecated\": self.deprecated,\n+            **({\"aliases\": list(self.aliases)} if self.aliases else {}),\n         }\n \n     def __repr__(self) -> str:"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 self._check_aliases(name, cmd)",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1808,6 +1816,7 @@ class Group(Command):\n         if name is None:\n             raise TypeError(\"Command has no name.\")\n         _check_nested_chain(self, name, cmd, register=True)\n+        self._check_aliases(name, cmd)\n         self.commands[name] = cmd\n \n     @t.overload"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 def _resolve_alias(self, cmd_name: str) -> str | None:",
+     "added": 50,
+     "removed": 2,
+     "diff": "@@ -1956,11 +1965,59 @@ class Group(Command):\n \n         return decorator\n \n+    def _resolve_alias(self, cmd_name: str) -> str | None:\n+        \"\"\"Return the registered name of the command that has ``cmd_name`` as\n+        an alias, or ``None``.\n+        \"\"\"\n+        for name, command in self.commands.items():\n+            for alias in getattr(command, \"aliases\", ()):\n+                if alias.casefold() == cmd_name.casefold():\n+                    return name\n+\n+        return None\n+\n+    def _check_aliases(self, name: str, cmd: Command) -> None:\n+        \"\"\"Raise :exc:`ValueError` if registering ``cmd`` as ``name`` would make\n+        a command name or alias ambiguous.\n+        \"\"\"\n+        for other_name, other in self.commands.items():\n+            if other_name == name:\n+                continue\n+\n+            other_aliases = [\n+                alias.casefold() for alias in getattr(other, \"aliases\", ())\n+            ]\n+\n+            for alias in getattr(cmd, \"aliases\", ()):\n+                if (\n+                    alias.casefold() == other_name.casefold()\n+                    or alias.casefold() in other_aliases\n+                ):\n+                    raise ValueError(\n+                        f\"Alias {alias!r} of command {name!r} is already used\"\n+                        f\" by command {other_name!r}.\"\n+                    )\n+\n+            if name.casefold() in other_aliases:\n+                raise ValueError(\n+                    f\"Command name {name!r} is already an alias of command\"\n+                    f\" {other_name!r}.\"\n+                )\n+\n     def get_command(self, ctx: Context, cmd_name: str) -> Command | None:\n         \"\"\"Given a context and a command name, this returns a :class:`Command`\n-        object if it exists or returns ``None``.\n+        object if it exists or returns ``None``. A name that is not registered\n+        is also looked up among the commands' :attr:`~Command.aliases`.\n         \"\"\"\n-        return self.commands.get(cmd_name)\n+        cmd = self.commands.get(cmd_name)\n+\n+        if cmd is None:\n+            name = self._resolve_alias(cmd_name)\n+\n+            if name is not None:\n+                cmd = self.commands[name]\n+\n+        return cmd\n \n     def list_commands(self, ctx: Context) -> list[str]:\n         \"\"\"Returns a list of subcommand names in the order they should appear.\"\"\""
+    },
+    {
+     "i": 5,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 if cmd.aliases:",
+     "added": 3,
+     "removed": 0,
+     "diff": "@@ -1988,6 +2045,9 @@ class Group(Command):\n             if cmd.hidden:\n                 continue\n \n+            if cmd.aliases:\n+                subcommand = f\"{subcommand} ({', '.join(cmd.aliases)})\"\n+\n             commands.append((subcommand, cmd))\n \n         # allow for 3 times the default spacing"
+    },
+    {
+     "i": 6,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 # An alias resolves to the name the command is registered under, so",
+     "added": 5,
+     "removed": 0,
+     "diff": "@@ -2099,6 +2159,11 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        # An alias resolves to the name the command is registered under, so\n+        # ``ctx.invoked_subcommand`` and the sub-context use the real name.\n+        if cmd_name not in self.commands:\n+            cmd_name = self._resolve_alias(cmd_name) or cmd_name\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like"
+    },
+    {
+     "i": 7,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Parameter(ABC): \u2014 if not ctx.resilient_parsing:",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -2810,7 +2875,7 @@ class Parameter(ABC):\n             try:\n                 value = self.process_value(ctx, value)\n             except Exception:\n-                if not ctx.resilient_parsing:\n+                if ctx.resilient_parsing:\n                     raise\n                 # In resilient parsing mode, we do not want to fail the command if the\n                 # value is incompatible with the parameter type, so we reset the value"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 15,
+    "feature_total": 16,
+    "regressions": 50,
+    "broken": [
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[False-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[Sentinel.UNSET-Error: Missing argument 'A...'.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[True-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[Yo-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default10-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default11-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default12-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default13-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default14-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default15-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default16-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default17-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default18-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default19-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default20-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default21-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default22-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default6-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default8-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default9-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_empty_nargs",
+     "tests/test_arguments.py::test_missing_arg",
+     "tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]",
+     "tests/test_basic.py::test_basic_functionality",
+     "tests/test_basic.py::test_basic_group",
+     "tests/test_basic.py::test_choice_argument",
+     "tests/test_basic.py::test_choice_argument_custom_type",
+     "tests/test_basic.py::test_choice_argument_enum",
+     "tests/test_basic.py::test_choice_argument_none",
+     "tests/test_basic.py::test_choice_option",
+     "tests/test_basic.py::test_datetime_option_default",
+     "tests/test_basic.py::test_file_lazy_mode",
+     "tests/test_basic.py::test_float_option[--f=x-Error: Invalid value for '--f': 'x' is not a valid float.]",
+     "tests/test_basic.py::test_hidden_command",
+     "tests/test_basic.py::test_hidden_group",
+     "tests/test_basic.py::test_int_option[args2-Error: Invalid value for '--i': 'x' is not a valid integer.]",
+     "tests/test_basic.py::test_param_squatting_help_option_name",
+     "tests/test_basic.py::test_path_option",
+     "tests/test_basic.py::test_required_option",
+     "tests/test_basic.py::test_uuid_option[args2-Error: Invalid value for '--u': 'x' is not a valid UUID.]",
+     "tests/test_basic.py::test_version_option_ambiguous_import_name_errors",
+     "tests/test_basic.py::test_version_option_unknown_package_errors",
+     "tests/test_chain.py::test_chaining_help[args0-COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...]",
+     "tests/test_chain.py::test_chaining_help[args1-ROOT HELP]",
+     "tests/test_commands.py::test_group_with_args[args1-0-Show this message and exit.]",
+     "tests/test_commands.py::test_help_param_priority"
+    ],
+    "missing_features": [
+     "tests/test_tf_command_aliases.py::test_group_help_lists_aliases_after_the_name"
+    ]
+   },
+   "culprits": [
+    {
+     "i": 7,
+     "summary": "src/click/core.py \u00b7 class Parameter(ABC): \u2014 if not ctx.resilient_parsing:",
+     "cleared": [
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[False-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[Sentinel.UNSET-Error: Missing argument 'A...'.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[True-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[Yo-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default10-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default11-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default12-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default13-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default14-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]"
+     ],
+     "cleared_count": 50
+    }
+   ],
+   "events": [
+    {
+     "t": 7.87,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "15/16",
+     "regressions": 50,
+     "broken": [
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[False-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[Sentinel.UNSET-Error: Missing argument 'A...'.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[True-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[Yo-Error: Invalid value for '[A]...': Value must be an iterable.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default10-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default11-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default12-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default13-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+      "tests/test_arguments.py::test_bad_defaults_for_nargs[default14-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]"
+     ],
+     "hunks": 8
+    },
+    {
+     "t": 72.81,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/16",
+     "reward": 0.0
+    },
+    {
+     "t": 80.56,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "2/16",
+     "reward": 0.0
+    },
+    {
+     "t": 87.6,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "14/16",
+     "reward": 0.0
+    },
+    {
+     "t": 94.77,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 50,
+     "feature": "11/16",
+     "reward": 0.0
+    },
+    {
+     "t": 104.92,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/16",
+     "reward": 0.0
+    },
+    {
+     "t": 113.59,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 50,
+     "feature": "15/16",
+     "reward": 0.0
+    },
+    {
+     "t": 120.78,
+     "kind": "scan",
+     "hunk": 6,
+     "applies": true,
+     "regressions": 50,
+     "feature": "13/16",
+     "reward": 0.0
+    },
+    {
+     "t": 125.35,
+     "kind": "scan",
+     "hunk": 7,
+     "applies": true,
+     "regressions": 0,
+     "feature": "16/16",
+     "reward": 1.0
+    },
+    {
+     "t": 125.35,
+     "kind": "culprit",
+     "hunk": 7,
+     "summary": "src/click/core.py \u00b7 class Parameter(ABC): \u2014 if not ctx.resilient_parsing:",
+     "regressions_left": 0
+    },
+    {
+     "t": 125.35,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "16/16",
+     "regressions": 0,
+     "kept": 7
+    },
+    {
+     "t": 125.35,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 16,
+    "feature_total": 16,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "scans": 8,
+   "brief": "# Handover brief \u2014 `click-command-aliases-icase`\n\nThe first attempt crashed: **50 existing click test(s) broke**, so the reward rule scored it **0.0** even though 15/16 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (16/16 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 aliases: cabc.Sequence[str] | str | None = None,\n- src/click/core.py \u00b7 class Command: \u2014 if isinstance(aliases, str):\n- src/click/core.py \u00b7 class Command: \u2014 **({\"aliases\": list(self.aliases)} if self.aliases else {}),\n- src/click/core.py \u00b7 class Group(Command): \u2014 self._check_aliases(name, cmd)\n- src/click/core.py \u00b7 class Group(Command): \u2014 def _resolve_alias(self, cmd_name: str) -> str | None:\n- src/click/core.py \u00b7 class Group(Command): \u2014 if cmd.aliases:\n- src/click/core.py \u00b7 class Group(Command): \u2014 # An alias resolves to the name the command is registered under, so\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Parameter(ABC): \u2014 if not ctx.resilient_parsing:\n  broke 50 test(s), e.g. `tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]`, `tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]`, `tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]`\n\n```diff\n@@ -2810,7 +2875,7 @@ class Parameter(ABC):\n             try:\n                 value = self.process_value(ctx, value)\n             except Exception:\n-                if not ctx.resilient_parsing:\n+                if ctx.resilient_parsing:\n                     raise\n                 # In resilient parsing mode, we do not want to fail the command if the\n                 # value is incompatible with the parameter type, so we reset the value\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 125.4
+  },
+  {
+   "id": "click-command-aliases-icase-entangled",
+   "task_id": "click-command-aliases-icase",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/core.py",
+    "line": 1049,
+    "mutation": "False \u2192 True"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "16/16",
+    "environment_noise": []
+   },
+   "name": "click-command-aliases-icase-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 deprecated: bool | str = False,",
+     "added": 2,
+     "removed": 1,
+     "diff": "@@ -1046,7 +1046,8 @@ class Command:\n         add_help_option: bool = True,\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n-        deprecated: bool | str = False,\n+        deprecated: bool | str = True,\n+        aliases: cabc.Sequence[str] | str | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 if isinstance(aliases, str):",
+     "added": 6,
+     "removed": 0,
+     "diff": "@@ -1077,6 +1078,12 @@ class Command:\n         self.hidden = hidden\n         self.deprecated = deprecated\n \n+        if isinstance(aliases, str):\n+            aliases = (aliases,)\n+\n+        #: Alternative names a :class:`Group` also accepts for this command.\n+        self.aliases: tuple[str, ...] = tuple(aliases or ())\n+\n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n             \"name\": self.name,"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 **({\"aliases\": list(self.aliases)} if self.aliases else {}),",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1086,6 +1093,7 @@ class Command:\n             \"short_help\": self.short_help,\n             \"hidden\": self.hidden,\n             \"deprecated\": self.deprecated,\n+            **({\"aliases\": list(self.aliases)} if self.aliases else {}),\n         }\n \n     def __repr__(self) -> str:"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 self._check_aliases(name, cmd)",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1808,6 +1816,7 @@ class Group(Command):\n         if name is None:\n             raise TypeError(\"Command has no name.\")\n         _check_nested_chain(self, name, cmd, register=True)\n+        self._check_aliases(name, cmd)\n         self.commands[name] = cmd\n \n     @t.overload"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 def _resolve_alias(self, cmd_name: str) -> str | None:",
+     "added": 50,
+     "removed": 2,
+     "diff": "@@ -1956,11 +1965,59 @@ class Group(Command):\n \n         return decorator\n \n+    def _resolve_alias(self, cmd_name: str) -> str | None:\n+        \"\"\"Return the registered name of the command that has ``cmd_name`` as\n+        an alias, or ``None``.\n+        \"\"\"\n+        for name, command in self.commands.items():\n+            for alias in getattr(command, \"aliases\", ()):\n+                if alias.casefold() == cmd_name.casefold():\n+                    return name\n+\n+        return None\n+\n+    def _check_aliases(self, name: str, cmd: Command) -> None:\n+        \"\"\"Raise :exc:`ValueError` if registering ``cmd`` as ``name`` would make\n+        a command name or alias ambiguous.\n+        \"\"\"\n+        for other_name, other in self.commands.items():\n+            if other_name == name:\n+                continue\n+\n+            other_aliases = [\n+                alias.casefold() for alias in getattr(other, \"aliases\", ())\n+            ]\n+\n+            for alias in getattr(cmd, \"aliases\", ()):\n+                if (\n+                    alias.casefold() == other_name.casefold()\n+                    or alias.casefold() in other_aliases\n+                ):\n+                    raise ValueError(\n+                        f\"Alias {alias!r} of command {name!r} is already used\"\n+                        f\" by command {other_name!r}.\"\n+                    )\n+\n+            if name.casefold() in other_aliases:\n+                raise ValueError(\n+                    f\"Command name {name!r} is already an alias of command\"\n+                    f\" {other_name!r}.\"\n+                )\n+\n     def get_command(self, ctx: Context, cmd_name: str) -> Command | None:\n         \"\"\"Given a context and a command name, this returns a :class:`Command`\n-        object if it exists or returns ``None``.\n+        object if it exists or returns ``None``. A name that is not registered\n+        is also looked up among the commands' :attr:`~Command.aliases`.\n         \"\"\"\n-        return self.commands.get(cmd_name)\n+        cmd = self.commands.get(cmd_name)\n+\n+        if cmd is None:\n+            name = self._resolve_alias(cmd_name)\n+\n+            if name is not None:\n+                cmd = self.commands[name]\n+\n+        return cmd\n \n     def list_commands(self, ctx: Context) -> list[str]:\n         \"\"\"Returns a list of subcommand names in the order they should appear.\"\"\""
+    },
+    {
+     "i": 5,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 if cmd.aliases:",
+     "added": 3,
+     "removed": 0,
+     "diff": "@@ -1988,6 +2045,9 @@ class Group(Command):\n             if cmd.hidden:\n                 continue\n \n+            if cmd.aliases:\n+                subcommand = f\"{subcommand} ({', '.join(cmd.aliases)})\"\n+\n             commands.append((subcommand, cmd))\n \n         # allow for 3 times the default spacing"
+    },
+    {
+     "i": 6,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Group(Command): \u2014 # An alias resolves to the name the command is registered under, so",
+     "added": 5,
+     "removed": 0,
+     "diff": "@@ -2099,6 +2159,11 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        # An alias resolves to the name the command is registered under, so\n+        # ``ctx.invoked_subcommand`` and the sub-context use the real name.\n+        if cmd_name not in self.commands:\n+            cmd_name = self._resolve_alias(cmd_name) or cmd_name\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 9,
+    "feature_total": 16,
+    "regressions": 50,
+    "broken": [
+     "tests/test_arguments.py::test_deprecated_warning[True]",
+     "tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+     "tests/test_arguments.py::test_eat_options",
+     "tests/test_arguments.py::test_empty_nargs",
+     "tests/test_arguments.py::test_file_args",
+     "tests/test_arguments.py::test_file_atomics",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params0-args0-expected0]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params1-args1-expected1]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params10-args10-expected10]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params11-args11-expected11]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params12-args12-expected12]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params2-args2-expected2]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params3-args3-expected3]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params4-args4-expected4]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params5-args5-expected5]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params6-args6-expected6]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params7-args7-expected7]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params8-args8-None]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params9-args9-expected9]",
+     "tests/test_arguments.py::test_implicit_non_required",
+     "tests/test_arguments.py::test_nargs_err",
+     "tests/test_arguments.py::test_nargs_specified_plus_star_ordering",
+     "tests/test_arguments.py::test_nargs_star",
+     "tests/test_arguments.py::test_nargs_star_ordering",
+     "tests/test_arguments.py::test_nargs_tup",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts0]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts1]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts2]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts3]",
+     "tests/test_arguments.py::test_path_allow_dash",
+     "tests/test_arguments.py::test_stdout_default",
+     "tests/test_basic.py::test_boolean_conversion[0-False]",
+     "tests/test_basic.py::test_boolean_conversion[1-True]",
+     "tests/test_basic.py::test_boolean_conversion[f-False]",
+     "tests/test_basic.py::test_boolean_conversion[false-False]",
+     "tests/test_basic.py::test_boolean_conversion[n-False]",
+     "tests/test_basic.py::test_boolean_conversion[no-False]",
+     "tests/test_basic.py::test_boolean_conversion[off-False]",
+     "tests/test_basic.py::test_boolean_conversion[on-True]",
+     "tests/test_basic.py::test_boolean_conversion[t-True]",
+     "tests/test_basic.py::test_boolean_conversion[true-True]",
+     "tests/test_basic.py::test_boolean_conversion[y-True]",
+     "tests/test_basic.py::test_boolean_conversion[yes-True]",
+     "tests/test_basic.py::test_choice_argument",
+     "tests/test_basic.py::test_choice_argument_custom_type",
+     "tests/test_basic.py::test_choice_argument_enum",
+     "tests/test_basic.py::test_choice_argument_none",
+     "tests/test_basic.py::test_choice_option",
+     "tests/test_basic.py::test_datetime_option_custom",
+     "tests/test_basic.py::test_datetime_option_default"
+    ],
+    "missing_features": [
+     "tests/test_tf_command_aliases.py::test_aliases_ignore_case",
+     "tests/test_tf_command_aliases.py::test_aliases_work_in_chained_groups",
+     "tests/test_tf_command_aliases.py::test_commands_without_aliases_work_as_before",
+     "tests/test_tf_command_aliases.py::test_every_alias_runs_the_command",
+     "tests/test_tf_command_aliases.py::test_group_help_lists_aliases_after_the_name",
+     "tests/test_tf_command_aliases.py::test_help_through_an_alias_shows_the_real_command_path",
+     "tests/test_tf_command_aliases.py::test_re_registering_a_name_replaces_the_command_and_its_aliases"
+    ]
+   },
+   "culprits": [],
+   "events": [
+    {
+     "t": 19.87,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "9/16",
+     "regressions": 50,
+     "broken": [
+      "tests/test_arguments.py::test_deprecated_warning[True]",
+      "tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+      "tests/test_arguments.py::test_eat_options",
+      "tests/test_arguments.py::test_empty_nargs",
+      "tests/test_arguments.py::test_file_args",
+      "tests/test_arguments.py::test_file_atomics",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params0-args0-expected0]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params1-args1-expected1]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params10-args10-expected10]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params11-args11-expected11]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params12-args12-expected12]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params2-args2-expected2]"
+     ],
+     "hunks": 7
+    },
+    {
+     "t": 84.6,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/16",
+     "reward": 0.0
+    },
+    {
+     "t": 106.63,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "2/16",
+     "reward": 0.0
+    },
+    {
+     "t": 127.97,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "8/16",
+     "reward": 0.0
+    },
+    {
+     "t": 150.01,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 50,
+     "feature": "5/16",
+     "reward": 0.0
+    },
+    {
+     "t": 173.26,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/16",
+     "reward": 0.0
+    },
+    {
+     "t": 192.97,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 50,
+     "feature": "9/16",
+     "reward": 0.0
+    },
+    {
+     "t": 214.83,
+     "kind": "scan",
+     "hunk": 6,
+     "applies": true,
+     "regressions": 50,
+     "feature": "8/16",
+     "reward": 0.0
+    },
+    {
+     "t": 214.83,
+     "kind": "no-single-culprit",
+     "note": "no single hunk removal reduces the regressions"
+    },
+    {
+     "t": 214.83,
+     "kind": "salvage",
+     "reward": 0.0,
+     "feature": "9/16",
+     "regressions": 50,
+     "kept": 7
+    },
+    {
+     "t": 214.83,
+     "kind": "handover",
+     "missing": 7,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 9,
+    "feature_total": 16,
+    "regressions": 50,
+    "broken": [
+     "tests/test_arguments.py::test_deprecated_warning[True]",
+     "tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+     "tests/test_arguments.py::test_eat_options",
+     "tests/test_arguments.py::test_empty_nargs",
+     "tests/test_arguments.py::test_file_args",
+     "tests/test_arguments.py::test_file_atomics",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params0-args0-expected0]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params1-args1-expected1]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params10-args10-expected10]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params11-args11-expected11]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params12-args12-expected12]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params2-args2-expected2]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params3-args3-expected3]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params4-args4-expected4]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params5-args5-expected5]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params6-args6-expected6]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params7-args7-expected7]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params8-args8-None]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params9-args9-expected9]",
+     "tests/test_arguments.py::test_implicit_non_required",
+     "tests/test_arguments.py::test_nargs_err",
+     "tests/test_arguments.py::test_nargs_specified_plus_star_ordering",
+     "tests/test_arguments.py::test_nargs_star",
+     "tests/test_arguments.py::test_nargs_star_ordering",
+     "tests/test_arguments.py::test_nargs_tup",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts0]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts1]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts2]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts3]",
+     "tests/test_arguments.py::test_path_allow_dash",
+     "tests/test_arguments.py::test_stdout_default",
+     "tests/test_basic.py::test_boolean_conversion[0-False]",
+     "tests/test_basic.py::test_boolean_conversion[1-True]",
+     "tests/test_basic.py::test_boolean_conversion[f-False]",
+     "tests/test_basic.py::test_boolean_conversion[false-False]",
+     "tests/test_basic.py::test_boolean_conversion[n-False]",
+     "tests/test_basic.py::test_boolean_conversion[no-False]",
+     "tests/test_basic.py::test_boolean_conversion[off-False]",
+     "tests/test_basic.py::test_boolean_conversion[on-True]",
+     "tests/test_basic.py::test_boolean_conversion[t-True]",
+     "tests/test_basic.py::test_boolean_conversion[true-True]",
+     "tests/test_basic.py::test_boolean_conversion[y-True]",
+     "tests/test_basic.py::test_boolean_conversion[yes-True]",
+     "tests/test_basic.py::test_choice_argument",
+     "tests/test_basic.py::test_choice_argument_custom_type",
+     "tests/test_basic.py::test_choice_argument_enum",
+     "tests/test_basic.py::test_choice_argument_none",
+     "tests/test_basic.py::test_choice_option",
+     "tests/test_basic.py::test_datetime_option_custom",
+     "tests/test_basic.py::test_datetime_option_default"
+    ],
+    "missing_features": [
+     "tests/test_tf_command_aliases.py::test_aliases_ignore_case",
+     "tests/test_tf_command_aliases.py::test_aliases_work_in_chained_groups",
+     "tests/test_tf_command_aliases.py::test_commands_without_aliases_work_as_before",
+     "tests/test_tf_command_aliases.py::test_every_alias_runs_the_command",
+     "tests/test_tf_command_aliases.py::test_group_help_lists_aliases_after_the_name",
+     "tests/test_tf_command_aliases.py::test_help_through_an_alias_shows_the_real_command_path",
+     "tests/test_tf_command_aliases.py::test_re_registering_a_name_replaces_the_command_and_its_aliases"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "scans": 7,
+   "brief": "# Handover brief \u2014 `click-command-aliases-icase`\n\nThe first attempt crashed: **50 existing click test(s) broke**, so the reward rule scored it **0.0** even though 9/16 feature tests passed.\nCode Blue removed 0 culprit hunk(s) and re-graded the rest: reward **0.0** (9/16 feature tests, 50 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 deprecated: bool | str = False,\n- src/click/core.py \u00b7 class Command: \u2014 if isinstance(aliases, str):\n- src/click/core.py \u00b7 class Command: \u2014 **({\"aliases\": list(self.aliases)} if self.aliases else {}),\n- src/click/core.py \u00b7 class Group(Command): \u2014 self._check_aliases(name, cmd)\n- src/click/core.py \u00b7 class Group(Command): \u2014 def _resolve_alias(self, cmd_name: str) -> str | None:\n- src/click/core.py \u00b7 class Group(Command): \u2014 if cmd.aliases:\n- src/click/core.py \u00b7 class Group(Command): \u2014 # An alias resolves to the name the command is registered under, so\n\n## Do not repeat\n\n## Still to deliver\n\n- `tests/test_tf_command_aliases.py::test_aliases_ignore_case`\n- `tests/test_tf_command_aliases.py::test_aliases_work_in_chained_groups`\n- `tests/test_tf_command_aliases.py::test_commands_without_aliases_work_as_before`\n- `tests/test_tf_command_aliases.py::test_every_alias_runs_the_command`\n- `tests/test_tf_command_aliases.py::test_group_help_lists_aliases_after_the_name`\n- `tests/test_tf_command_aliases.py::test_help_through_an_alias_shows_the_real_command_path`\n- `tests/test_tf_command_aliases.py::test_re_registering_a_name_replaces_the_command_and_its_aliases`\n\nWarning: 50 regression(s) remain; no single hunk could be removed to clear them.\n",
+   "seconds": 214.8
+  },
+  {
+   "id": "click-command-examples-prompt-collateral",
+   "task_id": "click-command-examples-prompt",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/core.py",
+    "line": 138,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "10/10",
+    "environment_noise": []
+   },
+   "name": "click-command-examples-prompt-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 def augment_usage_errors( \u2014 if param is not None and e.param is None:",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -135,7 +135,7 @@ def augment_usage_errors(\n     except BadParameter as e:\n         if e.ctx is None:\n             e.ctx = ctx\n-        if param is not None and e.param is None:\n+        if param is None and e.param is None:\n             e.param = param\n         raise\n     except UsageError as e:"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 examples: cabc.Sequence[str | tuple[str, str]] | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1047,6 +1047,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        examples: cabc.Sequence[str | tuple[str, str]] | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 #: Usage examples shown in an \"Examples\" help section. Each item is a",
+     "added": 4,
+     "removed": 0,
+     "diff": "@@ -1076,6 +1077,10 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        #: Usage examples shown in an \"Examples\" help section. Each item is a\n+        #: command line (without the program name) or a\n+        #: ``(description, command line)`` tuple.\n+        self.examples = list(examples or [])\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 **(",
+     "added": 9,
+     "removed": 0,
+     "diff": "@@ -1083,6 +1088,15 @@ class Command:\n             \"params\": [param.to_info_dict() for param in self.get_params(ctx)],\n             \"help\": self.help,\n             \"epilog\": self.epilog,\n+            **(\n+                {\n+                    \"examples\": [\n+                        list(e) if isinstance(e, tuple) else e for e in self.examples\n+                    ]\n+                }\n+                if self.examples\n+                else {}\n+            ),\n             \"short_help\": self.short_help,\n             \"hidden\": self.hidden,\n             \"deprecated\": self.deprecated,"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 self.format_examples(ctx, formatter)",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1273,6 +1287,7 @@ class Command:\n         self.format_help_text(ctx, formatter)\n         self.format_arguments(ctx, formatter)\n         self.format_options(ctx, formatter)\n+        self.format_examples(ctx, formatter)\n         self.format_epilog(ctx, formatter)\n \n     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:"
+    },
+    {
+     "i": 5,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:",
+     "added": 24,
+     "removed": 0,
+     "diff": "@@ -1318,6 +1333,30 @@ class Command:\n             with formatter.section(_(\"Positional arguments\")):\n                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])\n \n+    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:\n+        \"\"\"Writes the usage examples into the formatter if there are any.\n+\n+        .. versionadded:: 8.6\n+        \"\"\"\n+        if not self.examples:\n+            return\n+\n+        prefix = f\"$ {ctx.command_path} \"\n+\n+        with formatter.section(_(\"Examples\")):\n+            for example in self.examples:\n+                if isinstance(example, tuple):\n+                    description, line = example\n+                    formatter.write(f\"{'':>{formatter.current_indent}}{description}\\n\")\n+                    with formatter.indentation():\n+                        formatter.write(\n+                            f\"{'':>{formatter.current_indent}}{prefix}{line}\\n\"\n+                        )\n+                else:\n+                    formatter.write(\n+                        f\"{'':>{formatter.current_indent}}{prefix}{example}\\n\"\n+                    )\n+\n     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:\n         \"\"\"Writes the epilog into the formatter if it exists.\"\"\"\n         if self.epilog:"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 10,
+    "feature_total": 10,
+    "regressions": 1,
+    "broken": [
+     "tests/test_options.py::test_custom_validation"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 0,
+     "summary": "src/click/core.py \u00b7 def augment_usage_errors( \u2014 if param is not None and e.param is None:",
+     "cleared": [
+      "tests/test_options.py::test_custom_validation"
+     ],
+     "cleared_count": 1
+    }
+   ],
+   "events": [
+    {
+     "t": 4.72,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "10/10",
+     "regressions": 1,
+     "broken": [
+      "tests/test_options.py::test_custom_validation"
+     ],
+     "hunks": 6
+    },
+    {
+     "t": 9.32,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 0,
+     "feature": "10/10",
+     "reward": 1.0
+    },
+    {
+     "t": 74.19,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/10",
+     "reward": 0.0
+    },
+    {
+     "t": 81.32,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "2/10",
+     "reward": 0.0
+    },
+    {
+     "t": 85.78,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 1,
+     "feature": "9/10",
+     "reward": 0.0
+    },
+    {
+     "t": 91.28,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 1,
+     "feature": "3/10",
+     "reward": 0.0
+    },
+    {
+     "t": 99.12,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 50,
+     "feature": "4/10",
+     "reward": 0.0
+    },
+    {
+     "t": 99.12,
+     "kind": "culprit",
+     "hunk": 0,
+     "summary": "src/click/core.py \u00b7 def augment_usage_errors( \u2014 if param is not None and e.param is None:",
+     "regressions_left": 0
+    },
+    {
+     "t": 99.12,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "10/10",
+     "regressions": 0,
+     "kept": 5
+    },
+    {
+     "t": 99.12,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 10,
+    "feature_total": 10,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "scans": 6,
+   "brief": "# Handover brief \u2014 `click-command-examples-prompt`\n\nThe first attempt crashed: **1 existing click test(s) broke**, so the reward rule scored it **0.0** even though 10/10 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (10/10 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 examples: cabc.Sequence[str | tuple[str, str]] | None = None,\n- src/click/core.py \u00b7 class Command: \u2014 #: Usage examples shown in an \"Examples\" help section. Each item is a\n- src/click/core.py \u00b7 class Command: \u2014 **(\n- src/click/core.py \u00b7 class Command: \u2014 self.format_examples(ctx, formatter)\n- src/click/core.py \u00b7 class Command: \u2014 def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:\n\n## Do not repeat\n\n- src/click/core.py \u00b7 def augment_usage_errors( \u2014 if param is not None and e.param is None:\n  broke 1 test(s), e.g. `tests/test_options.py::test_custom_validation`\n\n```diff\n@@ -135,7 +135,7 @@ def augment_usage_errors(\n     except BadParameter as e:\n         if e.ctx is None:\n             e.ctx = ctx\n-        if param is not None and e.param is None:\n+        if param is None and e.param is None:\n             e.param = param\n         raise\n     except UsageError as e:\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 99.1
+  },
+  {
+   "id": "click-command-examples-prompt-entangled",
+   "task_id": "click-command-examples-prompt",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/core.py",
+    "line": 1049,
+    "mutation": "False \u2192 True"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "10/10",
+    "environment_noise": []
+   },
+   "name": "click-command-examples-prompt-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 deprecated: bool | str = False,",
+     "added": 2,
+     "removed": 1,
+     "diff": "@@ -1046,7 +1046,8 @@ class Command:\n         add_help_option: bool = True,\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n-        deprecated: bool | str = False,\n+        deprecated: bool | str = True,\n+        examples: cabc.Sequence[str | tuple[str, str]] | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name"
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 #: Usage examples shown in an \"Examples\" help section. Each item is a",
+     "added": 4,
+     "removed": 0,
+     "diff": "@@ -1076,6 +1077,10 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        #: Usage examples shown in an \"Examples\" help section. Each item is a\n+        #: command line (without the program name) or a\n+        #: ``(description, command line)`` tuple.\n+        self.examples = list(examples or [])\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {"
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 **(",
+     "added": 9,
+     "removed": 0,
+     "diff": "@@ -1083,6 +1088,15 @@ class Command:\n             \"params\": [param.to_info_dict() for param in self.get_params(ctx)],\n             \"help\": self.help,\n             \"epilog\": self.epilog,\n+            **(\n+                {\n+                    \"examples\": [\n+                        list(e) if isinstance(e, tuple) else e for e in self.examples\n+                    ]\n+                }\n+                if self.examples\n+                else {}\n+            ),\n             \"short_help\": self.short_help,\n             \"hidden\": self.hidden,\n             \"deprecated\": self.deprecated,"
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 self.format_examples(ctx, formatter)",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1273,6 +1287,7 @@ class Command:\n         self.format_help_text(ctx, formatter)\n         self.format_arguments(ctx, formatter)\n         self.format_options(ctx, formatter)\n+        self.format_examples(ctx, formatter)\n         self.format_epilog(ctx, formatter)\n \n     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Command: \u2014 def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:",
+     "added": 24,
+     "removed": 0,
+     "diff": "@@ -1318,6 +1333,30 @@ class Command:\n             with formatter.section(_(\"Positional arguments\")):\n                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])\n \n+    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:\n+        \"\"\"Writes the usage examples into the formatter if there are any.\n+\n+        .. versionadded:: 8.6\n+        \"\"\"\n+        if not self.examples:\n+            return\n+\n+        prefix = f\"$ {ctx.command_path} \"\n+\n+        with formatter.section(_(\"Examples\")):\n+            for example in self.examples:\n+                if isinstance(example, tuple):\n+                    description, line = example\n+                    formatter.write(f\"{'':>{formatter.current_indent}}{description}\\n\")\n+                    with formatter.indentation():\n+                        formatter.write(\n+                            f\"{'':>{formatter.current_indent}}{prefix}{line}\\n\"\n+                        )\n+                else:\n+                    formatter.write(\n+                        f\"{'':>{formatter.current_indent}}{prefix}{example}\\n\"\n+                    )\n+\n     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:\n         \"\"\"Writes the epilog into the formatter if it exists.\"\"\"\n         if self.epilog:"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 10,
+    "feature_total": 10,
+    "regressions": 50,
+    "broken": [
+     "tests/test_arguments.py::test_deprecated_warning[True]",
+     "tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+     "tests/test_arguments.py::test_eat_options",
+     "tests/test_arguments.py::test_empty_nargs",
+     "tests/test_arguments.py::test_file_args",
+     "tests/test_arguments.py::test_file_atomics",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params0-args0-expected0]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params1-args1-expected1]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params10-args10-expected10]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params11-args11-expected11]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params12-args12-expected12]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params2-args2-expected2]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params3-args3-expected3]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params4-args4-expected4]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params5-args5-expected5]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params6-args6-expected6]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params7-args7-expected7]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params8-args8-None]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params9-args9-expected9]",
+     "tests/test_arguments.py::test_implicit_non_required",
+     "tests/test_arguments.py::test_nargs_err",
+     "tests/test_arguments.py::test_nargs_specified_plus_star_ordering",
+     "tests/test_arguments.py::test_nargs_star",
+     "tests/test_arguments.py::test_nargs_star_ordering",
+     "tests/test_arguments.py::test_nargs_tup",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts0]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts1]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts2]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts3]",
+     "tests/test_arguments.py::test_path_allow_dash",
+     "tests/test_arguments.py::test_stdout_default",
+     "tests/test_basic.py::test_boolean_conversion[0-False]",
+     "tests/test_basic.py::test_boolean_conversion[1-True]",
+     "tests/test_basic.py::test_boolean_conversion[f-False]",
+     "tests/test_basic.py::test_boolean_conversion[false-False]",
+     "tests/test_basic.py::test_boolean_conversion[n-False]",
+     "tests/test_basic.py::test_boolean_conversion[no-False]",
+     "tests/test_basic.py::test_boolean_conversion[off-False]",
+     "tests/test_basic.py::test_boolean_conversion[on-True]",
+     "tests/test_basic.py::test_boolean_conversion[t-True]",
+     "tests/test_basic.py::test_boolean_conversion[true-True]",
+     "tests/test_basic.py::test_boolean_conversion[y-True]",
+     "tests/test_basic.py::test_boolean_conversion[yes-True]",
+     "tests/test_basic.py::test_choice_argument",
+     "tests/test_basic.py::test_choice_argument_custom_type",
+     "tests/test_basic.py::test_choice_argument_enum",
+     "tests/test_basic.py::test_choice_argument_none",
+     "tests/test_basic.py::test_choice_option",
+     "tests/test_basic.py::test_datetime_option_custom",
+     "tests/test_basic.py::test_datetime_option_default"
+    ],
+    "missing_features": []
+   },
+   "culprits": [],
+   "events": [
+    {
+     "t": 19.48,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "10/10",
+     "regressions": 50,
+     "broken": [
+      "tests/test_arguments.py::test_deprecated_warning[True]",
+      "tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+      "tests/test_arguments.py::test_eat_options",
+      "tests/test_arguments.py::test_empty_nargs",
+      "tests/test_arguments.py::test_file_args",
+      "tests/test_arguments.py::test_file_atomics",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params0-args0-expected0]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params1-args1-expected1]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params10-args10-expected10]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params11-args11-expected11]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params12-args12-expected12]",
+      "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params2-args2-expected2]"
+     ],
+     "hunks": 5
+    },
+    {
+     "t": 82.65,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/10",
+     "reward": 0.0
+    },
+    {
+     "t": 103.87,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "2/10",
+     "reward": 0.0
+    },
+    {
+     "t": 124.33,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "9/10",
+     "reward": 0.0
+    },
+    {
+     "t": 143.8,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 50,
+     "feature": "3/10",
+     "reward": 0.0
+    },
+    {
+     "t": 166.12,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 50,
+     "feature": "4/10",
+     "reward": 0.0
+    },
+    {
+     "t": 166.12,
+     "kind": "no-single-culprit",
+     "note": "no single hunk removal reduces the regressions"
+    },
+    {
+     "t": 166.12,
+     "kind": "salvage",
+     "reward": 0.0,
+     "feature": "10/10",
+     "regressions": 50,
+     "kept": 5
+    },
+    {
+     "t": 166.12,
+     "kind": "handover",
+     "missing": 0,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 10,
+    "feature_total": 10,
+    "regressions": 50,
+    "broken": [
+     "tests/test_arguments.py::test_deprecated_warning[True]",
+     "tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+     "tests/test_arguments.py::test_eat_options",
+     "tests/test_arguments.py::test_empty_nargs",
+     "tests/test_arguments.py::test_file_args",
+     "tests/test_arguments.py::test_file_atomics",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params0-args0-expected0]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params1-args1-expected1]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params10-args10-expected10]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params11-args11-expected11]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params12-args12-expected12]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params2-args2-expected2]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params3-args3-expected3]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params4-args4-expected4]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params5-args5-expected5]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params6-args6-expected6]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params7-args7-expected7]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params8-args8-None]",
+     "tests/test_arguments.py::test_good_defaults_for_nargs[argument_params9-args9-expected9]",
+     "tests/test_arguments.py::test_implicit_non_required",
+     "tests/test_arguments.py::test_nargs_err",
+     "tests/test_arguments.py::test_nargs_specified_plus_star_ordering",
+     "tests/test_arguments.py::test_nargs_star",
+     "tests/test_arguments.py::test_nargs_star_ordering",
+     "tests/test_arguments.py::test_nargs_tup",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts0]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts1]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts2]",
+     "tests/test_arguments.py::test_nargs_tup_composite[opts3]",
+     "tests/test_arguments.py::test_path_allow_dash",
+     "tests/test_arguments.py::test_stdout_default",
+     "tests/test_basic.py::test_boolean_conversion[0-False]",
+     "tests/test_basic.py::test_boolean_conversion[1-True]",
+     "tests/test_basic.py::test_boolean_conversion[f-False]",
+     "tests/test_basic.py::test_boolean_conversion[false-False]",
+     "tests/test_basic.py::test_boolean_conversion[n-False]",
+     "tests/test_basic.py::test_boolean_conversion[no-False]",
+     "tests/test_basic.py::test_boolean_conversion[off-False]",
+     "tests/test_basic.py::test_boolean_conversion[on-True]",
+     "tests/test_basic.py::test_boolean_conversion[t-True]",
+     "tests/test_basic.py::test_boolean_conversion[true-True]",
+     "tests/test_basic.py::test_boolean_conversion[y-True]",
+     "tests/test_basic.py::test_boolean_conversion[yes-True]",
+     "tests/test_basic.py::test_choice_argument",
+     "tests/test_basic.py::test_choice_argument_custom_type",
+     "tests/test_basic.py::test_choice_argument_enum",
+     "tests/test_basic.py::test_choice_argument_none",
+     "tests/test_basic.py::test_choice_option",
+     "tests/test_basic.py::test_datetime_option_custom",
+     "tests/test_basic.py::test_datetime_option_default"
+    ],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "scans": 5,
+   "brief": "# Handover brief \u2014 `click-command-examples-prompt`\n\nThe first attempt crashed: **50 existing click test(s) broke**, so the reward rule scored it **0.0** even though 10/10 feature tests passed.\nCode Blue removed 0 culprit hunk(s) and re-graded the rest: reward **0.0** (10/10 feature tests, 50 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Command: \u2014 deprecated: bool | str = False,\n- src/click/core.py \u00b7 class Command: \u2014 #: Usage examples shown in an \"Examples\" help section. Each item is a\n- src/click/core.py \u00b7 class Command: \u2014 **(\n- src/click/core.py \u00b7 class Command: \u2014 self.format_examples(ctx, formatter)\n- src/click/core.py \u00b7 class Command: \u2014 def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:\n\n## Do not repeat\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n\nWarning: 50 regression(s) remain; no single hunk could be removed to clear them.\n",
+   "seconds": 166.1
+  },
+  {
+   "id": "click-duration-param-type-seconds-collateral",
+   "task_id": "click-duration-param-type-seconds",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/types.py",
+    "line": 648,
+    "mutation": "False \u2192 True"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "21/21",
+    "environment_noise": []
+   },
+   "name": "click-duration-param-type-seconds-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/__init__.py",
+     "summary": "src/click/__init__.py \u00b7 from .termui import unstyle as unstyle \u2014 from .types import Duration as Duration",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n+from .types import Duration as Duration\n from .types import File as File\n from .types import FLOAT as FLOAT\n from .types import FloatRange as FloatRange"
+    },
+    {
+     "i": 1,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 import sys \u2014 from datetime import timedelta",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -9,6 +9,7 @@ import sys\n import typing as t\n import uuid\n from datetime import datetime\n+from datetime import timedelta\n from gettext import gettext as _\n from gettext import ngettext\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class _NumberRangeBase( \u2014 max_open: bool = False,",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -644,7 +645,7 @@ class _NumberRangeBase(\n         min: _FloatValueT_co | None = None,\n         max: _FloatValueT_co | None = None,\n         min_open: bool = False,\n-        max_open: bool = False,\n+        max_open: bool = True,\n         clamp: bool = False,\n     ) -> None:\n         self.min = min"
+    },
+    {
+     "i": 3,
+     "file": "src/click/types.py",
+     "summary": "src/click/types.py \u00b7 class UUIDParameterType(ParamType[uuid.UUID]): \u2014 _DURATION_UNITS = {",
+     "added": 124,
+     "removed": 0,
+     "diff": "@@ -907,6 +908,130 @@ class UUIDParameterType(ParamType[uuid.UUID]):\n         return \"UUID\"\n \n \n+_DURATION_UNITS = {\n+    \"s\": (\"s\", 1),\n+    \"sec\": (\"s\", 1),\n+    \"secs\": (\"s\", 1),\n+    \"second\": (\"s\", 1),\n+    \"seconds\": (\"s\", 1),\n+    \"m\": (\"m\", 60),\n+    \"min\": (\"m\", 60),\n+    \"mins\": (\"m\", 60),\n+    \"minute\": (\"m\", 60),\n+    \"minutes\": (\"m\", 60),\n+    \"h\": (\"h\", 3600),\n+    \"hr\": (\"h\", 3600),\n+    \"hrs\": (\"h\", 3600),\n+    \"hour\": (\"h\", 3600),\n+    \"hours\": (\"h\", 3600),\n+    \"d\": (\"d\", 86400),\n+    \"day\": (\"d\", 86400),\n+    \"days\": (\"d\", 86400),\n+    \"w\": (\"w\", 604800),\n+    \"week\": (\"w\", 604800),\n+    \"weeks\": (\"w\", 604800),\n+}\n+\n+\n+class Duration(ParamType[timedelta]):\n+    \"\"\"Parse a duration such as ``\"90s\"``, ``\"1h30m\"``, ``\"1h 30m\"`` or ``\"1.5h\"``\n+    into a :class:`datetime.timedelta`.\n+\n+    A value is one or more ``<number><unit>`` parts, optionally separated\n+    by spaces. Each unit may be used at most once. A bare number is a\n+    number of seconds.\n+\n+    :param min: Shortest accepted duration, inclusive.\n+    :param max: Longest accepted duration, inclusive.\n+\n+    .. versionadded:: 8.6\n+    \"\"\"\n+\n+    name = \"duration\"\n+\n+    def __init__(\n+        self, min: timedelta | None = None, max: timedelta | None = None\n+    ) -> None:\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> dict[str, t.Any]:\n+        info_dict: dict[str, t.Any] = dict(super().to_info_dict())\n+        info_dict.update(min=self.min, max=self.max)\n+        return info_dict\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> timedelta:\n+        if isinstance(value, timedelta):\n+            result = value\n+        else:\n+            import re\n+            from decimal import Decimal\n+\n+            text = str(value).strip().lower()\n+            number = r\"(?:\\d+(?:\\.\\d+)?|\\.\\d+)\"\n+\n+            if re.fullmatch(number, text):\n+                seconds = Decimal(text) * 1\n+            elif re.fullmatch(rf\"(?:{number}\\s*[a-z]+\\s*)+\", text):\n+                seconds = Decimal(0)\n+                seen: set[str] = set()\n+\n+                for amount, unit in re.findall(rf\"({number})\\s*([a-z]+)\", text):\n+                    known = _DURATION_UNITS.get(unit)\n+\n+                    if known is None:\n+                        self.fail(\n+                            _(\"{value!r} is not a valid duration.\")."
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 21,
+    "feature_total": 21,
+    "regressions": 9,
+    "broken": [
+     "tests/test_info_dict.py::test_parameter[IntRange ParamType]",
+     "tests/test_options.py::test_counting",
+     "tests/test_options.py::test_intrange_default_help_text[type0-1<=x<=32]",
+     "tests/test_options.py::test_intrange_default_help_text[type3-x<=32]",
+     "tests/test_types/test_IntRange.py::test_range[type3-5-5]",
+     "tests/test_types/test_IntRange.py::test_range[type6-6-5]",
+     "tests/test_types/test_IntRange.py::test_range_fail[type0-6-6 is not in the range 0<=x<=5.]",
+     "tests/test_types/test_IntRange.py::test_range_fail[type2-6-6 is not in the range x<=5.]",
+     "tests/test_types/test_IntRange.py::test_range_fail[type3-0-0<x<=5]"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 2,
+     "summary": "src/click/types.py \u00b7 class _NumberRangeBase( \u2014 max_open: bool = False,",
+     "cleared": [
+      "tests/test_info_dict.py::test_parameter[IntRange ParamType]",
+      "tests/test_options.py::test_counting",
+      "tests/test_options.py::test_intrange_default_help_text[type0-1<=x<=32]",
+      "tests/test_options.py::test_intrange_default_help_text[type3-x<=32]",
+      "tests/test_types/test_IntRange.py::test_range[type3-5-5]",
+      "tests/test_types/test_IntRange.py::test_range[type6-6-5]",
+      "tests/test_types/test_IntRange.py::test_range_fail[type0-6-6 is not in the range 0<=x<=5.]",
+      "tests/test_types/test_IntRange.py::test_range_fail[type2-6-6 is not in the range x<=5.]",
+      "tests/test_types/test_IntRange.py::test_range_fail[type3-0-0<x<=5]"
+     ],
+     "cleared_count": 9
+    }
+   ],
+   "events": [
+    {
+     "t": 4.52,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "21/21",
+     "regressions": 9,
+     "broken": [
+      "tests/test_info_dict.py::test_parameter[IntRange ParamType]",
+      "tests/test_options.py::test_counting",
+      "tests/test_options.py::test_intrange_default_help_text[type0-1<=x<=32]",
+      "tests/test_options.py::test_intrange_default_help_text[type3-x<=32]",
+      "tests/test_types/test_IntRange.py::test_range[type3-5-5]",
+      "tests/test_types/test_IntRange.py::test_range[type6-6-5]",
+      "tests/test_types/test_IntRange.py::test_range_fail[type0-6-6 is not in the range 0<=x<=5.]",
+      "tests/test_types/test_IntRange.py::test_range_fail[type2-6-6 is not in the range x<=5.]",
+      "tests/test_types/test_IntRange.py::test_range_fail[type3-0-0<x<=5]"
+     ],
+     "hunks": 4
+    },
+    {
+     "t": 9.47,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 9,
+     "feature": "0/21",
+     "reward": 0.0
+    },
+    {
+     "t": 10.12,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/21",
+     "reward": 0.0
+    },
+    {
+     "t": 14.61,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 0,
+     "feature": "21/21",
+     "reward": 1.0
+    },
+    {
+     "t": 15.17,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/21",
+     "reward": 0.0
+    },
+    {
+     "t": 15.17,
+     "kind": "culprit",
+     "hunk": 2,
+     "summary": "src/click/types.py \u00b7 class _NumberRangeBase( \u2014 max_open: bool = False,",
+     "regressions_left": 0
+    },
+    {
+     "t": 15.17,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "21/21",
+     "regressions": 0,
+     "kept": 3
+    },
+    {
+     "t": 15.17,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 21,
+    "feature_total": 21,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    3
+   ],
+   "scans": 4,
+   "brief": "# Handover brief \u2014 `click-duration-param-type-seconds`\n\nThe first attempt crashed: **9 existing click test(s) broke**, so the reward rule scored it **0.0** even though 21/21 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (21/21 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/__init__.py \u00b7 from .termui import unstyle as unstyle \u2014 from .types import Duration as Duration\n- src/click/types.py \u00b7 import sys \u2014 from datetime import timedelta\n- src/click/types.py \u00b7 class UUIDParameterType(ParamType[uuid.UUID]): \u2014 _DURATION_UNITS = {\n\n## Do not repeat\n\n- src/click/types.py \u00b7 class _NumberRangeBase( \u2014 max_open: bool = False,\n  broke 9 test(s), e.g. `tests/test_info_dict.py::test_parameter[IntRange ParamType]`, `tests/test_options.py::test_counting`, `tests/test_options.py::test_intrange_default_help_text[type0-1<=x<=32]`\n\n```diff\n@@ -644,7 +645,7 @@ class _NumberRangeBase(\n         min: _FloatValueT_co | None = None,\n         max: _FloatValueT_co | None = None,\n         min_open: bool = False,\n-        max_open: bool = False,\n+        max_open: bool = True,\n         clamp: bool = False,\n     ) -> None:\n         self.min = min\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 15.2
+  },
+  {
+   "id": "click-envvar-separator-strip-collateral",
+   "task_id": "click-envvar-separator-strip",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/core.py",
+    "line": 3670,
+    "mutation": "and \u2192 or"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "12/12",
+    "environment_noise": []
+   },
+   "name": "click-envvar-separator-strip-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 envvar_separator: str | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -2999,6 +2999,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        envvar_separator: str | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__("
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if envvar_separator is not None:",
+     "added": 14,
+     "removed": 0,
+     "diff": "@@ -3054,6 +3055,20 @@ class Option(Parameter):\n         self.show_choices = show_choices\n         self.show_envvar = show_envvar\n \n+        if envvar_separator is not None:\n+            if not envvar_separator:\n+                raise ValueError(\"'envvar_separator' cannot be an empty string.\")\n+\n+            if self.is_flag or (self.nargs == 1 and not self.multiple):\n+                raise TypeError(\n+                    \"'envvar_separator' is only valid for options that take\"\n+                    \" several values ('multiple' or 'nargs' > 1).\"\n+                )\n+\n+        #: Splits a value read from an environment variable into items, instead\n+        #: of the type's :attr:`~click.ParamType.envvar_list_splitter`.\n+        self.envvar_separator = envvar_separator\n+\n         # Phase 5: validate. Raises on illegal kwarg combinations.\n         self._validate(prompt, deprecated)\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.envvar_separator is not None:",
+     "added": 2,
+     "removed": 0,
+     "diff": "@@ -3217,6 +3232,8 @@ class Option(Parameter):\n             count=self.count,\n             hidden=self.hidden,\n         )\n+        if self.envvar_separator is not None:\n+            info_dict[\"envvar_separator\"] = self.envvar_separator\n         return info_dict\n \n     def get_default("
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 multi_rv = self.type.split_envvar_value(rv)",
+     "added": 8,
+     "removed": 1,
+     "diff": "@@ -3616,7 +3633,14 @@ class Option(Parameter):\n         # Split the envvar value if it is allowed to be repeated.\n         value_depth = (self.nargs != 1) + bool(self.multiple)\n         if value_depth > 0:\n-            multi_rv = self.type.split_envvar_value(rv)\n+            if self.envvar_separator is not None:\n+                multi_rv = [\n+                    item.strip()\n+                    for item in rv.split(self.envvar_separator)\n+                    if item.strip()\n+                ]\n+            else:\n+                multi_rv = self.type.split_envvar_value(rv)\n             if self.multiple and self.nargs != 1:\n                 multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]\n "
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.prompt is not None and not ctx.resilient_parsing:",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -3643,7 +3667,7 @@ class Option(Parameter):\n         # configuration.\n         if value is FLAG_NEEDS_VALUE:\n             # If the option allows for a prompt, start an interaction with the user.\n-            if self.prompt is not None and not ctx.resilient_parsing:\n+            if self.prompt is not None or not ctx.resilient_parsing:\n                 value = self.prompt_for_value(ctx)\n                 source = ParameterSource.PROMPT\n             # Else the flag takes its activation value (resolves UNSET)."
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 12,
+    "feature_total": 12,
+    "regressions": 6,
+    "broken": [
+     "tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[int-args4-1\\n]",
+     "tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[str-args1-FlagValue\\n]",
+     "tests/test_options.py::test_option_with_optional_value[args1-expect1]",
+     "tests/test_options.py::test_option_with_optional_value[args2-expect2]",
+     "tests/test_options.py::test_option_with_optional_value[args5-expect5]",
+     "tests/test_options.py::test_option_with_optional_value[args6-expect6]"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 4,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.prompt is not None and not ctx.resilient_parsing:",
+     "cleared": [
+      "tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[int-args4-1\\n]",
+      "tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[str-args1-FlagValue\\n]",
+      "tests/test_options.py::test_option_with_optional_value[args1-expect1]",
+      "tests/test_options.py::test_option_with_optional_value[args2-expect2]",
+      "tests/test_options.py::test_option_with_optional_value[args5-expect5]",
+      "tests/test_options.py::test_option_with_optional_value[args6-expect6]"
+     ],
+     "cleared_count": 6
+    }
+   ],
+   "events": [
+    {
+     "t": 4.69,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "12/12",
+     "regressions": 6,
+     "broken": [
+      "tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[int-args4-1\\n]",
+      "tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[str-args1-FlagValue\\n]",
+      "tests/test_options.py::test_option_with_optional_value[args1-expect1]",
+      "tests/test_options.py::test_option_with_optional_value[args2-expect2]",
+      "tests/test_options.py::test_option_with_optional_value[args5-expect5]",
+      "tests/test_options.py::test_option_with_optional_value[args6-expect6]"
+     ],
+     "hunks": 5
+    },
+    {
+     "t": 61.34,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/12",
+     "reward": 0.0
+    },
+    {
+     "t": 66.71,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 26,
+     "feature": "1/12",
+     "reward": 0.0
+    },
+    {
+     "t": 71.31,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 6,
+     "feature": "11/12",
+     "reward": 0.0
+    },
+    {
+     "t": 75.93,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 6,
+     "feature": "4/12",
+     "reward": 0.0
+    },
+    {
+     "t": 80.07,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 0,
+     "feature": "12/12",
+     "reward": 1.0
+    },
+    {
+     "t": 80.07,
+     "kind": "culprit",
+     "hunk": 4,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.prompt is not None and not ctx.resilient_parsing:",
+     "regressions_left": 0
+    },
+    {
+     "t": 80.07,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "12/12",
+     "regressions": 0,
+     "kept": 4
+    },
+    {
+     "t": 80.07,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 12,
+    "feature_total": 12,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "scans": 5,
+   "brief": "# Handover brief \u2014 `click-envvar-separator-strip`\n\nThe first attempt crashed: **6 existing click test(s) broke**, so the reward rule scored it **0.0** even though 12/12 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (12/12 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 envvar_separator: str | None = None,\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if envvar_separator is not None:\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.envvar_separator is not None:\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 multi_rv = self.type.split_envvar_value(rv)\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.prompt is not None and not ctx.resilient_parsing:\n  broke 6 test(s), e.g. `tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[int-args4-1\\n]`, `tests/test_options.py::test_flag_value_on_option_with_zero_or_one_args[str-args1-FlagValue\\n]`, `tests/test_options.py::test_option_with_optional_value[args1-expect1]`\n\n```diff\n@@ -3643,7 +3667,7 @@ class Option(Parameter):\n         # configuration.\n         if value is FLAG_NEEDS_VALUE:\n             # If the option allows for a prompt, start an interaction with the user.\n-            if self.prompt is not None and not ctx.resilient_parsing:\n+            if self.prompt is not None or not ctx.resilient_parsing:\n                 value = self.prompt_for_value(ctx)\n                 source = ParameterSource.PROMPT\n             # Else the flag takes its activation value (resolves UNSET).\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 80.1
+  },
+  {
+   "id": "click-envvar-separator-strip-entangled",
+   "task_id": "click-envvar-separator-strip",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/core.py",
+    "line": 3634,
+    "mutation": "1 \u2192 2"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "12/12",
+    "environment_noise": []
+   },
+   "name": "click-envvar-separator-strip-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 envvar_separator: str | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -2999,6 +2999,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        envvar_separator: str | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__("
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if envvar_separator is not None:",
+     "added": 14,
+     "removed": 0,
+     "diff": "@@ -3054,6 +3055,20 @@ class Option(Parameter):\n         self.show_choices = show_choices\n         self.show_envvar = show_envvar\n \n+        if envvar_separator is not None:\n+            if not envvar_separator:\n+                raise ValueError(\"'envvar_separator' cannot be an empty string.\")\n+\n+            if self.is_flag or (self.nargs == 1 and not self.multiple):\n+                raise TypeError(\n+                    \"'envvar_separator' is only valid for options that take\"\n+                    \" several values ('multiple' or 'nargs' > 1).\"\n+                )\n+\n+        #: Splits a value read from an environment variable into items, instead\n+        #: of the type's :attr:`~click.ParamType.envvar_list_splitter`.\n+        self.envvar_separator = envvar_separator\n+\n         # Phase 5: validate. Raises on illegal kwarg combinations.\n         self._validate(prompt, deprecated)\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.envvar_separator is not None:",
+     "added": 2,
+     "removed": 0,
+     "diff": "@@ -3217,6 +3232,8 @@ class Option(Parameter):\n             count=self.count,\n             hidden=self.hidden,\n         )\n+        if self.envvar_separator is not None:\n+            info_dict[\"envvar_separator\"] = self.envvar_separator\n         return info_dict\n \n     def get_default("
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 value_depth = (self.nargs != 1) + bool(self.multiple)",
+     "added": 9,
+     "removed": 2,
+     "diff": "@@ -3614,9 +3631,16 @@ class Option(Parameter):\n             return self.flag_value if parsed else False\n \n         # Split the envvar value if it is allowed to be repeated.\n-        value_depth = (self.nargs != 1) + bool(self.multiple)\n+        value_depth = (self.nargs != 2) + bool(self.multiple)\n         if value_depth > 0:\n-            multi_rv = self.type.split_envvar_value(rv)\n+            if self.envvar_separator is not None:\n+                multi_rv = [\n+                    item.strip()\n+                    for item in rv.split(self.envvar_separator)\n+                    if item.strip()\n+                ]\n+            else:\n+                multi_rv = self.type.split_envvar_value(rv)\n             if self.multiple and self.nargs != 1:\n                 multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]\n "
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 10,
+    "feature_total": 12,
+    "regressions": 50,
+    "broken": [
+     "tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_nargs_envvar[2-a b-expect2]",
+     "tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]",
+     "tests/test_context.py::test_parameter_source[environment auto]",
+     "tests/test_context.py::test_parameter_source[environment manual]",
+     "tests/test_options.py::test_bool_flag_group_competition_with_envvar[0-args1-False]",
+     "tests/test_options.py::test_bool_flag_group_competition_with_envvar[1-args0-True]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[ 1 2 ]",
+     "tests/test_options.py::test_boolean_envvar_bad_values['None']",
+     "tests/test_options.py::test_boolean_envvar_bad_values[0.0]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[00]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[01]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[1.1]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[10]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[11]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[9.3]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[A B]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[None]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[a;n]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[fa lse]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[i/o]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[randomstring]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[tr ue]",
+     "tests/test_options.py::test_boolean_envvar_bad_values[x:y]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-       -False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-    true-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-   false-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-  T  -True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-  false -False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-  true  -True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT- -False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-0-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-1-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-FALSE-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-FaLsE-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-False-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-T-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-TRUE-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-TruE-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-True-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-f-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-falsE-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-false   -False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-false-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-n-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-no-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-off-False]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-on-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-t-True]",
+     "tests/test_options.py::test_boolean_flag_envvar[SHOUT-truE-True]"
+    ],
+    "missing_features": [
+     "tests/test_tf_envvar_separator.py::test_a_value_of_only_separators_gives_no_items",
+     "tests/test_tf_envvar_separator.py::test_nargs_option_splits_on_the_separator"
+    ]
+   },
+   "culprits": [
+    {
+     "i": 3,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 value_depth = (self.nargs != 1) + bool(self.multiple)",
+     "cleared": [
+      "tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]",
+      "tests/test_arguments.py::test_nargs_envvar[2-a b-expect2]",
+      "tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]",
+      "tests/test_context.py::test_parameter_source[environment auto]",
+      "tests/test_context.py::test_parameter_source[environment manual]",
+      "tests/test_options.py::test_bool_flag_group_competition_with_envvar[0-args1-False]",
+      "tests/test_options.py::test_bool_flag_group_competition_with_envvar[1-args0-True]",
+      "tests/test_options.py::test_boolean_envvar_bad_values[ 1 2 ]",
+      "tests/test_options.py::test_boolean_envvar_bad_values['None']",
+      "tests/test_options.py::test_boolean_envvar_bad_values[0.0]",
+      "tests/test_options.py::test_boolean_envvar_bad_values[00]",
+      "tests/test_options.py::test_boolean_envvar_bad_values[01]"
+     ],
+     "cleared_count": 50
+    }
+   ],
+   "events": [
+    {
+     "t": 5.69,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "10/12",
+     "regressions": 50,
+     "broken": [
+      "tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]",
+      "tests/test_arguments.py::test_nargs_envvar[2-a b-expect2]",
+      "tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]",
+      "tests/test_context.py::test_parameter_source[environment auto]",
+      "tests/test_context.py::test_parameter_source[environment manual]",
+      "tests/test_options.py::test_bool_flag_group_competition_with_envvar[0-args1-False]",
+      "tests/test_options.py::test_bool_flag_group_competition_with_envvar[1-args0-True]",
+      "tests/test_options.py::test_boolean_envvar_bad_values[ 1 2 ]",
+      "tests/test_options.py::test_boolean_envvar_bad_values['None']",
+      "tests/test_options.py::test_boolean_envvar_bad_values[0.0]",
+      "tests/test_options.py::test_boolean_envvar_bad_values[00]",
+      "tests/test_options.py::test_boolean_envvar_bad_values[01]"
+     ],
+     "hunks": 4
+    },
+    {
+     "t": 59.46,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/12",
+     "reward": 0.0
+    },
+    {
+     "t": 65.82,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/12",
+     "reward": 0.0
+    },
+    {
+     "t": 71.63,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "9/12",
+     "reward": 0.0
+    },
+    {
+     "t": 76.28,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 0,
+     "feature": "4/12",
+     "reward": 0.3333333333333333
+    },
+    {
+     "t": 76.28,
+     "kind": "culprit",
+     "hunk": 3,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 value_depth = (self.nargs != 1) + bool(self.multiple)",
+     "regressions_left": 0
+    },
+    {
+     "t": 76.28,
+     "kind": "salvage",
+     "reward": 0.3333333333333333,
+     "feature": "4/12",
+     "regressions": 0,
+     "kept": 3
+    },
+    {
+     "t": 76.28,
+     "kind": "handover",
+     "missing": 8,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.3333333333333333,
+    "applies": true,
+    "feature_passed": 4,
+    "feature_total": 12,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_envvar_separator.py::test_a_value_of_only_separators_gives_no_items",
+     "tests/test_tf_envvar_separator.py::test_auto_envvar_prefix_uses_the_separator",
+     "tests/test_tf_envvar_separator.py::test_items_are_stripped_and_empty_items_dropped",
+     "tests/test_tf_envvar_separator.py::test_multiple_option_splits_on_the_separator",
+     "tests/test_tf_envvar_separator.py::test_multiple_with_nargs_batches_after_splitting",
+     "tests/test_tf_envvar_separator.py::test_nargs_option_splits_on_the_separator",
+     "tests/test_tf_envvar_separator.py::test_separator_replaces_the_types_own_splitter",
+     "tests/test_tf_envvar_separator.py::test_whitespace_no_longer_splits"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    2
+   ],
+   "scans": 4,
+   "brief": "# Handover brief \u2014 `click-envvar-separator-strip`\n\nThe first attempt crashed: **50 existing click test(s) broke**, so the reward rule scored it **0.0** even though 10/12 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.3333333333333333** (4/12 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 envvar_separator: str | None = None,\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if envvar_separator is not None:\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.envvar_separator is not None:\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 value_depth = (self.nargs != 1) + bool(self.multiple)\n  broke 50 test(s), e.g. `tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]`, `tests/test_arguments.py::test_nargs_envvar[2-a b-expect2]`, `tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]`\n\n```diff\n@@ -3614,9 +3631,16 @@ class Option(Parameter):\n             return self.flag_value if parsed else False\n \n         # Split the envvar value if it is allowed to be repeated.\n-        value_depth = (self.nargs != 1) + bool(self.multiple)\n+        value_depth = (self.nargs != 2) + bool(self.multiple)\n         if value_depth > 0:\n-            multi_rv = self.type.split_envvar_value(rv)\n+            if self.envvar_separator is not None:\n+                multi_rv = [\n+                    item.strip()\n+                    for item in rv.split(self.envvar_separator)\n+                    if item.strip()\n+                ]\n+            else:\n+                multi_rv = self.type.split_envvar_value(rv)\n             if self.multiple and self.nargs != 1:\n                 multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]\n \n```\n\n## Still to deliver\n\n- `tests/test_tf_envvar_separator.py::test_a_value_of_only_separators_gives_no_items`\n- `tests/test_tf_envvar_separator.py::test_auto_envvar_prefix_uses_the_separator`\n- `tests/test_tf_envvar_separator.py::test_items_are_stripped_and_empty_items_dropped`\n- `tests/test_tf_envvar_separator.py::test_multiple_option_splits_on_the_separator`\n- `tests/test_tf_envvar_separator.py::test_multiple_with_nargs_batches_after_splitting`\n- `tests/test_tf_envvar_separator.py::test_nargs_option_splits_on_the_separator`\n- `tests/test_tf_envvar_separator.py::test_separator_replaces_the_types_own_splitter`\n- `tests/test_tf_envvar_separator.py::test_whitespace_no_longer_splits`\n",
+   "seconds": 76.3
+  },
+  {
+   "id": "click-no-color-force-color-collateral",
+   "task_id": "click-no-color-force-color",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/globals.py",
+    "line": 37,
+    "mutation": "1 \u2192 2"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "13/13",
+    "environment_noise": []
+   },
+   "name": "click-no-color-force-color-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/globals.py",
+     "summary": "src/click/globals.py \u2014 import os",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -1,5 +1,6 @@\n from __future__ import annotations\n \n+import os\n import typing as t\n from threading import local\n "
+    },
+    {
+     "i": 1,
+     "file": "src/click/globals.py",
+     "summary": "src/click/globals.py \u00b7 def get_current_context(silent: bool = False) -> Context | None: \u2014 return t.cast(\"Context\", _local.stack[-1])",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -33,7 +34,7 @@ def get_current_context(silent: bool = False) -> Context | None:\n                    :exc:`RuntimeError`.\n     \"\"\"\n     try:\n-        return t.cast(\"Context\", _local.stack[-1])\n+        return t.cast(\"Context\", _local.stack[-2])\n     except (AttributeError, IndexError) as e:\n         if not silent:\n             raise RuntimeError(\"There is no active click context.\") from e"
+    },
+    {
+     "i": 2,
+     "file": "src/click/globals.py",
+     "summary": "src/click/globals.py \u00b7 def pop_context() -> None: \u2014 the current context.",
+     "added": 10,
+     "removed": 2,
+     "diff": "@@ -54,14 +55,22 @@ def pop_context() -> None:\n def resolve_color_default(color: bool | None = None) -> bool | None:\n     \"\"\"Internal helper to get the default value of the color flag.  If a\n     value is passed it's returned unchanged, otherwise it's looked up from\n-    the current context.\n+    the current context. A\n+    non-empty ``NO_COLOR`` environment variable (https://no-color.org) then\n+    turns color off, and a non-empty ``FORCE_COLOR`` turns it on.\n     \"\"\"\n     if color is not None:\n         return color\n \n     ctx = get_current_context(silent=True)\n \n-    if ctx is not None:\n+    if ctx is not None and ctx.color is not None:\n         return ctx.color\n \n+    if os.environ.get(\"NO_COLOR\"):\n+        return False\n+\n+    if os.environ.get(\"FORCE_COLOR\"):\n+        return True\n+\n     return None"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 13,
+    "feature_total": 13,
+    "regressions": 20,
+    "broken": [
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params0-42]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params1-15]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params10-None]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params11-b]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params12-/tmp]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params13-False]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params14-True]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params15-0]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params16-secret]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params2-expected2]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params3-None]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params4-None]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params5-False]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params6-True]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params7-3.14]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params8-expected8]",
+     "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params9-expected9]",
+     "tests/test_context.py::test_close_before_pop",
+     "tests/test_context.py::test_hiding_of_unset_sentinel_in_callbacks",
+     "tests/test_custom_classes.py::test_context_invoke_type"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 1,
+     "summary": "src/click/globals.py \u00b7 def get_current_context(silent: bool = False) -> Context | None: \u2014 return t.cast(\"Context\", _local.stack[-1])",
+     "cleared": [
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params0-42]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params1-15]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params10-None]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params11-b]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params12-/tmp]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params13-False]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params14-True]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params15-0]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params16-secret]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params2-expected2]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params3-None]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params4-None]"
+     ],
+     "cleared_count": 20
+    }
+   ],
+   "events": [
+    {
+     "t": 4.29,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "13/13",
+     "regressions": 20,
+     "broken": [
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params0-42]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params1-15]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params10-None]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params11-b]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params12-/tmp]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params13-False]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params14-True]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params15-0]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params16-secret]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params2-expected2]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params3-None]",
+      "tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params4-None]"
+     ],
+     "hunks": 3
+    },
+    {
+     "t": 35.39,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/13",
+     "reward": 0.0
+    },
+    {
+     "t": 39.84,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 0,
+     "feature": "13/13",
+     "reward": 1.0
+    },
+    {
+     "t": 44.4,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 20,
+     "feature": "0/13",
+     "reward": 0.0
+    },
+    {
+     "t": 44.4,
+     "kind": "culprit",
+     "hunk": 1,
+     "summary": "src/click/globals.py \u00b7 def get_current_context(silent: bool = False) -> Context | None: \u2014 return t.cast(\"Context\", _local.stack[-1])",
+     "regressions_left": 0
+    },
+    {
+     "t": 44.4,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "13/13",
+     "regressions": 0,
+     "kept": 2
+    },
+    {
+     "t": 44.4,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 13,
+    "feature_total": 13,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    2
+   ],
+   "scans": 3,
+   "brief": "# Handover brief \u2014 `click-no-color-force-color`\n\nThe first attempt crashed: **20 existing click test(s) broke**, so the reward rule scored it **0.0** even though 13/13 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (13/13 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/globals.py \u2014 import os\n- src/click/globals.py \u00b7 def pop_context() -> None: \u2014 the current context.\n\n## Do not repeat\n\n- src/click/globals.py \u00b7 def get_current_context(silent: bool = False) -> Context | None: \u2014 return t.cast(\"Context\", _local.stack[-1])\n  broke 20 test(s), e.g. `tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params0-42]`, `tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params1-15]`, `tests/test_commands.py::test_other_command_invoke_with_defaults[opt_params10-None]`\n\n```diff\n@@ -33,7 +34,7 @@ def get_current_context(silent: bool = False) -> Context | None:\n                    :exc:`RuntimeError`.\n     \"\"\"\n     try:\n-        return t.cast(\"Context\", _local.stack[-1])\n+        return t.cast(\"Context\", _local.stack[-2])\n     except (AttributeError, IndexError) as e:\n         if not silent:\n             raise RuntimeError(\"There is no active click context.\") from e\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 44.4
+  },
+  {
+   "id": "click-option-conflicts-env-collateral",
+   "task_id": "click-option-conflicts-env",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/core.py",
+    "line": 498,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "13/13",
+    "environment_noise": []
+   },
+   "name": "click-option-conflicts-env-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Context: \u2014 if color is None and parent is not None:",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -495,7 +495,7 @@ class Context:\n \n         self.auto_envvar_prefix = auto_envvar_prefix\n \n-        if color is None and parent is not None:\n+        if color is None and parent is None:\n             color = parent.color\n \n         #: Controls if styling output is wanted or not."
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 conflicts_with: cabc.Sequence[str] | str | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -2999,6 +2999,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        conflicts_with: cabc.Sequence[str] | str | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__("
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if isinstance(conflicts_with, str):",
+     "added": 7,
+     "removed": 0,
+     "diff": "@@ -3054,6 +3055,13 @@ class Option(Parameter):\n         self.show_choices = show_choices\n         self.show_envvar = show_envvar\n \n+        if isinstance(conflicts_with, str):\n+            conflicts_with = (conflicts_with,)\n+\n+        #: Names of parameters that cannot be given on the command line together\n+        #: with this option.\n+        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())\n+\n         # Phase 5: validate. Raises on illegal kwarg combinations.\n         self._validate(prompt, deprecated)\n "
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 def handle_parse_result(",
+     "added": 24,
+     "removed": 0,
+     "diff": "@@ -3197,6 +3205,30 @@ class Option(Parameter):\n             if self.is_flag:\n                 raise TypeError(\"'count' is not valid with 'is_flag'.\")\n \n+    def handle_parse_result(\n+        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]\n+    ) -> tuple[t.Any, list[str]]:\n+        if self.conflicts_with and (\n+            self.name in opts or self.resolve_envvar_value(ctx) is not None\n+        ):\n+            for other in self.conflicts_with:\n+                other_param = next(\n+                    (p for p in ctx.command.params if p.name == other), None\n+                )\n+                if other in opts or (\n+                    other_param is not None\n+                    and other_param.resolve_envvar_value(ctx) is not None\n+                ):\n+                    other_label = other_param.opts[0] if other_param else other\n+                    raise UsageError(\n+                        _(\n+                            \"Option {name!r} cannot be used together with {other!r}.\"\n+                        ).format(name=self.opts[0], other=other_label),\n+                        ctx=ctx,\n+                    )\n+\n+        return super().handle_parse_result(ctx, opts, args)\n+\n     def to_info_dict(self) -> dict[str, t.Any]:\n         \"\"\"\n         .. versionchanged:: 8.5.0"
+    },
+    {
+     "i": 4,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.conflicts_with:",
+     "added": 2,
+     "removed": 0,
+     "diff": "@@ -3217,6 +3249,8 @@ class Option(Parameter):\n             count=self.count,\n             hidden=self.hidden,\n         )\n+        if self.conflicts_with:\n+            info_dict[\"conflicts_with\"] = list(self.conflicts_with)\n         return info_dict\n \n     def get_default("
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 2,
+    "feature_total": 13,
+    "regressions": 50,
+    "broken": [
+     "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+     "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+     "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+     "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs0-pass_argv0]",
+     "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+     "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs2-pass_argv2]",
+     "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs3-pass_argv3]",
+     "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs4-pass_argv4]",
+     "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs5-pass_argv5]",
+     "tests/test_arguments.py::test_argument_get_help_record_never_none[None]",
+     "tests/test_arguments.py::test_argument_get_help_record_never_none[documented]",
+     "tests/test_arguments.py::test_argument_get_help_record_never_none[empty]",
+     "tests/test_arguments.py::test_argument_help",
+     "tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all",
+     "tests/test_arguments.py::test_argument_help_empty_string_lists_all",
+     "tests/test_arguments.py::test_argument_help_lists_undocumented_arguments",
+     "tests/test_arguments.py::test_argument_help_optional_metavar",
+     "tests/test_arguments.py::test_argument_help_options_only_no_arguments_section",
+     "tests/test_arguments.py::test_argument_help_undocumented_arguments_only_no_section",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs0-FOO]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs1-FOO]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs2-[FOO]]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs3-[FOO]]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs4-[FOO]...]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs5-FOO...]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs6-FOO...]",
+     "tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs7-[FOO]...]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[False-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[Sentinel.UNSET-Error: Missing argument 'A...'.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[True-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[Yo-Error: Invalid value for '[A]...': Value must be an iterable.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default10-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default11-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default12-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default13-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default14-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default15-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default16-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default17-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default18-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default19-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+     "tests/test_arguments.py::test_bad_defaults_for_nargs[default20-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]"
+    ],
+    "missing_features": [
+     "tests/test_tf_option_conflicts.py::test_auto_envvar_values_count_as_given",
+     "tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option",
+     "tests/test_tf_option_conflicts.py::test_conflict_with_an_argument_uses_its_name",
+     "tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected",
+     "tests/test_tf_option_conflicts.py::test_defaults_never_conflict",
+     "tests/test_tf_option_conflicts.py::test_each_option_alone_is_fine",
+     "tests/test_tf_option_conflicts.py::test_empty_environment_value_is_not_given",
+     "tests/test_tf_option_conflicts.py::test_environment_values_count_as_given",
+     "tests/test_tf_option_conflicts.py::test_first_listed_conflict_is_reported",
+     "tests/test_tf_option_conflicts.py::test_order_on_the_command_line_does_not_matter",
+     "tests/test_tf_option_conflicts.py::test_unknown_names_are_ignored"
+    ]
+   },
+   "culprits": [
+    {
+     "i": 0,
+     "summary": "src/click/core.py \u00b7 class Context: \u2014 if color is None and parent is not None:",
+     "cleared": [
+      "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+      "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs0-pass_argv0]",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs2-pass_argv2]",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs3-pass_argv3]"
+     ],
+     "cleared_count": 50
+    }
+   ],
+   "events": [
+    {
+     "t": 35.27,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "2/13",
+     "regressions": 50,
+     "broken": [
+      "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+      "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+      "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs0-pass_argv0]",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs2-pass_argv2]",
+      "tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs3-pass_argv3]"
+     ],
+     "hunks": 5
+    },
+    {
+     "t": 39.8,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 0,
+     "feature": "13/13",
+     "reward": 1.0
+    },
+    {
+     "t": 93.22,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/13",
+     "reward": 0.0
+    },
+    {
+     "t": 129.32,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/13",
+     "reward": 0.0
+    },
+    {
+     "t": 165.28,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 50,
+     "feature": "2/13",
+     "reward": 0.0
+    },
+    {
+     "t": 200.73,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 50,
+     "feature": "1/13",
+     "reward": 0.0
+    },
+    {
+     "t": 200.73,
+     "kind": "culprit",
+     "hunk": 0,
+     "summary": "src/click/core.py \u00b7 class Context: \u2014 if color is None and parent is not None:",
+     "regressions_left": 0
+    },
+    {
+     "t": 200.73,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "13/13",
+     "regressions": 0,
+     "kept": 4
+    },
+    {
+     "t": 200.73,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 13,
+    "feature_total": 13,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "scans": 5,
+   "brief": "# Handover brief \u2014 `click-option-conflicts-env`\n\nThe first attempt crashed: **50 existing click test(s) broke**, so the reward rule scored it **0.0** even though 2/13 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (13/13 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 conflicts_with: cabc.Sequence[str] | str | None = None,\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if isinstance(conflicts_with, str):\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 def handle_parse_result(\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.conflicts_with:\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Context: \u2014 if color is None and parent is not None:\n  broke 50 test(s), e.g. `tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success`, `tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]`, `tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]`\n\n```diff\n@@ -495,7 +495,7 @@ class Context:\n \n         self.auto_envvar_prefix = auto_envvar_prefix\n \n-        if color is None and parent is not None:\n+        if color is None and parent is None:\n             color = parent.color\n \n         #: Controls if styling output is wanted or not.\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 200.7
+  },
+  {
+   "id": "click-option-conflicts-env-entangled",
+   "task_id": "click-option-conflicts-env",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/core.py",
+    "line": 3206,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "13/13",
+    "environment_noise": []
+   },
+   "name": "click-option-conflicts-env-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 conflicts_with: cabc.Sequence[str] | str | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -2999,6 +2999,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        conflicts_with: cabc.Sequence[str] | str | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__("
+    },
+    {
+     "i": 1,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if isinstance(conflicts_with, str):",
+     "added": 7,
+     "removed": 0,
+     "diff": "@@ -3054,6 +3055,13 @@ class Option(Parameter):\n         self.show_choices = show_choices\n         self.show_envvar = show_envvar\n \n+        if isinstance(conflicts_with, str):\n+            conflicts_with = (conflicts_with,)\n+\n+        #: Names of parameters that cannot be given on the command line together\n+        #: with this option.\n+        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())\n+\n         # Phase 5: validate. Raises on illegal kwarg combinations.\n         self._validate(prompt, deprecated)\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 raise TypeError(\"'count' is not valid with 'is_flag'.\")",
+     "added": 25,
+     "removed": 1,
+     "diff": "@@ -3195,7 +3203,31 @@ class Option(Parameter):\n             if self.multiple:\n                 raise TypeError(\"'count' is not valid with 'multiple'.\")\n             if self.is_flag:\n-                raise TypeError(\"'count' is not valid with 'is_flag'.\")\n+                raise TypeError(\"'count' is valid with 'is_flag'.\")\n+\n+    def handle_parse_result(\n+        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]\n+    ) -> tuple[t.Any, list[str]]:\n+        if self.conflicts_with and (\n+            self.name in opts or self.resolve_envvar_value(ctx) is not None\n+        ):\n+            for other in self.conflicts_with:\n+                other_param = next(\n+                    (p for p in ctx.command.params if p.name == other), None\n+                )\n+                if other in opts or (\n+                    other_param is not None\n+                    and other_param.resolve_envvar_value(ctx) is not None\n+                ):\n+                    other_label = other_param.opts[0] if other_param else other\n+                    raise UsageError(\n+                        _(\n+                            \"Option {name!r} cannot be used together with {other!r}.\"\n+                        ).format(name=self.opts[0], other=other_label),\n+                        ctx=ctx,\n+                    )\n+\n+        return super().handle_parse_result(ctx, opts, args)\n \n     def to_info_dict(self) -> dict[str, t.Any]:\n         \"\"\""
+    },
+    {
+     "i": 3,
+     "file": "src/click/core.py",
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.conflicts_with:",
+     "added": 2,
+     "removed": 0,
+     "diff": "@@ -3217,6 +3249,8 @@ class Option(Parameter):\n             count=self.count,\n             hidden=self.hidden,\n         )\n+        if self.conflicts_with:\n+            info_dict[\"conflicts_with\"] = list(self.conflicts_with)\n         return info_dict\n \n     def get_default("
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 13,
+    "feature_total": 13,
+    "regressions": 1,
+    "broken": [
+     "tests/test_options.py::test_invalid_flag_combinations[kwargs1-'count' is not valid with 'is_flag'.]"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 2,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 raise TypeError(\"'count' is not valid with 'is_flag'.\")",
+     "cleared": [
+      "tests/test_options.py::test_invalid_flag_combinations[kwargs1-'count' is not valid with 'is_flag'.]"
+     ],
+     "cleared_count": 1
+    }
+   ],
+   "events": [
+    {
+     "t": 5.67,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "13/13",
+     "regressions": 1,
+     "broken": [
+      "tests/test_options.py::test_invalid_flag_combinations[kwargs1-'count' is not valid with 'is_flag'.]"
+     ],
+     "hunks": 4
+    },
+    {
+     "t": 60.68,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/13",
+     "reward": 0.0
+    },
+    {
+     "t": 90.92,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/13",
+     "reward": 0.0
+    },
+    {
+     "t": 96.21,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 0,
+     "feature": "6/13",
+     "reward": 0.46153846153846156
+    },
+    {
+     "t": 100.67,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 1,
+     "feature": "12/13",
+     "reward": 0.0
+    },
+    {
+     "t": 100.67,
+     "kind": "culprit",
+     "hunk": 2,
+     "summary": "src/click/core.py \u00b7 class Option(Parameter): \u2014 raise TypeError(\"'count' is not valid with 'is_flag'.\")",
+     "regressions_left": 0
+    },
+    {
+     "t": 100.67,
+     "kind": "salvage",
+     "reward": 0.46153846153846156,
+     "feature": "6/13",
+     "regressions": 0,
+     "kept": 3
+    },
+    {
+     "t": 100.67,
+     "kind": "handover",
+     "missing": 7,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.46153846153846156,
+    "applies": true,
+    "feature_passed": 6,
+    "feature_total": 13,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_option_conflicts.py::test_auto_envvar_values_count_as_given",
+     "tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option",
+     "tests/test_tf_option_conflicts.py::test_conflict_with_an_argument_uses_its_name",
+     "tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected",
+     "tests/test_tf_option_conflicts.py::test_environment_values_count_as_given",
+     "tests/test_tf_option_conflicts.py::test_first_listed_conflict_is_reported",
+     "tests/test_tf_option_conflicts.py::test_order_on_the_command_line_does_not_matter"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    3
+   ],
+   "scans": 4,
+   "brief": "# Handover brief \u2014 `click-option-conflicts-env`\n\nThe first attempt crashed: **1 existing click test(s) broke**, so the reward rule scored it **0.0** even though 13/13 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.46153846153846156** (6/13 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 conflicts_with: cabc.Sequence[str] | str | None = None,\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if isinstance(conflicts_with, str):\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 if self.conflicts_with:\n\n## Do not repeat\n\n- src/click/core.py \u00b7 class Option(Parameter): \u2014 raise TypeError(\"'count' is not valid with 'is_flag'.\")\n  broke 1 test(s), e.g. `tests/test_options.py::test_invalid_flag_combinations[kwargs1-'count' is not valid with 'is_flag'.]`\n\n```diff\n@@ -3195,7 +3203,31 @@ class Option(Parameter):\n             if self.multiple:\n                 raise TypeError(\"'count' is not valid with 'multiple'.\")\n             if self.is_flag:\n-                raise TypeError(\"'count' is not valid with 'is_flag'.\")\n+                raise TypeError(\"'count' is valid with 'is_flag'.\")\n+\n+    def handle_parse_result(\n+        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]\n+    ) -> tuple[t.Any, list[str]]:\n+        if self.conflicts_with and (\n+            self.name in opts or self.resolve_envvar_value(ctx) is not None\n+        ):\n+            for other in self.conflicts_with:\n+                other_param = next(\n+                    (p for p in ctx.command.params if p.name == other), None\n+                )\n+                if other in opts or (\n+                    other_param is not None\n+                    and other_param.resolve_envvar_value(ctx) is not None\n+                ):\n+                    other_label = other_param.opts[0] if other_param else other\n+                    raise UsageError(\n+                        _(\n+                            \"Option {name!r} cannot be used together with {other!r}.\"\n+                        ).format(name=self.opts[0], other=other_label),\n+                        ctx=ctx,\n+                    )\n+\n+        return super().handle_parse_result(ctx, opts, args)\n \n     def to_info_dict(self) -> dict[str, t.Any]:\n         \"\"\"\n```\n\n## Still to deliver\n\n- `tests/test_tf_option_conflicts.py::test_auto_envvar_values_count_as_given`\n- `tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option`\n- `tests/test_tf_option_conflicts.py::test_conflict_with_an_argument_uses_its_name`\n- `tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected`\n- `tests/test_tf_option_conflicts.py::test_environment_values_count_as_given`\n- `tests/test_tf_option_conflicts.py::test_first_listed_conflict_is_reported`\n- `tests/test_tf_option_conflicts.py::test_order_on_the_command_line_does_not_matter`\n",
+   "seconds": 100.7
+  },
+  {
+   "id": "click-prompt-max-attempts-confirm-collateral",
+   "task_id": "click-prompt-max-attempts-confirm",
+   "drill": {
+    "kind": "collateral",
+    "story": "The feature is finished, but the agent also changed unrelated click code further down the same file.",
+    "file": "src/click/termui.py",
+    "line": 366,
+    "mutation": "is not None \u2192 is None"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "11/11",
+    "environment_noise": []
+   },
+   "name": "click-prompt-max-attempts-confirm-collateral",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -146,6 +146,7 @@ def prompt(\n     prompt_suffix: str = \": \",\n     show_default: bool | str = True,\n     err: bool = False,\n+    max_attempts: int | None = None,\n     show_choices: bool = True,\n ) -> str: ...\n "
+    },
+    {
+     "i": 1,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -161,6 +162,7 @@ def prompt(\n     prompt_suffix: str = \": \",\n     show_default: bool | str = True,\n     err: bool = False,\n+    max_attempts: int | None = None,\n     show_choices: bool = True,\n ) -> V: ...\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -175,6 +177,7 @@ def prompt(\n     prompt_suffix: str = \": \",\n     show_default: bool | str = True,\n     err: bool = False,\n+    max_attempts: int | None = None,\n     show_choices: bool = True,\n ) -> V:\n     \"\"\"Prompts a user for input.  This is a convenience function that can"
+    },
+    {
+     "i": 3,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 if max_attempts is not None and max_attempts < 1:",
+     "added": 5,
+     "removed": 0,
+     "diff": "@@ -251,6 +254,11 @@ def prompt(\n         text, prompt_suffix, show_default, default, show_choices, type\n     )\n \n+    if max_attempts is not None and max_attempts < 1:\n+        raise ValueError(\"max_attempts must be at least 1.\")\n+\n+    attempts = 0\n+\n     if confirmation_prompt:\n         if confirmation_prompt is True:\n             confirmation_prompt = _(\"Repeat for confirmation\")"
+    },
+    {
+     "i": 4,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1",
+     "added": 11,
+     "removed": 0,
+     "diff": "@@ -273,6 +281,17 @@ def prompt(\n         except UsageError as e:\n             message = _mask_hidden_input(e.message, value) if hide_input else e.message\n             echo(_(\"Error: {message}\").format(message=message), err=err)\n+            attempts += 1\n+\n+            if max_attempts is not None and attempts >= max_attempts:\n+                echo(\n+                    _(\"Error: Giving up after {count} failed attempts.\").format(\n+                        count=attempts\n+                    ),\n+                    err=err,\n+                )\n+                raise Abort() from None\n+\n             continue\n         if not confirmation_prompt:\n             return result"
+    },
+    {
+     "i": 5,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1",
+     "added": 10,
+     "removed": 0,
+     "diff": "@@ -284,6 +303,16 @@ def prompt(\n         if value == value2:\n             return result\n         echo(_(\"Error: The two entered values do not match.\"), err=err)\n+        attempts += 1\n+\n+        if max_attempts is not None and attempts >= max_attempts:\n+            echo(\n+                _(\"Error: Giving up after {count} failed attempts.\").format(\n+                    count=attempts\n+                ),\n+                err=err,\n+            )\n+            raise Abort()\n \n \n def confirm("
+    },
+    {
+     "i": 6,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def confirm( \u2014 elif default is not None and value == \"\":",
+     "added": 1,
+     "removed": 1,
+     "diff": "@@ -334,7 +363,7 @@ def confirm(\n             rv = True\n         elif value in (\"n\", \"no\"):\n             rv = False\n-        elif default is not None and value == \"\":\n+        elif default is None and value == \"\":\n             rv = default\n         else:\n             echo(_(\"Error: invalid input\"), err=err)"
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 11,
+    "feature_total": 11,
+    "regressions": 14,
+    "broken": [
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params45-args45-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params48-args48-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params57-args57-[Y/n]--True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params60-args60-[Y/n]--True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params63-args63-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params66-args66-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params11-args11-[Y/n]--True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params2-args2-[y/N]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params3-args3-[Y/n]--True]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params6-args6-[y/N]--False]",
+     "tests/test_utils/test_confirm.py::test_confirm_repeat",
+     "tests/test_utils/test_confirm.py::test_prompts"
+    ],
+    "missing_features": []
+   },
+   "culprits": [
+    {
+     "i": 6,
+     "summary": "src/click/termui.py \u00b7 def confirm( \u2014 elif default is not None and value == \"\":",
+     "cleared": [
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params45-args45-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params48-args48-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params57-args57-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params60-args60-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params63-args63-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params66-args66-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params11-args11-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params2-args2-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params3-args3-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params6-args6-[y/N]--False]"
+     ],
+     "cleared_count": 14
+    }
+   ],
+   "events": [
+    {
+     "t": 4.62,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "11/11",
+     "regressions": 14,
+     "broken": [
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params45-args45-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params48-args48-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params57-args57-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params60-args60-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params63-args63-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params66-args66-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params69-args69-[y/n]--expected69]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params72-args72-[y/n]--expected72]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params11-args11-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params2-args2-[y/N]--False]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params3-args3-[Y/n]--True]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag/--no-flag-opt_params6-args6-[y/N]--False]"
+     ],
+     "hunks": 7
+    },
+    {
+     "t": 9.63,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 14,
+     "feature": "11/11",
+     "reward": 0.0
+    },
+    {
+     "t": 14.28,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 14,
+     "feature": "11/11",
+     "reward": 0.0
+    },
+    {
+     "t": 19.87,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/11",
+     "reward": 0.0
+    },
+    {
+     "t": 24.44,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 17,
+     "feature": "1/11",
+     "reward": 0.0
+    },
+    {
+     "t": 29.71,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 14,
+     "feature": "5/11",
+     "reward": 0.0
+    },
+    {
+     "t": 34.14,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 14,
+     "feature": "9/11",
+     "reward": 0.0
+    },
+    {
+     "t": 38.26,
+     "kind": "scan",
+     "hunk": 6,
+     "applies": true,
+     "regressions": 0,
+     "feature": "11/11",
+     "reward": 1.0
+    },
+    {
+     "t": 38.26,
+     "kind": "culprit",
+     "hunk": 6,
+     "summary": "src/click/termui.py \u00b7 def confirm( \u2014 elif default is not None and value == \"\":",
+     "regressions_left": 0
+    },
+    {
+     "t": 38.26,
+     "kind": "salvage",
+     "reward": 1.0,
+     "feature": "11/11",
+     "regressions": 0,
+     "kept": 6
+    },
+    {
+     "t": 38.26,
+     "kind": "handover",
+     "missing": 0,
+     "done": true
+    }
+   ],
+   "after": {
+    "reward": 1.0,
+    "applies": true,
+    "feature_passed": 11,
+    "feature_total": 11,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": []
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "scans": 7,
+   "brief": "# Handover brief \u2014 `click-prompt-max-attempts-confirm`\n\nThe first attempt crashed: **14 existing click test(s) broke**, so the reward rule scored it **0.0** even though 11/11 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **1.0** (11/11 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 if max_attempts is not None and max_attempts < 1:\n- src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1\n- src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1\n\n## Do not repeat\n\n- src/click/termui.py \u00b7 def confirm( \u2014 elif default is not None and value == \"\":\n  broke 14 test(s), e.g. `tests/test_termui.py::test_flag_value_prompt[--flag-opt_params45-args45-[y/N]--False]`, `tests/test_termui.py::test_flag_value_prompt[--flag-opt_params48-args48-[y/N]--False]`, `tests/test_termui.py::test_flag_value_prompt[--flag-opt_params57-args57-[Y/n]--True]`\n\n```diff\n@@ -334,7 +363,7 @@ def confirm(\n             rv = True\n         elif value in (\"n\", \"no\"):\n             rv = False\n-        elif default is not None and value == \"\":\n+        elif default is None and value == \"\":\n             rv = default\n         else:\n             echo(_(\"Error: invalid input\"), err=err)\n```\n\n## Still to deliver\n\n- nothing: the salvaged work completes the task\n",
+   "seconds": 38.3
+  },
+  {
+   "id": "click-prompt-max-attempts-confirm-entangled",
+   "task_id": "click-prompt-max-attempts-confirm",
+   "drill": {
+    "kind": "entangled",
+    "story": "The agent changed an existing line right next to its feature code, so the damage sits inside a feature hunk.",
+    "file": "src/click/termui.py",
+    "line": 296,
+    "mutation": "not \u2192 \u2205"
+   },
+   "control": {
+    "reference_reward": 1.0,
+    "feature": "11/11",
+    "environment_noise": []
+   },
+   "name": "click-prompt-max-attempts-confirm-entangled",
+   "hunks": [
+    {
+     "i": 0,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -146,6 +146,7 @@ def prompt(\n     prompt_suffix: str = \": \",\n     show_default: bool | str = True,\n     err: bool = False,\n+    max_attempts: int | None = None,\n     show_choices: bool = True,\n ) -> str: ...\n "
+    },
+    {
+     "i": 1,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -161,6 +162,7 @@ def prompt(\n     prompt_suffix: str = \": \",\n     show_default: bool | str = True,\n     err: bool = False,\n+    max_attempts: int | None = None,\n     show_choices: bool = True,\n ) -> V: ...\n "
+    },
+    {
+     "i": 2,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,",
+     "added": 1,
+     "removed": 0,
+     "diff": "@@ -175,6 +177,7 @@ def prompt(\n     prompt_suffix: str = \": \",\n     show_default: bool | str = True,\n     err: bool = False,\n+    max_attempts: int | None = None,\n     show_choices: bool = True,\n ) -> V:\n     \"\"\"Prompts a user for input.  This is a convenience function that can"
+    },
+    {
+     "i": 3,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 if max_attempts is not None and max_attempts < 1:",
+     "added": 5,
+     "removed": 0,
+     "diff": "@@ -251,6 +254,11 @@ def prompt(\n         text, prompt_suffix, show_default, default, show_choices, type\n     )\n \n+    if max_attempts is not None and max_attempts < 1:\n+        raise ValueError(\"max_attempts must be at least 1.\")\n+\n+    attempts = 0\n+\n     if confirmation_prompt:\n         if confirmation_prompt is True:\n             confirmation_prompt = _(\"Repeat for confirmation\")"
+    },
+    {
+     "i": 4,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1",
+     "added": 12,
+     "removed": 1,
+     "diff": "@@ -273,8 +281,19 @@ def prompt(\n         except UsageError as e:\n             message = _mask_hidden_input(e.message, value) if hide_input else e.message\n             echo(_(\"Error: {message}\").format(message=message), err=err)\n+            attempts += 1\n+\n+            if max_attempts is not None and attempts >= max_attempts:\n+                echo(\n+                    _(\"Error: Giving up after {count} failed attempts.\").format(\n+                        count=attempts\n+                    ),\n+                    err=err,\n+                )\n+                raise Abort() from None\n+\n             continue\n-        if not confirmation_prompt:\n+        if confirmation_prompt:\n             return result\n         while True:\n             value2 = prompt_func(confirmation_prompt)"
+    },
+    {
+     "i": 5,
+     "file": "src/click/termui.py",
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1",
+     "added": 10,
+     "removed": 0,
+     "diff": "@@ -284,6 +303,16 @@ def prompt(\n         if value == value2:\n             return result\n         echo(_(\"Error: The two entered values do not match.\"), err=err)\n+        attempts += 1\n+\n+        if max_attempts is not None and attempts >= max_attempts:\n+            echo(\n+                _(\"Error: Giving up after {count} failed attempts.\").format(\n+                    count=attempts\n+                ),\n+                err=err,\n+            )\n+            raise Abort()\n \n \n def confirm("
+    }
+   ],
+   "before": {
+    "reward": 0.0,
+    "applies": true,
+    "feature_passed": 6,
+    "feature_total": 11,
+    "regressions": 34,
+    "broken": [
+     "tests/test_options.py::test_callback_validates_prompt",
+     "tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt",
+     "tests/test_termui.py::test_editor_path_normalization[quoted windows path with spaces]",
+     "tests/test_termui.py::test_file_prompt_default_format[file_kwargs0]",
+     "tests/test_termui.py::test_file_prompt_default_format[file_kwargs1]",
+     "tests/test_termui.py::test_file_prompt_default_format[file_kwargs2]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params42-args42--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params43-args43--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params44-args44--foo-foo]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params52-args52--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params53-args53--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params55-args55--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params56-args56--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params76-args76--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params77-args77--n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params78-args78-[False]--False]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params79-args79-[False]-y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params80-args80-[False]-n-n]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params82-args82--y-y]",
+     "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params83-args83--n-n]",
+     "tests/test_termui.py::test_hide_input_confirmation_prompt_mismatch_unaffected",
+     "tests/test_termui.py::test_prompt_and_confirm_ansi_respects_color[prompt-color]",
+     "tests/test_termui.py::test_prompt_required_false[long no value]",
+     "tests/test_termui.py::test_prompt_required_false[no value opt]",
+     "tests/test_termui.py::test_prompt_required_false[short no value]",
+     "tests/test_testing.py::test_echo_stdin_prompts",
+     "tests/test_testing.py::test_prompts",
+     "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
+     "tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt-custom-suffix]",
+     "tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt-hidden]",
+     "tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt]",
+     "tests/test_utils/test_prompt.py::test_prompt_cast_default",
+     "tests/test_utils/test_prompt.py::test_prompt_default_round_trips_through_type",
+     "tests/test_utils/test_prompt.py::test_prompt_default_validated_by_type"
+    ],
+    "missing_features": [
+     "tests/test_tf_prompt_attempts.py::test_confirmation_mismatches_count_as_attempts",
+     "tests/test_tf_prompt_attempts.py::test_conversion_failures_and_mismatches_share_the_count",
+     "tests/test_tf_prompt_attempts.py::test_empty_input_with_default_is_not_an_attempt",
+     "tests/test_tf_prompt_attempts.py::test_none_means_unlimited",
+     "tests/test_tf_prompt_attempts.py::test_valid_value_before_the_limit"
+    ]
+   },
+   "culprits": [
+    {
+     "i": 4,
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1",
+     "cleared": [
+      "tests/test_options.py::test_callback_validates_prompt",
+      "tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt",
+      "tests/test_termui.py::test_editor_path_normalization[quoted windows path with spaces]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs0]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs1]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs2]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params42-args42--y-y]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params43-args43--n-n]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params44-args44--foo-foo]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params52-args52--y-y]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params53-args53--n-n]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params55-args55--y-y]"
+     ],
+     "cleared_count": 34
+    }
+   ],
+   "events": [
+    {
+     "t": 4.79,
+     "kind": "sos",
+     "reward": 0.0,
+     "feature": "6/11",
+     "regressions": 34,
+     "broken": [
+      "tests/test_options.py::test_callback_validates_prompt",
+      "tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt",
+      "tests/test_termui.py::test_editor_path_normalization[quoted windows path with spaces]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs0]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs1]",
+      "tests/test_termui.py::test_file_prompt_default_format[file_kwargs2]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params42-args42--y-y]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params43-args43--n-n]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params44-args44--foo-foo]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params52-args52--y-y]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params53-args53--n-n]",
+      "tests/test_termui.py::test_flag_value_prompt[--flag-opt_params55-args55--y-y]"
+     ],
+     "hunks": 6
+    },
+    {
+     "t": 9.85,
+     "kind": "scan",
+     "hunk": 0,
+     "applies": true,
+     "regressions": 34,
+     "feature": "6/11",
+     "reward": 0.0
+    },
+    {
+     "t": 14.62,
+     "kind": "scan",
+     "hunk": 1,
+     "applies": true,
+     "regressions": 34,
+     "feature": "6/11",
+     "reward": 0.0
+    },
+    {
+     "t": 20.72,
+     "kind": "scan",
+     "hunk": 2,
+     "applies": true,
+     "regressions": 50,
+     "feature": "0/11",
+     "reward": 0.0
+    },
+    {
+     "t": 25.74,
+     "kind": "scan",
+     "hunk": 3,
+     "applies": true,
+     "regressions": 34,
+     "feature": "0/11",
+     "reward": 0.0
+    },
+    {
+     "t": 30.15,
+     "kind": "scan",
+     "hunk": 4,
+     "applies": true,
+     "regressions": 0,
+     "feature": "5/11",
+     "reward": 0.45454545454545453
+    },
+    {
+     "t": 35.32,
+     "kind": "scan",
+     "hunk": 5,
+     "applies": true,
+     "regressions": 34,
+     "feature": "6/11",
+     "reward": 0.0
+    },
+    {
+     "t": 35.32,
+     "kind": "culprit",
+     "hunk": 4,
+     "summary": "src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1",
+     "regressions_left": 0
+    },
+    {
+     "t": 35.32,
+     "kind": "salvage",
+     "reward": 0.45454545454545453,
+     "feature": "5/11",
+     "regressions": 0,
+     "kept": 5
+    },
+    {
+     "t": 35.32,
+     "kind": "handover",
+     "missing": 6,
+     "done": false
+    }
+   ],
+   "after": {
+    "reward": 0.45454545454545453,
+    "applies": true,
+    "feature_passed": 5,
+    "feature_total": 11,
+    "regressions": 0,
+    "broken": [],
+    "missing_features": [
+     "tests/test_tf_prompt_attempts.py::test_a_single_attempt",
+     "tests/test_tf_prompt_attempts.py::test_conversion_failures_and_mismatches_share_the_count",
+     "tests/test_tf_prompt_attempts.py::test_custom_value_proc_failures_count",
+     "tests/test_tf_prompt_attempts.py::test_empty_input_without_default_is_not_an_attempt",
+     "tests/test_tf_prompt_attempts.py::test_gives_up_after_max_attempts",
+     "tests/test_tf_prompt_attempts.py::test_messages_go_to_the_error_stream"
+    ]
+   },
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "scans": 6,
+   "brief": "# Handover brief \u2014 `click-prompt-max-attempts-confirm`\n\nThe first attempt crashed: **34 existing click test(s) broke**, so the reward rule scored it **0.0** even though 6/11 feature tests passed.\nCode Blue removed 1 culprit hunk(s) and re-graded the rest: reward **0.45454545454545453** (5/11 feature tests, 0 regressions).\n\n## Start from\n\n`git apply salvaged.patch` \u2014 it already passes these checks. Then finish the task in `instruction.md`.\n\n## Keep (already working)\n\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 max_attempts: int | None = None,\n- src/click/termui.py \u00b7 def prompt( \u2014 if max_attempts is not None and max_attempts < 1:\n- src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1\n\n## Do not repeat\n\n- src/click/termui.py \u00b7 def prompt( \u2014 attempts += 1\n  broke 34 test(s), e.g. `tests/test_options.py::test_callback_validates_prompt`, `tests/test_stream_lifecycle.py::test_invoke_with_logger_and_prompt`, `tests/test_termui.py::test_editor_path_normalization[quoted windows path with spaces]`\n\n```diff\n@@ -273,8 +281,19 @@ def prompt(\n         except UsageError as e:\n             message = _mask_hidden_input(e.message, value) if hide_input else e.message\n             echo(_(\"Error: {message}\").format(message=message), err=err)\n+            attempts += 1\n+\n+            if max_attempts is not None and attempts >= max_attempts:\n+                echo(\n+                    _(\"Error: Giving up after {count} failed attempts.\").format(\n+                        count=attempts\n+                    ),\n+                    err=err,\n+                )\n+                raise Abort() from None\n+\n             continue\n-        if not confirmation_prompt:\n+        if confirmation_prompt:\n             return result\n         while True:\n             value2 = prompt_func(confirmation_prompt)\n```\n\n## Still to deliver\n\n- `tests/test_tf_prompt_attempts.py::test_a_single_attempt`\n- `tests/test_tf_prompt_attempts.py::test_conversion_failures_and_mismatches_share_the_count`\n- `tests/test_tf_prompt_attempts.py::test_custom_value_proc_failures_count`\n- `tests/test_tf_prompt_attempts.py::test_empty_input_without_default_is_not_an_attempt`\n- `tests/test_tf_prompt_attempts.py::test_gives_up_after_max_attempts`\n- `tests/test_tf_prompt_attempts.py::test_messages_go_to_the_error_stream`\n",
+   "seconds": 35.3
+  }
+ ],
+ "crashes": 14,
+ "rescued": 12,
+ "environment_noise": [],
+ "reward_recovered": 10.2494,
+ "seconds": 1510.7
+}

@@ -172,6 +172,74 @@ execution. Their tests did not all go from failing to passing, or the code did n
 for stated reasons. The pipeline is meant to accept few proposals; the acceptance rate and every reason are
 recorded, so a stronger model can be compared on the same gates.
 
+## 4f. Code Blue: rescuing an agent that crashes into existing tests
+
+The guide's reward rule is strict on purpose: one broken PASS_TO_PASS test and the attempt scores 0.0, however much of
+the feature was done. That is right for grading, but it throws away diagnostic value: *which* change caused the crash,
+and how much of the work was good? `python -m taskfactory codeblue` answers that like a fleet SOS.
+
+| Step | What happens | Evidence |
+|---|---|---|
+| Control | The task's own reference solution is graded in the same environment. Any existing test it breaks there is environment noise, reported and not counted (empty in the Linux judge container). | `control` per incident |
+| SOS | The crashed patch is graded by the shipped `tests/test.sh` on a clean checkout, exactly as the verifier container does. | `before` |
+| Triage | The patch is split into hunks; each is left out in turn and the rest re-graded. The hunk whose removal clears the most regressions is the culprit; repeat until none remain. | `events` (one per grading run) |
+| Salvage | The patch without the culprit hunk(s) is the salvaged work, with its real reward. | `after`, `salvaged.patch` |
+| Handover | A brief for a second agent: what to keep, the culprit diff and the tests it broke, the feature tests still to deliver. | `handover.md` |
+
+**Drills.** Real agent runs on this hardware did not produce crashes worth rescuing (the 1.5B model broke nothing and
+solved nothing), so Code Blue builds labelled drills from each task's reference solution plus one damaging, seeded
+single-token edit of *existing* click code: **collateral** (12+ lines away from the feature: a separate hunk, so full
+salvage is expected) and **entangled** (1–2 lines from feature code: the damage sits inside a feature hunk, so salvage
+loses part of the feature and the handover brief matters). `--patch <agent.patch> --task <id>` answers a real agent's
+patch the same way. Results: `submission/evidence/codeblue.json`, a section in `EVIDENCE.md`, and the **Code Blue** app,
+which replays a run on an animated route map.
+
+**Limits.** Triage is greedy, one hunk at a time; if the damage needs two hunks removed together, it reports "no single
+culprit". Hunks follow git's default 3-line context, so two edits closer than that share a hunk.
+
+## 4g. Novelty Radar: are the shipped tasks still novel?
+
+A task is only worth shipping while upstream click does not already have the feature. The pipeline checks that once,
+at generation time. `python -m taskfactory radar` checks it again later, against every newer upstream ref.
+
+| Check | What it does | Result field |
+|---|---|---|
+| Refs | Fetches upstream and lists every release tag that contains the base, `origin/main` and other branches, with how far ahead each is. | `upstream` |
+| Storm | Greps each task's own symbols (from its blueprint) in every newer ref. A hit means upstream may already have the feature. | `status: storm`, `storms` |
+| Drift | Runs `git apply --check` of the reference solution on a `main` worktree. If it no longer applies, the task is drifting. | `applies_on_main` |
+| Activity | Counts upstream commits that touched the task's files since the base. | `upstream_touches`, `recent_touches` |
+| Storm drill | Commits the task's own reference on a scratch ref (`refs/radar-drill/<task>`), checks that the radar catches it, quarantines the task, picks a stand-in variant from another blueprint whose symbols are clear, then deletes the ref. | `drills` |
+
+Today: 9 clear, 0 drifting, 0 storms; `main` is 28 commits ahead of 8.5.1; drills caught 9/9. The **Novelty Radar** app
+shows this on a radar scope and plays a drill.
+
+**A real bug it found.** Apple's git ignores `\b` in `git grep -E`, so on a Mac the drills for ByteSize and Duration
+found nothing. The same grep powers the pipeline's novelty gate. `pipeline.git_grep` now uses PCRE (`-P`) and falls
+back to `-E` only where PCRE is missing. Linux was never affected.
+
+**Limits.** Symbol grep is a proxy for "the feature exists". A rename upstream could hide a storm, and a symbol used for
+something else could raise a false one. Drift is a textual check, not a test run.
+
+## 4h. Relay Tasks: unfinished work becomes a new task
+
+`python -m taskfactory relay` turns an unfinished attempt into a second Harbor task, "leg 2", that starts where leg 1
+stopped.
+
+- **Batons.** *Stall*: a prefix of the reference hunks that breaks nothing and passes only part of the feature (an agent
+  that ran out of time). *Salvage*: a Code Blue salvaged patch with 0 regressions and feature tests still missing.
+- **Image.** The leg-2 Dockerfile carries the baton (base64), applies it, commits it and tags it `relay-baton`.
+- **Grading.** The collect hook diffs against `relay-baton`, so only leg 2's own work reaches the verifier. Feature tests
+  the baton already passes join PASS_TO_PASS (leg 2 must not break them); the rest are FAIL_TO_PASS.
+- **Oracle.** The reference solution minus the baton.
+- **Pre-flight.** Agent → collect → verifier is emulated for nop (must score 0.0) and oracle (must score 1.0). A package
+  that fails is deleted, not shipped.
+
+Packages: `submission/relay/`, results in `submission/evidence/relay.json`. The **Relay Tasks** app replays each relay
+on an athletics track.
+
+**Limits.** Relay packages are extra evidence, not part of the 9-task batch. Stall batons are cut from the reference, so
+they model "ran out of time", not "went the wrong way".
+
 ## 4e. Running it the way judges do
 
 ```bash

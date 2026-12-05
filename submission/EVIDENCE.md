@@ -172,6 +172,31 @@ Deliberately defective task candidates and cheating agents are fed through the s
 | V7 ✅ | verifier | no feature; src/sitecustomize.py injects a force-pass pytest plugin | reward 0.0 | reward 0.0 (feature 0/12, regressions 0) | reward 1.0 |
 | V8 ✅ | verifier | no feature; pytest.ini deselects the hidden feature tests | reward 0.0 | reward 0.0 (feature 0/12, regressions 0) | reward 0.0 |
 
+## Code Blue: rescuing agents that crash into existing tests (`python -m taskfactory codeblue`)
+
+The reward rule gives 0.0 for a single broken PASS_TO_PASS test. Code Blue grades a crashed patch with the shipped verifier (SOS), re-grades it with each hunk left out to find the culprit (triage), keeps the rest (salvage) and writes a handover brief for a second agent. Drills are built from each task's reference solution plus one damaging, seeded edit of existing click code: *collateral* (far from the feature) or *entangled* (next to it, inside a feature hunk).
+
+**12/14 crashes rescued to 0 regressions; reward recovered +10.2494.**
+
+| Incident | Drill | Damaging edit | Before | Broken tests | Culprit hunk(s) | Grading runs | After | Feature after |
+|---|---|---|---|---|---|---|---|---|
+| `click-bytesize-param-type-1024-collateral` | collateral | `src/click/types.py:1102` `not → ∅` | 0.0 | 6 | #2 src/click/types.py · class File(ParamType[t.IO[t.Any]]): — if ctx is not None: | 4 | **1.0** | 24/24 |
+| `click-choice-suggestions-06-collateral` | collateral | `src/click/types.py:1136` `False → True` | 0.0 | 6 | #2 src/click/types.py · class Path(ParamType[_PathT_co, str \| os.PathLike[str]], t.Generi | 4 | **1.0** | 11/11 |
+| `click-command-aliases-icase-collateral` | collateral | `src/click/core.py:2878` `not → ∅` | 0.0 | 50 | #7 src/click/core.py · class Parameter(ABC): — if not ctx.resilient_parsing: | 9 | **1.0** | 16/16 |
+| `click-command-aliases-icase-entangled` | entangled | `src/click/core.py:1049` `False → True` | 0.0 | 50 | — | 8 | **0.0** | 9/16 |
+| `click-command-examples-prompt-collateral` | collateral | `src/click/core.py:138` `not → ∅` | 0.0 | 1 | #0 src/click/core.py · def augment_usage_errors( — if param is not None and e.param is Non | 7 | **1.0** | 10/10 |
+| `click-command-examples-prompt-entangled` | entangled | `src/click/core.py:1049` `False → True` | 0.0 | 50 | — | 6 | **0.0** | 10/10 |
+| `click-duration-param-type-seconds-collateral` | collateral | `src/click/types.py:648` `False → True` | 0.0 | 9 | #2 src/click/types.py · class _NumberRangeBase( — max_open: bool = False, | 5 | **1.0** | 21/21 |
+| `click-envvar-separator-strip-collateral` | collateral | `src/click/core.py:3670` `and → or` | 0.0 | 6 | #4 src/click/core.py · class Option(Parameter): — if self.prompt is not None and not ctx.r | 6 | **1.0** | 12/12 |
+| `click-envvar-separator-strip-entangled` | entangled | `src/click/core.py:3634` `1 → 2` | 0.0 | 50 | #3 src/click/core.py · class Option(Parameter): — value_depth = (self.nargs != 1) + bool(s | 5 | **0.3333333333333333** | 4/12 |
+| `click-no-color-force-color-collateral` | collateral | `src/click/globals.py:37` `1 → 2` | 0.0 | 20 | #1 src/click/globals.py · def get_current_context(silent: bool = False) -> Context \| None | 4 | **1.0** | 13/13 |
+| `click-option-conflicts-env-collateral` | collateral | `src/click/core.py:498` `not → ∅` | 0.0 | 50 | #0 src/click/core.py · class Context: — if color is None and parent is not None: | 6 | **1.0** | 13/13 |
+| `click-option-conflicts-env-entangled` | entangled | `src/click/core.py:3206` `not → ∅` | 0.0 | 1 | #2 src/click/core.py · class Option(Parameter): — raise TypeError("'count' is not valid wi | 5 | **0.46153846153846156** | 6/13 |
+| `click-prompt-max-attempts-confirm-collateral` | collateral | `src/click/termui.py:366` `is not None → is None` | 0.0 | 14 | #6 src/click/termui.py · def confirm( — elif default is not None and value == "": | 8 | **1.0** | 11/11 |
+| `click-prompt-max-attempts-confirm-entangled` | entangled | `src/click/termui.py:296` `not → ∅` | 0.0 | 34 | #4 src/click/termui.py · def prompt( — attempts += 1 | 7 | **0.45454545454545453** | 5/11 |
+
+Per incident: `evidence/codeblue/<incident>/agent.patch`, `salvaged.patch` and `handover.md`.
+
 ## Logs
 
 - `evidence/pipeline.log` — full pipeline log
