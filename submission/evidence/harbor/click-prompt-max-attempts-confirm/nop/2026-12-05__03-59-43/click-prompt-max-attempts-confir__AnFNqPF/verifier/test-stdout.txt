@@ -1,0 +1,164 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFFFF.......................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_gives_up_after_max_attempts _______________________
+
+    def test_gives_up_after_max_attempts():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=2), input="a\nb\nc\n")
+        assert result.exit_code == 1
+>       assert result.output.count("Error: 'a' is not a valid integer.") == 1
+E       assert 0 == 1
+E        +  where 0 = <built-in method count of str object at 0xee44b10b3898>("Error: 'a' is not a valid integer.")
+E        +    where <built-in method count of str object at 0xee44b10b3898> = ''.count
+E        +      where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.output
+
+tests/test_tf_prompt_attempts.py:19: AssertionError
+____________________________ test_a_single_attempt _____________________________
+
+    def test_a_single_attempt():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=1), input="a\n5\n")
+        assert result.exit_code == 1
+>       assert "Error: Giving up after 1 failed attempts." in result.output
+E       assert 'Error: Giving up after 1 failed attempts.' in ''
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.output
+
+tests/test_tf_prompt_attempts.py:29: AssertionError
+______________________ test_valid_value_before_the_limit _______________________
+
+    def test_valid_value_before_the_limit():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=3), input="x\ny\n42\n")
+>       assert result.exit_code == 0 and "value=42" in result.output
+E       assert (1 == 0)
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.exit_code
+
+tests/test_tf_prompt_attempts.py:35: AssertionError
+__________________________ test_none_means_unlimited ___________________________
+
+    def test_none_means_unlimited():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=None), input="a\nb\nc\nd\n7\n")
+>       assert result.exit_code == 0 and "value=7" in result.output
+E       assert (1 == 0)
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.exit_code
+
+tests/test_tf_prompt_attempts.py:41: AssertionError
+_______________ test_empty_input_with_default_is_not_an_attempt ________________
+
+    def test_empty_input_with_default_is_not_an_attempt():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=1, default=5), input="\n")
+>       assert result.exit_code == 0 and "value=5" in result.output
+E       assert (1 == 0)
+E        +  where 1 = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.exit_code
+
+tests/test_tf_prompt_attempts.py:46: AssertionError
+______________ test_empty_input_without_default_is_not_an_attempt ______________
+
+    def test_empty_input_without_default_is_not_an_attempt():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=2), input="x\n\n\ny\n")
+        assert result.exit_code == 1
+>       assert "Error: Giving up after 2 failed attempts." in result.output
+E       assert 'Error: Giving up after 2 failed attempts.' in ''
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.output
+
+tests/test_tf_prompt_attempts.py:52: AssertionError
+____________________ test_custom_value_proc_failures_count _____________________
+
+    def test_custom_value_proc_failures_count():
+        def even(value):
+            if int(value) % 2:
+                raise click.UsageError(f"{value} is odd.")
+            return int(value)
+    
+        result = CliRunner().invoke(make_cli(value_proc=even, max_attempts=2), input="1\n3\n4\n")
+        assert result.exit_code == 1
+>       assert "Error: 3 is odd." in result.output and "Error: Giving up after 2 failed attempts." in result.output
+E       assert ('Error: 3 is odd.' in '')
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.output
+
+tests/test_tf_prompt_attempts.py:63: AssertionError
+_____________________ test_messages_go_to_the_error_stream _____________________
+
+    def test_messages_go_to_the_error_stream():
+        result = CliRunner().invoke(make_cli(type=int, max_attempts=1, err=True), input="a\n")
+>       assert "Error: Giving up after 1 failed attempts." in result.stderr
+E       assert 'Error: Giving up after 1 failed attempts.' in ''
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.stderr
+
+tests/test_tf_prompt_attempts.py:68: AssertionError
+_______________________ test_rejects_non_positive_limit ________________________
+
+    def test_rejects_non_positive_limit():
+        for bad in (0, -1):
+            with pytest.raises(ValueError, match="max_attempts must be at least 1."):
+>               click.prompt("Age", type=int, max_attempts=bad)
+E               TypeError: prompt() got an unexpected keyword argument 'max_attempts'
+
+tests/test_tf_prompt_attempts.py:75: TypeError
+________________ test_confirmation_mismatches_count_as_attempts ________________
+
+    def test_confirmation_mismatches_count_as_attempts():
+        result = CliRunner().invoke(make_cli("Code", confirmation_prompt=True, max_attempts=2), input="a\nb\nc\nd\ne\ne\n")
+        assert result.exit_code == 1
+>       assert result.output.count("Error: The two entered values do not match.") == 2
+E       assert 0 == 2
+E        +  where 0 = <built-in method count of str object at 0xee44b10b3898>('Error: The two entered values do not match.')
+E        +    where <built-in method count of str object at 0xee44b10b3898> = ''.count
+E        +      where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.output
+
+tests/test_tf_prompt_attempts.py:81: AssertionError
+___________ test_conversion_failures_and_mismatches_share_the_count ____________
+
+    def test_conversion_failures_and_mismatches_share_the_count():
+        result = CliRunner().invoke(make_cli(type=int, confirmation_prompt=True, max_attempts=2), input="x\n1\n2\n")
+        assert result.exit_code == 1
+>       assert "Error: 'x' is not a valid integer." in result.output
+E       assert "Error: 'x' is not a valid integer." in ''
+E        +  where '' = <Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")>.output
+
+tests/test_tf_prompt_attempts.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_prompt_attempts.py::test_gives_up_after_max_attempts - a...
+FAILED tests/test_tf_prompt_attempts.py::test_a_single_attempt - assert 'Erro...
+FAILED tests/test_tf_prompt_attempts.py::test_valid_value_before_the_limit - ...
+FAILED tests/test_tf_prompt_attempts.py::test_none_means_unlimited - assert (...
+FAILED tests/test_tf_prompt_attempts.py::test_empty_input_with_default_is_not_an_attempt
+FAILED tests/test_tf_prompt_attempts.py::test_empty_input_without_default_is_not_an_attempt
+FAILED tests/test_tf_prompt_attempts.py::test_custom_value_proc_failures_count
+FAILED tests/test_tf_prompt_attempts.py::test_messages_go_to_the_error_stream
+FAILED tests/test_tf_prompt_attempts.py::test_rejects_non_positive_limit - Ty...
+FAILED tests/test_tf_prompt_attempts.py::test_confirmation_mismatches_count_as_attempts
+FAILED tests/test_tf_prompt_attempts.py::test_conversion_failures_and_mismatches_share_the_count
+11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.74s
+[taskforge-grade] reward=0.0 feature=0/11 regression_failures=0/2434

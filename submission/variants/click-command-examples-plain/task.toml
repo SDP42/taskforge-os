@@ -23,11 +23,11 @@ seed = 1
 difficulty = "medium"
 behaviours = ["new help section", "section ordering", "no re-wrapping", "string and tuple examples", "examples listed in info dict when set"]
 public_api = ["click.Command(..., examples=None)", "Command.format_examples(ctx, formatter)"]
-fail_to_pass = 4
+fail_to_pass = 10
 pass_to_pass = 2434
-mutation_score = -1
+mutation_score = 1.0
 generator = "taskforge-track1/1.0"
-content_hash = "e8394b4c89e671d1d61759383b179db4f104485e202a1131a80c760ad75eddf8"
+content_hash = "b6ea21bb56ddd34ee3ab4511e14b8ffd8189dc5c0a1989e0a3067494a96c4d0c"
 
 [verifier]
 timeout_sec = 900.0

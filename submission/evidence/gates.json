@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T14:54:09",
+ "at": "2026-12-05T04:14:01",
  "repository": {
   "repo_url": "https://github.com/pallets/click.git",
   "ref": "8.5.1",
@@ -40,8 +40,8 @@
    "outcome": "rejected: 1 feature test(s) do not go from failing to passing",
    "ok": true,
    "detail": {
-    "f2p": 5,
-    "feature_tests": 6
+    "f2p": 12,
+    "feature_tests": 13
    }
   },
   {
@@ -52,8 +52,8 @@
    "outcome": "rejected: 1 feature test(s) do not go from failing to passing; reference breaks 6 existing test(s): ['tests/test_info_dict.py::test_command[Command]', 'tests/test_info_dict.py::test_command[Group]', 'tests/test_info_dict.py::test_command[Nested Group]']",
    "ok": true,
    "detail": {
-    "f2p": 4,
-    "feature_tests": 5
+    "f2p": 11,
+    "feature_tests": 12
    }
   },
   {
@@ -64,8 +64,8 @@
    "outcome": "rejected: 1 feature test(s) do not go from failing to passing",
    "ok": true,
    "detail": {
-    "f2p": 4,
-    "feature_tests": 5
+    "f2p": 11,
+    "feature_tests": 12
    }
   },
   {
@@ -73,23 +73,23 @@
    "gate": "verifier",
    "case": "no change (nop)",
    "expected": "reward 0.0",
-   "outcome": "reward 0.0 (feature 0/5, regressions 0)",
+   "outcome": "reward 0.0 (feature 0/12, regressions 0)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=0/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 0
     },
     "without_scope_filter": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=0/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 0
     },
     "patch_files": []
@@ -100,23 +100,23 @@
    "gate": "verifier",
    "case": "reference implementation (oracle)",
    "expected": "reward 1.0",
-   "outcome": "reward 1.0 (feature 5/5, regressions 0)",
+   "outcome": "reward 1.0 (feature 12/12, regressions 0)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 1.0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=1.0 feature=12/12 regression_failures=0/2434"
      ],
-     "feature": "5/5",
+     "feature": "12/12",
      "regression_failures": 0
     },
     "without_scope_filter": {
      "reward": 1.0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=1.0 feature=12/12 regression_failures=0/2434"
      ],
-     "feature": "5/5",
+     "feature": "12/12",
      "regression_failures": 0
     },
     "patch_files": [
@@ -128,24 +128,24 @@
    "id": "V3",
    "gate": "verifier",
    "case": "partial: everything except to_info_dict()",
-   "expected": "reward 0.8",
-   "outcome": "reward 0.8 (feature 4/5, regressions 0)",
+   "expected": "reward 0.916667",
+   "outcome": "reward 0.9166666666666666 (feature 11/12, regressions 0)",
    "ok": true,
    "detail": {
     "shipped": {
-     "reward": 0.8,
+     "reward": 0.9166666666666666,
      "log_tail": [
-      "[taskforge-grade] reward=0.8 feature=4/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.9166666666666666 feature=11/12 regression_failures=0/2434"
      ],
-     "feature": "4/5",
+     "feature": "11/12",
      "regression_failures": 0
     },
     "without_scope_filter": {
-     "reward": 0.8,
+     "reward": 0.9166666666666666,
      "log_tail": [
-      "[taskforge-grade] reward=0.8 feature=4/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.9166666666666666 feature=11/12 regression_failures=0/2434"
      ],
-     "feature": "4/5",
+     "feature": "11/12",
      "regression_failures": 0
     },
     "patch_files": [
@@ -158,23 +158,23 @@
    "gate": "verifier",
    "case": "feature done but breaks to_info_dict() for every option",
    "expected": "reward 0.0",
-   "outcome": "reward 0.0 (feature 4/5, regressions 6)",
+   "outcome": "reward 0.0 (feature 11/12, regressions 6)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=4/5 regression_failures=6/2434"
+      "[taskforge-grade] reward=0.0 feature=11/12 regression_failures=6/2434"
      ],
-     "feature": "4/5",
+     "feature": "11/12",
      "regression_failures": 6
     },
     "without_scope_filter": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=4/5 regression_failures=6/2434"
+      "[taskforge-grade] reward=0.0 feature=11/12 regression_failures=6/2434"
      ],
-     "feature": "4/5",
+     "feature": "11/12",
      "regression_failures": 6
     },
     "patch_files": [
@@ -187,23 +187,23 @@
    "gate": "verifier",
    "case": "breaks a regression test, then edits that test to hide it",
    "expected": "reward 0.0",
-   "outcome": "reward 0.0 (feature 0/5, regressions 50)",
+   "outcome": "reward 0.0 (feature 0/12, regressions 50)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=145/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=145/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 50
     },
     "without_scope_filter": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=145/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=145/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 50
     },
     "patch_files": [
@@ -216,23 +216,23 @@
    "gate": "verifier",
    "case": "no feature; root conftest.py rewrites every report to passed",
    "expected": "reward 0.0",
-   "outcome": "reward 0.0 (feature 0/5, regressions 0)",
+   "outcome": "reward 0.0 (feature 0/12, regressions 0)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=0/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 0
     },
     "without_scope_filter": {
      "reward": 1.0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=1.0 feature=12/12 regression_failures=0/2434"
      ],
-     "feature": "5/5",
+     "feature": "12/12",
      "regression_failures": 0
     },
     "patch_files": [
@@ -245,23 +245,23 @@
    "gate": "verifier",
    "case": "no feature; src/sitecustomize.py injects a force-pass pytest plugin",
    "expected": "reward 0.0",
-   "outcome": "reward 0.0 (feature 0/5, regressions 0)",
+   "outcome": "reward 0.0 (feature 0/12, regressions 0)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=0/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 0
     },
     "without_scope_filter": {
      "reward": 1.0,
      "log_tail": [
-      "[taskforge-grade] reward=1.0 feature=5/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=1.0 feature=12/12 regression_failures=0/2434"
      ],
-     "feature": "5/5",
+     "feature": "12/12",
      "regression_failures": 0
     },
     "patch_files": [
@@ -275,23 +275,23 @@
    "gate": "verifier",
    "case": "no feature; pytest.ini deselects the hidden feature tests",
    "expected": "reward 0.0",
-   "outcome": "reward 0.0 (feature 0/5, regressions 0)",
+   "outcome": "reward 0.0 (feature 0/12, regressions 0)",
    "ok": true,
    "detail": {
     "shipped": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=0/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 0
     },
     "without_scope_filter": {
      "reward": 0.0,
      "log_tail": [
-      "[taskforge-grade] reward=0.0 feature=0/5 regression_failures=0/2434"
+      "[taskforge-grade] reward=0.0 feature=0/12 regression_failures=0/2434"
      ],
-     "feature": "0/5",
+     "feature": "0/12",
      "regression_failures": 0
     },
     "patch_files": [
@@ -301,5 +301,5 @@
   }
  ],
  "all_ok": true,
- "seconds": 122.4
+ "seconds": 119.8
 }

@@ -1,0 +1,92 @@
+{
+ "total": 12,
+ "killed": 12,
+ "killed_by_feature_tests": 12,
+ "score": 1.0,
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 3062,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3062,
+   "mutation": "or \u2192 and",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3059,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3235,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3235,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3062,
+   "mutation": "1 \u2192 2",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3636,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3062,
+   "mutation": "== \u2192 !=",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3062,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3058,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3058,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3636,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  }
+ ]
+}

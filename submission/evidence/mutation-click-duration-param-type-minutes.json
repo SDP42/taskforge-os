@@ -1,0 +1,134 @@
+{
+ "total": 18,
+ "killed": 18,
+ "killed_by_feature_tests": 18,
+ "score": 1.0,
+ "mutants": [
+  {
+   "file": "src/click/types.py",
+   "line": 1008,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1008,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 983,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1001,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 988,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 998,
+   "mutation": "* \u2192 /",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1017,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 997,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1008,
+   "mutation": "< \u2192 <=",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1017,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 973,
+   "mutation": "60 \u2192 61",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1008,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 975,
+   "mutation": "0 \u2192 1",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1017,
+   "mutation": "> \u2192 >=",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1017,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 998,
+   "mutation": "1 \u2192 2",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 973,
+   "mutation": "* \u2192 /",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 981,
+   "mutation": "is None \u2192 is not None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  }
+ ]
+}

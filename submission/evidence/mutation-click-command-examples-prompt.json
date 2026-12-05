@@ -6,28 +6,28 @@
  "mutants": [
   {
    "file": "src/click/core.py",
-   "line": 1347,
+   "line": 1353,
    "mutation": "> \u2192 >=",
    "killed": true,
    "killed_by": "feature-tests"
   },
   {
    "file": "src/click/core.py",
-   "line": 1337,
+   "line": 1341,
    "mutation": "not \u2192 \u2205",
    "killed": true,
    "killed_by": "feature-tests"
   },
   {
    "file": "src/click/core.py",
-   "line": 1344,
+   "line": 1350,
    "mutation": "> \u2192 >=",
    "killed": true,
    "killed_by": "feature-tests"
   },
   {
    "file": "src/click/core.py",
-   "line": 1351,
+   "line": 1357,
    "mutation": "> \u2192 >=",
    "killed": true,
    "killed_by": "feature-tests"

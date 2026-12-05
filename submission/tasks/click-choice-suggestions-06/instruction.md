@@ -8,9 +8,11 @@ help for invalid **choice values**, as an opt-in.
 
 - `click.Choice` gains a keyword argument `suggest: bool = False`, stored as the attribute `suggest`.
 - When `suggest` is true and a value is not a valid choice, the existing error message is followed by a space
-  and `Did you mean '<choice>'?` naming the single closest valid choice. Use `difflib.get_close_matches` with
-  `n=1` and **`cutoff=0.6`**, comparing *normalized* values (the same normalisation `Choice` already
-  uses, so case-insensitive choices compare case-insensitively).
+  and `Did you mean '<choice>'?` naming the single closest valid choice (the best match
+  `difflib.get_close_matches` returns with **`cutoff=0.6`**), comparing *normalized* values (the same
+  normalisation `Choice` already uses, so case-insensitive choices compare case-insensitively).
+- The suggestion is part of the message built by `get_invalid_choice_message`, so it appears wherever click
+  reports the invalid value: options, arguments and prompts alike.
 - The suggestion shows the choice the way the existing error message shows choices (the normalized form —
   for a case-insensitive choice `Staging`, the suggestion is `'staging'`).
 - If no choice is close enough, the message is exactly the current one, with nothing appended.

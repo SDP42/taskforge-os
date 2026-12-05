@@ -1,0 +1,12 @@
+[
+ "tests/test_tf_no_color.py::test_any_non_empty_value_disables_color",
+ "tests/test_tf_no_color.py::test_context_color_setting_wins",
+ "tests/test_tf_no_color.py::test_environment_is_read_each_time",
+ "tests/test_tf_no_color.py::test_error_output_and_prompts_are_stripped_too",
+ "tests/test_tf_no_color.py::test_explicit_color_argument_wins",
+ "tests/test_tf_no_color.py::test_force_color_is_not_supported",
+ "tests/test_tf_no_color.py::test_no_color_strips_styles",
+ "tests/test_tf_no_color.py::test_outside_a_command_on_a_terminal",
+ "tests/test_tf_no_color.py::test_style_itself_is_unchanged",
+ "tests/test_tf_no_color.py::test_unset_or_empty_no_color_keeps_color"
+]

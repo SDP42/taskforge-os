@@ -11,7 +11,7 @@ index a34ab02..61f8c42 100644
  from .types import FLOAT as FLOAT
  from .types import FloatRange as FloatRange
 diff --git a/src/click/types.py b/src/click/types.py
-index b6e98a9..856d80b 100644
+index b6e98a9..ed3dadc 100644
 --- a/src/click/types.py
 +++ b/src/click/types.py
 @@ -9,6 +9,7 @@ import sys
@@ -105,9 +105,9 @@ index b6e98a9..856d80b 100644
 +
 +                    if known[0] in seen:
 +                        self.fail(
-+                            _("{value!r} uses the unit {unit!r} more than once.").format(
-+                                value=value, unit=unit
-+                            ),
++                            _(
++                                "{value!r} uses the unit {unit!r} more than once."
++                            ).format(value=value, unit=unit),
 +                            param,
 +                            ctx,
 +                        )

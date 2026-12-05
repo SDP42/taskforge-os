@@ -23,11 +23,11 @@ seed = 1
 difficulty = "easy"
 behaviours = ["error-message change", "fuzzy matching with a cut-off", "normalisation-aware", "opt-in flag keeps old behaviour"]
 public_api = ["click.Choice(..., suggest=False)"]
-fail_to_pass = 6
+fail_to_pass = 11
 pass_to_pass = 2434
-mutation_score = -1
+mutation_score = 1.0
 generator = "taskforge-track1/1.0"
-content_hash = "9270050856e4222d4255401f0dfb7b948ce7b7dd7d0a4db0958765bfe1ea7172"
+content_hash = "5a5f3aaac20ba8a25451dccb9621ec10834e6903b908bbbd8f6a2a45244af933"
 
 [verifier]
 timeout_sec = 900.0

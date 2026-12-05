@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-option-conflicts-env"
+    },
+    "trial_name": "click-option-conflicts-env__wnzjtDb",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-option-conflicts-env/nop/2026-12-05__03-56-34",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "de45bed1-3469-46c6-b983-b131bb1777ca"
+}

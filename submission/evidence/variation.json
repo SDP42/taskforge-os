@@ -15,7 +15,7 @@
   {
    "a": "bytesize-param-type-1024",
    "b": "choice-suggestions-06",
-   "instruction_jaccard": 0.153,
+   "instruction_jaccard": 0.161,
    "same_family": false,
    "shared_files": [
     "src/click/types.py"
@@ -25,8 +25,8 @@
   },
   {
    "a": "bytesize-param-type-1024",
-   "b": "option-conflicts",
-   "instruction_jaccard": 0.129,
+   "b": "option-conflicts-env",
+   "instruction_jaccard": 0.145,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -43,8 +43,35 @@
   },
   {
    "a": "bytesize-param-type-1024",
-   "b": "prompt-max-attempts",
-   "instruction_jaccard": 0.16,
+   "b": "prompt-max-attempts-confirm",
+   "instruction_jaccard": 0.152,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "command-aliases-icase",
+   "instruction_jaccard": 0.134,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.135,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "bytesize-param-type-1024",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.164,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -53,7 +80,7 @@
   {
    "a": "duration-param-type-seconds",
    "b": "choice-suggestions-06",
-   "instruction_jaccard": 0.158,
+   "instruction_jaccard": 0.156,
    "same_family": false,
    "shared_files": [
     "src/click/types.py"
@@ -63,8 +90,8 @@
   },
   {
    "a": "duration-param-type-seconds",
-   "b": "option-conflicts",
-   "instruction_jaccard": 0.139,
+   "b": "option-conflicts-env",
+   "instruction_jaccard": 0.149,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -81,8 +108,35 @@
   },
   {
    "a": "duration-param-type-seconds",
-   "b": "prompt-max-attempts",
-   "instruction_jaccard": 0.148,
+   "b": "prompt-max-attempts-confirm",
+   "instruction_jaccard": 0.136,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "command-aliases-icase",
+   "instruction_jaccard": 0.143,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.108,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "duration-param-type-seconds",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.159,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -90,8 +144,8 @@
   },
   {
    "a": "choice-suggestions-06",
-   "b": "option-conflicts",
-   "instruction_jaccard": 0.17,
+   "b": "option-conflicts-env",
+   "instruction_jaccard": 0.165,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -100,7 +154,7 @@
   {
    "a": "choice-suggestions-06",
    "b": "command-examples-prompt",
-   "instruction_jaccard": 0.168,
+   "instruction_jaccard": 0.164,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -108,17 +162,44 @@
   },
   {
    "a": "choice-suggestions-06",
-   "b": "prompt-max-attempts",
-   "instruction_jaccard": 0.17,
+   "b": "prompt-max-attempts-confirm",
+   "instruction_jaccard": 0.15,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
    "api_overlap": []
   },
   {
-   "a": "option-conflicts",
+   "a": "choice-suggestions-06",
+   "b": "command-aliases-icase",
+   "instruction_jaccard": 0.163,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "choice-suggestions-06",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.13,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "choice-suggestions-06",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.153,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "option-conflicts-env",
    "b": "command-examples-prompt",
-   "instruction_jaccard": 0.221,
+   "instruction_jaccard": 0.222,
    "same_family": false,
    "shared_files": [
     "src/click/core.py"
@@ -127,9 +208,49 @@
    "api_overlap": []
   },
   {
-   "a": "option-conflicts",
-   "b": "prompt-max-attempts",
-   "instruction_jaccard": 0.184,
+   "a": "option-conflicts-env",
+   "b": "prompt-max-attempts-confirm",
+   "instruction_jaccard": 0.207,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "option-conflicts-env",
+   "b": "command-aliases-icase",
+   "instruction_jaccard": 0.26,
+   "same_family": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "option-conflicts-env",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.176,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "option-conflicts-env",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.297,
+   "same_family": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "command-examples-prompt",
+   "b": "prompt-max-attempts-confirm",
+   "instruction_jaccard": 0.136,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -137,8 +258,86 @@
   },
   {
    "a": "command-examples-prompt",
-   "b": "prompt-max-attempts",
-   "instruction_jaccard": 0.132,
+   "b": "command-aliases-icase",
+   "instruction_jaccard": 0.245,
+   "same_family": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "command-examples-prompt",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.116,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "command-examples-prompt",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.199,
+   "same_family": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "prompt-max-attempts-confirm",
+   "b": "command-aliases-icase",
+   "instruction_jaccard": 0.164,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "prompt-max-attempts-confirm",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.155,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "prompt-max-attempts-confirm",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.197,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "command-aliases-icase",
+   "b": "no-color-force-color",
+   "instruction_jaccard": 0.146,
+   "same_family": false,
+   "shared_files": [],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "command-aliases-icase",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.196,
+   "same_family": false,
+   "shared_files": [
+    "src/click/core.py"
+   ],
+   "behaviour_overlap": [],
+   "api_overlap": []
+  },
+  {
+   "a": "no-color-force-color",
+   "b": "envvar-separator-strip",
+   "instruction_jaccard": 0.152,
    "same_family": false,
    "shared_files": [],
    "behaviour_overlap": [],
@@ -147,6 +346,9 @@
  ],
  "families": [
   "changed-error-behaviour",
+  "command-dispatch",
+  "configuration-sources",
+  "environment-behaviour",
   "help-output",
   "interactive-input",
   "new-param-type",

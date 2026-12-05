@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T14:51:51",
+ "at": "2026-12-05T04:12:01",
  "repository": {
   "repo_url": "https://github.com/pallets/click.git",
   "ref": "8.5.1",
@@ -21,6 +21,12 @@
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": {
+    "total": 15,
+    "killed": 15,
+    "killed_by_feature_tests": 15,
+    "score": 1.0
+   },
    "packaged_in": "submission/variants"
   },
   {
@@ -38,6 +44,7 @@
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": null,
    "packaged_in": "submission/tasks"
   },
   {
@@ -55,6 +62,7 @@
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": null,
    "packaged_in": "submission/tasks"
   },
   {
@@ -72,6 +80,12 @@
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": {
+    "total": 18,
+    "killed": 18,
+    "killed_by_feature_tests": 18,
+    "score": 1.0
+   },
    "packaged_in": "submission/variants"
   },
   {
@@ -82,12 +96,13 @@
    },
    "task_id": "click-choice-suggestions-06",
    "status": "valid",
-   "f2p": 6,
+   "f2p": 11,
    "p2p": 2434,
    "preflight": {
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": null,
    "packaged_in": "submission/tasks"
   },
   {
@@ -98,11 +113,17 @@
    },
    "task_id": "click-choice-suggestions-075",
    "status": "valid",
-   "f2p": 6,
+   "f2p": 11,
    "p2p": 2434,
    "preflight": {
     "nop": 0.0,
     "oracle": 1.0
+   },
+   "mutation": {
+    "total": 4,
+    "killed": 4,
+    "killed_by_feature_tests": 4,
+    "score": 1.0
    },
    "packaged_in": "submission/variants"
   },
@@ -110,16 +131,41 @@
    "blueprint": "option-conflicts",
    "variant_index": 0,
    "params": {
-    "word": "together with"
+    "word": "together with",
+    "env": false
    },
    "task_id": "click-option-conflicts",
    "status": "valid",
-   "f2p": 5,
+   "f2p": 12,
    "p2p": 2434,
    "preflight": {
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": {
+    "total": 5,
+    "killed": 5,
+    "killed_by_feature_tests": 5,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
+  },
+  {
+   "blueprint": "option-conflicts",
+   "variant_index": 1,
+   "params": {
+    "word": "together with",
+    "env": true
+   },
+   "task_id": "click-option-conflicts-env",
+   "status": "valid",
+   "f2p": 13,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
    "packaged_in": "submission/tasks"
   },
   {
@@ -130,12 +176,13 @@
    },
    "task_id": "click-command-examples-prompt",
    "status": "valid",
-   "f2p": 4,
+   "f2p": 10,
    "p2p": 2434,
    "preflight": {
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": null,
    "packaged_in": "submission/tasks"
   },
   {
@@ -146,11 +193,17 @@
    },
    "task_id": "click-command-examples-plain",
    "status": "valid",
-   "f2p": 4,
+   "f2p": 10,
    "p2p": 2434,
    "preflight": {
     "nop": 0.0,
     "oracle": 1.0
+   },
+   "mutation": {
+    "total": 5,
+    "killed": 5,
+    "killed_by_feature_tests": 5,
+    "score": 1.0
    },
    "packaged_in": "submission/variants"
   },
@@ -158,21 +211,163 @@
    "blueprint": "prompt-max-attempts",
    "variant_index": 0,
    "params": {
-    "message": "Too many invalid attempts ({count})."
+    "message": "Too many invalid attempts ({count}).",
+    "count_mismatch": false
    },
    "task_id": "click-prompt-max-attempts",
    "status": "valid",
-   "f2p": 5,
+   "f2p": 11,
    "p2p": 2434,
    "preflight": {
     "nop": 0.0,
     "oracle": 1.0
    },
+   "mutation": {
+    "total": 11,
+    "killed": 11,
+    "killed_by_feature_tests": 11,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
+  },
+  {
+   "blueprint": "prompt-max-attempts",
+   "variant_index": 1,
+   "params": {
+    "message": "Giving up after {count} failed attempts.",
+    "count_mismatch": true
+   },
+   "task_id": "click-prompt-max-attempts-confirm",
+   "status": "valid",
+   "f2p": 11,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
    "packaged_in": "submission/tasks"
+  },
+  {
+   "blueprint": "command-aliases",
+   "variant_index": 0,
+   "params": {
+    "ignore_case": false
+   },
+   "task_id": "click-command-aliases",
+   "status": "valid",
+   "f2p": 15,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": {
+    "total": 10,
+    "killed": 10,
+    "killed_by_feature_tests": 10,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
+  },
+  {
+   "blueprint": "command-aliases",
+   "variant_index": 1,
+   "params": {
+    "ignore_case": true
+   },
+   "task_id": "click-command-aliases-icase",
+   "status": "valid",
+   "f2p": 16,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
+   "packaged_in": "submission/tasks"
+  },
+  {
+   "blueprint": "no-color",
+   "variant_index": 0,
+   "params": {
+    "force_color": false
+   },
+   "task_id": "click-no-color",
+   "status": "valid",
+   "f2p": 10,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": {
+    "total": 6,
+    "killed": 6,
+    "killed_by_feature_tests": 6,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
+  },
+  {
+   "blueprint": "no-color",
+   "variant_index": 1,
+   "params": {
+    "force_color": true
+   },
+   "task_id": "click-no-color-force-color",
+   "status": "valid",
+   "f2p": 13,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
+   "packaged_in": "submission/tasks"
+  },
+  {
+   "blueprint": "envvar-separator",
+   "variant_index": 0,
+   "params": {
+    "strip": true
+   },
+   "task_id": "click-envvar-separator-strip",
+   "status": "valid",
+   "f2p": 12,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
+   "packaged_in": "submission/tasks"
+  },
+  {
+   "blueprint": "envvar-separator",
+   "variant_index": 1,
+   "params": {
+    "strip": false
+   },
+   "task_id": "click-envvar-separator-exact",
+   "status": "valid",
+   "f2p": 12,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": {
+    "total": 12,
+    "killed": 12,
+    "killed_by_feature_tests": 12,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
   }
  ],
- "valid": 10,
- "total": 10,
+ "valid": 18,
+ "total": 18,
  "cross_variant": [
   {
    "blueprint": "bytesize-param-type",
@@ -180,7 +375,7 @@
    "tests_of": "bytesize-param-type-1024",
    "failed": 7,
    "passed": 17,
-   "summary": "7 failed, 17 passed in 0.04s"
+   "summary": "7 failed, 17 passed in 0.05s"
   },
   {
    "blueprint": "bytesize-param-type",
@@ -211,34 +406,114 @@
    "reference_of": "choice-suggestions-06",
    "tests_of": "choice-suggestions-075",
    "failed": 1,
-   "passed": 5,
-   "summary": "1 failed, 5 passed in 0.03s"
+   "passed": 10,
+   "summary": "1 failed, 10 passed in 0.03s"
   },
   {
    "blueprint": "choice-suggestions",
    "reference_of": "choice-suggestions-075",
    "tests_of": "choice-suggestions-06",
    "failed": 1,
-   "passed": 5,
-   "summary": "1 failed, 5 passed in 0.03s"
+   "passed": 10,
+   "summary": "1 failed, 10 passed in 0.03s"
+  },
+  {
+   "blueprint": "option-conflicts",
+   "reference_of": "option-conflicts",
+   "tests_of": "option-conflicts-env",
+   "failed": 2,
+   "passed": 11,
+   "summary": "2 failed, 11 passed in 0.04s"
+  },
+  {
+   "blueprint": "option-conflicts",
+   "reference_of": "option-conflicts-env",
+   "tests_of": "option-conflicts",
+   "failed": 2,
+   "passed": 10,
+   "summary": "2 failed, 10 passed in 0.04s"
   },
   {
    "blueprint": "command-examples",
    "reference_of": "command-examples-prompt",
    "tests_of": "command-examples-plain",
-   "failed": 2,
-   "passed": 2,
-   "summary": "2 failed, 2 passed in 0.03s"
+   "failed": 6,
+   "passed": 4,
+   "summary": "6 failed, 4 passed in 0.04s"
   },
   {
    "blueprint": "command-examples",
    "reference_of": "command-examples-plain",
    "tests_of": "command-examples-prompt",
+   "failed": 6,
+   "passed": 4,
+   "summary": "6 failed, 4 passed in 0.04s"
+  },
+  {
+   "blueprint": "prompt-max-attempts",
+   "reference_of": "prompt-max-attempts",
+   "tests_of": "prompt-max-attempts-confirm",
+   "failed": 7,
+   "passed": 4,
+   "summary": "7 failed, 4 passed in 0.04s"
+  },
+  {
+   "blueprint": "prompt-max-attempts",
+   "reference_of": "prompt-max-attempts-confirm",
+   "tests_of": "prompt-max-attempts",
+   "failed": 7,
+   "passed": 4,
+   "summary": "7 failed, 4 passed in 0.05s"
+  },
+  {
+   "blueprint": "command-aliases",
+   "reference_of": "command-aliases",
+   "tests_of": "command-aliases-icase",
    "failed": 2,
-   "passed": 2,
-   "summary": "2 failed, 2 passed in 0.03s"
+   "passed": 14,
+   "summary": "2 failed, 14 passed in 0.04s"
+  },
+  {
+   "blueprint": "command-aliases",
+   "reference_of": "command-aliases-icase",
+   "tests_of": "command-aliases",
+   "failed": 2,
+   "passed": 13,
+   "summary": "2 failed, 13 passed in 0.07s"
+  },
+  {
+   "blueprint": "no-color",
+   "reference_of": "no-color",
+   "tests_of": "no-color-force-color",
+   "failed": 3,
+   "passed": 10,
+   "summary": "3 failed, 10 passed in 0.04s"
+  },
+  {
+   "blueprint": "no-color",
+   "reference_of": "no-color-force-color",
+   "tests_of": "no-color",
+   "failed": 1,
+   "passed": 9,
+   "summary": "1 failed, 9 passed in 0.03s"
+  },
+  {
+   "blueprint": "envvar-separator",
+   "reference_of": "envvar-separator-strip",
+   "tests_of": "envvar-separator-exact",
+   "failed": 2,
+   "passed": 10,
+   "summary": "2 failed, 10 passed in 0.03s"
+  },
+  {
+   "blueprint": "envvar-separator",
+   "reference_of": "envvar-separator-exact",
+   "tests_of": "envvar-separator-strip",
+   "failed": 2,
+   "passed": 10,
+   "summary": "2 failed, 10 passed in 0.03s"
   }
  ],
  "behaviourally_distinct": true,
- "seconds": 187.1
+ "seconds": 370.3
 }

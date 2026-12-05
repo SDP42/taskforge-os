@@ -1,5 +1,5 @@
 diff --git a/src/click/types.py b/src/click/types.py
-index b6e98a9..1f61968 100644
+index b6e98a9..9af5fe1 100644
 --- a/src/click/types.py
 +++ b/src/click/types.py
 @@ -373,10 +373,14 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
@@ -18,7 +18,7 @@ index b6e98a9..1f61968 100644
  
      def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
          return {
-@@ -483,12 +487,31 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+@@ -483,12 +487,30 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
          .. versionadded:: 8.2
          """
          choices_str = ", ".join(map(repr, self._normalized_mapping(ctx=ctx).values()))
@@ -37,7 +37,6 @@ index b6e98a9..1f61968 100644
 +            matches = get_close_matches(
 +                self.normalize_choice(choice=value, ctx=ctx),
 +                list(normalized_to_original),
-+                n=1,
 +                cutoff=0.75,
 +            )
 +

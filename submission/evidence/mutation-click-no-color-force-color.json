@@ -1,0 +1,57 @@
+{
+ "total": 7,
+ "killed": 7,
+ "killed_by_feature_tests": 7,
+ "score": 1.0,
+ "mutants": [
+  {
+   "file": "src/click/globals.py",
+   "line": 67,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/globals.py",
+   "line": 67,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/globals.py",
+   "line": 67,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/globals.py",
+   "line": 67,
+   "mutation": "and \u2192 or",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/globals.py",
+   "line": 74,
+   "mutation": "True \u2192 False",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/globals.py",
+   "line": 67,
+   "mutation": "is not None \u2192 is None",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/globals.py",
+   "line": 71,
+   "mutation": "False \u2192 True",
+   "killed": true,
+   "killed_by": "feature-tests"
+  }
+ ]
+}

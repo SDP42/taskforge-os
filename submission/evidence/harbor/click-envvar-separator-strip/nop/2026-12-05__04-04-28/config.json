@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-envvar-separator-strip/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/tasks/click-envvar-separator-strip"
+        }
+    ]
+}

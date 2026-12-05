@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-command-aliases-icase"
+    },
+    "trial_name": "click-command-aliases-icase__59QcDpj",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-command-aliases-icase/nop/2026-12-05__04-01-15",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e05cde1b-f7b8-4739-85e9-103fe2ec211e"
+}

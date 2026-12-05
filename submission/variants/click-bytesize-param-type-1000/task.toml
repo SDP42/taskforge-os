@@ -25,7 +25,7 @@ behaviours = ["unit parsing", "KB = 1000 bytes", "exact decimal rounding", "incl
 public_api = ["click.ByteSize(min=None, max=None)"]
 fail_to_pass = 24
 pass_to_pass = 2434
-mutation_score = -1
+mutation_score = 1.0
 generator = "taskforge-track1/1.0"
 content_hash = "99753f006a2323532149641e92845d937df6e3dabe6a7e5f43fee8d6e62d914c"
 

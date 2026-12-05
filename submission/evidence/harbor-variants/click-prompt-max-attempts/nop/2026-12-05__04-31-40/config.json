@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-prompt-max-attempts/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/variants/click-prompt-max-attempts"
+        }
+    ]
+}

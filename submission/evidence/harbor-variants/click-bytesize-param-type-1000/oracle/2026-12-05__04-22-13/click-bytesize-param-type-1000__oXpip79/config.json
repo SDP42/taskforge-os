@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-bytesize-param-type-1000"
+    },
+    "trial_name": "click-bytesize-param-type-1000__oXpip79",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-bytesize-param-type-1000/oracle/2026-12-05__04-22-13",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "486ddbaf-56b3-4847-9375-17f59cd92536"
+}

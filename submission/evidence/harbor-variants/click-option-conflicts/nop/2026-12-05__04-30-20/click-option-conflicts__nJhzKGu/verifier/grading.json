@@ -1,0 +1,29 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 3.91,
+  "fail_to_pass": {
+    "total": 12,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_option_conflicts.py::test_attribute_is_a_tuple",
+      "tests/test_tf_option_conflicts.py::test_auto_envvar_values_do_not_conflict",
+      "tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option",
+      "tests/test_tf_option_conflicts.py::test_conflict_with_an_argument_uses_its_name",
+      "tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected",
+      "tests/test_tf_option_conflicts.py::test_defaults_never_conflict",
+      "tests/test_tf_option_conflicts.py::test_each_option_alone_is_fine",
+      "tests/test_tf_option_conflicts.py::test_environment_values_do_not_conflict",
+      "tests/test_tf_option_conflicts.py::test_first_listed_conflict_is_reported",
+      "tests/test_tf_option_conflicts.py::test_info_dict_lists_conflicts_only_when_set",
+      "tests/test_tf_option_conflicts.py::test_order_on_the_command_line_does_not_matter",
+      "tests/test_tf_option_conflicts.py::test_unknown_names_are_ignored"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "passed": 2434,
+    "failing": []
+  },
+  "collection_errors": []
+}

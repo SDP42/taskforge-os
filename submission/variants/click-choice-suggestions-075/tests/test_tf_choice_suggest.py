@@ -49,3 +49,42 @@ def test_command_line_integration():
     assert result.exit_code == 2
     assert "Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
     assert CliRunner().invoke(cli, ["--env", "prod"]).output.strip() == "prod"
+
+
+def test_picks_the_best_of_several_close_choices():
+    choice = click.Choice(["start", "stop", "status", "restart"], suggest=True)
+    assert _fail(choice, "statsu").endswith("Did you mean 'status'?")
+    assert _fail(choice, "restat").endswith("Did you mean 'restart'?")
+
+
+def test_case_sensitive_choice_suggests_the_correct_case():
+    choice = click.Choice(["Staging", "Production"], suggest=True)
+    assert _fail(choice, "staging").endswith("Did you mean 'Staging'?")
+
+
+def test_single_choice_keeps_the_singular_message():
+    choice = click.Choice(["deploy"], suggest=True)
+    assert _fail(choice, "deploi") == "'deploi' is not 'deploy'. Did you mean 'deploy'?"
+
+
+def test_argument_integration():
+    @click.command()
+    @click.argument("color", type=click.Choice(["red", "green", "blue"], suggest=True))
+    def cli(color):
+        click.echo(color)
+
+    result = CliRunner().invoke(cli, ["gren"])
+    assert result.exit_code == 2
+    assert "Error: Invalid value for '{red|green|blue}': 'gren' is not one of 'red', 'green', 'blue'. Did you mean 'green'?" in result.output
+
+
+def test_prompt_integration_reasks_with_the_suggestion():
+    @click.command()
+    @click.option("--env", prompt=True, type=click.Choice(["dev", "staging", "prod"], suggest=True))
+    def cli(env):
+        click.echo(f"env={env}")
+
+    result = CliRunner().invoke(cli, input="stagin\nstaging\n")
+    assert result.exit_code == 0
+    assert "Error: 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
+    assert "env=staging" in result.output

@@ -1,0 +1,46 @@
+# Command aliases
+
+Large command-line tools give their most used subcommands short names — `git co`, `kubectl get po`. In click
+today an author has to subclass `Group` and override `get_command` to get that. Add first-class aliases.
+
+## Requirements
+
+- `click.Command` (and therefore `@click.command`, `@group.command` and `click.Group`) accepts a new keyword
+  argument `aliases: Sequence[str] | str | None = None`. A single string means one alias. Store it on the
+  command as a **tuple** attribute `aliases` (an empty tuple when not given).
+- A `Group` resolves a subcommand name that is not registered by looking it up among the aliases of its
+  commands (`Group.get_command` returns that command). This works in chained groups too.
+- Alias matching is **case-sensitive**, exactly like command names: `tool DEP` is an unknown command, and aliases (or names) that differ only in case, such as `D` and `d`, do not clash.
+- After resolution the command behaves as if it had been called by its **registered name**:
+  `ctx.invoked_subcommand` and the sub-context's `info_name` are the registered name, so `tool d --help`
+  prints `Usage: tool deploy [OPTIONS]`.
+- In the group's help, the "Commands" section lists each command once, with its aliases after the name:
+  `deploy (d, dep)` (comma-separated, in declaration order). Commands without aliases look exactly as
+  before. Aliases are not listed as separate commands, and `Group.list_commands` is unchanged.
+- `Group.add_command` (used by `@group.command`) rejects ambiguous registrations with `ValueError`, leaving
+  the group unchanged:
+  - an alias equal to the name or an alias of another command in the group:
+    `Alias '<alias>' of command '<name>' is already used by command '<other name>'.`
+  - a command name equal to an alias of another command:
+    `Command name '<name>' is already an alias of command '<other name>'.`
+  Registering a command under a name that is already registered still replaces that command (and its
+  aliases), as before.
+- When aliases are set, `Command.to_info_dict()` includes `"aliases"` as a list. When they are not, the
+  dictionary is exactly as before (no new key).
+
+## Example
+
+```python
+@click.group()
+def tool(): ...
+
+@tool.command(aliases=["d", "dep"])
+def deploy():
+    """Deploy the application."""
+```
+
+`tool d` and `tool dep` run `deploy`; `tool --help` shows `deploy (d, dep)  Deploy the application.`
+
+## Constraints
+
+Do not change how commands are resolved otherwise; all existing tests must keep passing.

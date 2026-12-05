@@ -1,8 +1,8 @@
 {
- "at": "2026-12-02T14:41:01",
+ "at": "2026-12-05T04:21:08",
  "platform": "Linux aarch64 \u00b7 Python 3.12.16",
- "run1_batch_hash": "61330c55e6c774358d61f05bfabb56dd50f46d1355d1ceac91a232be502506f1",
- "run2_batch_hash": "61330c55e6c774358d61f05bfabb56dd50f46d1355d1ceac91a232be502506f1",
+ "run1_batch_hash": "f929a37a97702dd6b7050bafd1b2ac4b90fc79764ee19b40ce3b4b111fc30fe0",
+ "run2_batch_hash": "f929a37a97702dd6b7050bafd1b2ac4b90fc79764ee19b40ce3b4b111fc30fe0",
  "identical": true,
  "tasks": [
   {
@@ -13,32 +13,50 @@
   },
   {
    "task_id": "click-duration-param-type-seconds",
-   "run1": "933795440c7c199de4d204351f451328143ab4136ed15869728b0c291e342f42",
-   "run2": "933795440c7c199de4d204351f451328143ab4136ed15869728b0c291e342f42",
+   "run1": "d00f876b67c68b3b449c7db1afcb5c4cbb01c99977190b0fe9f185d1ff566f0b",
+   "run2": "d00f876b67c68b3b449c7db1afcb5c4cbb01c99977190b0fe9f185d1ff566f0b",
    "identical": true
   },
   {
    "task_id": "click-choice-suggestions-06",
-   "run1": "11ca4f4a31f4a0aa10a81100c854d78e977557ba7d12b859712607b2b6c04fa3",
-   "run2": "11ca4f4a31f4a0aa10a81100c854d78e977557ba7d12b859712607b2b6c04fa3",
+   "run1": "886c0c8dfeb4422f952b651c706f327f8514430db42b18c70d4534f86effae39",
+   "run2": "886c0c8dfeb4422f952b651c706f327f8514430db42b18c70d4534f86effae39",
    "identical": true
   },
   {
-   "task_id": "click-option-conflicts",
-   "run1": "32f8673bcc654275f60e300bf9dc48b6799e1f9187eab84d5e7bde0577fe26eb",
-   "run2": "32f8673bcc654275f60e300bf9dc48b6799e1f9187eab84d5e7bde0577fe26eb",
+   "task_id": "click-option-conflicts-env",
+   "run1": "01982f75e79a609ec6052f27711a023ff505bceac3222667b8d45bccec93341c",
+   "run2": "01982f75e79a609ec6052f27711a023ff505bceac3222667b8d45bccec93341c",
    "identical": true
   },
   {
    "task_id": "click-command-examples-prompt",
-   "run1": "6daf44cbba0f36f50ad7e2442d925c09796c357428004804c427bcc5b8d7dd6b",
-   "run2": "6daf44cbba0f36f50ad7e2442d925c09796c357428004804c427bcc5b8d7dd6b",
+   "run1": "56f5d5c7ed132f7fd8ffd7cb428496ec0a1029a07ad4c6a5cddca729aa295873",
+   "run2": "56f5d5c7ed132f7fd8ffd7cb428496ec0a1029a07ad4c6a5cddca729aa295873",
    "identical": true
   },
   {
-   "task_id": "click-prompt-max-attempts",
-   "run1": "d05f45ca85c548373ac503f7799b58284fadba0c9a8f7ad2f0caca9377f31f63",
-   "run2": "d05f45ca85c548373ac503f7799b58284fadba0c9a8f7ad2f0caca9377f31f63",
+   "task_id": "click-prompt-max-attempts-confirm",
+   "run1": "1ff108f83c6622410e8e44379e4375b6a10478c9faf0957bc1788d21dc3e7856",
+   "run2": "1ff108f83c6622410e8e44379e4375b6a10478c9faf0957bc1788d21dc3e7856",
+   "identical": true
+  },
+  {
+   "task_id": "click-command-aliases-icase",
+   "run1": "f42a9c20ad5c08a22ab262a6c38c4d24c8a3baf0c55966632a4f3bf4e777289b",
+   "run2": "f42a9c20ad5c08a22ab262a6c38c4d24c8a3baf0c55966632a4f3bf4e777289b",
+   "identical": true
+  },
+  {
+   "task_id": "click-no-color-force-color",
+   "run1": "36ed22a6842d65b8865b28f2f76c3b82eab68244c5ae4f40944b5c08f7bb9350",
+   "run2": "36ed22a6842d65b8865b28f2f76c3b82eab68244c5ae4f40944b5c08f7bb9350",
+   "identical": true
+  },
+  {
+   "task_id": "click-envvar-separator-strip",
+   "run1": "de7146aac4f6faa87e7cd812aa01a06351b9fe9ec4f9270a68679be8c40825c3",
+   "run2": "de7146aac4f6faa87e7cd812aa01a06351b9fe9ec4f9270a68679be8c40825c3",
    "identical": true
   }
  ],

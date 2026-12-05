@@ -25,9 +25,9 @@ behaviours = ["compound unit parsing", "bare number = minutes", "unit aliases", 
 public_api = ["click.Duration(min=None, max=None)"]
 fail_to_pass = 21
 pass_to_pass = 2434
-mutation_score = -1
+mutation_score = 1.0
 generator = "taskforge-track1/1.0"
-content_hash = "2cab415472bfd320f6fa769c53faf9aed90dd730040dfefdc5593999c07a750d"
+content_hash = "51b236c0f2cd19a59022eec08249841cb404e73af35f1bbd3bdb7724991d3c6e"
 
 [verifier]
 timeout_sec = 900.0

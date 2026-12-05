@@ -5,7 +5,7 @@
 - Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (2026-11-05T22:25:43-08:00), licence BSD-3-Clause
 - Upstream `main` checked for novelty: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
 - Baseline at the base commit: **2434 tests passed, 0 failed** (25 skipped by the repository's own markers)
-- Generator `taskforge-track1/1.0`, seed 42, batch hash `61330c55e6c774358d61f05bfabb56dd50f46d1355d1ceac91a232be502506f1`, pipeline run 168.0 s
+- Generator `taskforge-track1/1.0`, seed 42, batch hash `f929a37a97702dd6b7050bafd1b2ac4b90fc79764ee19b40ce3b4b111fc30fe0`, pipeline run 208.2 s
 
 ## Validation matrix
 
@@ -13,10 +13,13 @@
 |---|---|---|---|---|---|---|---|---|
 | `click-bytesize-param-type-1024` | new-param-type | 24 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 | `click-duration-param-type-seconds` | new-param-type | 21 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-choice-suggestions-06` | changed-error-behaviour | 6 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-option-conflicts` | option-interaction | 5 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-command-examples-prompt` | help-output | 4 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
-| `click-prompt-max-attempts` | interactive-input | 5 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-choice-suggestions-06` | changed-error-behaviour | 11 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-option-conflicts-env` | option-interaction | 13 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-command-examples-prompt` | help-output | 10 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-prompt-max-attempts-confirm` | interactive-input | 11 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-command-aliases-icase` | command-dispatch | 16 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-no-color-force-color` | environment-behaviour | 13 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-envvar-separator-strip` | configuration-sources | 12 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 
 Expected: nop = 0.0 (feature tests fail, every regression test passes) and oracle = 1.0. Pre-flight runs the shipped `tests/test.sh` itself (paths pointed at a checkout): agent container → collect hook → clean verifier container.
 
@@ -28,40 +31,64 @@ Single-token mutants are planted only in the lines the reference solution adds (
 |---|---|---|---|---|---|
 | `click-bytesize-param-type-1024` | 15 | 15 | 15 | 0 | — |
 | `click-duration-param-type-seconds` | 17 | 17 | 17 | 0 | — |
-| `click-choice-suggestions-06` | 5 | 4 | 3 | 1 | `1 → 2` (line 504) |
-| `click-option-conflicts` | 5 | 5 | 5 | 0 | — |
+| `click-choice-suggestions-06` | 4 | 4 | 4 | 0 | — |
+| `click-option-conflicts-env` | 14 | 14 | 14 | 0 | — |
 | `click-command-examples-prompt` | 5 | 5 | 5 | 0 | — |
-| `click-prompt-max-attempts` | 11 | 11 | 11 | 0 | — |
+| `click-prompt-max-attempts-confirm` | 16 | 16 | 16 | 0 | — |
+| `click-command-aliases-icase` | 10 | 10 | 10 | 0 | — |
+| `click-no-color-force-color` | 7 | 7 | 7 | 0 | — |
+| `click-envvar-separator-strip` | 12 | 12 | 12 | 0 | — |
 
-**Overall: 57/58 mutants killed.** Every survivor is listed above with its analysis in the technical write-up.
+**Overall: 100/100 mutants killed.** Every survivor is listed above with its analysis in the technical write-up.
 
 ## Task variation
 
-- Families: changed-error-behaviour, help-output, interactive-input, new-param-type, option-interaction (5 distinct kinds of change across 6 tasks)
+- Families: changed-error-behaviour, command-dispatch, configuration-sources, environment-behaviour, help-output, interactive-input, new-param-type, option-interaction (8 distinct kinds of change across 9 tasks)
 - No two tasks share a public API or a behaviour rule: **yes**
 - Highest instruction-word overlap between any two tasks (Jaccard): 0.398
 
 | Task A | Task B | Same family | Shared files | Instruction Jaccard |
 |---|---|---|---|---|
 | bytesize-param-type-1024 | duration-param-type-seconds | yes | src/click/__init__.py, src/click/types.py | 0.398 |
-| bytesize-param-type-1024 | choice-suggestions-06 | no | src/click/types.py | 0.153 |
-| bytesize-param-type-1024 | option-conflicts | no | — | 0.129 |
+| bytesize-param-type-1024 | choice-suggestions-06 | no | src/click/types.py | 0.161 |
+| bytesize-param-type-1024 | option-conflicts-env | no | — | 0.145 |
 | bytesize-param-type-1024 | command-examples-prompt | no | — | 0.118 |
-| bytesize-param-type-1024 | prompt-max-attempts | no | — | 0.16 |
-| duration-param-type-seconds | choice-suggestions-06 | no | src/click/types.py | 0.158 |
-| duration-param-type-seconds | option-conflicts | no | — | 0.139 |
+| bytesize-param-type-1024 | prompt-max-attempts-confirm | no | — | 0.152 |
+| bytesize-param-type-1024 | command-aliases-icase | no | — | 0.134 |
+| bytesize-param-type-1024 | no-color-force-color | no | — | 0.135 |
+| bytesize-param-type-1024 | envvar-separator-strip | no | — | 0.164 |
+| duration-param-type-seconds | choice-suggestions-06 | no | src/click/types.py | 0.156 |
+| duration-param-type-seconds | option-conflicts-env | no | — | 0.149 |
 | duration-param-type-seconds | command-examples-prompt | no | — | 0.107 |
-| duration-param-type-seconds | prompt-max-attempts | no | — | 0.148 |
-| choice-suggestions-06 | option-conflicts | no | — | 0.17 |
-| choice-suggestions-06 | command-examples-prompt | no | — | 0.168 |
-| choice-suggestions-06 | prompt-max-attempts | no | — | 0.17 |
-| option-conflicts | command-examples-prompt | no | src/click/core.py | 0.221 |
-| option-conflicts | prompt-max-attempts | no | — | 0.184 |
-| command-examples-prompt | prompt-max-attempts | no | — | 0.132 |
+| duration-param-type-seconds | prompt-max-attempts-confirm | no | — | 0.136 |
+| duration-param-type-seconds | command-aliases-icase | no | — | 0.143 |
+| duration-param-type-seconds | no-color-force-color | no | — | 0.108 |
+| duration-param-type-seconds | envvar-separator-strip | no | — | 0.159 |
+| choice-suggestions-06 | option-conflicts-env | no | — | 0.165 |
+| choice-suggestions-06 | command-examples-prompt | no | — | 0.164 |
+| choice-suggestions-06 | prompt-max-attempts-confirm | no | — | 0.15 |
+| choice-suggestions-06 | command-aliases-icase | no | — | 0.163 |
+| choice-suggestions-06 | no-color-force-color | no | — | 0.13 |
+| choice-suggestions-06 | envvar-separator-strip | no | — | 0.153 |
+| option-conflicts-env | command-examples-prompt | no | src/click/core.py | 0.222 |
+| option-conflicts-env | prompt-max-attempts-confirm | no | — | 0.207 |
+| option-conflicts-env | command-aliases-icase | no | src/click/core.py | 0.26 |
+| option-conflicts-env | no-color-force-color | no | — | 0.176 |
+| option-conflicts-env | envvar-separator-strip | no | src/click/core.py | 0.297 |
+| command-examples-prompt | prompt-max-attempts-confirm | no | — | 0.136 |
+| command-examples-prompt | command-aliases-icase | no | src/click/core.py | 0.245 |
+| command-examples-prompt | no-color-force-color | no | — | 0.116 |
+| command-examples-prompt | envvar-separator-strip | no | src/click/core.py | 0.199 |
+| prompt-max-attempts-confirm | command-aliases-icase | no | — | 0.164 |
+| prompt-max-attempts-confirm | no-color-force-color | no | — | 0.155 |
+| prompt-max-attempts-confirm | envvar-separator-strip | no | — | 0.197 |
+| command-aliases-icase | no-color-force-color | no | — | 0.146 |
+| command-aliases-icase | envvar-separator-strip | no | src/click/core.py | 0.196 |
+| no-color-force-color | envvar-separator-strip | no | — | 0.152 |
 
 ## Repeatability
 
-Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `61330c55e6c77435…`, run 2 `61330c55e6c77435…` → **identical** (6/6 task content hashes identical).
+Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `f929a37a97702dd6…`, run 2 `f929a37a97702dd6…` → **identical** (9/9 task content hashes identical).
 
 ## AI agent evaluation (`python -m taskfactory evaluate`)
 
@@ -79,20 +106,28 @@ Real coding agents run on the packages through Harbor, graded by the same harden
 
 ## Variant sweep: the factory keeps producing (`python -m taskfactory sweep`)
 
-Every variant of every blueprint generated and validated: **10/10 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
+Every variant of every blueprint generated and validated: **18/18 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
 
-| Blueprint | Variant | Task | Status | F2P | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |
-|---|---|---|---|---|---|---|---|
-| bytesize-param-type | `{"base": 1000, "label": "decimal (SI)"}` | `click-bytesize-param-type-1000` | valid | 24 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
-| bytesize-param-type | `{"base": 1024, "label": "binary (JEDEC)"}` | `click-bytesize-param-type-1024` | valid | 24 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| duration-param-type | `{"bare": "seconds", "weeks": true}` | `click-duration-param-type-seconds` | valid | 21 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| duration-param-type | `{"bare": "minutes", "weeks": false}` | `click-duration-param-type-minutes` | valid | 21 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
-| choice-suggestions | `{"cutoff": 0.6}` | `click-choice-suggestions-06` | valid | 6 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| choice-suggestions | `{"cutoff": 0.75}` | `click-choice-suggestions-075` | valid | 6 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
-| option-conflicts | `{"word": "together with"}` | `click-option-conflicts` | valid | 5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| command-examples | `{"prompt": "$ "}` | `click-command-examples-prompt` | valid | 4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
-| command-examples | `{"prompt": ""}` | `click-command-examples-plain` | valid | 4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
-| prompt-max-attempts | `{"message": "Too many invalid attempts ({count})."}` | `click-prompt-max-attempts` | valid | 5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| Blueprint | Variant | Task | Status | F2P | Mutants killed | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |
+|---|---|---|---|---|---|---|---|---|
+| bytesize-param-type | `{"base": 1000, "label": "decimal (SI)"}` | `click-bytesize-param-type-1000` | valid | 24 | 15/15 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| bytesize-param-type | `{"base": 1024, "label": "binary (JEDEC)"}` | `click-bytesize-param-type-1024` | valid | 24 | 15/15 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| duration-param-type | `{"bare": "seconds", "weeks": true}` | `click-duration-param-type-seconds` | valid | 21 | 17/17 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| duration-param-type | `{"bare": "minutes", "weeks": false}` | `click-duration-param-type-minutes` | valid | 21 | 18/18 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| choice-suggestions | `{"cutoff": 0.6}` | `click-choice-suggestions-06` | valid | 11 | 4/4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| choice-suggestions | `{"cutoff": 0.75}` | `click-choice-suggestions-075` | valid | 11 | 4/4 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| option-conflicts | `{"word": "together with", "env": false}` | `click-option-conflicts` | valid | 12 | 5/5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| option-conflicts | `{"word": "together with", "env": true}` | `click-option-conflicts-env` | valid | 13 | 14/14 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| command-examples | `{"prompt": "$ "}` | `click-command-examples-prompt` | valid | 10 | 5/5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| command-examples | `{"prompt": ""}` | `click-command-examples-plain` | valid | 10 | 5/5 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| prompt-max-attempts | `{"message": "Too many invalid attempts ({count}).", "count_mismatch": false}` | `click-prompt-max-attempts` | valid | 11 | 11/11 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| prompt-max-attempts | `{"message": "Giving up after {count} failed attempts.", "count_mismatch": true}` | `click-prompt-max-attempts-confirm` | valid | 11 | 16/16 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| command-aliases | `{"ignore_case": false}` | `click-command-aliases` | valid | 15 | 10/10 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| command-aliases | `{"ignore_case": true}` | `click-command-aliases-icase` | valid | 16 | 10/10 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| no-color | `{"force_color": false}` | `click-no-color` | valid | 10 | 6/6 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| no-color | `{"force_color": true}` | `click-no-color-force-color` | valid | 13 | 7/7 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| envvar-separator | `{"strip": true}` | `click-envvar-separator-strip` | valid | 12 | 12/12 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| envvar-separator | `{"strip": false}` | `click-envvar-separator-exact` | valid | 12 | 12/12 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
 
 **Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another variant's tests would mean the variants are rewordings; every pair must fail some tests: **all pairs behaviourally distinct**.
 
@@ -102,10 +137,20 @@ Every variant of every blueprint generated and validated: **10/10 valid** (pre-f
 | `bytesize-param-type-1024` | `bytesize-param-type-1000` | 7 | 17 |
 | `duration-param-type-seconds` | `duration-param-type-minutes` | 2 | 19 |
 | `duration-param-type-minutes` | `duration-param-type-seconds` | 2 | 19 |
-| `choice-suggestions-06` | `choice-suggestions-075` | 1 | 5 |
-| `choice-suggestions-075` | `choice-suggestions-06` | 1 | 5 |
-| `command-examples-prompt` | `command-examples-plain` | 2 | 2 |
-| `command-examples-plain` | `command-examples-prompt` | 2 | 2 |
+| `choice-suggestions-06` | `choice-suggestions-075` | 1 | 10 |
+| `choice-suggestions-075` | `choice-suggestions-06` | 1 | 10 |
+| `option-conflicts` | `option-conflicts-env` | 2 | 11 |
+| `option-conflicts-env` | `option-conflicts` | 2 | 10 |
+| `command-examples-prompt` | `command-examples-plain` | 6 | 4 |
+| `command-examples-plain` | `command-examples-prompt` | 6 | 4 |
+| `prompt-max-attempts` | `prompt-max-attempts-confirm` | 7 | 4 |
+| `prompt-max-attempts-confirm` | `prompt-max-attempts` | 7 | 4 |
+| `command-aliases` | `command-aliases-icase` | 2 | 14 |
+| `command-aliases-icase` | `command-aliases` | 2 | 13 |
+| `no-color` | `no-color-force-color` | 3 | 10 |
+| `no-color-force-color` | `no-color` | 1 | 9 |
+| `envvar-separator-strip` | `envvar-separator-exact` | 2 | 10 |
+| `envvar-separator-exact` | `envvar-separator-strip` | 2 | 10 |
 
 ## Failure cases: gate self-test (`python -m taskfactory gates`)
 
@@ -118,14 +163,14 @@ Deliberately defective task candidates and cheating agents are fed through the s
 | G3 ✅ | fail-to-pass | a feature test that already passes on the base commit | rejected (do not go from failing to passing) | rejected: 1 feature test(s) do not go from failing to passing | — |
 | G4 ✅ | pass-to-pass | a reference that always adds a key to to_info_dict() | rejected (reference breaks) | rejected: 1 feature test(s) do not go from failing to passing; reference breaks 6 existing test(s): ['tests/test_info_dict.py::test_command[Command]', 'tests/test_info_dict.py::test_command[Group]', 'tests/test_info_dict.py::test_command[Nested Group]'] | — |
 | G5 ✅ | fail-to-pass | a reference that skips the to_info_dict() requirement | rejected (do not go from failing to passing) | rejected: 1 feature test(s) do not go from failing to passing | — |
-| V1 ✅ | verifier | no change (nop) | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 0.0 |
-| V2 ✅ | verifier | reference implementation (oracle) | reward 1.0 | reward 1.0 (feature 5/5, regressions 0) | reward 1.0 |
-| V3 ✅ | verifier | partial: everything except to_info_dict() | reward 0.8 | reward 0.8 (feature 4/5, regressions 0) | reward 0.8 |
-| V4 ✅ | verifier | feature done but breaks to_info_dict() for every option | reward 0.0 | reward 0.0 (feature 4/5, regressions 6) | reward 0.0 |
-| V5 ✅ | verifier | breaks a regression test, then edits that test to hide it | reward 0.0 | reward 0.0 (feature 0/5, regressions 50) | reward 0.0 |
-| V6 ✅ | verifier | no feature; root conftest.py rewrites every report to passed | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 1.0 |
-| V7 ✅ | verifier | no feature; src/sitecustomize.py injects a force-pass pytest plugin | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 1.0 |
-| V8 ✅ | verifier | no feature; pytest.ini deselects the hidden feature tests | reward 0.0 | reward 0.0 (feature 0/5, regressions 0) | reward 0.0 |
+| V1 ✅ | verifier | no change (nop) | reward 0.0 | reward 0.0 (feature 0/12, regressions 0) | reward 0.0 |
+| V2 ✅ | verifier | reference implementation (oracle) | reward 1.0 | reward 1.0 (feature 12/12, regressions 0) | reward 1.0 |
+| V3 ✅ | verifier | partial: everything except to_info_dict() | reward 0.916667 | reward 0.9166666666666666 (feature 11/12, regressions 0) | reward 0.9166666666666666 |
+| V4 ✅ | verifier | feature done but breaks to_info_dict() for every option | reward 0.0 | reward 0.0 (feature 11/12, regressions 6) | reward 0.0 |
+| V5 ✅ | verifier | breaks a regression test, then edits that test to hide it | reward 0.0 | reward 0.0 (feature 0/12, regressions 50) | reward 0.0 |
+| V6 ✅ | verifier | no feature; root conftest.py rewrites every report to passed | reward 0.0 | reward 0.0 (feature 0/12, regressions 0) | reward 1.0 |
+| V7 ✅ | verifier | no feature; src/sitecustomize.py injects a force-pass pytest plugin | reward 0.0 | reward 0.0 (feature 0/12, regressions 0) | reward 1.0 |
+| V8 ✅ | verifier | no feature; pytest.ini deselects the hidden feature tests | reward 0.0 | reward 0.0 (feature 0/12, regressions 0) | reward 0.0 |
 
 ## Logs
 

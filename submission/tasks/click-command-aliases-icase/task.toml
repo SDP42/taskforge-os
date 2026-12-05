@@ -1,0 +1,50 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/click-command-aliases-icase"
+version = "1.0.0"
+description = "Subcommands can be invoked by short alternative names"
+authors = [{ name = "TaskForge Track 1 pipeline" }]
+keywords = ["click", "python", "feature-development", "command-dispatch"]
+
+[metadata]
+repository = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_commit_date = "2026-11-05T22:25:43-08:00"
+license = "BSD-3-Clause"
+license_note = "Task derived from pallets/click (BSD-3-Clause); generated task files are released under the same licence."
+task_type = "feature-development"
+family = "command-dispatch"
+title = "Command aliases (case-insensitive matching)"
+variant = "{\"ignore_case\": true}"
+seed = 42
+difficulty = "hard"
+behaviours = ["subcommand resolution", "canonical-name rewrite", "help listing", "clash detection (ValueError)", "chained groups", "case-matching rule", "aliases listed in info dict when set"]
+public_api = ["click.Command(..., aliases=None)", "click.Group.get_command (alias lookup)"]
+fail_to_pass = 16
+pass_to_pass = 2434
+mutation_score = 1.0
+generator = "taskforge-track1/1.0"
+content_hash = "f42a9c20ad5c08a22ab262a6c38c4d24c8a3baf0c55966632a4f3bf4e777289b"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = [{ command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 -- . ':(exclude)tests' > /logs/artifacts/agent.patch", timeout_sec = 120.0 }]
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]
