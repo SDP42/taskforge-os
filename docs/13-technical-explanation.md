@@ -281,6 +281,11 @@ pytest, building each task image (it clones click at the base commit), and build
 the pipeline runs offline (a failed `git fetch` is logged and the last-fetched upstream `main` is used for novelty).
 The hidden tests never use the network.
 
+**Checked from a fresh clone (5 Dec 2026).** We cloned the repository from GitHub into a new folder, built the factory
+image with `docker build --no-cache`, and followed the README word for word: `harbor run … -a nop` gave **0.0**,
+`-a oracle` gave **1.0**, and `taskfactory/judge.sh run` rebuilt all 11 tasks and reproduced batch hash
+`b8630939aa67c65d…` exactly, with no change to the shipped packages.
+
 ## 4. Design decisions and why
 
 - **Blueprints, not free-form LLM generation.** A reference implementation must be correct and the tests must be
