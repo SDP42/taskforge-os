@@ -1,7 +1,7 @@
 # TaskForge · Track 1 submission (Coding Task Factory)
 
 Repository: **pallets/click @ 8.5.1** — base commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (release tag, all
-2433 existing tests pass). The pipeline is in [`../taskfactory/`](../taskfactory/); it is standard-library Python plus git, uv
+2434 existing tests pass in the Linux judge container). The pipeline is in [`../taskfactory/`](../taskfactory/); it is standard-library Python plus git, uv
 and Harbor.
 
 | Deliverable (guide) | Where |
@@ -24,11 +24,11 @@ and Harbor.
 Needs Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`):
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts -a nop -k 1 -o out/nop --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts-env -a nop -k 1 -o out/nop --no-delete -y
 ```
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts-env -a oracle -k 1 -o out/oracle --no-delete -y
 ```
 
 Expected rewards: **nop = 0.0**, **oracle = 1.0** for every task in `tasks/` and `variants/`. The whole matrix:

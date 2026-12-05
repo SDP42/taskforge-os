@@ -18,7 +18,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 ![Harbor](https://img.shields.io/badge/Harbor-0.25-1f6feb?style=for-the-badge)
 
 ![nop/oracle](https://img.shields.io/badge/nop%20%2F%20oracle-0.0%20%2F%201.0-2ea043?style=flat-square)
-![mutants](https://img.shields.io/badge/mutants%20caught-57%2F58-2ea043?style=flat-square)
+![mutants](https://img.shields.io/badge/mutants%20caught-100%2F100-2ea043?style=flat-square)
 ![gates](https://img.shields.io/badge/failure%20cases-13%2F13-2ea043?style=flat-square)
 ![repeatable](https://img.shields.io/badge/batch%20hash-identical%20×2-8957e5?style=flat-square)
 ![apps](https://img.shields.io/badge/control%20room-61%20apps%20·%208%20Spaces-c27a3a?style=flat-square)
@@ -44,9 +44,9 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 
 | | |
 |---|---|
-| **Input** | [pallets/click](https://github.com/pallets/click) at release **8.5.1**, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`. All 2,433 existing tests pass there. |
+| **Input** | [pallets/click](https://github.com/pallets/click) at release **8.5.1**, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`. All 2,434 existing tests pass there (Linux judge container). |
 | **Output** | Harbor 0.25 **feature-development** task packages. Each holds an instruction, a hidden test suite, a reference patch and a Dockerfile pinned to the commit. |
-| **Proof** | Every shipped task scores **nop 0.0 / oracle 1.0** in Docker. **57 of 58** planted mutants are caught. **13 of 13** failure cases are handled correctly. Two clean runs give an **identical batch hash**. |
+| **Proof** | Every shipped task scores **nop 0.0 / oracle 1.0** in Docker. **100 of 100** planted mutants are caught. **13 of 13** failure cases are handled correctly. Two clean runs give an **identical batch hash**. |
 | **Rule** | Nothing is hand-fixed. A candidate passes every gate or it is rejected. That includes tasks a model proposes. |
 | **Beyond Track 1** | **TaskForge OS** is a browser operating system with **61 apps in 8 Spaces**. It runs the factory, shows every piece of evidence, and puts verified tasks to work: agents, pull requests, incidents, skills and company tools. Narrated stories walk through each part. |
 
@@ -57,18 +57,29 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 
 ## ⚖ Judges, start here
 
+**The 60-second version.**
+
+| | |
+|---|---|
+| **What it is** | A pipeline (`taskfactory/`) that reads pallets/click 8.5.1 and writes Harbor 0.25 feature tasks. Nothing in `submission/` is written by hand. |
+| **What it made** | **9 tasks in 8 families** in [`submission/tasks/`](submission/tasks/), plus the other variant of each in [`submission/variants/`](submission/variants/) |
+| **Proof they work** | Harbor **nop 0.0 / oracle 1.0** on all 18 packages · **100/100** planted bugs caught · **13/13** failure cases · same batch hash on two clean runs. All in the Linux judge container. |
+| **Proof they differ** | Each task changes a different part of click (types, errors, option rules, help, prompts, dispatch, colour, environment). Each variant changes a rule, and the sweep proves the two variants behave differently. |
+| **Beyond the minimum** | [Code Blue](docs/13-technical-explanation.md#4f-code-blue-rescuing-an-agent-that-crashes-into-existing-tests) rescues agents that crash into existing tests · [Novelty Radar](docs/13-technical-explanation.md#4g-novelty-radar-are-the-shipped-tasks-still-novel) re-checks tasks against newer upstream · [Relay Tasks](docs/13-technical-explanation.md#4h-relay-tasks-unfinished-work-becomes-a-new-task) turn unfinished work into new tasks |
+| **Read next** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md) (every number) · [`docs/13`](docs/13-technical-explanation.md) (how and why) |
+
 You need Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`).
 
 **1. The no-op agent must score 0.0:**
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts -a nop -k 1 -o out/nop --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts-env -a nop -k 1 -o out/nop --no-delete -y
 ```
 
 **2. The reference solution must score 1.0:**
 
 ```bash
-harbor run -p submission/tasks/click-option-conflicts -a oracle -k 1 -o out/oracle --no-delete -y
+harbor run -p submission/tasks/click-option-conflicts-env -a oracle -k 1 -o out/oracle --no-delete -y
 ```
 
 **3. The whole factory, from a fresh clone of click, inside a standard container:**

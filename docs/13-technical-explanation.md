@@ -19,7 +19,7 @@ clone + checkout tag ─▶ baseline (all existing tests must pass) ─▶ for e
 | Stage | Code | What it guarantees |
 |---|---|---|
 | prepare | `taskfactory/pipeline.py: prepare` | Clones the repo, checks out the tag (`8.5.1`), records the full 40-char commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, reads the licence and the pytest version pinned in `uv.lock` (9.0.2). |
-| baseline | `baseline` | The repository's own suite runs at the base commit; any failure stops the pipeline (2433 passed, 0 failed). |
+| baseline | `baseline` | The repository's own suite runs at the base commit; any failure stops the pipeline (2434 passed, 0 failed in the Linux judge container). |
 | generate | `taskfactory/blueprints.py` | Nine feature generators (eight families). Each produces the reference implementation, the hidden tests and `instruction.md` from the same parameters. |
 | novelty | `novelty` | `git grep` for every public symbol a blueprint introduces, in the base commit **and** upstream `main`: features that already exist upstream are rejected. |
 | derive | `derive` | Runs the full suite twice (base, base+reference). FAIL_TO_PASS must equal **all** feature tests; the reference must not break any existing test. Otherwise the candidate is rejected (not hand-fixed). |
@@ -46,7 +46,7 @@ click-<feature>/
   tests/grade.py            reward computation
   tests/test_tf_<feature>.py   hidden feature tests
   tests/fail_to_pass.json   SWE-bench-style list of feature tests
-  tests/pass_to_pass.json   every existing test that must keep passing (2433)
+  tests/pass_to_pass.json   every existing test that must keep passing (2434)
 ```
 
 **Hardened verifier.** `verifier.environment_mode = "separate"`: after the agent phase a `collect` hook snapshots the
@@ -272,7 +272,7 @@ The hidden tests never use the network.
 - **F2P / P2P are derived by running the tests**, never written by hand.
 - **Novelty is checked against upstream `main`**, not just the base, so a task never asks for something click has
   since shipped.
-- **Backwards compatibility is enforced by the gate.** Every reference must keep all 2433 existing tests green, which
+- **Backwards compatibility is enforced by the gate.** Every reference must keep all 2434 existing tests green, which
   forced, for example, `to_info_dict()` additions to appear only when the new feature is used.
 - **Deterministic.** Same commit + seed ⇒ byte-identical packages; each `task.toml` records a content hash and the
   manifest a batch hash. The pipeline is run twice and the hashes compared.
