@@ -1,0 +1,10 @@
+[
+ "tests/test_tf_envvar_separator.py::test_a_value_of_only_separators_gives_no_items",
+ "tests/test_tf_envvar_separator.py::test_auto_envvar_prefix_uses_the_separator",
+ "tests/test_tf_envvar_separator.py::test_items_are_stripped_and_empty_items_dropped",
+ "tests/test_tf_envvar_separator.py::test_multiple_option_splits_on_the_separator",
+ "tests/test_tf_envvar_separator.py::test_multiple_with_nargs_batches_after_splitting",
+ "tests/test_tf_envvar_separator.py::test_nargs_option_splits_on_the_separator",
+ "tests/test_tf_envvar_separator.py::test_separator_replaces_the_types_own_splitter",
+ "tests/test_tf_envvar_separator.py::test_whitespace_no_longer_splits"
+]

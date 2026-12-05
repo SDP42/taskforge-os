@@ -1,0 +1,116 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s............FFFF.FF.F........................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_conflicting_options_are_rejected _____________________
+
+    def test_conflicting_options_are_rejected():
+        result = CliRunner().invoke(make_cli(), ["--csv", "--json"])
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:26: AssertionError
+________________ test_order_on_the_command_line_does_not_matter ________________
+
+    def test_order_on_the_command_line_does_not_matter():
+        for args in (["--json", "--csv"], ["--csv", "--json"]):
+            result = CliRunner().invoke(make_cli(), args)
+>           assert result.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:33: AssertionError
+______________________ test_conflict_with_a_value_option _______________________
+
+    def test_conflict_with_a_value_option():
+        result = CliRunner().invoke(make_cli(), ["--json", "--format", "yaml"])
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:39: AssertionError
+____________________ test_first_listed_conflict_is_reported ____________________
+
+    def test_first_listed_conflict_is_reported():
+        result = CliRunner().invoke(make_cli(), ["--json", "--format", "yaml", "--csv"])
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:45: AssertionError
+____________________ test_environment_values_count_as_given ____________________
+
+    def test_environment_values_count_as_given():
+        result = CliRunner().invoke(make_cli(), ["--json"], env={"APP_FORMAT": "yaml"})
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:57: AssertionError
+____________________ test_auto_envvar_values_count_as_given ____________________
+
+    def test_auto_envvar_values_count_as_given():
+        result = CliRunner().invoke(make_cli(auto_envvar_prefix="APP"), ["--csv"], env={"APP_AS_JSON": "1"})
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:63: AssertionError
+_________________ test_conflict_with_an_argument_uses_its_name _________________
+
+    def test_conflict_with_an_argument_uses_its_name():
+        @click.command()
+        @click.option("--stdin", "use_stdin", is_flag=True, conflicts_with="path")
+        @click.argument("path", required=False)
+        def cli(use_stdin, path):
+            click.echo(f"{use_stdin} {path}")
+    
+        result = CliRunner().invoke(cli, ["--stdin", "notes.txt"])
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_tf_option_conflicts.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_option_conflicts.py::test_conflicting_options_are_rejected
+FAILED tests/test_tf_option_conflicts.py::test_order_on_the_command_line_does_not_matter
+FAILED tests/test_tf_option_conflicts.py::test_conflict_with_a_value_option
+FAILED tests/test_tf_option_conflicts.py::test_first_listed_conflict_is_reported
+FAILED tests/test_tf_option_conflicts.py::test_environment_values_count_as_given
+FAILED tests/test_tf_option_conflicts.py::test_auto_envvar_values_count_as_given
+FAILED tests/test_tf_option_conflicts.py::test_conflict_with_an_argument_uses_its_name
+7 failed, 2440 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.72s
+[taskforge-grade] reward=0.0 feature=0/7 regression_failures=0/2440

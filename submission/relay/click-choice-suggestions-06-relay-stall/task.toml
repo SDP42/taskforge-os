@@ -1,0 +1,56 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/click-choice-suggestions-06-relay-stall"
+version = "1.0.0"
+description = "Opt-in 'Did you mean …?' for invalid choice values"
+authors = [{ name = "TaskForge Track 1 pipeline" }]
+keywords = ["click", "python", "feature-development", "changed-error-behaviour"]
+
+[metadata]
+relay_of = "click-choice-suggestions-06"
+relay_leg = 2
+baton_source = "stall"
+baton_feature = "2/11"
+baton_files = ["src/click/types.py"]
+inherited_feature_tests = 2
+repository = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_commit_date = "2026-11-05T22:25:43-08:00"
+license = "BSD-3-Clause"
+license_note = "Task derived from pallets/click (BSD-3-Clause); generated task files are released under the same licence."
+task_type = "feature-development"
+family = "changed-error-behaviour"
+title = "Suggest close matches for invalid Choice values (cutoff 0.6)"
+variant = "{\"cutoff\": 0.6}"
+seed = 42
+difficulty = "easy"
+behaviours = ["error-message change", "fuzzy matching with a cut-off", "normalisation-aware", "opt-in flag keeps old behaviour"]
+public_api = ["click.Choice(..., suggest=False)"]
+fail_to_pass = 9
+pass_to_pass = 2436
+mutation_score = 1.0
+generator = "taskforge-track1/1.0"
+content_hash = "886c0c8dfeb4422f952b651c706f327f8514430db42b18c70d4534f86effae39"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = [{ command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary relay-baton -- . ':(exclude)tests' > /logs/artifacts/agent.patch", timeout_sec = 120.0 }]
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

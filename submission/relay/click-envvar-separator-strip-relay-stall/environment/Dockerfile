@@ -1,0 +1,14 @@
+# https://github.com/pallets/click.git at 8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1) — the unmodified starting state for this task
+FROM python:3.12-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git less \
+ && rm -rf /var/lib/apt/lists/*
+RUN git clone --filter=blob:none https://github.com/pallets/click.git /app \
+ && cd /app \
+ && git checkout --quiet --detach cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+WORKDIR /app
+RUN pip install --no-cache-dir -e . "pytest==9.0.2"
+# Relay leg 2: the previous agent's unfinished work (the baton) is applied and committed, tagged relay-baton.
+RUN echo 'ZGlmZiAtLWdpdCBhL3NyYy9jbGljay9jb3JlLnB5IGIvc3JjL2NsaWNrL2NvcmUucHkKaW5kZXggZTRiNmI1Ny4uZTNjMDU2MSAxMDA2NDQKLS0tIGEvc3JjL2NsaWNrL2NvcmUucHkKKysrIGIvc3JjL2NsaWNrL2NvcmUucHkKQEAgLTI5OTksNiArMjk5OSw3IEBAIGNsYXNzIE9wdGlvbihQYXJhbWV0ZXIpOgogICAgICAgICBzaG93X2Nob2ljZXM6IGJvb2wgPSBUcnVlLAogICAgICAgICBzaG93X2VudnZhcjogYm9vbCA9IEZhbHNlLAogICAgICAgICBkZXByZWNhdGVkOiBib29sIHwgc3RyID0gRmFsc2UsCisgICAgICAgIGVudnZhcl9zZXBhcmF0b3I6IHN0ciB8IE5vbmUgPSBOb25lLAogICAgICAgICAqKmF0dHJzOiB0LkFueSwKICAgICApIC0+IE5vbmU6CiAgICAgICAgIHN1cGVyKCkuX19pbml0X18oCkBAIC0zMDU0LDYgKzMwNTUsMjAgQEAgY2xhc3MgT3B0aW9uKFBhcmFtZXRlcik6CiAgICAgICAgIHNlbGYuc2hvd19jaG9pY2VzID0gc2hvd19jaG9pY2VzCiAgICAgICAgIHNlbGYuc2hvd19lbnZ2YXIgPSBzaG93X2VudnZhcgogCisgICAgICAgIGlmIGVudnZhcl9zZXBhcmF0b3IgaXMgbm90IE5vbmU6CisgICAgICAgICAgICBpZiBub3QgZW52dmFyX3NlcGFyYXRvcjoKKyAgICAgICAgICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCInZW52dmFyX3NlcGFyYXRvcicgY2Fubm90IGJlIGFuIGVtcHR5IHN0cmluZy4iKQorCisgICAgICAgICAgICBpZiBzZWxmLmlzX2ZsYWcgb3IgKHNlbGYubmFyZ3MgPT0gMSBhbmQgbm90IHNlbGYubXVsdGlwbGUpOgorICAgICAgICAgICAgICAgIHJhaXNlIFR5cGVFcnJvcigKKyAgICAgICAgICAgICAgICAgICAgIidlbnZ2YXJfc2VwYXJhdG9yJyBpcyBvbmx5IHZhbGlkIGZvciBvcHRpb25zIHRoYXQgdGFrZSIKKyAgICAgICAgICAgICAgICAgICAgIiBzZXZlcmFsIHZhbHVlcyAoJ211bHRpcGxlJyBvciAnbmFyZ3MnID4gMSkuIgorICAgICAgICAgICAgICAgICkKKworICAgICAgICAjOiBTcGxpdHMgYSB2YWx1ZSByZWFkIGZyb20gYW4gZW52aXJvbm1lbnQgdmFyaWFibGUgaW50byBpdGVtcywgaW5zdGVhZAorICAgICAgICAjOiBvZiB0aGUgdHlwZSdzIDphdHRyOmB+Y2xpY2suUGFyYW1UeXBlLmVudnZhcl9saXN0X3NwbGl0dGVyYC4KKyAgICAgICAgc2VsZi5lbnZ2YXJfc2VwYXJhdG9yID0gZW52dmFyX3NlcGFyYXRvcgorCiAgICAgICAgICMgUGhhc2UgNTogdmFsaWRhdGUuIFJhaXNlcyBvbiBpbGxlZ2FsIGt3YXJnIGNvbWJpbmF0aW9ucy4KICAgICAgICAgc2VsZi5fdmFsaWRhdGUocHJvbXB0LCBkZXByZWNhdGVkKQogCg==' | base64 -d > /tmp/baton.patch \
+ && git apply --whitespace=nowarn /tmp/baton.patch && rm /tmp/baton.patch \
+ && git add -A && git -c user.name=taskforge-relay -c user.email=relay@taskforge.local commit -q -m 'relay: leg 1 (baton)' && git tag relay-baton

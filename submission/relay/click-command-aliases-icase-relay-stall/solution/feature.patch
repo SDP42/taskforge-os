@@ -1,0 +1,96 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index 433ae37..18e8b35 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1816,6 +1816,7 @@ class Group(Command):
+         if name is None:
+             raise TypeError("Command has no name.")
+         _check_nested_chain(self, name, cmd, register=True)
++        self._check_aliases(name, cmd)
+         self.commands[name] = cmd
+ 
+     @t.overload
+@@ -1964,11 +1965,59 @@ class Group(Command):
+ 
+         return decorator
+ 
++    def _resolve_alias(self, cmd_name: str) -> str | None:
++        """Return the registered name of the command that has ``cmd_name`` as
++        an alias, or ``None``.
++        """
++        for name, command in self.commands.items():
++            for alias in getattr(command, "aliases", ()):
++                if alias.casefold() == cmd_name.casefold():
++                    return name
++
++        return None
++
++    def _check_aliases(self, name: str, cmd: Command) -> None:
++        """Raise :exc:`ValueError` if registering ``cmd`` as ``name`` would make
++        a command name or alias ambiguous.
++        """
++        for other_name, other in self.commands.items():
++            if other_name == name:
++                continue
++
++            other_aliases = [
++                alias.casefold() for alias in getattr(other, "aliases", ())
++            ]
++
++            for alias in getattr(cmd, "aliases", ()):
++                if (
++                    alias.casefold() == other_name.casefold()
++                    or alias.casefold() in other_aliases
++                ):
++                    raise ValueError(
++                        f"Alias {alias!r} of command {name!r} is already used"
++                        f" by command {other_name!r}."
++                    )
++
++            if name.casefold() in other_aliases:
++                raise ValueError(
++                    f"Command name {name!r} is already an alias of command"
++                    f" {other_name!r}."
++                )
++
+     def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
+         """Given a context and a command name, this returns a :class:`Command`
+-        object if it exists or returns ``None``.
++        object if it exists or returns ``None``. A name that is not registered
++        is also looked up among the commands' :attr:`~Command.aliases`.
+         """
+-        return self.commands.get(cmd_name)
++        cmd = self.commands.get(cmd_name)
++
++        if cmd is None:
++            name = self._resolve_alias(cmd_name)
++
++            if name is not None:
++                cmd = self.commands[name]
++
++        return cmd
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+@@ -1996,6 +2045,9 @@ class Group(Command):
+             if cmd.hidden:
+                 continue
+ 
++            if cmd.aliases:
++                subcommand = f"{subcommand} ({', '.join(cmd.aliases)})"
++
+             commands.append((subcommand, cmd))
+ 
+         # allow for 3 times the default spacing
+@@ -2107,6 +2159,11 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        # An alias resolves to the name the command is registered under, so
++        # ``ctx.invoked_subcommand`` and the sub-context use the real name.
++        if cmd_name not in self.commands:
++            cmd_name = self._resolve_alias(cmd_name) or cmd_name
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like

@@ -1,0 +1,39 @@
+{
+    "id": "047c1114-d9fc-4b56-b230-eea2d9a1ce7f",
+    "started_at": "2026-12-05T05:42:25.293828",
+    "updated_at": "2026-12-05T05:42:57.332672",
+    "finished_at": "2026-12-05T05:42:57.332672",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "click-envvar-separator-strip-rel__NKnanNp"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

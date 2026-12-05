@@ -1,0 +1,164 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........F.FF.FFFFF........................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+______ test_examples_section_is_rendered_after_options_and_before_epilog _______
+
+    def test_examples_section_is_rendered_after_options_and_before_epilog():
+        out = CliRunner().invoke(make_cli(), ["deploy", "--help"], prog_name="tool").output
+        expected = (
+            "Examples:\n"
+            "  $ tool deploy --env staging\n"
+            "  Roll back the last release:\n"
+            "    $ tool deploy --rollback --env prod\n"
+        )
+>       assert expected in out
+E       AssertionError: assert 'Examples:\n  $ tool deploy --env staging\n  Roll back the last release:\n    $ tool deploy --rollback --env prod\n' in 'Usage: tool deploy [OPTIONS]\n\n  Deploy the service.\n\nOptions:\n  --env TEXT\n  --rollback\n  --help      Show this message and exit.\n\n  See the runbook for details.\n'
+
+tests/test_tf_command_examples.py:33: AssertionError
+___________________ test_long_example_lines_are_not_wrapped ____________________
+
+    def test_long_example_lines_are_not_wrapped():
+        @click.command(examples=["--" + "x" * 120])
+        def cmd():
+            pass
+    
+        out = CliRunner().invoke(cmd, ["--help"], prog_name="c").output
+>       assert "  $ c --" + "x" * 120 + "\n" in out
+E       AssertionError: assert (('  $ c --' + ('x' * 120)) + '\n') in 'Usage: c [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n'
+
+tests/test_tf_command_examples.py:48: AssertionError
+________________________ test_info_dict_lists_examples _________________________
+
+    def test_info_dict_lists_examples():
+        cli = make_cli()
+        with click.Context(cli) as ctx:
+            info = cli.to_info_dict(ctx)
+>       assert info["commands"]["deploy"]["examples"] == ["--env staging", ["Roll back the last release:", "--rollback --env prod"]]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'examples'
+
+tests/test_tf_command_examples.py:55: KeyError
+____________________ test_group_examples_use_the_group_path ____________________
+
+    def test_group_examples_use_the_group_path():
+        @click.group(examples=["deploy --env prod"])
+        def cli():
+            pass
+    
+        @cli.command()
+        def deploy():
+            pass
+    
+        out = CliRunner().invoke(cli, ["--help"], prog_name="tool").output
+>       assert "Examples:\n  $ tool deploy --env prod\n" in out
+E       AssertionError: assert 'Examples:\n  $ tool deploy --env prod\n' in 'Usage: tool [OPTIONS] COMMAND [ARGS]...\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  deploy\n'
+
+tests/test_tf_command_examples.py:75: AssertionError
+_______________ test_nested_commands_show_the_full_command_path ________________
+
+    def test_nested_commands_show_the_full_command_path():
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.group()
+        def db():
+            pass
+    
+        @db.command(examples=["--to 42"])
+        def migrate():
+            pass
+    
+        out = CliRunner().invoke(cli, ["db", "migrate", "--help"], prog_name="tool").output
+>       assert "  $ tool db migrate --to 42\n" in out
+E       AssertionError: assert '  $ tool db migrate --to 42\n' in 'Usage: tool db migrate [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n'
+
+tests/test_tf_command_examples.py:93: AssertionError
+____________________ test_section_is_last_without_an_epilog ____________________
+
+    def test_section_is_last_without_an_epilog():
+        @click.command(examples=["--fast"])
+        @click.option("--fast", is_flag=True)
+        def cmd(fast):
+            """Run it."""
+    
+        out = CliRunner().invoke(cmd, ["--help"], prog_name="run").output
+>       assert out.endswith("Examples:\n  $ run --fast\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0xf89b2dd5bbd0>('Examples:\n  $ run --fast\n')
+E        +    where <built-in method endswith of str object at 0xf89b2dd5bbd0> = 'Usage: run [OPTIONS]\n\n  Run it.\n\nOptions:\n  --fast\n  --help  Show this message and exit.\n'.endswith
+
+tests/test_tf_command_examples.py:103: AssertionError
+____________________ test_format_examples_can_be_overridden ____________________
+
+    def test_format_examples_can_be_overridden():
+        class Quiet(click.Command):
+            def format_examples(self, ctx, formatter):
+                formatter.write_paragraph()
+                formatter.write("(examples hidden)\n")
+    
+        @click.command(cls=Quiet, examples=["--x"])
+        def cmd():
+            pass
+    
+        out = CliRunner().invoke(cmd, ["--help"], prog_name="q").output
+>       assert "(examples hidden)" in out and "Examples:" not in out
+E       AssertionError: assert ('(examples hidden)' in 'Usage: q [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n')
+
+tests/test_tf_command_examples.py:117: AssertionError
+___________________________ test_tuple_only_examples ___________________________
+
+    def test_tuple_only_examples():
+        @click.command(examples=[("First:", "a"), ("Second:", "b")])
+        def cmd():
+            pass
+    
+        out = CliRunner().invoke(cmd, ["--help"], prog_name="t").output
+>       assert "Examples:\n  First:\n    $ t a\n  Second:\n    $ t b\n" in out
+E       AssertionError: assert 'Examples:\n  First:\n    $ t a\n  Second:\n    $ t b\n' in 'Usage: t [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n'
+
+tests/test_tf_command_examples.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_command_examples.py::test_examples_section_is_rendered_after_options_and_before_epilog
+FAILED tests/test_tf_command_examples.py::test_long_example_lines_are_not_wrapped
+FAILED tests/test_tf_command_examples.py::test_info_dict_lists_examples - Key...
+FAILED tests/test_tf_command_examples.py::test_group_examples_use_the_group_path
+FAILED tests/test_tf_command_examples.py::test_nested_commands_show_the_full_command_path
+FAILED tests/test_tf_command_examples.py::test_section_is_last_without_an_epilog
+FAILED tests/test_tf_command_examples.py::test_format_examples_can_be_overridden
+FAILED tests/test_tf_command_examples.py::test_tuple_only_examples - Assertio...
+8 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.60s
+[taskforge-grade] reward=0.0 feature=0/8 regression_failures=0/2436

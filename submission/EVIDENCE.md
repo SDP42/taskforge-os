@@ -197,6 +197,45 @@ The reward rule gives 0.0 for a single broken PASS_TO_PASS test. Code Blue grade
 
 Per incident: `evidence/codeblue/<incident>/agent.patch`, `salvaged.patch` and `handover.md`.
 
+## Novelty Radar: re-checking shipped tasks against newer upstream (`python -m taskfactory radar`)
+
+A task is only novel while upstream click does not already have the feature. The radar scans every newer upstream ref (releases, `main`, branches) for each task's symbols. *Storm*: a symbol already exists upstream. *Drift*: the reference solution no longer applies on `main`. Storm drills commit a task's own reference upstream on a scratch ref and check that the radar catches it, quarantines the task and finds a stand-in from another blueprint.
+
+**9 clear, 0 drifting, 0 storms. Upstream `main` `08b803cf` is 28 commits ahead of the base. Drills caught: 9/9.**
+
+| Task | Status | Applies on main | Upstream commits touching its files | Drill caught | Stand-in |
+|---|---|---|---|---|---|
+| `click-bytesize-param-type-1024` | clear | yes | 2 | yes | `click-choice-suggestions-075` |
+| `click-choice-suggestions-06` | clear | yes | 2 | yes | `click-bytesize-param-type-1000` |
+| `click-command-aliases-icase` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
+| `click-command-examples-prompt` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
+| `click-duration-param-type-seconds` | clear | yes | 2 | yes | `click-bytesize-param-type-1000` |
+| `click-envvar-separator-strip` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
+| `click-no-color-force-color` | clear | yes | 0 | yes | `click-bytesize-param-type-1000` |
+| `click-option-conflicts-env` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
+| `click-prompt-max-attempts-confirm` | clear | yes | 1 | yes | `click-bytesize-param-type-1000` |
+
+## Relay Tasks: unfinished work becomes a new task (`python -m taskfactory relay`)
+
+A stalled attempt (part of the reference, no regressions) or a Code Blue salvage becomes the baton. The leg-2 package commits the baton in its image and tags it `relay-baton`. The collect hook diffs against that tag, so only leg 2's work is graded. Feature tests the baton already passes join PASS_TO_PASS; the rest are FAIL_TO_PASS. The oracle is the reference minus the baton. Pre-flight runs agent → collect → verifier for nop and oracle.
+
+**10/10 leg-2 packages pass pre-flight (nop 0.0, oracle 1.0).** Packages: `submission/relay/`.
+
+| Leg-2 task | Source | Baton passes | Leg-2 FAIL_TO_PASS | nop | oracle | Packaged |
+|---|---|---|---|---|---|---|
+| `click-choice-suggestions-06-relay-stall` | stall | 2/11 | 9 | 0.0 | 1.0 | yes |
+| `click-command-aliases-icase-relay-stall` | stall | 5/16 | 11 | 0.0 | 1.0 | yes |
+| `click-command-examples-prompt-relay-stall` | stall | 2/10 | 8 | 0.0 | 1.0 | yes |
+| `click-envvar-separator-strip-relay-stall` | stall | 3/12 | 9 | 0.0 | 1.0 | yes |
+| `click-envvar-separator-strip-relay-salvage` | salvage | 4/12 | 8 | 0.0 | 1.0 | yes |
+| `click-no-color-force-color-relay-stall` | stall | 0/13 | 13 | 0.0 | 1.0 | yes |
+| `click-option-conflicts-env-relay-stall` | stall | 5/13 | 8 | 0.0 | 1.0 | yes |
+| `click-option-conflicts-env-relay-salvage` | salvage | 6/13 | 7 | 0.0 | 1.0 | yes |
+| `click-prompt-max-attempts-confirm-relay-stall` | stall | 3/11 | 8 | 0.0 | 1.0 | yes |
+| `click-prompt-max-attempts-confirm-relay-salvage` | salvage | 5/11 | 6 | 0.0 | 1.0 | yes |
+
+**Harbor 0.25 (Docker): 10/10 leg-2 packages score nop 0.0 / oracle 1.0.** Raw: `evidence/harbor-matrix-relay.json`, `evidence/harbor-relay/`.
+
 ## Logs
 
 - `evidence/pipeline.log` — full pipeline log

@@ -1,0 +1,160 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........F..FFFFFFFF.......................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_suggests_the_closest_choice _______________________
+
+    def test_suggests_the_closest_choice():
+        choice = click.Choice(["apple", "banana", "cherry"], suggest=True)
+>       assert _fail(choice, "bananna") == "'bananna' is not one of 'apple', 'banana', 'cherry'. Did you mean 'banana'?"
+E       assert "'bananna' is...a', 'cherry'." == "'bananna' is...ean 'banana'?"
+E         
+E         Skipping 41 identical leading characters in diff, use -v to show
+E         - , 'cherry'. Did you mean 'banana'?
+E         + , 'cherry'.
+
+tests/test_tf_choice_suggest.py:15: AssertionError
+_________ test_case_insensitive_choices_suggest_the_original_spelling __________
+
+    def test_case_insensitive_choices_suggest_the_original_spelling():
+        choice = click.Choice(["Staging", "Production"], case_sensitive=False, suggest=True)
+>       assert _fail(choice, "STAGNG").endswith("Did you mean 'staging'?")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0xe13b82ea0ed0>("Did you mean 'staging'?")
+E        +    where <built-in method endswith of str object at 0xe13b82ea0ed0> = "'STAGNG' is not one of 'staging', 'production'.".endswith
+E        +      where "'STAGNG' is not one of 'staging', 'production'." = _fail(Choice(['Staging', 'Production']), 'STAGNG')
+
+tests/test_tf_choice_suggest.py:32: AssertionError
+______________________________ test_cutoff_is_0_6 ______________________________
+
+    def test_cutoff_is_0_6():
+        choice = click.Choice(["deploy"], suggest=True)
+>       assert _fail(choice, "dplx").endswith("Did you mean 'deploy'?")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0xe13b82ecc8f0>("Did you mean 'deploy'?")
+E        +    where <built-in method endswith of str object at 0xe13b82ecc8f0> = "'dplx' is not 'deploy'.".endswith
+E        +      where "'dplx' is not 'deploy'." = _fail(Choice(['deploy']), 'dplx')
+
+tests/test_tf_choice_suggest.py:38: AssertionError
+________________________ test_command_line_integration _________________________
+
+    def test_command_line_integration():
+        @click.command()
+        @click.option("--env", type=click.Choice(["dev", "staging", "prod"], suggest=True))
+        def cli(env):
+            click.echo(env)
+    
+        result = CliRunner().invoke(cli, ["--env", "stagin"])
+        assert result.exit_code == 2
+>       assert "Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
+E       assert "Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--env': 'stagin' is not one of 'dev', 'staging', 'prod'.\n" = <Result SystemExit(2)>.output
+
+tests/test_tf_choice_suggest.py:50: AssertionError
+_________________ test_picks_the_best_of_several_close_choices _________________
+
+    def test_picks_the_best_of_several_close_choices():
+        choice = click.Choice(["start", "stop", "status", "restart"], suggest=True)
+>       assert _fail(choice, "statsu").endswith("Did you mean 'status'?")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0xe13b82ec1df0>("Did you mean 'status'?")
+E        +    where <built-in method endswith of str object at 0xe13b82ec1df0> = "'statsu' is not one of 'start', 'stop', 'status', 'restart'.".endswith
+E        +      where "'statsu' is not one of 'start', 'stop', 'status', 'restart'." = _fail(Choice(['start', 'stop', 'status', 'restart']), 'statsu')
+
+tests/test_tf_choice_suggest.py:56: AssertionError
+_____________ test_case_sensitive_choice_suggests_the_correct_case _____________
+
+    def test_case_sensitive_choice_suggests_the_correct_case():
+        choice = click.Choice(["Staging", "Production"], suggest=True)
+>       assert _fail(choice, "staging").endswith("Did you mean 'Staging'?")
+E       assert False
+E        +  where False = <built-in method endswith of str object at 0xe13b82ea02d0>("Did you mean 'Staging'?")
+E        +    where <built-in method endswith of str object at 0xe13b82ea02d0> = "'staging' is not one of 'Staging', 'Production'.".endswith
+E        +      where "'staging' is not one of 'Staging', 'Production'." = _fail(Choice(['Staging', 'Production']), 'staging')
+
+tests/test_tf_choice_suggest.py:62: AssertionError
+________________ test_single_choice_keeps_the_singular_message _________________
+
+    def test_single_choice_keeps_the_singular_message():
+        choice = click.Choice(["deploy"], suggest=True)
+>       assert _fail(choice, "deploi") == "'deploi' is not 'deploy'. Did you mean 'deploy'?"
+E       assert "'deploi' is not 'deploy'." == "'deploi' is ...ean 'deploy'?"
+E         
+E         - 'deploi' is not 'deploy'. Did you mean 'deploy'?
+E         + 'deploi' is not 'deploy'.
+
+tests/test_tf_choice_suggest.py:67: AssertionError
+__________________________ test_argument_integration ___________________________
+
+    def test_argument_integration():
+        @click.command()
+        @click.argument("color", type=click.Choice(["red", "green", "blue"], suggest=True))
+        def cli(color):
+            click.echo(color)
+    
+        result = CliRunner().invoke(cli, ["gren"])
+        assert result.exit_code == 2
+>       assert "Error: Invalid value for '{red|green|blue}': 'gren' is not one of 'red', 'green', 'blue'. Did you mean 'green'?" in result.output
+E       assert "Error: Invalid value for '{red|green|blue}': 'gren' is not one of 'red', 'green', 'blue'. Did you mean 'green'?" in "Usage: cli [OPTIONS] {red|green|blue}\nTry 'cli --help' for help.\n\nError: Invalid value for '{red|green|blue}': 'gren' is not one of 'red', 'green', 'blue'.\n"
+E        +  where "Usage: cli [OPTIONS] {red|green|blue}\nTry 'cli --help' for help.\n\nError: Invalid value for '{red|green|blue}': 'gren' is not one of 'red', 'green', 'blue'.\n" = <Result SystemExit(2)>.output
+
+tests/test_tf_choice_suggest.py:78: AssertionError
+______________ test_prompt_integration_reasks_with_the_suggestion ______________
+
+    def test_prompt_integration_reasks_with_the_suggestion():
+        @click.command()
+        @click.option("--env", prompt=True, type=click.Choice(["dev", "staging", "prod"], suggest=True))
+        def cli(env):
+            click.echo(f"env={env}")
+    
+        result = CliRunner().invoke(cli, input="stagin\nstaging\n")
+        assert result.exit_code == 0
+>       assert "Error: 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in result.output
+E       assert "Error: 'stagin' is not one of 'dev', 'staging', 'prod'. Did you mean 'staging'?" in "Env (dev, staging, prod): stagin\nError: 'stagin' is not one of 'dev', 'staging', 'prod'.\nEnv (dev, staging, prod): staging\nenv=staging\n"
+E        +  where "Env (dev, staging, prod): stagin\nError: 'stagin' is not one of 'dev', 'staging', 'prod'.\nEnv (dev, staging, prod): staging\nenv=staging\n" = <Result okay>.output
+
+tests/test_tf_choice_suggest.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_choice_suggest.py::test_suggests_the_closest_choice - as...
+FAILED tests/test_tf_choice_suggest.py::test_case_insensitive_choices_suggest_the_original_spelling
+FAILED tests/test_tf_choice_suggest.py::test_cutoff_is_0_6 - assert False
+FAILED tests/test_tf_choice_suggest.py::test_command_line_integration - asser...
+FAILED tests/test_tf_choice_suggest.py::test_picks_the_best_of_several_close_choices
+FAILED tests/test_tf_choice_suggest.py::test_case_sensitive_choice_suggests_the_correct_case
+FAILED tests/test_tf_choice_suggest.py::test_single_choice_keeps_the_singular_message
+FAILED tests/test_tf_choice_suggest.py::test_argument_integration - assert "E...
+FAILED tests/test_tf_choice_suggest.py::test_prompt_integration_reasks_with_the_suggestion
+9 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 2.93s
+[taskforge-grade] reward=0.0 feature=0/9 regression_failures=0/2436

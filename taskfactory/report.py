@@ -178,7 +178,9 @@ def build(sub: Path) -> Path:
                      f"{pf['nop']['reward']} | {pf['oracle']['reward']} | {'yes' if x['packaged'] else 'no'} |")
         hm = _load(sub / "evidence" / "harbor-matrix-relay.json")
         if hm:
-            L += ["", "Harbor 0.25 on the leg-2 packages: see `evidence/harbor-matrix-relay.json`."]
+            ok = sum(1 for v in hm.values() if (v.get("nop") or {}).get("reward") == 0.0 and (v.get("oracle") or {}).get("reward") == 1.0)
+            L += ["", f"**Harbor 0.25 (Docker): {ok}/{len(hm)} leg-2 packages score nop 0.0 / oracle 1.0.** "
+                  "Raw: `evidence/harbor-matrix-relay.json`, `evidence/harbor-relay/`."]
     if m["skipped"]:
         L += ["", "## Rejected candidates", ""] + [f"- `{s['blueprint']}`: {s['reason']}" for s in m["skipped"]]
     L += ["", "## Logs", "", "- `evidence/pipeline.log` — full pipeline log", "- `evidence/mutation-*.json` — every mutant and its outcome",

@@ -1,0 +1,16 @@
+{
+  "reward": 1.0,
+  "pytest_exit_code": 0,
+  "seconds": 3.67,
+  "fail_to_pass": {
+    "total": 8,
+    "passed": 8,
+    "failing": []
+  },
+  "pass_to_pass": {
+    "total": 2436,
+    "passed": 2436,
+    "failing": []
+  },
+  "collection_errors": []
+}

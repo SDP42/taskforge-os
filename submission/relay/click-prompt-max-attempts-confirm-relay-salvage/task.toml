@@ -1,0 +1,56 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/click-prompt-max-attempts-confirm-relay-salvage"
+version = "1.0.0"
+description = "click.prompt can give up after N invalid answers"
+authors = [{ name = "TaskForge Track 1 pipeline" }]
+keywords = ["click", "python", "feature-development", "interactive-input"]
+
+[metadata]
+relay_of = "click-prompt-max-attempts-confirm"
+relay_leg = 2
+baton_source = "salvage"
+baton_feature = "5/11"
+baton_files = ["src/click/termui.py"]
+inherited_feature_tests = 5
+repository = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_commit_date = "2026-11-05T22:25:43-08:00"
+license = "BSD-3-Clause"
+license_note = "Task derived from pallets/click (BSD-3-Clause); generated task files are released under the same licence."
+task_type = "feature-development"
+family = "interactive-input"
+title = "Limit invalid prompt attempts (max_attempts, mismatches count)"
+variant = "{\"count_mismatch\": true, \"message\": \"Giving up after {count} failed attempts.\"}"
+seed = 42
+difficulty = "medium"
+behaviours = ["interactive retry loop", "abort semantics", "default and empty-input handling", "argument validation", "confirmation interplay"]
+public_api = ["click.prompt(..., max_attempts=None)"]
+fail_to_pass = 6
+pass_to_pass = 2439
+mutation_score = 1.0
+generator = "taskforge-track1/1.0"
+content_hash = "1ff108f83c6622410e8e44379e4375b6a10478c9faf0957bc1788d21dc3e7856"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = [{ command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary relay-baton -- . ':(exclude)tests' > /logs/artifacts/agent.patch", timeout_sec = 120.0 }]
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

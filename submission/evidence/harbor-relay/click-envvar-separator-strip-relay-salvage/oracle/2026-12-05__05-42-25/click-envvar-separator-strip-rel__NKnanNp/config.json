@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/relay/click-envvar-separator-strip-relay-salvage"
+    },
+    "trial_name": "click-envvar-separator-strip-rel__NKnanNp",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-relay/click-envvar-separator-strip-relay-salvage/oracle/2026-12-05__05-42-25",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "047c1114-d9fc-4b56-b230-eea2d9a1ce7f"
+}

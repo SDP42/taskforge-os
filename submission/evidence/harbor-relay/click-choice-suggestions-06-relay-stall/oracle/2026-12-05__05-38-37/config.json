@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-05__05-38-37",
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-relay/click-choice-suggestions-06-relay-stall/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/relay/click-choice-suggestions-06-relay-stall"
+        }
+    ]
+}

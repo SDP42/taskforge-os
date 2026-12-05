@@ -1,0 +1,25 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 3.7,
+  "fail_to_pass": {
+    "total": 8,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_prompt_attempts.py::test_a_single_attempt",
+      "tests/test_tf_prompt_attempts.py::test_confirmation_mismatches_count_as_attempts",
+      "tests/test_tf_prompt_attempts.py::test_conversion_failures_and_mismatches_share_the_count",
+      "tests/test_tf_prompt_attempts.py::test_custom_value_proc_failures_count",
+      "tests/test_tf_prompt_attempts.py::test_empty_input_without_default_is_not_an_attempt",
+      "tests/test_tf_prompt_attempts.py::test_gives_up_after_max_attempts",
+      "tests/test_tf_prompt_attempts.py::test_messages_go_to_the_error_stream",
+      "tests/test_tf_prompt_attempts.py::test_rejects_non_positive_limit"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2437,
+    "passed": 2437,
+    "failing": []
+  },
+  "collection_errors": []
+}

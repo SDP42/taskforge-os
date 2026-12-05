@@ -1,0 +1,11 @@
+[
+ "tests/test_tf_choice_suggest.py::test_argument_integration",
+ "tests/test_tf_choice_suggest.py::test_case_insensitive_choices_suggest_the_original_spelling",
+ "tests/test_tf_choice_suggest.py::test_case_sensitive_choice_suggests_the_correct_case",
+ "tests/test_tf_choice_suggest.py::test_command_line_integration",
+ "tests/test_tf_choice_suggest.py::test_cutoff_is_0_6",
+ "tests/test_tf_choice_suggest.py::test_picks_the_best_of_several_close_choices",
+ "tests/test_tf_choice_suggest.py::test_prompt_integration_reasks_with_the_suggestion",
+ "tests/test_tf_choice_suggest.py::test_single_choice_keeps_the_singular_message",
+ "tests/test_tf_choice_suggest.py::test_suggests_the_closest_choice"
+]

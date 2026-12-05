@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/relay/click-no-color-force-color-relay-stall"
+    },
+    "trial_name": "click-no-color-force-color-relay__vhsXAKu",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-relay/click-no-color-force-color-relay-stall/nop/2026-12-05__05-44-18",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7a82d3b2-e661-41f9-9c91-9d8b0266e361"
+}

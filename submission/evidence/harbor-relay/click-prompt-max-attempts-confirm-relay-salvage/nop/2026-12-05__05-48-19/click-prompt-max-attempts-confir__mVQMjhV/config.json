@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/relay/click-prompt-max-attempts-confirm-relay-salvage"
+    },
+    "trial_name": "click-prompt-max-attempts-confir__mVQMjhV",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-relay/click-prompt-max-attempts-confirm-relay-salvage/nop/2026-12-05__05-48-19",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f8be033d-2a39-47d4-ab85-2f80fe02817d"
+}

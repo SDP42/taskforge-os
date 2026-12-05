@@ -1,0 +1,200 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......s...........F..FFFFFFFF..F.F..................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_every_alias_runs_the_command _______________________
+
+    def test_every_alias_runs_the_command():
+        for name in ("deploy", "d", "dep"):
+            result = CliRunner().invoke(make_cli(), [name, "--env", "prod"])
+>           assert result.exit_code == 0, result.output
+E           AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...
+E             Try 'cli --help' for help.
+E             
+E             Error: No such command 'd'.
+E             
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_tf_command_aliases.py:28: AssertionError
+___________________ test_invoked_subcommand_is_the_real_name ___________________
+
+    def test_invoked_subcommand_is_the_real_name():
+        seen = []
+    
+        @click.group()
+        @click.pass_context
+        def cli(ctx):
+            seen.append(ctx.invoked_subcommand)
+    
+        @cli.command(aliases=["b"])
+        @click.pass_context
+        def build(ctx):
+            seen.append(ctx.info_name)
+    
+        result = CliRunner().invoke(cli, ["b"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         Try 'cli --help' for help.
+E         
+E         Error: No such command 'b'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_tf_command_aliases.py:59: AssertionError
+____________ test_help_through_an_alias_shows_the_real_command_path ____________
+
+    def test_help_through_an_alias_shows_the_real_command_path():
+        result = CliRunner().invoke(make_cli(), ["d", "--help"])
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_tf_command_aliases.py:65: AssertionError
+_________________ test_group_help_lists_aliases_after_the_name _________________
+
+    def test_group_help_lists_aliases_after_the_name():
+        result = CliRunner().invoke(make_cli(), ["--help"])
+>       assert "  deploy (d, dep)  Deploy the application.\n" in result.output
+E       AssertionError: assert '  deploy (d, dep)  Deploy the application.\n' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  deploy  Deploy the application.\n  status  Show the status.\n'
+E        +  where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  deploy  Deploy the application.\n  status  Show the status.\n' = <Result okay>.output
+
+tests/test_tf_command_aliases.py:71: AssertionError
+_____________________ test_aliases_work_in_chained_groups ______________________
+
+    def test_aliases_work_in_chained_groups():
+        @click.group(chain=True)
+        def cli():
+            pass
+    
+        @cli.command(aliases=["b"])
+        def build():
+            click.echo("build")
+    
+        @cli.command("test", aliases=["t"])
+        def run_tests():
+            click.echo("test")
+    
+        result = CliRunner().invoke(cli, ["b", "t", "build"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...
+E         Try 'cli --help' for help.
+E         
+E         Error: No such command 'b'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_tf_command_aliases.py:91: AssertionError
+_____________ test_alias_clashing_with_a_command_name_is_rejected ______________
+
+    def test_alias_clashing_with_a_command_name_is_rejected():
+        cli = make_cli()
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_tf_command_aliases.py:97: Failed
+______________ test_alias_clashing_with_another_alias_is_rejected ______________
+
+    def test_alias_clashing_with_another_alias_is_rejected():
+        cli = make_cli()
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_tf_command_aliases.py:105: Failed
+_________________ test_name_clashing_with_an_alias_is_rejected _________________
+
+    def test_name_clashing_with_an_alias_is_rejected():
+        cli = make_cli()
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_tf_command_aliases.py:117: Failed
+_______ test_re_registering_a_name_replaces_the_command_and_its_aliases ________
+
+    def test_re_registering_a_name_replaces_the_command_and_its_aliases():
+        cli = make_cli()
+        cli.add_command(click.Command("deploy", aliases=["d"], callback=lambda: click.echo("v2")))
+>       assert CliRunner().invoke(cli, ["d"]).output == "v2\n"
+E       assert "Usage: cli [...ommand 'd'.\n" == 'v2\n'
+E         
+E         - v2
+E         + Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         + Try 'cli --help' for help.
+E         + 
+E         + Error: No such command 'd'.
+
+tests/test_tf_command_aliases.py:125: AssertionError
+___________________________ test_aliases_ignore_case ___________________________
+
+    def test_aliases_ignore_case():
+        result = CliRunner().invoke(make_cli(), ["DEP", "--env", "prod"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         Try 'cli --help' for help.
+E         
+E         Error: No such command 'DEP'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_tf_command_aliases.py:147: AssertionError
+___________________ test_clashes_are_detected_ignoring_case ____________________
+
+    def test_clashes_are_detected_ignoring_case():
+        cli = make_cli()
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_tf_command_aliases.py:160: Failed
+=========================== short test summary info ============================
+FAILED tests/test_tf_command_aliases.py::test_every_alias_runs_the_command - ...
+FAILED tests/test_tf_command_aliases.py::test_invoked_subcommand_is_the_real_name
+FAILED tests/test_tf_command_aliases.py::test_help_through_an_alias_shows_the_real_command_path
+FAILED tests/test_tf_command_aliases.py::test_group_help_lists_aliases_after_the_name
+FAILED tests/test_tf_command_aliases.py::test_aliases_work_in_chained_groups
+FAILED tests/test_tf_command_aliases.py::test_alias_clashing_with_a_command_name_is_rejected
+FAILED tests/test_tf_command_aliases.py::test_alias_clashing_with_another_alias_is_rejected
+FAILED tests/test_tf_command_aliases.py::test_name_clashing_with_an_alias_is_rejected
+FAILED tests/test_tf_command_aliases.py::test_re_registering_a_name_replaces_the_command_and_its_aliases
+FAILED tests/test_tf_command_aliases.py::test_aliases_ignore_case - Assertion...
+FAILED tests/test_tf_command_aliases.py::test_clashes_are_detected_ignoring_case
+11 failed, 2439 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.37s
+[taskforge-grade] reward=0.0 feature=0/11 regression_failures=0/2439

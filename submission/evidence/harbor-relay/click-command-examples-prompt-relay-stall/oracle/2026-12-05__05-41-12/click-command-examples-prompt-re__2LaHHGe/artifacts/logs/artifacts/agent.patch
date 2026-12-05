@@ -1,0 +1,59 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index 15dee4e..1834db4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1088,6 +1088,15 @@ class Command:
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+             "epilog": self.epilog,
++            **(
++                {
++                    "examples": [
++                        list(e) if isinstance(e, tuple) else e for e in self.examples
++                    ]
++                }
++                if self.examples
++                else {}
++            ),
+             "short_help": self.short_help,
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+@@ -1278,6 +1287,7 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1323,6 +1333,30 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the usage examples into the formatter if there are any.
++
++        .. versionadded:: 8.6
++        """
++        if not self.examples:
++            return
++
++        prefix = f"$ {ctx.command_path} "
++
++        with formatter.section(_("Examples")):
++            for example in self.examples:
++                if isinstance(example, tuple):
++                    description, line = example
++                    formatter.write(f"{'':>{formatter.current_indent}}{description}\n")
++                    with formatter.indentation():
++                        formatter.write(
++                            f"{'':>{formatter.current_indent}}{prefix}{line}\n"
++                        )
++                else:
++                    formatter.write(
++                        f"{'':>{formatter.current_indent}}{prefix}{example}\n"
++                    )
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:
