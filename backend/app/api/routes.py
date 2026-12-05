@@ -1483,6 +1483,33 @@ def track1_codeblue_run(only: str | None = None):
     return jobs.submit("codeblue", go)
 
 
+@router.get("/track1/radar")
+def track1_radar():
+    """Novelty Radar: every shipped task re-checked against the newest upstream (releases, main, branches) plus storm drills
+    (taskfactory/radar.py → submission/evidence/radar.json)."""
+    f = _track1_root() / "evidence" / "radar.json"
+    if not f.exists():
+        raise HTTPException(404, "run `python -m taskfactory radar` first")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+@router.post("/track1/radar/run")
+def track1_radar_run():
+    """Fetch upstream and re-scan (git only, a few seconds) as a background job."""
+    import subprocess
+    import sys as _sys
+    root = _track1_root().parent
+
+    def go(log):
+        p = subprocess.Popen([_sys.executable, "-u", "-m", "taskfactory", "radar"], cwd=root,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        for line in p.stdout:
+            log(line.rstrip())
+        p.wait()
+        return {"exit_code": p.returncode}
+    return jobs.submit("radar", go)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)

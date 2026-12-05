@@ -1,0 +1,72 @@
+/* Novelty Radar (Foundry kit): a phosphor radar scope watching upstream */
+.rd { --rd-phos: #5df2b0; --rd-core: color-mix(in srgb, var(--rd-phos) 9%, var(--f-bg-0)); display: grid; gap: 12px; padding: 14px 16px 16px; min-height: 0; overflow: auto; color: var(--f-ink-1); font-family: var(--f-ui); }
+:root[data-theme="light"] .rd { --rd-phos: #0f8a5f; }
+.rd-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.rd-head h2 { margin: 2px 0 4px; font-size: 22px; letter-spacing: -.01em; }
+.rd-head p { margin: 0; max-width: 740px; color: var(--f-ink-2); font-size: var(--f-t13); line-height: 1.5; }
+.rd-eyebrow { display: flex; align-items: center; gap: 7px; color: var(--f-ink-3); font: 500 var(--f-t11) var(--f-ui); letter-spacing: .08em; text-transform: uppercase; }
+.rd-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--rd-phos); box-shadow: 0 0 10px var(--rd-phos); }
+.rd-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rd-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rd-log { margin: 0; padding: 8px 10px; background: var(--f-bg-0); border-radius: var(--f-r-1); font: var(--f-t11)/1.45 var(--f-mono); color: var(--f-ink-2); max-height: 140px; overflow: auto; white-space: pre-wrap; }
+.rd-panes { display: grid; grid-template-columns: minmax(360px, 1.15fr) minmax(300px, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 1000px) { .rd-panes { grid-template-columns: 1fr; } .rd-metrics { grid-template-columns: 1fr 1fr; } }
+.rd-side { display: grid; gap: 12px; min-width: 0; }
+.rd .mono, .rd code { font-family: var(--f-mono); font-size: .95em; }
+
+/* scope */
+.rd-scope { width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto; }
+.rd-face { stroke: color-mix(in srgb, var(--rd-phos) 40%, transparent); stroke-width: 1.5; }
+.rd-ring { fill: none; stroke: color-mix(in srgb, var(--rd-phos) 22%, transparent); stroke-width: 1; }
+.rd-tick, .rd-cross { stroke: color-mix(in srgb, var(--rd-phos) 25%, transparent); stroke-width: 1; }
+.rd-cross { stroke-dasharray: 2 5; }
+.rd-ringlbl { fill: color-mix(in srgb, var(--rd-phos) 55%, transparent); font: 500 9px var(--f-mono); text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+.rd-sweep { transform-origin: 280px 280px; animation: rd-spin linear infinite; }
+.rd-wedge { fill: var(--rd-phos); }
+.rd-beam { stroke: var(--rd-phos); stroke-width: 2; filter: drop-shadow(0 0 6px var(--rd-phos)); }
+.rd-hub { fill: var(--rd-phos); }
+.rd-blip { cursor: pointer; outline: none; }
+.rd-blip .rd-dot { fill: var(--rd-phos); stroke: var(--f-bg-0); stroke-width: 1.5; transition: r .2s; }
+.rd-blip .rd-halo { fill: var(--rd-phos); opacity: 0; animation: rd-ping linear infinite; transform-box: fill-box; transform-origin: center; }
+.rd-blip.drift .rd-dot, .rd-blip.drift .rd-halo { fill: var(--f-molten); }
+.rd-blip.storm .rd-dot, .rd-blip.storm .rd-halo, .rd-blip.storming .rd-dot { fill: var(--f-crack); }
+.rd-blip.sel .rd-dot { r: 8; stroke: var(--f-ink-1); stroke-width: 2; }
+.rd-blip:focus-visible .rd-dot { stroke: var(--f-ink-1); stroke-width: 3; }
+.rd-lbl { fill: var(--f-ink-2); font: 500 10px var(--f-mono); text-anchor: middle; pointer-events: none; }
+.rd-blip.sel .rd-lbl { fill: var(--f-ink-1); font-weight: 700; }
+.rd-cell circle { fill: color-mix(in srgb, var(--f-crack) 40%, transparent); stroke: var(--f-crack); stroke-width: 2; animation: rd-storm 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.rd-cell circle + circle { fill: color-mix(in srgb, var(--f-crack) 70%, transparent); animation-delay: .35s; }
+.rd-cage { fill: none; stroke: var(--f-crack); stroke-width: 2.2; stroke-dasharray: 5 3; animation: rd-march 1s linear infinite; }
+.rd-blip.quarantined .rd-dot { fill: var(--f-ink-3); } .rd-blip.quarantined .rd-lbl { text-decoration: line-through; fill: var(--f-ink-3); }
+.rd-lock circle { fill: none; stroke: var(--f-ink-1); stroke-width: 1.5; stroke-dasharray: 3 3; animation: rd-lockon .5s ease-out; transform-box: fill-box; transform-origin: center; }
+.rd-lock line { stroke: var(--f-ink-1); stroke-width: 2; }
+.rd-standin circle { fill: var(--f-molten); stroke: var(--f-bg-0); stroke-width: 1.5; filter: drop-shadow(0 0 6px var(--f-molten)); }
+.rd-standin { animation: rd-fly 1s cubic-bezier(.2, .8, .2, 1) both; }
+.rd-standin .rd-lbl { fill: var(--f-molten); font-weight: 700; }
+.rd-legend { display: flex; gap: 14px; justify-content: center; font-size: var(--f-t11); color: var(--f-ink-3); margin-top: 6px; }
+.rd-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.rd-legend .clear::before { background: var(--rd-phos); } .rd-legend .drift::before { background: var(--f-molten); } .rd-legend .storm::before { background: var(--f-crack); }
+
+/* side panels */
+.rd-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 0; font-size: var(--f-t12); }
+.rd-dl dt { color: var(--f-ink-3); } .rd-dl dd { margin: 0; overflow-wrap: anywhere; }
+.rd-dl dd.clear { color: var(--rd-phos); font-weight: 600; } .rd-dl dd.drift { color: var(--f-molten); font-weight: 600; } .rd-dl dd.storm { color: var(--f-crack); font-weight: 600; }
+.rd-commits, .rd-refs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: var(--f-t12); }
+.rd-commits li, .rd-refs li { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; border-radius: var(--f-r-1); background: var(--f-bg-1); }
+.rd-commits li span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rd-commits em, .rd-refs em { color: var(--f-ink-3); font-style: normal; margin-left: auto; }
+.rd-kind { font-size: var(--f-t11); padding: 0 6px; border-radius: 99px; border: 1px solid var(--f-line-2); color: var(--f-ink-2); }
+.rd-kind.main { border-color: var(--rd-phos); color: var(--rd-phos); } .rd-kind.release { border-color: var(--f-steel); color: var(--f-steel); }
+.rd-steps { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 8px; font-size: var(--f-t12); color: var(--f-ink-3); }
+.rd-steps li { transition: color .3s; } .rd-steps li.on { color: var(--f-ink-1); } .rd-steps li.on b { color: var(--f-molten); }
+.rd-steps li.ok b { color: var(--rd-phos); } .rd-steps li.bad b { color: var(--f-crack); }
+.rd-steps code { overflow-wrap: anywhere; }
+.rd-foot { margin: 8px 0 0; color: var(--f-ink-3); font-size: var(--f-t11); }
+
+@keyframes rd-spin { to { transform: rotate(360deg); } }
+@keyframes rd-ping { 0% { opacity: .75; transform: scale(.4); } 18% { opacity: 0; transform: scale(1.9); } 100% { opacity: 0; } }
+@keyframes rd-storm { 50% { transform: scale(1.25); opacity: .7; } }
+@keyframes rd-march { to { stroke-dashoffset: -16; } }
+@keyframes rd-lockon { from { transform: scale(2.4); opacity: 0; } }
+@keyframes rd-fly { from { transform: translate(var(--from-x), var(--from-y)); opacity: 0; } }
+:root[data-motion="reduced"] .rd *, :root[data-motion="off"] .rd * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .rd * { animation: none !important; } }

@@ -18,7 +18,7 @@ const ROUTES = fs.readFileSync(path.resolve(SRC, "../../backend/app/api/routes.p
 /** docs/16 §5.6 — the exact Space for each app (47 existing + new ones as they are built). */
 const MAPPING: Record<string, string[]> = {
   home: ["home", "jarvis", "stories"],
-  forge: ["harbor", "codeblue", "factory", "families", "explorer", "proof", "ledwall", "galaxy", "monitor"],
+  forge: ["harbor", "codeblue", "radar", "factory", "families", "explorer", "proof", "ledwall", "galaxy", "monitor"],
   evaluate: ["arena", "evallab", "frontier", "agenthr", "router", "contextlab", "multiverse", "swarm"],
   guard: ["trust", "reqweb", "shadow", "gauntlet", "slopsquat", "vaccines", "docrings", "autopsy", "risk", "tectonics", "lab"],
   operate: ["command", "missions", "library", "theatre", "wall", "signals", "bus"],
