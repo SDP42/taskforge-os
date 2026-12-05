@@ -14,6 +14,11 @@ How to read the tables:
 
 ## 0 · Most important: regenerate `submission/` with the new blueprints
 
+**Done, 5 Dec 2026** (on macOS with Colima, in the Linux judge container): steps 1–4 below. `submission/` now holds
+9 tasks in 8 families and 9 variants, batch `f929a37a…` (identical on two clean runs). Harbor nop 0.0 / oracle 1.0 on
+all 18 packages, 100/100 mutants caught, 18/18 sweep variants valid, 13/13 gate cases. Step 5 (model proposals) is
+still optional and not run. The notes below are kept for the record.
+
 `taskfactory/blueprints.py` has **9 blueprints** (D36), but `submission/` still holds the **6-task batch** (5 families,
 4 variants, batch hash `61330c55…`). It is internally consistent and fully validated, but it predates the 3 new
 families, the ruff-clean references (D37), and the renamed seed-42 picks `click-option-conflicts-env` and

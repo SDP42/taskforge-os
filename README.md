@@ -85,35 +85,29 @@ taskfactory/judge.sh run
 | What the guide asks for | Where it is |
 |---|---|
 | **Runnable source code + setup** | [`taskfactory/`](taskfactory/) · [`submission/README.md`](submission/README.md) · [`taskfactory/judge.sh`](taskfactory/judge.sh) (needs only Docker) |
-| **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 6 tasks in 5 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): 4 more variants. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
+| **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 9 tasks in 8 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 9 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
 | **Validation evidence** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor matrix, mutation testing, failure cases, variant sweep, repeatability, agent evaluation. Raw logs: [`submission/evidence/`](submission/evidence/) |
 | **Technical explanation** | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations |
 | **Walkthrough demo** | [`submission/TaskForge-Walkthrough.mp4`](submission/TaskForge-Walkthrough.mp4) · script [`submission/DEMO.md`](submission/DEMO.md) |
 
 ### The shipped tasks
 
-| Task | Family | What changes for click users | Hidden tests (F2P) | Mutation score |
+| Task | Family | What changes for click users | Hidden tests (F2P) | Mutants caught |
 |---|---|---|---:|---:|
-| `click-bytesize-param-type-1024` | new parameter type | `click.ByteSize()` parses human-readable sizes into bytes, with KB = 1,024 bytes | 24 | 1.0 |
-| `click-duration-param-type-seconds` | new parameter type | `click.Duration()` parses compound durations into a `timedelta`; a bare number means seconds | 21 | 1.0 |
-| `click-choice-suggestions-06` | changed error behaviour | An invalid `Choice` can suggest "Did you mean …?" (cut-off 0.6) | 6 | 0.8 |
-| `click-command-examples-prompt` | help output | Commands can declare usage examples, shown in `--help` | 4 | 1.0 |
-| `click-option-conflicts` | option interaction | Options can declare parameters they cannot be combined with (`conflicts_with`) | 5 | 1.0 |
-| `click-prompt-max-attempts` | interactive input | `click.prompt` can give up after N invalid answers (`max_attempts`) | 5 | 1.0 |
+| `click-bytesize-param-type-1024` | new parameter type | `click.ByteSize()` parses human-readable sizes into bytes, with KB = 1,024 bytes | 24 | 15/15 |
+| `click-duration-param-type-seconds` | new parameter type | `click.Duration()` parses compound durations into a `timedelta`; a bare number means seconds | 21 | 17/17 |
+| `click-choice-suggestions-06` | changed error behaviour | An invalid `Choice` can suggest "Did you mean …?" (cut-off 0.6) | 11 | 4/4 |
+| `click-option-conflicts-env` | option interaction | Options can declare options they cannot be combined with (`conflicts_with`), from the command line and the environment | 13 | 14/14 |
+| `click-command-examples-prompt` | help output | Commands can declare usage examples, shown in `--help` with a `$` prompt | 10 | 5/5 |
+| `click-prompt-max-attempts-confirm` | interactive input | `click.prompt` gives up after N invalid answers (`max_attempts`); confirmation mismatches count | 11 | 16/16 |
+| `click-command-aliases-icase` | command dispatch | Commands can have aliases, matched case-insensitively | 16 | 10/10 |
+| `click-no-color-force-color` | environment behaviour | click honours `NO_COLOR` and `FORCE_COLOR` | 13 | 7/7 |
+| `click-envvar-separator-strip` | configuration sources | Options can set a custom separator for multi-value environment variables; items are stripped, empties dropped | 12 | 12/12 |
 
-Every task also keeps click's whole existing suite green: **2,434 pass-to-pass tests**. The batch hash is
-`61330c55e6c77435…`, and it is the same on both clean runs.
-
-> **The factory has grown since this batch was packaged.** `taskfactory/blueprints.py` now has **9 blueprints**. The 3
-> new families are `command-aliases`, `no-color` and `envvar-separator`. A host dry run on 4 Dec 2026 (no Docker)
-> passed all 9:
-> - every task's hidden tests fail before the fix and pass after;
-> - 100 of 100 planted mutants caught;
-> - pre-flight nop 0.0 / oracle 1.0 on every task.
->
-> Packaging them into `submission/` still needs the Linux container and Harbor (`judge.sh run`, then `sweep`, `gates`,
-> `repeat` and `report`). Until then, the tables above describe exactly what is in `submission/`. See
-> [docs/19](docs/19-remaining-work.md).
+Every task also keeps click's whole existing suite green: **2,434 pass-to-pass tests**. All 9 were built and validated
+in the Linux judge container (`taskfactory/judge.sh run`, 5 Dec 2026): Harbor nop **0.0** and oracle **1.0** on every
+task, **100/100** mutants caught, **18/18** variants valid in the sweep, **13/13** gate cases. The batch hash is
+`f929a37a97702dd6…`, and it is the same on both clean runs.
 
 ---
 
@@ -619,7 +613,7 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 | | |
 |---|---|
 | ✅ **Done** | Track 1 factory and evidence · 9 blueprints · the proposal stage · 58 apps · Story Mode · narration · Business Space |
-| 🟡 **Next** | Regenerate `submission/` with all 9 blueprints in Docker · re-record the walkthrough with the narrator |
+| 🟡 **Next** | Re-record the walkthrough with the narrator |
 | 🧑 **Needs a person** | Trying Live connectors with real credentials · timing Judge Mode with a first-time viewer |
 
 The full list is in [docs/19](docs/19-remaining-work.md).
