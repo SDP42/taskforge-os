@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T10:47:27",
+ "at": "2026-12-05T08:51:49",
  "repository": {
   "repo_url": "https://github.com/pallets/click.git",
   "ref": "8.5.1",
@@ -36,7 +36,7 @@
     "ahead": 21
    }
   ],
-  "fetched_at": "2026-12-05T10:47:27"
+  "fetched_at": "2026-12-05T08:51:49"
  },
  "tasks": [
   {
@@ -183,6 +183,50 @@
    "applies_on_main": true
   },
   {
+   "task_id": "click-completion-deprecated-hide",
+   "blueprint": "completion-deprecated",
+   "family": "shell-completion",
+   "symbols": [
+    "CompletionItem\\(.*deprecated",
+    "deprecated=bool\\(",
+    "_arrange_deprecated"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 7,
+   "recent_touches": [
+    {
+     "sha": "8847720",
+     "date": "2026-11-14T14:56:29+04:00",
+     "subject": "Use `t.Self` and `catch_warnings()` filter arguments"
+    },
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "831a687",
+     "date": "2026-11-06T09:45:05-08:00",
+     "subject": "Merge branch 'main' into stable"
+    },
+    {
+     "sha": "9f0bcdf",
+     "date": "2026-09-23T20:52:07+04:00",
+     "subject": "Add `Parameter.spec` and deprecate `human_readable_name`"
+    },
+    {
+     "sha": "b90faad",
+     "date": "2026-09-22T10:39:58+04:00",
+     "subject": "Deprecate a parameter name that Click 9.0 will refuse or lower case"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
    "task_id": "click-duration-param-type-seconds",
    "blueprint": "duration-param-type",
    "family": "new-param-type",
@@ -220,6 +264,51 @@
    ],
    "files": [
     "src/click/core.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 7,
+   "recent_touches": [
+    {
+     "sha": "8847720",
+     "date": "2026-11-14T14:56:29+04:00",
+     "subject": "Use `t.Self` and `catch_warnings()` filter arguments"
+    },
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "831a687",
+     "date": "2026-11-06T09:45:05-08:00",
+     "subject": "Merge branch 'main' into stable"
+    },
+    {
+     "sha": "9f0bcdf",
+     "date": "2026-09-23T20:52:07+04:00",
+     "subject": "Add `Parameter.spec` and deprecate `human_readable_name`"
+    },
+    {
+     "sha": "b90faad",
+     "date": "2026-09-22T10:39:58+04:00",
+     "subject": "Deprecate a parameter name that Click 9.0 will refuse or lower case"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-interrupt-exit-code",
+   "blueprint": "interrupt-exit-code",
+   "family": "exit-status",
+   "symbols": [
+    "\\binterrupted\\b",
+    "interrupt_exit_code"
+   ],
+   "files": [
+    "src/click/core.py",
+    "src/click/exceptions.py",
+    "src/click/termui.py"
    ],
    "status": "clear",
    "storms": [],
@@ -337,12 +426,12 @@
  ],
  "storms": 0,
  "drifting": 0,
- "clear": 9,
+ "clear": 11,
  "drills": [
   {
    "task_id": "click-bytesize-param-type-1024",
    "drill_ref": "refs/radar-drill/click-bytesize-param-type-1024",
-   "drill_commit": "3417b666721f",
+   "drill_commit": "6f62552d5354",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -372,15 +461,15 @@
     "family": "changed-error-behaviour",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 8,
+   "tasks_after": 11,
+   "families_after": 10,
    "meets_guide": true,
-   "seconds": 0.26
+   "seconds": 0.29
   },
   {
    "task_id": "click-choice-suggestions-06",
    "drill_ref": "refs/radar-drill/click-choice-suggestions-06",
-   "drill_commit": "151a16769f36",
+   "drill_commit": "e1cfa9ee4eb2",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -410,15 +499,15 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.27
+   "seconds": 0.29
   },
   {
    "task_id": "click-command-aliases-icase",
    "drill_ref": "refs/radar-drill/click-command-aliases-icase",
-   "drill_commit": "8e7bded9cd54",
+   "drill_commit": "5a768ce8a569",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -484,15 +573,15 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.26
+   "seconds": 0.29
   },
   {
    "task_id": "click-command-examples-prompt",
    "drill_ref": "refs/radar-drill/click-command-examples-prompt",
-   "drill_commit": "3c6076009734",
+   "drill_commit": "78fd3f9c13f6",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -540,15 +629,71 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.27
+   "seconds": 0.28
+  },
+  {
+   "task_id": "click-completion-deprecated-hide",
+   "drill_ref": "refs/radar-drill/click-completion-deprecated-hide",
+   "drill_commit": "13358a2d8e73",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "deprecated=bool\\(",
+     "file": "src/click/core.py",
+     "line": 1483,
+     "text": "deprecated=bool(param.deprecated),"
+    },
+    {
+     "symbol": "deprecated=bool\\(",
+     "file": "src/click/core.py",
+     "line": 1497,
+     "text": "deprecated=bool(command.deprecated),"
+    },
+    {
+     "symbol": "deprecated=bool\\(",
+     "file": "src/click/core.py",
+     "line": 2172,
+     "text": "deprecated=bool(command.deprecated),"
+    },
+    {
+     "symbol": "_arrange_deprecated",
+     "file": "src/click/core.py",
+     "line": 81,
+     "text": "def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:"
+    },
+    {
+     "symbol": "_arrange_deprecated",
+     "file": "src/click/core.py",
+     "line": 1503,
+     "text": "return _arrange_deprecated(results)"
+    },
+    {
+     "symbol": "_arrange_deprecated",
+     "file": "src/click/core.py",
+     "line": 2177,
+     "text": "return _arrange_deprecated(results)"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 11,
+   "families_after": 9,
+   "meets_guide": true,
+   "seconds": 0.25
   },
   {
    "task_id": "click-duration-param-type-seconds",
    "drill_ref": "refs/radar-drill/click-duration-param-type-seconds",
-   "drill_commit": "27baee1ed231",
+   "drill_commit": "a4b389379b35",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -572,15 +717,15 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 8,
+   "tasks_after": 11,
+   "families_after": 10,
    "meets_guide": true,
    "seconds": 0.28
   },
   {
    "task_id": "click-envvar-separator-strip",
    "drill_ref": "refs/radar-drill/click-envvar-separator-strip",
-   "drill_commit": "976b601aaf2d",
+   "drill_commit": "e087468acb47",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -628,15 +773,107 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.26
+   "seconds": 0.28
+  },
+  {
+   "task_id": "click-interrupt-exit-code",
+   "drill_ref": "refs/radar-drill/click-interrupt-exit-code",
+   "drill_commit": "ca79842849a5",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "\\binterrupted\\b",
+     "file": "src/click/core.py",
+     "line": 1618,
+     "text": "if e.interrupted and self.interrupt_exit_code is not None:"
+    },
+    {
+     "symbol": "\\binterrupted\\b",
+     "file": "src/click/core.py",
+     "line": 1628,
+     "text": "abort.interrupted = isinstance(e, KeyboardInterrupt)"
+    },
+    {
+     "symbol": "\\binterrupted\\b",
+     "file": "src/click/exceptions.py",
+     "line": 365,
+     "text": ":param interrupted: The user interrupted the program (Ctrl+C), as"
+    },
+    {
+     "symbol": "\\binterrupted\\b",
+     "file": "src/click/exceptions.py",
+     "line": 369,
+     "text": "def __init__(self, *args: t.Any, interrupted: bool = False) -> None:"
+    },
+    {
+     "symbol": "\\binterrupted\\b",
+     "file": "src/click/exceptions.py",
+     "line": 371,
+     "text": "self.interrupted = interrupted"
+    },
+    {
+     "symbol": "\\binterrupted\\b",
+     "file": "src/click/termui.py",
+     "line": 245,
+     "text": "raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None"
+    },
+    {
+     "symbol": "interrupt_exit_code",
+     "file": "src/click/core.py",
+     "line": 1010,
+     "text": ":param interrupt_exit_code: the exit status when the user"
+    },
+    {
+     "symbol": "interrupt_exit_code",
+     "file": "src/click/core.py",
+     "line": 1062,
+     "text": "interrupt_exit_code: int | None"
+    },
+    {
+     "symbol": "interrupt_exit_code",
+     "file": "src/click/core.py",
+     "line": 1078,
+     "text": "interrupt_exit_code: int | None = None,"
+    },
+    {
+     "symbol": "interrupt_exit_code",
+     "file": "src/click/core.py",
+     "line": 1108,
+     "text": "self.interrupt_exit_code = interrupt_exit_code"
+    },
+    {
+     "symbol": "interrupt_exit_code",
+     "file": "src/click/core.py",
+     "line": 1618,
+     "text": "if e.interrupted and self.interrupt_exit_code is not None:"
+    },
+    {
+     "symbol": "interrupt_exit_code",
+     "file": "src/click/core.py",
+     "line": 1619,
+     "text": "exit_code = self.interrupt_exit_code"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 11,
+   "families_after": 9,
+   "meets_guide": true,
+   "seconds": 0.29
   },
   {
    "task_id": "click-no-color-force-color",
    "drill_ref": "refs/radar-drill/click-no-color-force-color",
-   "drill_commit": "4ace8f69cc06",
+   "drill_commit": "e95dc95c5106",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -672,15 +909,15 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.26
+   "seconds": 0.28
   },
   {
    "task_id": "click-option-conflicts-env",
    "drill_ref": "refs/radar-drill/click-option-conflicts-env",
-   "drill_commit": "57c95b067058",
+   "drill_commit": "5fa483fdeb27",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -728,15 +965,15 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.25
+   "seconds": 0.28
   },
   {
    "task_id": "click-prompt-max-attempts-confirm",
    "drill_ref": "refs/radar-drill/click-prompt-max-attempts-confirm",
-   "drill_commit": "29625e7d9889",
+   "drill_commit": "a1532e7987ef",
    "shipped_on": "main",
    "caught": true,
    "hits": [
@@ -784,12 +1021,12 @@
     "family": "new-param-type",
     "symbols_clear": true
    },
-   "tasks_after": 9,
-   "families_after": 7,
+   "tasks_after": 11,
+   "families_after": 9,
    "meets_guide": true,
-   "seconds": 0.24
+   "seconds": 0.28
   }
  ],
- "drills_caught": 9,
- "seconds": 5.4
+ "drills_caught": 11,
+ "seconds": 11.0
 }

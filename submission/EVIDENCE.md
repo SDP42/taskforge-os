@@ -275,7 +275,7 @@ Per incident: `evidence/codeblue/<incident>/agent.patch`, `salvaged.patch` and `
 
 A task is only novel while upstream click does not already have the feature. The radar scans every newer upstream ref (releases, `main`, branches) for each task's symbols. *Storm*: a symbol already exists upstream. *Drift*: the reference solution no longer applies on `main`. Storm drills commit a task's own reference upstream on a scratch ref and check that the radar catches it, quarantines the task and finds a stand-in from another blueprint.
 
-**9 clear, 0 drifting, 0 storms. Upstream `main` `08b803cf` is 28 commits ahead of the base. Drills caught: 9/9.**
+**11 clear, 0 drifting, 0 storms. Upstream `main` `08b803cf` is 28 commits ahead of the base. Drills caught: 11/11.**
 
 | Task | Status | Applies on main | Upstream commits touching its files | Drill caught | Stand-in |
 |---|---|---|---|---|---|
@@ -283,8 +283,10 @@ A task is only novel while upstream click does not already have the feature. The
 | `click-choice-suggestions-06` | clear | yes | 2 | yes | `click-bytesize-param-type-1000` |
 | `click-command-aliases-icase` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
 | `click-command-examples-prompt` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
+| `click-completion-deprecated-hide` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
 | `click-duration-param-type-seconds` | clear | yes | 2 | yes | `click-bytesize-param-type-1000` |
 | `click-envvar-separator-strip` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
+| `click-interrupt-exit-code` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
 | `click-no-color-force-color` | clear | yes | 0 | yes | `click-bytesize-param-type-1000` |
 | `click-option-conflicts-env` | clear | yes | 7 | yes | `click-bytesize-param-type-1000` |
 | `click-prompt-max-attempts-confirm` | clear | yes | 1 | yes | `click-bytesize-param-type-1000` |
