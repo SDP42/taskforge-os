@@ -1,0 +1,20 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-command-examples-prompt"
+    },
+    "trial_name": "click-command-examples-prompt__4P5MbwR",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/agent-eval/terminus-2__ollama_chat-qwen2.5-coder-cpu2-1.5b/click-command-examples-prompt/2026-12-05__13-53-01",
+    "agent_timeout_multiplier": 0.1,
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "ollama_chat/qwen2.5-coder-cpu2:1.5b",
+        "kwargs": {
+            "api_base": "http://localhost:11434"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "842d4898-4377-4a25-9e57-0bc1b7a63136"
+}

@@ -1,0 +1,27 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 3.7,
+  "fail_to_pass": {
+    "total": 10,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_command_examples.py::test_attribute_defaults_to_an_empty_list",
+      "tests/test_tf_command_examples.py::test_examples_section_is_rendered_after_options_and_before_epilog",
+      "tests/test_tf_command_examples.py::test_format_examples_can_be_overridden",
+      "tests/test_tf_command_examples.py::test_group_examples_use_the_group_path",
+      "tests/test_tf_command_examples.py::test_info_dict_lists_examples",
+      "tests/test_tf_command_examples.py::test_long_example_lines_are_not_wrapped",
+      "tests/test_tf_command_examples.py::test_nested_commands_show_the_full_command_path",
+      "tests/test_tf_command_examples.py::test_no_section_without_examples",
+      "tests/test_tf_command_examples.py::test_section_is_last_without_an_epilog",
+      "tests/test_tf_command_examples.py::test_tuple_only_examples"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "passed": 2434,
+    "failing": []
+  },
+  "collection_errors": []
+}

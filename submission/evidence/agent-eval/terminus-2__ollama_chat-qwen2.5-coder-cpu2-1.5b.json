@@ -1,0 +1,128 @@
+{
+ "at": "2026-12-05T14:12:53",
+ "agent": "terminus-2",
+ "model": "ollama_chat/qwen2.5-coder-cpu2:1.5b",
+ "api_base": "http://localhost:11434",
+ "timeout_multiplier": 0.1,
+ "tasks": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 351.1,
+   "feature_passed": 0,
+   "feature_total": 24,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 241.3,
+   "feature_passed": 0,
+   "feature_total": 11,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-command-aliases-icase",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 190.8,
+   "feature_passed": 0,
+   "feature_total": 16,
+   "regression_failures": 0,
+   "agent_patch_bytes": 97
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 82.2,
+   "feature_passed": 0,
+   "feature_total": 10,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-completion-deprecated-hide",
+   "reward": null,
+   "ran": true,
+   "seconds": 228.7,
+   "feature_passed": null,
+   "feature_total": null,
+   "regression_failures": null,
+   "agent_patch_bytes": 0,
+   "error": "AgentTimeoutError",
+   "note": "agent ran out of time; Harbor does not grade a timed-out trial"
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 99.7,
+   "feature_passed": 0,
+   "feature_total": 21,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-envvar-separator-strip",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 93.1,
+   "feature_passed": 0,
+   "feature_total": 12,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-interrupt-exit-code",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 251.1,
+   "feature_passed": 0,
+   "feature_total": 15,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-no-color-force-color",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 257.8,
+   "feature_passed": 0,
+   "feature_total": 13,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-option-conflicts-env",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 90.6,
+   "feature_passed": 0,
+   "feature_total": 13,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  },
+  {
+   "task_id": "click-prompt-max-attempts-confirm",
+   "reward": 0.0,
+   "ran": true,
+   "seconds": 87.6,
+   "feature_passed": 0,
+   "feature_total": 11,
+   "regression_failures": 0,
+   "agent_patch_bytes": 0
+  }
+ ],
+ "mean_reward": 0.0,
+ "solved": 0,
+ "graded": 10,
+ "errors": {
+  "click-completion-deprecated-hide": "AgentTimeoutError"
+ },
+ "seconds": 2141.4
+}

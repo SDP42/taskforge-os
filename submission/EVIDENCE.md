@@ -150,13 +150,18 @@ Real coding agents run on the packages through Harbor, graded by the same harden
 
 | Agent | Model | Task | Reward | Feature tests | Regressions | Seconds |
 |---|---|---|---|---|---|---|
-| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-bytesize-param-type-1024` | 0.0 | 0/24 | 0 | 81.5 |
-| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-choice-suggestions-06` | 0.0 | 0/6 | 0 | 64.1 |
-| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-command-examples-prompt` | 0.0 | 0/4 | 0 | 63.6 |
-| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-duration-param-type-seconds` | 0.0 | 0/21 | 0 | 65.2 |
-| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-option-conflicts` | not graded: AgentTimeoutError | — | — | 227.4 |
-| terminus-2 | `ollama_chat/qwen2.5-coder:1.5b` | `click-prompt-max-attempts` | 0.0 | 0/5 | 0 | 307.3 |
-| **terminus-2** | `ollama_chat/qwen2.5-coder:1.5b` | **mean of graded** | **0.0** | solved 0/6 · graded 5 | | |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-bytesize-param-type-1024` | 0.0 | 0/24 | 0 | 351.1 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-choice-suggestions-06` | 0.0 | 0/11 | 0 | 241.3 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-command-aliases-icase` | 0.0 | 0/16 | 0 | 190.8 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-command-examples-prompt` | 0.0 | 0/10 | 0 | 82.2 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-completion-deprecated-hide` | not graded: AgentTimeoutError | — | — | 228.7 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-duration-param-type-seconds` | 0.0 | 0/21 | 0 | 99.7 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-envvar-separator-strip` | 0.0 | 0/12 | 0 | 93.1 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-interrupt-exit-code` | 0.0 | 0/15 | 0 | 251.1 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-no-color-force-color` | 0.0 | 0/13 | 0 | 257.8 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-option-conflicts-env` | 0.0 | 0/13 | 0 | 90.6 |
+| terminus-2 | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | `click-prompt-max-attempts-confirm` | 0.0 | 0/11 | 0 | 87.6 |
+| **terminus-2** | `ollama_chat/qwen2.5-coder-cpu2:1.5b` | **mean of graded** | **0.0** | solved 0/11 · graded 10 | | |
 
 ## Variant sweep: the factory keeps producing (`python -m taskfactory sweep`)
 

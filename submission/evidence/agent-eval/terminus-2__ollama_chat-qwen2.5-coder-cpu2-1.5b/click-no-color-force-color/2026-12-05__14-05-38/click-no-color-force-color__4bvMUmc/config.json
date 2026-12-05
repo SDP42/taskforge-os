@@ -1,0 +1,20 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-no-color-force-color"
+    },
+    "trial_name": "click-no-color-force-color__4bvMUmc",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/agent-eval/terminus-2__ollama_chat-qwen2.5-coder-cpu2-1.5b/click-no-color-force-color/2026-12-05__14-05-38",
+    "agent_timeout_multiplier": 0.1,
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "ollama_chat/qwen2.5-coder-cpu2:1.5b",
+        "kwargs": {
+            "api_base": "http://localhost:11434"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "de81edbf-c864-45be-9a9e-57548c3ee24c"
+}

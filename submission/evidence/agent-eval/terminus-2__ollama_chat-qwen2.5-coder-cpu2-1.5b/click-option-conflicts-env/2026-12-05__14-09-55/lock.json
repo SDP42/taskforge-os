@@ -1,0 +1,71 @@
+{
+    "schema_version": 3,
+    "created_at": "2026-12-05T08:40:00.612800Z",
+    "harbor": {
+        "version": "0.25.0",
+        "is_editable": false
+    },
+    "n_concurrent_trials": 4,
+    "retry": {
+        "max_retries": 0,
+        "exclude_exceptions": [
+            "RewardFileNotFoundError",
+            "ApiUsageLimitError",
+            "VerifierOutputParseError",
+            "VerifierTimeoutError",
+            "ModelNotFoundError",
+            "AgentSafetyRefusalError",
+            "RewardFileEmptyError",
+            "AgentTimeoutError",
+            "AgentAuthenticationError",
+            "UnsupportedModelParametersError"
+        ],
+        "wait_multiplier": 1.0,
+        "min_wait_sec": 1.0,
+        "max_wait_sec": 60.0
+    },
+    "trials": [
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "click-option-conflicts-env",
+                "version": "1.0.0",
+                "type": "local",
+                "digest": "sha256:5477bdceeefca078f957a69b61cf8a0cf2a8c633f637be7b21a1d5069373c282",
+                "path": "/Users/swayampanchal/innovdata/submission/tasks/click-option-conflicts-env"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent_timeout_multiplier": 0.1,
+            "agent": {
+                "name": "terminus-2",
+                "model_name": "ollama_chat/qwen2.5-coder-cpu2:1.5b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "api_base": "http://localhost:11434"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "docker",
+                "force_build": false,
+                "delete": false,
+                "stream": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "separate"
+            }
+        }
+    ]
+}

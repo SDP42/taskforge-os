@@ -1,0 +1,12 @@
+Skipping image OS validation for hb__02f9a2467a661cb23568110b1db343c5: docker inspect returned 1
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to /Users/swayampanchal/innovdata/submission/evidence/agent-eval/terminus-2__ollama_chat-qwen2.5-coder-cpu2-1.5b/click-duration-param-type-seconds/2026-12-05__13-58-13/click-duration-param-type-second__MpEPA2U/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to /Users/swayampanchal/innovdata/submission/evidence/agent-eval/terminus-2__ollama_chat-qwen2.5-coder-cpu2-1.5b/click-duration-param-type-seconds/2026-12-05__13-58-13/click-duration-param-type-second__MpEPA2U/agent/trajectory.json
+Trajectory dumped to /Users/swayampanchal/innovdata/submission/evidence/agent-eval/terminus-2__ollama_chat-qwen2.5-coder-cpu2-1.5b/click-duration-param-type-seconds/2026-12-05__13-58-13/click-duration-param-type-second__MpEPA2U/agent/trajectory.json
+Collecting main service artifacts
+Running collect hook in service 'main': "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 -- . ':(exclude)tests' > /logs/artifacts/agent.patch"
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__02f9a2467a661cb23568110b1db343c5: docker inspect returned 1
