@@ -2,6 +2,7 @@
 // Pass 1 prints, finds the page each section starts on (pdftotext), writes those numbers into the contents; pass 2 prints the final PDF.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +12,10 @@ const { chromium } = require("playwright-core");
 
 // the header and footer bands are painted iron too, so the dark design runs edge to edge
 const BAND = "<style>#header,#footer{padding:0!important}</style>";
-const T = (h, align) => `-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#121110;width:100%;height:${h};box-sizing:border-box;padding:0 19mm;display:flex;align-items:${align};justify-content:space-between;font-family:'Times New Roman',Times,serif;font-size:8.5pt;color:#a69d90;letter-spacing:.06em`;
+// top and bottom slices of the landing-page board, so the background runs through the bands as one image
+const slice = (f) => (fs.existsSync(path.join(HERE, "img", f)) ? `url(data:image/jpeg;base64,${fs.readFileSync(path.join(HERE, "img", f)).toString("base64")}) center/100% 100% no-repeat,` : "");
+const BG = { "21mm": slice("bg-top.jpg"), "19mm": slice("bg-bot.jpg") };
+const T = (h, align) => `-webkit-print-color-adjust:exact;print-color-adjust:exact;background:${BG[h]}#121110;width:100%;height:${h};box-sizing:border-box;padding:0 19mm;display:flex;align-items:${align};justify-content:space-between;font-family:'Times New Roman',Times,serif;font-size:8.5pt;color:#a69d90;letter-spacing:.06em`;
 const header = (doc) => `${BAND}<div style="${T("21mm", "center")}"><span><b style="color:#ff8a3d">TASKFORGE</b> · ${doc.toUpperCase()}</span><span>INNODATA AI HACKATHON 2026 · TRACK 1</span></div>`;
 const footer = `${BAND}<div style="${T("19mm", "center")}"><span>github.com/SDP42/taskforge-os</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
 

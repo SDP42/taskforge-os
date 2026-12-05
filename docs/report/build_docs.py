@@ -100,6 +100,28 @@ def figures():
         im.save(IMG / f"{name}.jpg", "JPEG", quality=84, optimize=True)
 
 
+def backgrounds():
+    """Darken the captured landing board (img/bg-raw.png, from bg.mjs) and slice it to the page: header band 21 mm, body 257 mm, footer 19 mm."""
+    raw = IMG / "bg-raw.png"
+    if not raw.exists():
+        return
+    im = Image.open(raw).convert("RGB").resize((1240, 1754), Image.LANCZOS)
+    iron = Image.new("RGB", im.size, (18, 17, 16))
+    Image.blend(im, iron, 0.30).save(IMG / "bg-cover.jpg", "JPEG", quality=86, optimize=True)
+    # the board shows in the margins and bands; behind the text column it fades to near-solid iron, so nothing fights the words
+    from PIL import ImageDraw, ImageFilter
+    page = Image.blend(im, iron, 0.55)
+    calm = Image.blend(im, iron, 0.93)
+    mask = Image.new("L", im.size, 0)
+    mx, my = round(1240 * 15 / 210), round(1754 * 19 / 297)
+    ImageDraw.Draw(mask).rectangle((mx, my, 1240 - mx, 1754 - my), fill=255)
+    page = Image.composite(calm, page, mask.filter(ImageFilter.GaussianBlur(28)))
+    top, bot = round(1754 * 21 / 297), round(1754 * 19 / 297)
+    page.crop((0, 0, 1240, top)).save(IMG / "bg-top.jpg", "JPEG", quality=84)
+    page.crop((0, top, 1240, 1754 - bot)).save(IMG / "bg-mid.jpg", "JPEG", quality=84, optimize=True)
+    page.crop((0, 1754 - bot, 1240, 1754)).save(IMG / "bg-bot.jpg", "JPEG", quality=84)
+
+
 def fig(name, cap, cls=""):
     return f'<figure class="{cls}"><img src="img/{name}.jpg"><figcaption>{cap}</figcaption></figure>'
 
@@ -178,9 +200,10 @@ figcaption{font:italic 10pt/1.3 "Times New Roman",serif;color:var(--dim);margin-
 .cover .sub{font:italic 17pt/1.3 "Times New Roman",serif;color:#f3d9bf;margin-bottom:6mm}
 .cover p{color:var(--ash2);font-size:13pt;max-width:160mm;text-align:left}
 .cover .stat{background:rgba(255,248,236,.05);border-color:rgba(237,231,221,.16)}
+.cover figure{width:66%;margin-left:0}
 .cover figure img{border-color:rgba(237,231,221,.2);box-shadow:0 8mm 20mm rgba(0,0,0,.5)}
 .cover figcaption{color:var(--ash2)}
-.cover .meta{position:absolute;left:22mm;right:22mm;bottom:8mm;font-size:10.5pt;color:var(--ash2);display:flex;justify-content:space-between;border-top:1px solid rgba(237,231,221,.2);padding-top:4mm}
+.cover .meta{position:absolute;left:22mm;right:22mm;bottom:8mm;font-size:10.5pt;align-items:flex-end;gap:6mm;text-align:left;color:var(--ash2);display:flex;justify-content:space-between;border-top:1px solid rgba(237,231,221,.2);padding-top:4mm}
 """.replace("FONTS", FONTS)
 # Every page is Foundry iron, like the cover and the landing page: dark sheet, faint grid, light text, molten accents.
 # (The root background paints the whole sheet, margins included.)
@@ -207,6 +230,18 @@ figcaption{color:#b5ab9d}
 .flow div{background:rgba(255,248,236,.04);border-color:rgba(237,231,221,.14);border-top-color:#ff7a1a}
 .bar{background:rgba(237,231,221,.12)}
 .toc div{border-bottom-color:rgba(237,231,221,.2)}
+/* the landing page's circuit board behind every page: the middle of the sheet is a fixed element (Chromium repeats it on every printed page),
+   the header and footer bands carry the top and bottom slices of the same image (pdf.mjs) */
+html{background-image:none}
+#bgpage{position:fixed;left:0;top:0;width:210mm;height:257mm;background:url(img/bg-mid.jpg) center/100% 100% no-repeat;z-index:-1}
+.cover{background:linear-gradient(180deg,rgba(18,17,16,.35),rgba(18,17,16,.82) 55%,rgba(18,17,16,.95)),url(img/bg-cover.jpg) center/cover no-repeat}
+.cover::before{opacity:.35}
+figure.diagram{width:100%;margin:2mm 0 4mm;background:rgba(18,17,16,.82);border:1px solid rgba(237,231,221,.16);border-radius:2mm;padding:3mm}
+figure.diagram svg{width:100%;height:auto;display:block}
+table.stack{font-size:9.6pt}
+table.stack td{background:rgba(18,17,16,.72)}
+table td{background:rgba(18,17,16,.6)}
+.inshort,.callout,pre{backdrop-filter:none}
 """
 
 
@@ -236,10 +271,142 @@ def toc(entries, intro=""):
 def cover(kicker, title, sub, lead, items, figure, meta):
     return f"""<section class="cover"><div class="kick">{kicker}</div><h1>{title}</h1><div class="sub">{sub}</div><p>{lead}</p>
       {stats(items[:4])}{stats(items[4:]) if len(items) > 4 else ''}{figure}
-      <div class="meta"><span>{meta}</span><span>5 December 2026</span></div></section>"""
+      <div class="meta"><span>{meta}</span><span style="white-space:nowrap">5 December 2026</span></div></section>"""
 
 
-KEY = [(f"{F['tasks']}", f"feature tasks in {F['families']} families"), (f"{F['harbor_ok']}/{F['harbor_n']}", "Harbor packages: nop 0.0, oracle 1.0"),
+TEAM = ["Swayam Panchal", "Jeevesh Bodhani", "Rishit Lahoti", "Shreyas Kale"]
+TEAM_LINE = "Team Outliers · " + " · ".join(TEAM)
+
+
+def team_block():
+    cards = "".join(f'<div class="stat"><b style="font-size:11.5pt;white-space:nowrap">{n}</b><span>Team Outliers</span></div>' for n in TEAM)
+    return f'<h2>The team</h2><p>TaskForge was designed and built by <b>Team Outliers</b> for the Innodata AI Hackathon 2026, Track 1.</p><div class="stats">{cards}</div>'
+
+
+# ---------------------------------------------------------------- box-and-arrow diagrams (inline SVG, drawn in the document palette)
+def _box(x, y, w, h, title, lines=(), c="#ff8a3d", fill="rgba(18,17,16,.92)", tsize=15):
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{c}" stroke-width="1.6"/>',
+           f'<rect x="{x}" y="{y}" width="{w}" height="4" rx="2" fill="{c}"/>',
+           f'<text x="{x + 10}" y="{y + 22}" fill="{c}" font-size="{tsize}" font-weight="700">{title}</text>']
+    for i, ln in enumerate(lines):
+        out.append(f'<text x="{x + 10}" y="{y + 40 + i * 15}" fill="#e6dfd3" font-size="12.5">{ln}</text>')
+    return "".join(out)
+
+
+def _arrow(x1, y1, x2, y2, label="", c="#a69d90", dash=False, lx=None, ly=None):
+    d = ' stroke-dasharray="5 4"' if dash else ""
+    s = f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="1.6" marker-end="url(#ah)"{d}/>'
+    if label:
+        s += f'<text x="{lx if lx is not None else (x1 + x2) / 2 + 6}" y="{ly if ly is not None else (y1 + y2) / 2 + 4}" fill="#ffb547" font-size="10.5" font-style="italic">{label}</text>'
+    return s
+
+
+def _svg(w, h, body, cap):
+    return (f'<figure class="diagram"><svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif">'
+            '<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9z" fill="#c9bfb1"/></marker></defs>'
+            f'{body}</svg><figcaption>{cap}</figcaption></figure>')
+
+
+def system_diagram():
+    b = []
+    # sources
+    b.append(_box(20, 20, 300, 72, "pallets/click 8.5.1", ["git clone, pinned 40-char commit", f"{fmt(F['baseline'])} existing tests = PASS_TO_PASS"], "#8fbbe6"))
+    b.append(_box(350, 20, 300, 72, "Upstream click", ["newer tags, main and branches", "watched by Novelty Radar"], "#8fbbe6"))
+    b.append(_box(680, 20, 300, 72, "Models (optional)", ["Ollama, local, CPU-capped", "OpenRouter free tier, key from env"], "#c9a7ff"))
+    # factory
+    b.append(_box(20, 130, 960, 120, "taskfactory/  ·  Python 3.12, standard library only", [], "#ff8a3d", tsize=16))
+    st = ["blueprints", "derive", "novelty", "lint", "mutants", "package", "pre-flight"]
+    for i, s in enumerate(st):
+        x = 40 + i * 134
+        b.append(f'<rect x="{x}" y="170" width="112" height="34" rx="6" fill="rgba(255,138,61,.12)" stroke="#ff8a3d" stroke-width="1"/>'
+                 f'<text x="{x + 56}" y="192" fill="#fff7ea" font-size="12.5" text-anchor="middle">{s}</text>')
+        if i:
+            b.append(_arrow(x - 22, 187, x - 2, 187))
+    b.append('<text x="40" y="232" fill="#a69d90" font-size="11" font-style="italic">seed 42 · every stage runs code · a failing candidate is rejected and logged, never hand-fixed</text>')
+    b.append(_arrow(170, 92, 170, 128, "clone", lx=176))
+    b.append(_arrow(500, 92, 500, 128, "novelty check", lx=506))
+    b.append(_arrow(830, 92, 830, 128, "propose / evaluate", dash=True, lx=836))
+    # verify + submission
+    b.append(_box(20, 290, 460, 96, "Harbor 0.25 + Docker", ["harbor lint · run -a nop (must be 0.0) · -a oracle (must be 1.0)", "separate verifier container: library source only, tests restored",
+                                                            "judge.sh: the same commands in a Linux container"], "#f5c451"))
+    b.append(_box(520, 290, 460, 96, "submission/  ·  single source of truth", ["tasks/ variants/ relay/  (Harbor packages)", "evidence/*.json + logs + batch hash",
+                                                                                   "written only by the pipeline, never by hand"], "#7fdca4"))
+    b.append(_arrow(250, 250, 250, 288, "packages", lx=256))
+    b.append(_arrow(482, 338, 518, 338))
+    b.append(_arrow(750, 250, 750, 288, "evidence", lx=756))
+    # backend
+    b.append(_box(20, 430, 960, 112, "backend/  ·  FastAPI on :8077", [], "#8fbbe6", tsize=16))
+    mods = [("Track 1 API", "read-only /api/track1"), ("Jobs + SSE", "one live event stream"), ("Story conductor", "YAML, real calls"), ("Business + MCP", "API v1, SQLite, keys"),
+            ("Voice", "edge-tts narration"), ("Vault", "egress guard, 423")]
+    for i, (t, s) in enumerate(mods):
+        x = 34 + i * 157
+        b.append(f'<rect x="{x}" y="466" width="146" height="60" rx="6" fill="rgba(143,187,230,.1)" stroke="#8fbbe6" stroke-width="1"/>'
+                 f'<text x="{x + 73}" y="490" fill="#fff7ea" font-size="12.5" font-weight="700" text-anchor="middle">{t}</text>'
+                 f'<text x="{x + 73}" y="509" fill="#c9bfb1" font-size="10.5" text-anchor="middle">{s}</text>')
+    b.append(_arrow(750, 386, 750, 428, "read-only", lx=756))
+    # frontend + consumers
+    b.append(_box(20, 586, 600, 96, "frontend/  ·  React 18 + Vite on :5173", ["kernel/registry.ts: 61 apps in 8 spaces, one list", "window manager (Zustand) · React Query · SSE store",
+                                                                                "three.js / react-three-fiber · GSAP · story player + narrator"], "#ff8a3d"))
+    b.append(_box(660, 586, 320, 96, "Outside the machine", ["MCP clients: any agent", "GitHub · CI · Slack · Jira (Sandbox)", "judges: ./judge.sh run"], "#c9a7ff"))
+    b.append(_arrow(320, 542, 320, 584, "REST + SSE", lx=326))
+    b.append(_arrow(820, 542, 820, 584, "MCP · webhooks · API v1", lx=826))
+    b.append('<line x1="990" y1="20" x2="990" y2="682" stroke="#ff7a1a" stroke-width="1" stroke-dasharray="3 5" opacity=".5"/>')
+    return _svg(1000, 700, "".join(b), "Figure A. System architecture. Data flows down: the factory writes, Harbor verifies, the evidence is the single source of truth, "
+                "and the backend and OS only read it. Dashed lines are optional paths.")
+
+
+def pipeline_diagram():
+    b = []
+    st = [("prepare", "clone, pin commit"), ("baseline", f"{fmt(F['baseline'])} tests pass"), ("novelty", "git grep base + main"), ("derive", "pytest before/after"),
+          ("lint", "ruff format + check"), ("mutants", "every mutant killed"), ("package", "Harbor dir + hash"), ("pre-flight", "shipped test.sh"), ("harbor", "nop 0.0 · oracle 1.0")]
+    for i, (t, s) in enumerate(st):
+        r, k = divmod(i, 5)
+        x, y = 20 + k * 196, 30 + r * 150
+        b.append(_box(x, y, 168, 70, f"{i + 1}. {t}", [s], "#ff8a3d" if i < 8 else "#f5c451", tsize=14))
+        if k:
+            b.append(_arrow(x - 26, y + 35, x - 2, y + 35))
+        b.append(_arrow(x + 84, y + 70, x + 84, y + 104, dash=True, c="#ff8f7f"))
+        b.append(f'<text x="{x + 92}" y="{y + 100}" fill="#ff8f7f" font-size="10" font-style="italic">reject + log</text>')
+    b.append('<path d="M 872 65 Q 990 65 990 130 Q 990 160 870 160 L 40 160 Q 10 160 10 190 Q 10 215 18 215" fill="none" stroke="#a69d90" stroke-width="1.6" marker-end="url(#ah)"/>')
+    b.append('<text x="430" y="296" fill="#7fdca4" font-size="13" font-weight="700">✓ only a candidate that passes all nine stages enters submission/</text>')
+    return _svg(1000, 310, "".join(b), "Figure B. The life of one task. Each stage runs code; any failure rejects the candidate and logs why.")
+
+
+def verifier_diagram():
+    b = []
+    b.append(_box(20, 20, 290, 150, "Agent container", ["task instruction + click at base", "agent edits the repository", "collect hook: git diff vs base", "→ /logs/artifacts/agent.patch"], "#c9a7ff"))
+    b.append(_box(355, 20, 290, 150, "Fresh verifier container", ["same Dockerfile, clean state", "git apply --include='src/click/*'", "git checkout base -- tests/", "add hidden tests, run full suite"], "#f5c451"))
+    b.append(_box(690, 20, 290, 150, "grade.py → reward", ["any PASS_TO_PASS fails → 0.0", "else passed FAIL_TO_PASS / total", "→ /logs/verifier/reward.txt", "nop must be 0.0, oracle 1.0"], "#7fdca4"))
+    b.append(_arrow(310, 95, 353, 95, "patch", lx=314, ly=88))
+    b.append(_arrow(645, 95, 688, 95, "results", lx=648, ly=88))
+    b.append('<text x="20" y="200" fill="#ff8f7f" font-size="11.5" font-style="italic">Closed attacks: root conftest.py · src/sitecustomize.py · pytest.ini override · editing a test. All score 0.0, checked on every run.</text>')
+    return _svg(1000, 215, "".join(b), "Figure C. The hardened verifier. The agent's work is graded somewhere it could not touch.")
+
+
+STACK = [
+    ["Factory", "Python 3.12, standard library", "3.12", "Judges need only Docker. No packages to install means nothing can break between our machine and theirs.", "LangChain-style LLM pipelines: not deterministic, hard to verify"],
+    ["Source control", "git (worktrees, grep -P, apply --check)", "2.x", "Pins the exact commit, finds symbols for novelty checks and applies patches exactly or fails loudly.", "Text diff libraries: fuzzy, can mis-apply"],
+    ["Tests", "pytest (click's pinned 9.0.2), ruff", "9.0.2", "We use click's own test runner and linter, so tasks feel native and FAIL_TO_PASS / PASS_TO_PASS are measured, not guessed.", "Custom runners: would differ from upstream"],
+    ["Packaging + grading", "Harbor 0.25, Docker (Colima on macOS)", "0.25", "The hackathon's own format. A separate verifier container keeps the grade honest.", "Grading on the host: agents could tamper"],
+    ["Backend", "FastAPI, Uvicorn, Pydantic", "0.115 · 0.32 · 2.10", "Async, typed and fast to build; OpenAPI docs for free; SSE for live updates.", "Flask (sync), Django (heavier than needed)"],
+    ["Data + ML", "SQLite, scikit-learn, NumPy, fastembed (bge-small)", "1.5 · 2.1 · 0.4", "Zero-ops storage; small, CPU-friendly models for IRT difficulty, triage and retrieval.", "Hosted vector DBs and GPUs: cost, keys, network"],
+    ["Security", "cryptography (Ed25519), scrypt keys, Vault egress guard", "44.0", "Signed passports and exports; hashed API keys; one switch refuses all outbound traffic.", "Plain tokens: leak risk"],
+    ["Agents + models", "Ollama (local), OpenRouter free tier, MCP", "MCP 1.12", "Local-first means no key is needed to reproduce. MCP lets any agent call TaskForge.", "Paid APIs only: not reproducible for judges"],
+    ["Voice", "edge-tts (en-IN Neerja)", "≥ 7.0", "Free neural narration; word timings drive the captions.", "Paid TTS services"],
+    ["Front end", "React 18, TypeScript 5.6, Vite 5.4", "18.3 · 5.6 · 5.4", "Typed components and instant hot reload for a 61-app desktop.", "Next.js: server rendering not needed"],
+    ["State + data", "Zustand, TanStack Query, React Router", "4.5 · 5.59 · 6.27", "A tiny store for the window manager; cached polling for every live metric.", "Redux: more boilerplate"],
+    ["3D + motion", "three.js 0.169, react-three-fiber, drei, GSAP, Framer Motion, Lenis", "0.169 · 8.17 · 3.12", "Code City, the campus and the landing board run in the browser; GSAP gives precise timelines.", "Pre-rendered video: not interactive"],
+    ["Quality", "pytest, Vitest, tsc, axe-core, coverage tests", "8.3 · 2.1", "Four suites guard the repo; a test fails if any UI number has no real endpoint.", "Manual QA only"],
+]
+
+
+def stack_table(full=True):
+    if full:
+        return table(["Layer", "Technology", "Version", "Why we chose it", "What we did not choose"], [[f"<b>{a}</b>", b, f'<span style="white-space:nowrap">{c}</span>', d, f"<i>{x}</i>"] for a, b, c, d, x in STACK], "stack")
+    return table(["Layer", "Technology", "Why"], [[f"<b>{a}</b>", b, d.split(".")[0] + "."] for a, b, c, d, x in STACK], "stack")
+
+
+KEY = [(f"{F['tasks']}",f"feature tasks in {F['families']} families"), (f"{F['harbor_ok']}/{F['harbor_n']}", "Harbor packages: nop 0.0, oracle 1.0"),
        (f"{F['mut_k']}/{F['mut_t']}", "planted bugs caught by the tests"), (f"{F['sweep_v']}/{F['sweep_n']}", "variants valid and distinct"),
        (f"{F['gates_ok']}/{F['gates_n']}", "gate self-test cases pass"), (fmt(F["baseline"]), "existing click tests kept green"),
        ("×2", f"runs, same hash {F['batch'][:8]}"), (f"{F['apps']}", f"apps in {F['spaces']} spaces")]
@@ -289,7 +456,7 @@ def report():
                    f"A factory that turns a real open-source repository into <b style='color:#fff7ea'>validated feature-development tasks</b> for AI coding "
                    f"agents, and proves every task by running code. It is built on pallets/click {F['ref']}, ships Harbor 0.25 packages, and comes with a "
                    f"control room, TaskForge OS, around it.", KEY, fig('harbor', 'The Harbor Factory app showing the real batch, read live from submission/evidence.'),
-                   "Project report · github.com/SDP42/taskforge-os"))
+                   f"Project report<br>{TEAM_LINE}"))
     entries = [(1, "Executive summary"), (2, "The problem"), (3, "The brief and how we answer it"), (4, "Our approach: a factory, not a prompt"),
                (5, "Validation: the five gates"), (6, "The eleven tasks"), (7, "Meaningful variation"), (8, "Inside a task package"),
                (9, "Repeatability: run it the way judges do"), (10, "How hard are the tasks?"), (11, "Beyond the brief: Code Blue, Radar and Relay"),
@@ -303,7 +470,7 @@ def report():
         ["FAIL_TO_PASS", "The hidden tests. They must fail on the original code and pass once the feature exists."],
         ["PASS_TO_PASS", f"click's {fmt(F['baseline'])} existing tests. They must keep passing, so nothing old breaks."],
         ["nop / oracle", "Two test agents. <i>nop</i> changes nothing and must score 0.0. <i>oracle</i> applies the reference and must score 1.0."],
-        ["Mutant", "A copy of the reference with one planted bug; good tests catch (\"kill\") it."]], "glossary")))
+        ["Mutant", "A copy of the reference with one planted bug; good tests catch (\"kill\") it."]], "glossary") + team_block()))
 
     S.append(sec(1, "Executive summary", "Validated coding tasks, <em>proved</em> by running code", inshort(
         "We built a factory that reads a real Python library and writes realistic feature tasks for AI coding agents. Every task is proved by running "
@@ -579,15 +746,13 @@ taskfactory/judge.sh repeat                                           <span clas
       an MCP server and an audit log.</p>"""))
 
     S.append(sec(13, "Architecture", "How it is <em>built</em>", inshort(
-        "Five layers, each reading only what the one before it wrote: the factory, the verifier, the backend, the front end and the evidence. "
-        "The factory needs nothing but Python's standard library, git and Docker.") + f"""
-      {fig('arch', 'Five layers: factory, verifier, backend, front end, evidence.')}
-      {table(["Layer", "Technology", "Role"], [
-        ["Factory", "Python 3.12 standard library, git, uv, ruff", "Blueprints, pipeline, gates, sweep, evaluation, Code Blue, Radar, Relay, report"],
-        ["Verifier", "Harbor 0.25, Docker (Colima locally), python:3.12-slim", "Separate verifier environment, nop/oracle matrix, the judge.sh container"],
-        ["Backend", "FastAPI, Pydantic, scikit-learn, SQLite, edge-tts, MCP", "REST API, story conductor, voice, business, Vault egress guard, Evidence Bus, live event stream"],
-        ["Front end", "React 18, Vite, TypeScript, three.js with react-three-fiber, GSAP, Framer Motion, Zustand, React Query", f"The {F['apps']}-app OS shell, 3D scenes, Story Player, narrator"],
-        ["Models", "Ollama (local); OpenRouter free tier with keys from the environment", "Agent evaluation, one-shot difficulty, optional proposals; never used to generate the batch"]])}
+        "Data flows one way: the factory writes, Harbor verifies, the evidence folder is the single source of truth, and the backend and the OS only "
+        "read it. The factory needs nothing but Python's standard library, git and Docker.") + f"""
+      {system_diagram()}
+      <h2>The technology, and why</h2>
+      <p>We chose each piece for one reason: a judge must be able to rerun everything on an ordinary laptop and get the same answer. The
+      <b>Technical Architecture</b> document gives versions, alternatives and the full reasoning.</p>
+      {stack_table(full=False)}
       <h2>How data flows</h2>
       <div class="flow"><div><b>click {F['ref']}</b>clone and pin the commit</div><div><b>taskfactory</b>blueprints × seed 42</div><div><b>derive</b>pytest before and after</div>
       <div><b>Harbor</b>nop and oracle in Docker</div><div><b>evidence</b>JSON, logs, hashes</div></div>
@@ -656,8 +821,15 @@ def technical():
                    "This document explains how the factory, the verifier, the evidence and the control room are built, for readers who want to check the "
                    "engineering. The project report tells the story; this document shows the machinery.",
                    [(f"{F['tasks']}", "tasks"), (f"{F['harbor_ok']}/{F['harbor_n']}", "Harbor packages valid"), (f"{F['mut_k']}/{F['mut_t']}", "mutants killed"), (F['batch'][:8], "batch hash")],
-                   fig('arch', 'Five layers. Each layer reads only what the layer before it wrote.'), "Technical architecture · github.com/SDP42/taskforge-os"))
+                   fig('arch', 'The stack at a glance, from the pitch video. Section 2 has the full box-and-arrow diagram.'), f"Technical architecture<br>{TEAM_LINE}"))
 
+
+    S.append(toc([(1, "System overview"), (2, "System architecture"), (3, "Technology stack, and why"), (4, "Generation: blueprints and derive"),
+                  (5, "Verification: the hardened verifier"), (6, "Evidence: variation, repeatability, evaluation"), (7, "Beyond grading: Code Blue, Radar, Relay"),
+                  (8, "Backend"), (9, "Front end"), (10, "Scale, deployment and integration"), (11, "Quality, decisions and limits")],
+                 """<h2>How to read this document</h2><p>Sections 1 to 3 give the big picture: what the parts are, how they connect, and which tools we chose and
+                 why. Sections 4 to 7 explain the factory and its proof in depth. Sections 8 and 9 cover the control room. Section 10 explains how TaskForge
+                 grows and plugs into a company. Section 11 lists the checks, the trade-offs and the honest limits.</p>""" + team_block()))
     S.append(sec(1, "System overview", "Two halves, <em>one rule</em>", inshort(
         "<code>taskfactory/</code> is the deliverable: a standard-library Python package that turns click into Harbor packages and needs no server. "
         "TaskForge OS (<code>backend/</code> and <code>frontend/</code>) reads its output through a read-only API and builds the control room around it.") + f"""
@@ -683,13 +855,43 @@ frontend/           <span class="c">React 18 + Vite :5173   kernel/registry.ts (
       OS metric read it. <code>taskfactory/tests/test_doc_numbers.py</code> fails if a number in the docs disagrees with the evidence, and a front-end
       coverage test fails if a live metric points at a route that does not exist.</p>"""))
 
-    S.append(sec(2, "Generation", "Blueprints and the <em>derive</em> step", inshort(
+
+    S.append(sec(2, "System architecture", "Six boxes, <em>one direction</em>", inshort(
+        "Data flows one way. The factory writes, Harbor verifies, the evidence folder is the single source of truth, and the backend and the OS only read "
+        "it. Nothing downstream can change a result upstream.") + f"""
+      {system_diagram()}
+      <h2>What each box does</h2>
+      {table(["Box", "Responsibility", "Talks to"], [
+        ["<b>pallets/click</b>", f"The real repository, cloned at release {F['ref']} and pinned to its 40-character commit. Its {fmt(F['baseline'])} tests become every task's PASS_TO_PASS list.", "taskfactory"],
+        ["<b>Upstream click</b>", "Newer tags, <code>main</code> and branches. Used twice: novelty is checked at generation time, and Novelty Radar re-checks it later.", "taskfactory, Radar"],
+        ["<b>taskfactory</b>", "Turns blueprints into tasks through nine stages. Each stage runs code. A failure rejects the candidate and logs the reason.", "git, pytest, ruff, Harbor"],
+        ["<b>Harbor + Docker</b>", "Lints and runs every package with the do-nothing agent (must score 0.0) and the reference (must score 1.0) in a separate verifier container.", "submission/"],
+        ["<b>submission/</b>", "The packages and the evidence: JSON results, logs and the batch hash. Written only by the pipeline.", "backend (read-only)"],
+        ["<b>backend</b>", "Serves the evidence, runs jobs, streams live state, conducts stories, narrates, runs the business layer and guards the network.", "frontend, MCP clients, connectors"],
+        ["<b>frontend</b>", f"The {F['apps']}-app OS in the browser. It never computes a result itself; it shows what the backend reads.", "backend"],
+        ["<b>Models</b>", "Optional. Local Ollama by default; hosted free models only for the one-shot difficulty check. Never used to write the batch.", "evaluate.py, oneshot.py, propose.py"]])}
+      <h2>Why this shape</h2>
+      <ul><li><b>One direction means one truth.</b> The OS, the video and these documents read the same files, so a judge never sees two different numbers.</li>
+      <li><b>The deliverable stands alone.</b> <code>taskfactory/</code> needs only Python, git and Docker. You can delete the OS and the factory still works.</li>
+      <li><b>Untrusted code is boxed.</b> Agent code runs in its own container and is graded in a fresh one. The backend never executes agent code.</li>
+      <li><b>Local-first.</b> Every arrow works offline except the optional model and connector paths, and the Vault can cut those with one switch.</li></ul>"""))
+
+    S.append(sec(3, "Technology stack", "What we used, and <em>why</em>", inshort(
+        "Every choice serves one goal: anyone can rerun everything on an ordinary laptop and get the same answer. We picked boring, pinned, free tools "
+        "for the factory, and rich tools only for the control room, where they help people understand the results.") + f"""
+      {stack_table(full=True)}
+      <h2>Three rules behind the choices</h2>
+      <ol><li><b>Reproducible beats clever.</b> Standard library, pinned versions, seeded randomness and canonical JSON give byte-identical output.</li>
+      <li><b>Free and licence-clean.</b> Every tool is open source or free to use. No step needs a paid key; narration, fonts and music are free or synthesized.</li>
+      <li><b>Native to the target.</b> We test click with click's own pytest and ruff, so tasks look and feel like real click work.</li></ol>"""))
+    S.append(sec(4, "Generation", "Blueprints and the <em>derive</em> step", inshort(
         "A blueprint turns a seed into one consistent feature: source edits, instruction and hidden tests. The derive step runs click's suite before "
         "and after the reference to compute FAIL_TO_PASS and PASS_TO_PASS, and rejects the candidate if either list is not perfect.") + f"""
       <p>A blueprint is a class with a <code>slug</code>, a <code>family</code>, <code>symbols</code> (Perl-style regular expressions that identify the
       feature in source) and <code>variants()</code>. <code>build(repo, params)</code> returns a <code>Feature</code>: file edits, the instruction, the
       hidden test module, the behaviours and a difficulty note. Seeds come from <code>random.Random(seed)</code>, so the same seed always gives the
       same feature.</p>
+      {pipeline_diagram()}
       <pre><span class="k">def</span> derive(repo, feature):
     base = run_pytest(worktree(base_commit) + hidden_tests)
     ref  = run_pytest(worktree(base_commit) + feature.edits + hidden_tests)
@@ -707,9 +909,10 @@ frontend/           <span class="c">React 18 + Vite :5173   kernel/registry.ts (
         ["package, pre-flight", "Write the Harbor directory, then run the <b>shipped</b> <code>test.sh</code> for nop (0.0) and oracle (1.0) outside Docker"],
         ["harbor", "<code>harbor lint</code>, then <code>harbor run -a nop|oracle -k 1</code> in Docker"]])}"""))
 
-    S.append(sec(3, "Verification", "The hardened verifier and the <em>reward</em>", inshort(
+    S.append(sec(5, "Verification", "The hardened verifier and the <em>reward</em>", inshort(
         "The agent's changes are graded in a separate, fresh container that accepts only library source, restores the original tests and computes the "
         "brief's reward rule. Four known cheats are tested on every run and all score 0.0.") + f"""
+      {verifier_diagram()}
       <pre>[verifier] environment_mode = "separate"
 agent container ──collect hook──▶ /logs/artifacts/agent.patch   <span class="c"># git diff against base_commit, tests excluded</span>
 fresh container (same Dockerfile):
@@ -728,7 +931,7 @@ fresh container (same Dockerfile):
       and the oracle scored 0.0 until the generator fixed the image.</li><li><b>Linux generation.</b> macOS skips one surrogate-path test, so PASS_TO_PASS
       and the hash would differ.</li></ul></div></div>"""))
 
-    S.append(sec(4, "Evidence", "Variation, repeatability and <em>evaluation</em>", inshort(
+    S.append(sec(6, "Evidence", "Variation, repeatability and <em>evaluation</em>", inshort(
         "The sweep proves variants behave differently, the gate self-test proves the gates work, the content hash proves runs are identical, and the "
         "evaluators measure difficulty with real agents and models.") + f"""
       <p><b>Cross-variant sweep.</b> <code>sweep.py</code> generates every variant of every blueprint ({F['sweep_n']}), validates each like a task, then runs
@@ -746,7 +949,7 @@ run 2: {rep['run2_batch_hash'][:40]}…   identical: {rep['identical']}</pre>
         [["<code>oneshot.py</code>", f"{e(short(o['model']))}: one request, the whole <code>src/click</code> (~105k tokens), search/replace edits, graded by <code>test.sh</code> with noise control", f"{o['solved']}/{o['graded']}, mean {o['mean_reward']}"] for o in oneshot] +
         [["<code>propose.py</code>", "A model proposes tasks; schema, scope, apply, grounding, novelty, derive, quality and pre-flight gates decide", "kept separate from the batch"]])}"""))
 
-    S.append(sec(5, "Beyond grading", "Code Blue, Novelty Radar and <em>Relay</em>", inshort(
+    S.append(sec(7, "Beyond grading", "Code Blue, Novelty Radar and <em>Relay</em>", inshort(
         "Code Blue finds the culprit hunks in a crashed patch by greedy leave-one-out regrading. The radar re-checks novelty against every newer upstream "
         "ref. Relay embeds a partial patch as the starting point of a new task.") + f"""
       <h3>Code Blue: greedy leave-one-out triage</h3>
@@ -769,7 +972,7 @@ salvaged = patch_without(culprits); brief = handover(salvaged, culprits, missing
       join PASS_TO_PASS; the rest are FAIL_TO_PASS. The oracle is the reference minus the baton. Pre-flight emulates agent → collect → verifier, and
       failing packages are deleted. {F['relay_ok']}/{F['relay_n']} are valid in Harbor.</p>"""))
 
-    S.append(sec(6, "Backend", "FastAPI, stories, voice and the <em>Vault</em>", inshort(
+    S.append(sec(8, "Backend", "FastAPI, stories, voice and the <em>Vault</em>", inshort(
         "The backend serves the evidence read-only, runs long work as jobs, streams live state over one event stream, conducts stories, narrates, runs the "
         "business layer and guards every outbound connection.") + table(["Package", "Responsibility"], [
         ["<code>app/api</code>", "OS routes and the read-only Track 1 API (<code>/api/track1</code>), which serves <code>submission/</code> files and evidence; binaries are refused (415)"],
@@ -782,7 +985,7 @@ salvaged = patch_without(culprits); brief = handover(salvaged, culprits, missing
       <div class="callout"><b>Keys never touch code.</b> Hosted models read keys from the environment only; nothing is stored, logged or sent to the browser.
       Evaluation is local-first with Ollama, and every network path checks the Vault and degrades gracefully when sealed.</div>"""))
 
-    S.append(sec(7, "Front end", "React, the registry and the <em>window manager</em>", inshort(
+    S.append(sec(9, "Front end", "React, the registry and the <em>window manager</em>", inshort(
         f"One registry lists all {F['apps']} apps, and every menu, tour and map is generated from it. A Zustand window manager runs the desktop. Live data "
         "comes from REST and one event stream, and every live metric is tested against a real route.") + f"""
       <ul><li><b>Registry first.</b> <code>kernel/registry.ts</code> is the single list of {F['apps']} apps in {F['spaces']} spaces. The floor, launcher, ⌘K
@@ -798,7 +1001,30 @@ salvaged = patch_without(culprits); brief = handover(salvaged, culprits, missing
       DevTools screencast at 2880×1620 with camera moves applied afterwards. Narration is edge-tts; captions use its word timings. These PDFs are HTML
       printed by headless Chromium. Every number in both comes from the same evidence files (<code>docs/video/pitch/</code>, <code>docs/report/</code>).</p>"""))
 
-    S.append(sec(8, "Quality and decisions", "Tests, trade-offs and <em>limits</em>", inshort(
+
+    S.append(sec(10, "Scale and integration", "From one repository to <em>a company</em>", inshort(
+        "The gates do not depend on click. A new repository needs new blueprints; the gates, packaging, verifier and evidence apply unchanged. A company "
+        "plugs in through Harbor packages, the MCP server, the public API and connectors, all labelled honestly as Live, Sandbox or Planned.") + f"""
+      <h2>How it scales</h2>
+      {table(["Dimension", "How", "Status"], [
+        ["More repositories", "Write blueprints for any Python repository with a test suite. <code>prepare</code>, <code>derive</code>, the gates and Harbor packaging are generic.", "Built for click; generic stages"],
+        ["More tasks per repository", "Blueprints are parametric. A seed picks the parameters, and the sweep proves each variant behaves differently.", f"{F['sweep_v']}/{F['sweep_n']} variants valid"],
+        ["More codebases in the OS", "The backend factory already forges validated tasks from 14 demo department codebases and from imported repositories.", "Live in the OS"],
+        ["More compute", "Each candidate and each Harbor trial is independent, so stages run in parallel workers and Harbor runs trials concurrently.", "Designed for it; sequential on a laptop"],
+        ["Repeatability at scale", "Content hashes per task and per batch. A thousand tasks are checked the same way as one.", "Live"]])}
+      <h2>How a company integrates it</h2>
+      {table(["Path", "What the company gets", "Status"], [
+        ["Harbor packages", "Drop-in tasks for evaluating or training coding agents with any Harbor agent", "Live"],
+        ["MCP server (<code>/mcp</code>)", "Any agent can list tasks, fetch a package, read evidence or ask Trust Court for a verdict", "Live"],
+        ["Public API v1", "Versioned REST endpoints with scrypt-hashed API keys and roles", "Live"],
+        ["GitHub, CI, Slack, Jira", "The exact payload is built and shown (check runs, PR comments, Block Kit, issues); sent once you add your own credentials", "Sandbox"],
+        ["Business Space", "Gate AI pull requests, benchmark agents on your own code, operate with approvals, grow engineers", "Live demo company"]])}
+      <h2>Deployment options</h2>
+      <ul><li><b>Laptop.</b> <code>./run-light.sh</code> starts the backend and the OS; <code>taskfactory/judge.sh run</code> rebuilds the batch in Docker.</li>
+      <li><b>One container.</b> With a small change FastAPI can serve the built front end, so one image holds the whole OS. Free hosts with about 16 GB of memory (for
+      example Hugging Face Spaces) fit it; hosts with 512 MB do not, because the embedding model and background jobs need more.</li>
+      <li><b>Private.</b> Seal the Vault and use local models: nothing leaves the machine.</li></ul>"""))
+    S.append(sec(11, "Quality and decisions", "Tests, trade-offs and <em>limits</em>", inshort(
         "Four test suites guard the repository, and every major design choice was made for a reason we can state, often one found by running.") +
         table(["Check", "Command", "Guards"], [
             ["Factory units", "<code>pytest taskfactory/tests</code>", "Parsers, edits, one-shot blocks, doc numbers against evidence"],
@@ -819,11 +1045,12 @@ salvaged = patch_without(culprits); brief = handover(salvaged, culprits, missing
 
 
 def write(name, secs, title):
-    doc = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(title)}</title><style>{CSS}</style></head><body>{"".join(secs)}</body></html>'
+    doc = f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(title)}</title><style>{CSS}</style></head><body><div id="bgpage"></div>{"".join(secs)}</body></html>'
     (HERE / name).write_text(doc, encoding="utf-8")
     print("wrote", name)
 
 
 figures()
+backgrounds()
 write("report.html", report(), "TaskForge · Project report")
 write("technical.html", technical(), "TaskForge · Technical architecture")
