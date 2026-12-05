@@ -55,7 +55,27 @@ def build(sub: Path) -> Path:
               f"Two complete runs from an empty work folder (fresh clone, fresh virtualenv){' on ' + r['platform'] if r.get('platform') else ''}: batch hash run 1 `{r['run1_batch_hash'][:16]}…`, "
               f"run 2 `{r['run2_batch_hash'][:16]}…` → **{'identical' if r['identical'] else 'DIFFERENT'}** "
               f"({sum(t['identical'] for t in r['tasks'])}/{len(r['tasks'])} task content hashes identical)."]
-    evals = sorted((ev / "agent-eval").glob("*.json")) if (ev / "agent-eval").exists() else []
+    evals = sorted(f for f in (ev / "agent-eval").glob("*.json") if not f.name.startswith("oneshot__")) if (ev / "agent-eval").exists() else []
+    oneshots = sorted((ev / "agent-eval").glob("oneshot__*.json")) if (ev / "agent-eval").exists() else []
+    if oneshots:
+        L += ["", "## Difficulty: one-shot answers from hosted models (`python -m taskfactory oneshot`)", "",
+              "Each model gets one request per task (free tiers allow about 50 a day): the task's `instruction.md` plus the whole "
+              "of `src/click` at the base commit, so no file is hinted. It cannot run anything. Its search/replace edits are "
+              "applied to a clean checkout and graded by the task's own `tests/test.sh`. Answers and patches: "
+              "`evidence/agent-eval/oneshot/<model>/`.", "",
+              "| Model | Task | Reward | Feature tests | Regressions | Edits applied | Seconds |", "|---|---|---|---|---|---|---|"]
+        for f in oneshots:
+            r = json.loads(f.read_text())
+            for t in r["tasks"]:
+                if t.get("skipped"):
+                    L.append(f"| `{r['model']}` | `{t['task_id']}` | not asked ({t['skipped']}) | | | | |")
+                    continue
+                e = t.get("edits") or {}
+                ft = f"{t.get('feature_passed', 0)}/{t.get('feature_total', 0)}"
+                rw = t["reward"] if not t.get("error") else "error: " + str(t["error"])[:60].replace("|", "/")
+                L.append(f"| `{r['model']}` | `{t['task_id']}` | {rw} | {ft} | {t.get('regressions') if t.get('regressions') is not None else '—'} | "
+                         f"{e.get('applied', 0)}/{e.get('blocks', 0)} | {t.get('seconds')} |")
+            L.append(f"| **`{r['model']}`** | **{r['graded']} graded** | **mean {r['mean_reward']}** | solved {r['solved']} · partial {r['partial']} | | | |")
     if evals:
         L += ["", "## AI agent evaluation (`python -m taskfactory evaluate`)", "",
               "Real coding agents run on the packages through Harbor, graded by the same hardened verifier. Reward: 0.0 if any "
@@ -217,7 +237,7 @@ def scorecard(sub: Path) -> Path:
     hvv = [(reward(h, "nop"), reward(h, "oracle")) for h in hv.values()]
     pre_ok = sum(1 for t in tasks if t["preflight"]["ok"])
     f2p = sum(t["f2p"] for t in tasks)
-    evals = [_load(f) for f in sorted((ev / "agent-eval").glob("*.json"))] if (ev / "agent-eval").exists() else []
+    evals = [_load(f) for f in sorted((ev / "agent-eval").glob("*.json")) if not f.name.startswith("oneshot__")] if (ev / "agent-eval").exists() else []
     no = "not run yet"
     rows = [
         ("Working implementation", "One command regenerates every package from a fresh clone, in a standard container; same commit + seed ⇒ same bytes",
