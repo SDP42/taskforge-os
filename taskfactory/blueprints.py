@@ -10,7 +10,8 @@ just wording. Each blueprint also declares the public symbols it introduces, whi
 Families (each touches a different part of click and a different kind of behaviour):
   new-param-type (ByteSize, Duration) · changed-error-behaviour (Choice suggestions) · option-interaction (conflicts)
   · help-output (Examples section) · interactive-input (prompt attempt limit) · command-dispatch (command aliases)
-  · environment-behaviour (NO_COLOR) · configuration-sources (envvar separator)
+  · environment-behaviour (NO_COLOR) · configuration-sources (envvar separator) · shell-completion (deprecated items)
+  · exit-status (Ctrl+C exits 130)
 """
 from __future__ import annotations
 
@@ -2160,8 +2161,512 @@ class EnvvarSeparator:
                        ["click.Option(..., envvar_separator=None)"], p, "medium")
 
 
+# =====================================================================================================================
+class CompletionDeprecated:
+    slug, family = "completion-deprecated", "shell-completion"
+    symbols = [r"CompletionItem\(.*deprecated", r"deprecated=bool\(", r"_arrange_deprecated"]
+
+    def variants(self):
+        # Rule change between variants: deprecated suggestions are dropped unless nothing else matches, or always kept
+        # but listed after every current suggestion.
+        return [{"rule": "hide"}, {"rule": "last"}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        hide = p["rule"] == "hide"
+        core = _read(repo, "src/click/core.py")
+        helper = (_dedent('''
+            def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:
+                """Leave deprecated commands and options out of the completions,
+                unless nothing else matches, so an old name can still be
+                completed.
+
+                :param items: Completions, in the order they were found.
+                """
+                current = [item for item in items if not item.deprecated]
+                return current or items
+
+
+            ''') if hide else _dedent('''
+            def _arrange_deprecated(items: list[CompletionItem]) -> list[CompletionItem]:
+                """Move deprecated commands and options after all other
+                completions. Both groups keep the order they were found in.
+
+                :param items: Completions, in the order they were found.
+                """
+                current = [item for item in items if not item.deprecated]
+                return current + [item for item in items if item.deprecated]
+
+
+            '''))
+        new = insert_before(core, "def _check_nested_chain(\n", helper, "core helper")
+        new = replace_once(new, "                    CompletionItem(name, help=param.help)\n",
+                           "                    CompletionItem(\n                        name,\n                        help=param.help,\n"
+                           "                        deprecated=bool(param.deprecated),\n                    )\n", "option completion items")
+        new = replace_once(new, "                results.extend(\n                    CompletionItem(name, help=command.get_short_help_str())\n",
+                           "                results.extend(\n                    CompletionItem(\n                        name,\n"
+                           "                        help=command.get_short_help_str(),\n"
+                           "                        deprecated=bool(command.deprecated),\n                    )\n", "chained sibling items")
+        new = replace_once(new, "        return results\n\n    @t.overload\n    def main(\n",
+                           "        return _arrange_deprecated(results)\n\n    @t.overload\n    def main(\n", "Command.shell_complete return")
+        new = replace_once(new, "        results = [\n            CompletionItem(name, help=command.get_short_help_str())\n"
+                                "            for name, command in _complete_visible_commands(ctx, incomplete)\n        ]\n"
+                                "        results.extend(super().shell_complete(ctx, incomplete))\n        return results\n",
+                           "        results = [\n            CompletionItem(\n                name,\n                help=command.get_short_help_str(),\n"
+                           "                deprecated=bool(command.deprecated),\n            )\n"
+                           "            for name, command in _complete_visible_commands(ctx, incomplete)\n        ]\n"
+                           "        results.extend(super().shell_complete(ctx, incomplete))\n        return _arrange_deprecated(results)\n",
+                           "Group.shell_complete")
+        tests = _dedent(r'''
+            import click
+            from click.shell_completion import ShellComplete
+
+
+            def complete(cli, args, incomplete):
+                return ShellComplete(cli, {}, cli.name, "_CLI_COMPLETE").get_completions(args, incomplete)
+
+
+            def values(cli, args, incomplete):
+                return [item.value for item in complete(cli, args, incomplete)]
+
+
+            def make_group(chain=False):
+                @click.group(chain=chain)
+                def cli():
+                    pass
+
+                @cli.command(help="Start the service.")
+                def start():
+                    pass
+
+                @cli.command(help="Show the status.")
+                def status():
+                    pass
+
+                @cli.command(help="Stop the service.")
+                def stop():
+                    pass
+
+                @cli.command(help="Old name for start.", deprecated="Use 'start'.")
+                def begin():
+                    pass
+
+                @cli.command(help="Old launcher.", deprecated=True)
+                def launch():
+                    pass
+
+                @cli.command(deprecated=True, hidden=True)
+                def secret():
+                    pass
+
+                return cli
+
+
+            def make_command():
+                @click.command()
+                @click.option("--name", help="Your name.")
+                @click.option("--label", help="Old name for --name.", deprecated=True)
+                @click.option("--level", type=int)
+                @click.option("--colour/--no-colour", deprecated="Use NO_COLOR.")
+                @click.option("--token", hidden=True, deprecated=True)
+                def cmd(name, label, level, colour, token):
+                    pass
+
+                return cmd
+
+
+            def by_value(cli, args, incomplete):
+                return {item.value: item for item in complete(cli, args, incomplete)}
+
+
+            def test_items_say_whether_they_are_deprecated():
+                items = by_value(make_group(), [], "") | by_value(make_group(), [], "b") | by_value(make_group(), [], "l")
+                assert items["begin"].deprecated is True and items["launch"].deprecated is True
+                assert items["start"].deprecated is False and items["stop"].deprecated is False
+                opts = by_value(make_command(), [], "--n") | by_value(make_command(), [], "--la")
+                assert opts["--name"].deprecated is False and opts["--label"].deprecated is True
+
+
+            def test_help_text_keeps_the_deprecated_label():
+                begin = by_value(make_group(), [], "b")["begin"]
+                assert begin.deprecated is True
+                assert begin.help == "Old name for start. (DEPRECATED: Use 'start'.)"
+                assert by_value(make_group(), [], "st")["start"].help == "Start the service."
+
+
+            def test_hidden_items_are_never_offered():
+                assert [item.deprecated for item in complete(make_group(), [], "s")] == [False, False, False]
+                assert "secret" not in values(make_group(), [], "")
+                assert values(make_group(), [], "se") == []
+                assert values(make_command(), [], "--t") == []
+
+
+            def test_an_old_name_still_completes_when_nothing_else_matches():
+                assert [item.deprecated for item in complete(make_group(), [], "b")] == [True]
+                assert values(make_group(), [], "b") == ["begin"]
+                assert values(make_group(), [], "la") == ["launch"]
+                assert values(make_command(), [], "--la") == ["--label"]
+                assert values(make_command(), [], "--no") == ["--no-colour"]
+
+
+            def test_used_options_and_argument_values_are_unchanged():
+                assert "--level" not in values(make_command(), ["--level", "1"], "--l")
+                assert by_value(make_command(), ["--level", "1"], "--n")["--name"].deprecated is False
+
+                @click.command()
+                @click.argument("mode", type=click.Choice(["old", "new"]))
+                def cmd(mode):
+                    pass
+
+                assert values(cmd, [], "") == ["old", "new"]
+
+
+            def test_deprecated_commands_still_run():
+                assert by_value(make_group(), [], "la")["launch"].deprecated is True
+                result = click.testing.CliRunner().invoke(make_group(), ["begin"])
+                assert result.exit_code == 0
+            __RULETESTS__''')
+        if hide:
+            rule_tests = r'''
+
+            def test_deprecated_commands_are_left_out():
+                assert values(make_group(), [], "") == ["start", "status", "stop"]
+                assert values(make_group(), [], "s") == ["start", "status", "stop"]
+
+
+            def test_deprecated_options_are_left_out():
+                assert values(make_command(), [], "--") == ["--name", "--level", "--help"]
+                assert values(make_command(), [], "--l") == ["--level"]
+                assert values(make_command(), [], "--c") == ["--colour"]
+
+
+            def test_chained_siblings_follow_the_same_rule():
+                got = values(make_group(chain=True), ["start"], "")
+                assert "stop" in got and "status" in got
+                assert "begin" not in got and "launch" not in got
+'''
+        else:
+            rule_tests = r'''
+
+            def test_deprecated_commands_come_last():
+                assert values(make_group(), [], "") == ["start", "status", "stop", "begin", "launch"]
+                assert values(make_group(), [], "s") == ["start", "status", "stop"]
+
+
+            def test_deprecated_options_come_last():
+                assert values(make_command(), [], "--") == ["--name", "--level", "--help", "--label", "--colour", "--no-colour"]
+                assert values(make_command(), [], "--l") == ["--level", "--label"]
+
+
+            def test_chained_siblings_follow_the_same_rule():
+                got = values(make_group(chain=True), ["start"], "")
+                assert got[-2:] == ["begin", "launch"]
+                assert "stop" in got and "status" in got
+'''
+        tests = tests.replace("__RULETESTS__", textwrap.dedent(rule_tests))
+        rule = ("**Deprecated commands and options are left out of the suggestions** (like hidden ones), **unless nothing "
+                "else matches** what the user has typed so far. Then the deprecated matches are offered, so an old name can "
+                "still be completed. The rule applies to the whole list of suggestions." if hide else
+                "**Deprecated commands and options are still suggested, but after every current suggestion.** Current "
+                "items keep their usual order, and so do the deprecated ones among themselves.")
+        instruction = _dedent(f'''
+            # Shell completion should not push users towards deprecated commands and options
+
+            click can mark commands and options as deprecated (`deprecated=True` or a message string). `--help` labels
+            them, and using them prints a warning. But shell completion (`ShellComplete.get_completions`, used by
+            `_PROG_COMPLETE` for bash, zsh and fish) still suggests them exactly like current ones, in the middle of the
+            list. Users keep tab-completing their way into names the program is trying to retire.
+
+            ## Requirements
+
+            - Applies to completion of **subcommand names** of a group (including sibling commands of a chained group)
+              and of **option names** (`--name`, and secondary names such as `--no-colour`).
+            - {rule}
+            - Every command and option suggestion carries metadata saying whether it is deprecated:
+              `item.deprecated` is `True` for deprecated ones and `False` for the rest. Completion items for parameter
+              values (for example `Choice` values) are not affected.
+            - The help text shown next to a suggestion is unchanged (deprecated items keep their `(DEPRECATED…)` label).
+            - Hidden commands and options are still never suggested, deprecated or not. Options already given on the
+              command line are still left out as before.
+            - Deprecated commands and options keep working when used.
+
+            ## Example
+
+            A group has `start`, `status`, `stop` and a deprecated `begin`:
+
+            ```console
+            $ mytool <TAB>     # {"start  status  stop" if hide else "start  status  stop  begin"}
+            $ mytool b<TAB>    # begin
+            ```
+
+            ## Constraints
+
+            Only click's completion of command and option names changes; all existing tests must keep passing.
+        ''')
+        return Feature(self.slug + ("-hide" if hide else "-last"), self.family,
+                       "Deprecated commands and options in shell completion",
+                       "Shell completion treats deprecated commands and options differently",
+                       {"src/click/core.py": new}, instruction, "test_tf_completion_deprecated", tests,
+                       ["shell completion of commands and options", "deprecation metadata",
+                        "fallback when nothing else matches" if hide else "stable ordering rule", "chained groups"],
+                       ["CompletionItem.deprecated metadata"], p, "medium")
+
+
+# =====================================================================================================================
+class InterruptExitCode:
+    slug, family = "interrupt-exit-code", "exit-status"
+    symbols = [r"\binterrupted\b"]
+
+    def variants(self):
+        # Rule change between variants: Ctrl+C still prints "Aborted!" or exits quietly; both exit with 130.
+        return [{"message": True}, {"message": False}]
+
+    def build(self, repo: Path, p: dict) -> Feature:
+        msg = p["message"]
+        exc = _read(repo, "src/click/exceptions.py")
+        exc = replace_once(exc, 'class Abort(RuntimeError):\n    """An internal signalling exception that signals Click to abort."""\n',
+                           'class Abort(RuntimeError):\n    """An internal signalling exception that signals Click to abort.\n\n'
+                           '    :param interrupted: The user interrupted the program (Ctrl+C), as\n'
+                           '        opposed to declining a confirmation or closing the input.\n    """\n\n'
+                           '    def __init__(self, *args: t.Any, interrupted: bool = False) -> None:\n'
+                           '        super().__init__(*args)\n        self.interrupted = interrupted\n', "Abort class")
+        term = _read(repo, "src/click/termui.py")
+        term = replace_once(term, "            return _readline_prompt(f, text, err)\n        except (KeyboardInterrupt, EOFError):\n",
+                            "            return _readline_prompt(f, text, err)\n        except (KeyboardInterrupt, EOFError) as e:\n", "prompt except")
+        term = replace_once(term, "            if hide_input:\n                echo(None, err=err)\n            raise Abort() from None\n",
+                            "            if hide_input:\n                echo(None, err=err)\n"
+                            "            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n", "prompt raise")
+        term = replace_once(term, "            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n"
+                                  "        except (KeyboardInterrupt, EOFError):\n            raise Abort() from None\n",
+                            "            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n"
+                            "        except (KeyboardInterrupt, EOFError) as e:\n"
+                            "            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n", "confirm")
+        core = _read(repo, "src/click/core.py")
+        abort_body = ("                if e.interrupted:\n                    # 128 + SIGINT, as shells report it.\n"
+                      "                    exit_code = 130\n\n                report = _echo_aborted\n" if msg else
+                      "                if e.interrupted:\n                    # 128 + SIGINT, as shells report it.\n"
+                      "                    exit_code = 130\n                else:\n                    report = _echo_aborted\n")
+        kbd_body = ("                if isinstance(e, KeyboardInterrupt):\n                    exit_code = 130\n\n"
+                    "                report = _echo_aborted\n" if msg else
+                    "                if isinstance(e, KeyboardInterrupt):\n                    exit_code = 130\n                else:\n"
+                    "                    report = _echo_aborted\n")
+        core = replace_once(core, "            except Abort:\n                if not standalone_mode:\n                    raise\n\n"
+                                  "                report = _echo_aborted\n",
+                            "            except Abort as e:\n                if not standalone_mode:\n                    raise\n\n" + abort_body,
+                            "main Abort handler")
+        core = replace_once(core, "                if not standalone_mode:\n                    raise Abort() from e\n\n"
+                                  "                report = _echo_aborted\n",
+                            "                if not standalone_mode:\n"
+                            "                    raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from e\n\n" + kbd_body,
+                            "main interrupt handler")
+        tests = _dedent(r'''
+            import io
+
+            import click
+            import pytest
+            from click.testing import CliRunner
+
+            ABORTED = "Aborted!\n"
+
+
+            class CtrlC(io.BytesIO):
+                """Standard input where the user presses Ctrl+C instead of typing."""
+
+                def read(self, size=-1):
+                    if size == 0:
+                        return b""
+                    raise KeyboardInterrupt
+
+                def read1(self, size=-1):
+                    return self.read(size)
+
+                def readline(self, size=-1):
+                    raise KeyboardInterrupt
+
+                def readinto(self, b):
+                    raise KeyboardInterrupt
+
+                readinto1 = readinto
+
+
+            def command(body):
+                @click.command()
+                def cli():
+                    body()
+
+                return cli
+
+
+            def run(body, **kwargs):
+                return CliRunner().invoke(command(body), [], **kwargs)
+
+
+            def interrupt():
+                raise KeyboardInterrupt
+
+
+            def test_abort_records_whether_it_was_an_interrupt():
+                assert click.Abort().interrupted is False
+                e = click.Abort("stopped", interrupted=True)
+                assert e.interrupted is True and str(e) == "stopped" and isinstance(e, RuntimeError)
+
+
+            def test_ctrl_c_in_a_command_exits_130():
+                assert run(interrupt).exit_code == 130
+
+
+            def test_ctrl_c_in_a_subcommand_exits_130():
+                @click.group()
+                def cli():
+                    pass
+
+                @cli.command()
+                def sub():
+                    raise KeyboardInterrupt
+
+                assert CliRunner().invoke(cli, ["sub"]).exit_code == 130
+
+
+            def test_ctrl_c_at_a_prompt_exits_130():
+                assert run(lambda: click.prompt("Name"), input=CtrlC()).exit_code == 130
+
+
+            def test_ctrl_c_at_a_hidden_prompt_exits_130():
+                result = run(lambda: click.prompt("Password", hide_input=True), input=CtrlC())
+                assert result.exit_code == 130
+
+
+            def test_ctrl_c_at_a_confirmation_exits_130():
+                assert run(lambda: click.confirm("Continue?"), input=CtrlC()).exit_code == 130
+
+
+            def test_end_of_input_at_a_prompt_still_exits_1():
+                result = run(lambda: click.prompt("Name"), input="")
+                assert result.exit_code == 1 and result.stderr.endswith(ABORTED)
+                result = run(lambda: click.prompt("Name"), input="", standalone_mode=False)
+                assert isinstance(result.exception, click.Abort) and result.exception.interrupted is False
+
+
+            def test_declined_confirmation_still_exits_1():
+                result = run(lambda: click.confirm("Continue?", abort=True), input="n\n")
+                assert result.exit_code == 1 and result.stderr == ABORTED
+                result = run(lambda: click.confirm("Continue?", abort=True), input="n\n", standalone_mode=False)
+                assert isinstance(result.exception, click.Abort) and result.exception.interrupted is False
+
+
+            def test_explicit_abort_still_exits_1():
+                def body():
+                    raise click.Abort()
+
+                assert click.Abort().interrupted is False
+
+                result = run(body)
+                assert result.exit_code == 1 and result.stderr == ABORTED
+                result = run(lambda: click.get_current_context().abort())
+                assert result.exit_code == 1 and result.stderr == ABORTED
+
+
+            def test_code_can_report_an_interrupt_itself():
+                def body():
+                    raise click.Abort(interrupted=True)
+
+                assert run(body).exit_code == 130
+
+
+            def test_other_exit_codes_are_unchanged():
+                def usage():
+                    raise click.UsageError("bad")
+
+                def failure():
+                    raise click.ClickException("bad")
+
+                assert run(usage).exit_code == 2
+                assert run(failure).exit_code == 1
+                assert run(lambda: click.get_current_context().exit(3)).exit_code == 3
+                assert run(lambda: None).exit_code == 0
+                assert run(interrupt).exit_code == 130
+
+
+            def test_outside_standalone_mode_the_abort_says_why():
+                with pytest.raises(click.Abort) as info:
+                    command(interrupt).main([], standalone_mode=False)
+                assert info.value.interrupted is True
+                assert isinstance(info.value.__cause__, KeyboardInterrupt)
+
+                def eof():
+                    raise EOFError
+
+                with pytest.raises(click.Abort) as info:
+                    command(eof).main([], standalone_mode=False)
+                assert info.value.interrupted is False
+            __MSGTESTS__''')
+        if msg:
+            msg_tests = r'''
+
+            def test_ctrl_c_still_reports_aborted():
+                result = run(interrupt)
+                assert result.exit_code == 130 and result.stderr == "\n" + ABORTED
+                assert run(lambda: click.prompt("Name"), input=CtrlC()).stderr == ABORTED
+'''
+        else:
+            msg_tests = r'''
+
+            def test_ctrl_c_exits_quietly():
+                assert run(interrupt).stderr == "\n"
+                assert run(lambda: click.prompt("Name"), input=CtrlC()).stderr == ""
+                assert run(lambda: click.confirm("Continue?"), input=CtrlC()).stderr == ""
+'''
+        tests = tests.replace("__MSGTESTS__", textwrap.dedent(msg_tests))
+        message_rule = ("click still writes `Aborted!` to standard error, exactly as today; only the exit status changes."
+                        if msg else
+                        "Ctrl+C exits **quietly**: click does not write `Aborted!` (the blank line that closes the "
+                        "terminal's `^C` echo, written when the interrupt reaches the command itself, stays). Other "
+                        "aborts still write `Aborted!`.")
+        instruction = _dedent(f'''
+            # Exit with status 130 when the user presses Ctrl+C
+
+            Shells, `make` and most Unix tools report an interrupted program with exit status **130** (128 + SIGINT).
+            A click program exits with **1** instead, the same status as any other failure, so scripts and CI cannot tell
+            "the user pressed Ctrl+C" apart from "the command failed".
+
+            ## Requirements
+
+            - When the user presses Ctrl+C (a `KeyboardInterrupt`) while a command runs, including while
+              `click.prompt` (visible or hidden input) or `click.confirm` is waiting for an answer, the program exits
+              with status **130** in standalone mode.
+            - Everything else keeps exit status **1**: end of input (Ctrl+D / closed stdin) at a prompt, a declined
+              `click.confirm(..., abort=True)`, `ctx.abort()` and a plain `raise click.Abort()`. Other exit statuses
+              (usage errors 2, `ClickException` 1, `ctx.exit(n)`) are unchanged.
+            - {message_rule}
+            - `click.Abort` records the reason: it takes a keyword-only `interrupted: bool = False` (positional
+              arguments still work as for any exception) and exposes it as the `interrupted` attribute. Code may
+              `raise click.Abort(interrupted=True)` itself to report an interrupt.
+            - With `standalone_mode=False`, an interrupt is still raised as `click.Abort` (chained from the original
+              exception, as today), with `interrupted=True`; end of input gives `interrupted=False`.
+
+            ## Example
+
+            ```console
+            $ mytool deploy     # user presses Ctrl+C
+            $ echo $?
+            130
+            ```
+
+            ## Constraints
+
+            Do not change other output or exit behaviour; all existing tests must keep passing.
+        ''')
+        return Feature(self.slug + ("" if msg else "-quiet"), self.family,
+                       "Exit status 130 on Ctrl+C" + ("" if msg else ", quietly"),
+                       "Interrupted programs exit with status 130",
+                       {"src/click/exceptions.py": exc, "src/click/termui.py": term, "src/click/core.py": core},
+                       instruction, "test_tf_interrupt_exit_code", tests,
+                       ["exit statuses", "Ctrl+C vs end of input vs declined confirmation", "prompt and confirm",
+                        "standalone vs embedded mode"], ["click.Abort(interrupted=...)"], p, "medium")
+
+
 BLUEPRINTS = [ByteSize(), Duration(), ChoiceSuggestions(), OptionConflicts(), CommandExamples(), PromptAttempts(),
-              CommandAliases(), NoColor(), EnvvarSeparator()]
+              CommandAliases(), NoColor(), EnvvarSeparator(),
+              CompletionDeprecated(), InterruptExitCode()]
 
 
 def choose_variant(bp, seed: int) -> dict:
