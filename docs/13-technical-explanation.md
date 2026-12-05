@@ -152,8 +152,13 @@ graded by the task's own `tests/test.sh`. Every answer and patch is kept in `evi
 The key is read from the environment only. On the 11 tasks, `nvidia/nemotron-3-ultra-550b-a55b:free` solved 4, got 4
 partly right and scored 0 on 3 (two of them because it broke an existing test): mean reward 0.464. So the tasks are
 solvable, not trivial, and the zero-regression rule bites. `google/gemma-4-31b-it:free` was rate-limited at its provider
-on 5 Dec, so the second model is `nvidia/nemotron-3.5-super-vl:free`. This measures writing the feature without running
-it; it is not an agent score.
+on 5 Dec, so the second model is `nvidia/nemotron-3.5-super-vl:free`: 5 solved, 1 partly right, mean 0.527. Five of the
+22 answers passed **every** hidden feature test and still scored 0.0, because they broke one of click's own contracts
+that the instruction never mentions: four added a heavy module-level import (`tests/test_imports.py::test_light_imports`
+keeps `import click` light), and one changed how `Command.main()` builds `Abort`
+(`tests/test_abort_interrupt.py`, the same contract that made us redesign the exit-status blueprint). That is the
+zero-regression rule doing its job on realistic mistakes. This measures writing the feature without running it; it is
+not an agent score.
 
 ## 4d. Model-proposed tasks: the gates decide
 
