@@ -125,6 +125,24 @@ def build(sub: Path) -> Path:
             for p in run["proposals"]:
                 why = str(p.get("reason", "")).replace("|", "\\|").replace("\n", " ")[:180]
                 L.append(f"| `{run['model']}` | {p['index']} | `{p.get('slug') or '—'}` | {'✅ accepted' if p['accepted'] else '❌ ' + p['stage']} | {why} |")
+    cbp = ev / "codeblue.json"
+    if cbp.exists():
+        C = json.loads(cbp.read_text(encoding="utf-8"))
+        L += ["", "## Code Blue: rescuing agents that crash into existing tests (`python -m taskfactory codeblue`)", "",
+              "The reward rule gives 0.0 for a single broken PASS_TO_PASS test. Code Blue grades a crashed patch with the shipped "
+              "verifier (SOS), re-grades it with each hunk left out to find the culprit (triage), keeps the rest (salvage) and writes "
+              "a handover brief for a second agent. Drills are built from each task's reference solution plus one damaging, seeded "
+              "edit of existing click code: *collateral* (far from the feature) or *entangled* (next to it, inside a feature hunk).", "",
+              f"**{C['rescued']}/{C['crashes']} crashes rescued to 0 regressions; reward recovered +{C['reward_recovered']}.**", "",
+              "| Incident | Drill | Damaging edit | Before | Broken tests | Culprit hunk(s) | Grading runs | After | Feature after |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for i in C["incidents"]:
+            dr = i["drill"]
+            edit = f"`{dr['file']}:{dr['line']}` `{dr['mutation']}`" if dr.get("file") else "agent patch"
+            cul = "; ".join(f"#{c['i']} {c['summary']}".replace("|", "\\|")[:90] for c in i["culprits"]) or "—"
+            L.append(f"| `{i['id']}` | {dr['kind']} | {edit} | {i['before']['reward']} | {i['before']['regressions']} | {cul} | "
+                     f"{1 + (i.get('scans') or 0)} | **{i['after']['reward']}** | {i['after']['feature_passed']}/{i['after']['feature_total']} |")
+        L += ["", "Per incident: `evidence/codeblue/<incident>/agent.patch`, `salvaged.patch` and `handover.md`."]
     if m["skipped"]:
         L += ["", "## Rejected candidates", ""] + [f"- `{s['blueprint']}`: {s['reason']}" for s in m["skipped"]]
     L += ["", "## Logs", "", "- `evidence/pipeline.log` — full pipeline log", "- `evidence/mutation-*.json` — every mutant and its outcome",

@@ -1453,6 +1453,36 @@ def track1_run(harbor: bool = False):
     return jobs.submit("track1", go)
 
 
+@router.get("/track1/codeblue")
+def track1_codeblue():
+    """Code Blue: agent patches that crashed into click's existing tests, triaged hunk by hunk, salvaged and handed over.
+    Every reward in it is a real grading run (taskfactory/codeblue.py → submission/evidence/codeblue.json)."""
+    f = _track1_root() / "evidence" / "codeblue.json"
+    if not f.exists():
+        raise HTTPException(404, "run `python -m taskfactory codeblue` first")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+@router.post("/track1/codeblue/run")
+def track1_codeblue_run(only: str | None = None):
+    """Re-run the Code Blue drills (optionally for one task) as a background job; the log streams to the app."""
+    import re as _re
+    import subprocess
+    import sys as _sys
+    if only and not _re.fullmatch(r"[a-z0-9-]+", only):
+        raise HTTPException(400, "bad task id")
+    root = _track1_root().parent
+
+    def go(log):
+        p = subprocess.Popen([_sys.executable, "-u", "-m", "taskfactory", "codeblue", *(["--only", only] if only else [])], cwd=root,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        for line in p.stdout:
+            log(line.rstrip())
+        p.wait()
+        return {"exit_code": p.returncode}
+    return jobs.submit("codeblue", go)
+
+
 @router.get("/calendar")
 def calendar_upcoming(days: int = 120):
     return bizcal.upcoming(horizon_days=days)
