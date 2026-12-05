@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-completion-deprecated-last"
+    },
+    "trial_name": "click-completion-deprecated-last__qGsNifh",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-completion-deprecated-last/nop/2026-12-05__07-02-12",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9e289163-a17f-4fcd-aa07-4fbac357ef22"
+}

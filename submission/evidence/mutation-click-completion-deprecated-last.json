@@ -1,0 +1,22 @@
+{
+ "total": 2,
+ "killed": 2,
+ "killed_by_feature_tests": 2,
+ "score": 1.0,
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 89,
+   "mutation": "+ \u2192 -",
+   "killed": true,
+   "killed_by": "feature-tests"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 88,
+   "mutation": "not \u2192 \u2205",
+   "killed": true,
+   "killed_by": "feature-tests"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-interrupt-exit-code-quiet"
+    },
+    "trial_name": "click-interrupt-exit-code-quiet__r7tMmbx",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-interrupt-exit-code-quiet/nop/2026-12-05__07-05-56",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8db3c992-7d29-41e6-9ea2-3d969a653055"
+}

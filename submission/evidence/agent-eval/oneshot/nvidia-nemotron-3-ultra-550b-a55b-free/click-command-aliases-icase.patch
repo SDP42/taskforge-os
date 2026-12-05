@@ -1,0 +1,124 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..59bc2ac 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        aliases: cabc.Sequence[str] | str | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1077,8 +1078,15 @@ class Command:
+         self.hidden = hidden
+         self.deprecated = deprecated
+ 
++        if aliases is None:
++            self.aliases: tuple[str, ...] = ()
++        elif isinstance(aliases, str):
++            self.aliases = (aliases,)
++        else:
++            self.aliases = tuple(aliases)
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info_dict = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1095,9 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.aliases:
++            info_dict["aliases"] = list(self.aliases)
++        return info_dict
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1808,6 +1819,35 @@ class Group(Command):
+         if name is None:
+             raise TypeError("Command has no name.")
+         _check_nested_chain(self, name, cmd, register=True)
++
++        # Check for alias clashes
++        # Build mapping of lowercased alias/name to registered command name
++        # for all existing commands except the one being replaced (if any).
++        existing = {}
++        for existing_name, existing_cmd in self.commands.items():
++            if existing_name == name:
++                # This command is being replaced, skip it.
++                continue
++            existing[existing_name.lower()] = existing_name
++            for alias in existing_cmd.aliases:
++                existing[alias.lower()] = existing_name
++
++        # Check new command's name against existing aliases
++        if name.lower() in existing:
++            other_name = existing[name.lower()]
++            raise ValueError(
++                f"Command name {name!r} is already an alias of command {other_name!r}."
++            )
++
++        # Check new command's aliases against existing names and aliases
++        for alias in cmd.aliases:
++            alias_lower = alias.lower()
++            if alias_lower in existing:
++                other_name = existing[alias_lower]
++                raise ValueError(
++                    f"Alias {alias!r} of command {name!r} is already used by command {other_name!r}."
++                )
++
+         self.commands[name] = cmd
+ 
+     @t.overload
+@@ -1960,7 +2000,18 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
+-        return self.commands.get(cmd_name)
++        # First try exact match (case-sensitive)
++        cmd = self.commands.get(cmd_name)
++        if cmd is not None:
++            return cmd
++
++        # Then try case-insensitive alias match
++        cmd_name_lower = cmd_name.lower()
++        for command in self.commands.values():
++            for alias in command.aliases:
++                if alias.lower() == cmd_name_lower:
++                    return command
++        return None
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+@@ -1997,6 +2048,9 @@ class Group(Command):
+             rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
++                if cmd.aliases:
++                    alias_str = ", ".join(cmd.aliases)
++                    subcommand = f"{subcommand} ({alias_str})"
+                 rows.append((subcommand, help))
+ 
+             if rows:
+@@ -2109,7 +2163,17 @@ class Group(Command):
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+-        return cmd_name if cmd else None, cmd, args[1:]
++
++        # If we found the command, return its registered name (the key in self.commands)
++        # so that the invoked_subcommand and info_name are the registered name.
++        if cmd is not None:
++            # Find the registered name (key) for this command.
++            registered_name = next(
++                (name for name, c in self.commands.items() if c is cmd), cmd.name
++            )
++            return registered_name, cmd, args[1:]
++
++        return None, None, args[1:]
+ 
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks

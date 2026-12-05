@@ -1,0 +1,795 @@
+{
+ "at": "2026-12-05T10:47:27",
+ "repository": {
+  "repo_url": "https://github.com/pallets/click.git",
+  "ref": "8.5.1",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+ },
+ "upstream": {
+  "main": {
+   "ref": "origin/main",
+   "kind": "main",
+   "sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+   "date": "2026-11-16T09:03:40-08:00",
+   "ahead": 28
+  },
+  "refs": [
+   {
+    "ref": "origin/main",
+    "kind": "main",
+    "sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "date": "2026-11-16T09:03:40-08:00",
+    "ahead": 28
+   },
+   {
+    "ref": "origin/parser-rewrite-1",
+    "kind": "branch",
+    "sha": "72f2aae97660ac2bd66893bed6c53857cee0f112",
+    "date": "2023-07-06T15:22:46-07:00",
+    "ahead": 1
+   },
+   {
+    "ref": "origin/stable",
+    "kind": "branch",
+    "sha": "25b998df062b240c95e3686c93c729f28ab11a3d",
+    "date": "2026-11-14T18:34:26-08:00",
+    "ahead": 21
+   }
+  ],
+  "fetched_at": "2026-12-05T10:47:27"
+ },
+ "tasks": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "blueprint": "bytesize-param-type",
+   "family": "new-param-type",
+   "symbols": [
+    "class ByteSize\\b",
+    "\\bByteSize\\b"
+   ],
+   "files": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 2,
+   "recent_touches": [
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "3cbaa76",
+     "date": "2026-09-21T11:54:47-07:00",
+     "subject": "Merge stable into main (#3876)"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "blueprint": "choice-suggestions",
+   "family": "changed-error-behaviour",
+   "symbols": [
+    "suggest: bool",
+    "self\\.suggest\\b"
+   ],
+   "files": [
+    "src/click/types.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 2,
+   "recent_touches": [
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "3cbaa76",
+     "date": "2026-09-21T11:54:47-07:00",
+     "subject": "Merge stable into main (#3876)"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-command-aliases-icase",
+   "blueprint": "command-aliases",
+   "family": "command-dispatch",
+   "symbols": [
+    "\\baliases\\b",
+    "_resolve_alias"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 7,
+   "recent_touches": [
+    {
+     "sha": "8847720",
+     "date": "2026-11-14T14:56:29+04:00",
+     "subject": "Use `t.Self` and `catch_warnings()` filter arguments"
+    },
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "831a687",
+     "date": "2026-11-06T09:45:05-08:00",
+     "subject": "Merge branch 'main' into stable"
+    },
+    {
+     "sha": "9f0bcdf",
+     "date": "2026-09-23T20:52:07+04:00",
+     "subject": "Add `Parameter.spec` and deprecate `human_readable_name`"
+    },
+    {
+     "sha": "b90faad",
+     "date": "2026-09-22T10:39:58+04:00",
+     "subject": "Deprecate a parameter name that Click 9.0 will refuse or lower case"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "blueprint": "command-examples",
+   "family": "help-output",
+   "symbols": [
+    "def format_examples",
+    "self\\.examples\\b"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 7,
+   "recent_touches": [
+    {
+     "sha": "8847720",
+     "date": "2026-11-14T14:56:29+04:00",
+     "subject": "Use `t.Self` and `catch_warnings()` filter arguments"
+    },
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "831a687",
+     "date": "2026-11-06T09:45:05-08:00",
+     "subject": "Merge branch 'main' into stable"
+    },
+    {
+     "sha": "9f0bcdf",
+     "date": "2026-09-23T20:52:07+04:00",
+     "subject": "Add `Parameter.spec` and deprecate `human_readable_name`"
+    },
+    {
+     "sha": "b90faad",
+     "date": "2026-09-22T10:39:58+04:00",
+     "subject": "Deprecate a parameter name that Click 9.0 will refuse or lower case"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "blueprint": "duration-param-type",
+   "family": "new-param-type",
+   "symbols": [
+    "class Duration\\b",
+    "\\bDuration\\("
+   ],
+   "files": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 2,
+   "recent_touches": [
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "3cbaa76",
+     "date": "2026-09-21T11:54:47-07:00",
+     "subject": "Merge stable into main (#3876)"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-envvar-separator-strip",
+   "blueprint": "envvar-separator",
+   "family": "configuration-sources",
+   "symbols": [
+    "envvar_separator"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 7,
+   "recent_touches": [
+    {
+     "sha": "8847720",
+     "date": "2026-11-14T14:56:29+04:00",
+     "subject": "Use `t.Self` and `catch_warnings()` filter arguments"
+    },
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "831a687",
+     "date": "2026-11-06T09:45:05-08:00",
+     "subject": "Merge branch 'main' into stable"
+    },
+    {
+     "sha": "9f0bcdf",
+     "date": "2026-09-23T20:52:07+04:00",
+     "subject": "Add `Parameter.spec` and deprecate `human_readable_name`"
+    },
+    {
+     "sha": "b90faad",
+     "date": "2026-09-22T10:39:58+04:00",
+     "subject": "Deprecate a parameter name that Click 9.0 will refuse or lower case"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-no-color-force-color",
+   "blueprint": "no-color",
+   "family": "environment-behaviour",
+   "symbols": [
+    "NO_COLOR",
+    "FORCE_COLOR"
+   ],
+   "files": [
+    "src/click/globals.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 0,
+   "recent_touches": [],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-option-conflicts-env",
+   "blueprint": "option-conflicts",
+   "family": "option-interaction",
+   "symbols": [
+    "conflicts_with"
+   ],
+   "files": [
+    "src/click/core.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 7,
+   "recent_touches": [
+    {
+     "sha": "8847720",
+     "date": "2026-11-14T14:56:29+04:00",
+     "subject": "Use `t.Self` and `catch_warnings()` filter arguments"
+    },
+    {
+     "sha": "a2b9b2f",
+     "date": "2026-11-12T16:59:21+04:00",
+     "subject": "Drop support for Python 3.10"
+    },
+    {
+     "sha": "831a687",
+     "date": "2026-11-06T09:45:05-08:00",
+     "subject": "Merge branch 'main' into stable"
+    },
+    {
+     "sha": "9f0bcdf",
+     "date": "2026-09-23T20:52:07+04:00",
+     "subject": "Add `Parameter.spec` and deprecate `human_readable_name`"
+    },
+    {
+     "sha": "b90faad",
+     "date": "2026-09-22T10:39:58+04:00",
+     "subject": "Deprecate a parameter name that Click 9.0 will refuse or lower case"
+    }
+   ],
+   "applies_on_main": true
+  },
+  {
+   "task_id": "click-prompt-max-attempts-confirm",
+   "blueprint": "prompt-max-attempts",
+   "family": "interactive-input",
+   "symbols": [
+    "max_attempts"
+   ],
+   "files": [
+    "src/click/termui.py"
+   ],
+   "status": "clear",
+   "storms": [],
+   "upstream_touches": 1,
+   "recent_touches": [
+    {
+     "sha": "6aabf09",
+     "date": "2026-09-05T18:28:42-07:00",
+     "subject": "Stable (#3851)"
+    }
+   ],
+   "applies_on_main": true
+  }
+ ],
+ "storms": 0,
+ "drifting": 0,
+ "clear": 9,
+ "drills": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "drill_ref": "refs/radar-drill/click-bytesize-param-type-1024",
+   "drill_commit": "3417b666721f",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "class ByteSize\\b",
+     "file": "src/click/types.py",
+     "line": 899,
+     "text": "class ByteSize(ParamType[int]):"
+    },
+    {
+     "symbol": "\\bByteSize\\b",
+     "file": "src/click/__init__.py",
+     "line": 57,
+     "text": "from .types import ByteSize as ByteSize"
+    },
+    {
+     "symbol": "\\bByteSize\\b",
+     "file": "src/click/types.py",
+     "line": 899,
+     "text": "class ByteSize(ParamType[int]):"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-choice-suggestions-075",
+    "blueprint": "choice-suggestions",
+    "family": "changed-error-behaviour",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 8,
+   "meets_guide": true,
+   "seconds": 0.26
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "drill_ref": "refs/radar-drill/click-choice-suggestions-06",
+   "drill_commit": "151a16769f36",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "suggest: bool",
+     "file": "src/click/types.py",
+     "line": 361,
+     "text": "suggest: bool = False,"
+    },
+    {
+     "symbol": "self\\.suggest\\b",
+     "file": "src/click/types.py",
+     "line": 365,
+     "text": "self.suggest = suggest"
+    },
+    {
+     "symbol": "self\\.suggest\\b",
+     "file": "src/click/types.py",
+     "line": 478,
+     "text": "if self.suggest:"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.27
+  },
+  {
+   "task_id": "click-command-aliases-icase",
+   "drill_ref": "refs/radar-drill/click-command-aliases-icase",
+   "drill_commit": "8e7bded9cd54",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "\\baliases\\b",
+     "file": "src/click/core.py",
+     "line": 1073,
+     "text": "aliases: cabc.Sequence[str] | str | None = None,"
+    },
+    {
+     "symbol": "\\baliases\\b",
+     "file": "src/click/core.py",
+     "line": 1104,
+     "text": "if isinstance(aliases, str):"
+    },
+    {
+     "symbol": "\\baliases\\b",
+     "file": "src/click/core.py",
+     "line": 1105,
+     "text": "aliases = (aliases,)"
+    },
+    {
+     "symbol": "\\baliases\\b",
+     "file": "src/click/core.py",
+     "line": 1108,
+     "text": "self.aliases: tuple[str, ...] = tuple(aliases or ())"
+    },
+    {
+     "symbol": "\\baliases\\b",
+     "file": "src/click/core.py",
+     "line": 1119,
+     "text": "**({\"aliases\": list(self.aliases)} if self.aliases else {}),"
+    },
+    {
+     "symbol": "\\baliases\\b",
+     "file": "src/click/core.py",
+     "line": 1996,
+     "text": "for alias in getattr(command, \"aliases\", ()):"
+    },
+    {
+     "symbol": "_resolve_alias",
+     "file": "src/click/core.py",
+     "line": 1991,
+     "text": "def _resolve_alias(self, cmd_name: str) -> str | None:"
+    },
+    {
+     "symbol": "_resolve_alias",
+     "file": "src/click/core.py",
+     "line": 2038,
+     "text": "name = self._resolve_alias(cmd_name)"
+    },
+    {
+     "symbol": "_resolve_alias",
+     "file": "src/click/core.py",
+     "line": 2188,
+     "text": "cmd_name = self._resolve_alias(cmd_name) or cmd_name"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.26
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "drill_ref": "refs/radar-drill/click-command-examples-prompt",
+   "drill_commit": "3c6076009734",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "def format_examples",
+     "file": "src/click/core.py",
+     "line": 1359,
+     "text": "def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:"
+    },
+    {
+     "symbol": "self\\.examples\\b",
+     "file": "src/click/core.py",
+     "line": 1106,
+     "text": "self.examples = list(examples or [])"
+    },
+    {
+     "symbol": "self\\.examples\\b",
+     "file": "src/click/core.py",
+     "line": 1117,
+     "text": "list(e) if isinstance(e, tuple) else e for e in self.examples"
+    },
+    {
+     "symbol": "self\\.examples\\b",
+     "file": "src/click/core.py",
+     "line": 1120,
+     "text": "if self.examples"
+    },
+    {
+     "symbol": "self\\.examples\\b",
+     "file": "src/click/core.py",
+     "line": 1364,
+     "text": "if not self.examples:"
+    },
+    {
+     "symbol": "self\\.examples\\b",
+     "file": "src/click/core.py",
+     "line": 1370,
+     "text": "for example in self.examples:"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.27
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "drill_ref": "refs/radar-drill/click-duration-param-type-seconds",
+   "drill_commit": "27baee1ed231",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "class Duration\\b",
+     "file": "src/click/types.py",
+     "line": 907,
+     "text": "class Duration(ParamType[timedelta]):"
+    },
+    {
+     "symbol": "\\bDuration\\(",
+     "file": "src/click/types.py",
+     "line": 907,
+     "text": "class Duration(ParamType[timedelta]):"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 8,
+   "meets_guide": true,
+   "seconds": 0.28
+  },
+  {
+   "task_id": "click-envvar-separator-strip",
+   "drill_ref": "refs/radar-drill/click-envvar-separator-strip",
+   "drill_commit": "976b601aaf2d",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "envvar_separator",
+     "file": "src/click/core.py",
+     "line": 3152,
+     "text": "envvar_separator: str | None = None,"
+    },
+    {
+     "symbol": "envvar_separator",
+     "file": "src/click/core.py",
+     "line": 3208,
+     "text": "if envvar_separator is not None:"
+    },
+    {
+     "symbol": "envvar_separator",
+     "file": "src/click/core.py",
+     "line": 3209,
+     "text": "if not envvar_separator:"
+    },
+    {
+     "symbol": "envvar_separator",
+     "file": "src/click/core.py",
+     "line": 3210,
+     "text": "raise ValueError(\"'envvar_separator' cannot be an empty string.\")"
+    },
+    {
+     "symbol": "envvar_separator",
+     "file": "src/click/core.py",
+     "line": 3214,
+     "text": "\"'envvar_separator' is only valid for options that take\""
+    },
+    {
+     "symbol": "envvar_separator",
+     "file": "src/click/core.py",
+     "line": 3220,
+     "text": "self.envvar_separator = envvar_separator"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.26
+  },
+  {
+   "task_id": "click-no-color-force-color",
+   "drill_ref": "refs/radar-drill/click-no-color-force-color",
+   "drill_commit": "4ace8f69cc06",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "NO_COLOR",
+     "file": "src/click/globals.py",
+     "line": 59,
+     "text": "non-empty ``NO_COLOR`` environment variable (https://no-color.org) then"
+    },
+    {
+     "symbol": "NO_COLOR",
+     "file": "src/click/globals.py",
+     "line": 70,
+     "text": "if os.environ.get(\"NO_COLOR\"):"
+    },
+    {
+     "symbol": "FORCE_COLOR",
+     "file": "src/click/globals.py",
+     "line": 60,
+     "text": "turns color off, and a non-empty ``FORCE_COLOR`` turns it on."
+    },
+    {
+     "symbol": "FORCE_COLOR",
+     "file": "src/click/globals.py",
+     "line": 73,
+     "text": "if os.environ.get(\"FORCE_COLOR\"):"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.26
+  },
+  {
+   "task_id": "click-option-conflicts-env",
+   "drill_ref": "refs/radar-drill/click-option-conflicts-env",
+   "drill_commit": "57c95b067058",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "conflicts_with",
+     "file": "src/click/core.py",
+     "line": 3152,
+     "text": "conflicts_with: cabc.Sequence[str] | str | None = None,"
+    },
+    {
+     "symbol": "conflicts_with",
+     "file": "src/click/core.py",
+     "line": 3208,
+     "text": "if isinstance(conflicts_with, str):"
+    },
+    {
+     "symbol": "conflicts_with",
+     "file": "src/click/core.py",
+     "line": 3209,
+     "text": "conflicts_with = (conflicts_with,)"
+    },
+    {
+     "symbol": "conflicts_with",
+     "file": "src/click/core.py",
+     "line": 3213,
+     "text": "self.conflicts_with: tuple[str, ...] = tuple(conflicts_with or ())"
+    },
+    {
+     "symbol": "conflicts_with",
+     "file": "src/click/core.py",
+     "line": 3361,
+     "text": "if self.conflicts_with and ("
+    },
+    {
+     "symbol": "conflicts_with",
+     "file": "src/click/core.py",
+     "line": 3364,
+     "text": "for other in self.conflicts_with:"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.25
+  },
+  {
+   "task_id": "click-prompt-max-attempts-confirm",
+   "drill_ref": "refs/radar-drill/click-prompt-max-attempts-confirm",
+   "drill_commit": "29625e7d9889",
+   "shipped_on": "main",
+   "caught": true,
+   "hits": [
+    {
+     "symbol": "max_attempts",
+     "file": "src/click/termui.py",
+     "line": 149,
+     "text": "max_attempts: int | None = None,"
+    },
+    {
+     "symbol": "max_attempts",
+     "file": "src/click/termui.py",
+     "line": 165,
+     "text": "max_attempts: int | None = None,"
+    },
+    {
+     "symbol": "max_attempts",
+     "file": "src/click/termui.py",
+     "line": 180,
+     "text": "max_attempts: int | None = None,"
+    },
+    {
+     "symbol": "max_attempts",
+     "file": "src/click/termui.py",
+     "line": 257,
+     "text": "if max_attempts is not None and max_attempts < 1:"
+    },
+    {
+     "symbol": "max_attempts",
+     "file": "src/click/termui.py",
+     "line": 258,
+     "text": "raise ValueError(\"max_attempts must be at least 1.\")"
+    },
+    {
+     "symbol": "max_attempts",
+     "file": "src/click/termui.py",
+     "line": 286,
+     "text": "if max_attempts is not None and attempts >= max_attempts:"
+    }
+   ],
+   "quarantined": true,
+   "standin": {
+    "task_id": "click-bytesize-param-type-1000",
+    "blueprint": "bytesize-param-type",
+    "family": "new-param-type",
+    "symbols_clear": true
+   },
+   "tasks_after": 9,
+   "families_after": 7,
+   "meets_guide": true,
+   "seconds": 0.24
+  }
+ ],
+ "drills_caught": 9,
+ "seconds": 5.4
+}

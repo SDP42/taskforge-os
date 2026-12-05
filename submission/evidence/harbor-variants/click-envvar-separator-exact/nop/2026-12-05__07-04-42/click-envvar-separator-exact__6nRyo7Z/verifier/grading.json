@@ -1,0 +1,29 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 3.59,
+  "fail_to_pass": {
+    "total": 12,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_envvar_separator.py::test_auto_envvar_prefix_uses_the_separator",
+      "tests/test_tf_envvar_separator.py::test_command_line_values_are_never_split",
+      "tests/test_tf_envvar_separator.py::test_empty_separator_is_rejected",
+      "tests/test_tf_envvar_separator.py::test_info_dict_lists_the_separator_only_when_set",
+      "tests/test_tf_envvar_separator.py::test_items_are_kept_exactly_as_written",
+      "tests/test_tf_envvar_separator.py::test_multiple_option_splits_on_the_separator",
+      "tests/test_tf_envvar_separator.py::test_multiple_with_nargs_batches_after_splitting",
+      "tests/test_tf_envvar_separator.py::test_nargs_option_splits_on_the_separator",
+      "tests/test_tf_envvar_separator.py::test_separator_replaces_the_types_own_splitter",
+      "tests/test_tf_envvar_separator.py::test_single_value_options_reject_a_separator",
+      "tests/test_tf_envvar_separator.py::test_spaces_around_numbers_reach_the_type_unchanged",
+      "tests/test_tf_envvar_separator.py::test_whitespace_no_longer_splits"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "passed": 2434,
+    "failing": []
+  },
+  "collection_errors": []
+}

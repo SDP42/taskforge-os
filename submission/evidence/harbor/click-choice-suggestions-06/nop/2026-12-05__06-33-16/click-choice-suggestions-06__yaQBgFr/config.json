@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-choice-suggestions-06"
+    },
+    "trial_name": "click-choice-suggestions-06__yaQBgFr",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-choice-suggestions-06/nop/2026-12-05__06-33-16",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "57d4e910-0046-4b2e-aa84-ef387b3a4bbb"
+}

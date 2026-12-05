@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-05__06-58-25",
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-choice-suggestions-075/nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/variants/click-choice-suggestions-075"
+        }
+    ]
+}

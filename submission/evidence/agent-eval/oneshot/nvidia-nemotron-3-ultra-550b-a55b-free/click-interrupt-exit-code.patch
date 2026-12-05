@@ -1,0 +1,22 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..8527c38 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -360,7 +360,16 @@ class FileError(ClickException):
+ 
+ 
+ class Abort(RuntimeError):
+-    """An internal signalling exception that signals Click to abort."""
++    """An internal signalling exception that signals Click to abort.
++
++    :param interrupted: If True, the abort was caused by a KeyboardInterrupt
++        (Ctrl+C). This is used to determine the exit code when
++        ``interrupt_exit_code`` is set on the command.
++    """
++
++    def __init__(self, *, interrupted: bool = False) -> None:
++        super().__init__()
++        self.interrupted = interrupted
+ 
+ 
+ class Exit(RuntimeError):

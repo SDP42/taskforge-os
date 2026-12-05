@@ -1,0 +1,11 @@
+[
+ "tests/test_tf_completion_deprecated.py::test_an_old_name_still_completes_when_nothing_else_matches",
+ "tests/test_tf_completion_deprecated.py::test_chained_siblings_follow_the_same_rule",
+ "tests/test_tf_completion_deprecated.py::test_deprecated_commands_come_last",
+ "tests/test_tf_completion_deprecated.py::test_deprecated_commands_still_run",
+ "tests/test_tf_completion_deprecated.py::test_deprecated_options_come_last",
+ "tests/test_tf_completion_deprecated.py::test_help_text_keeps_the_deprecated_label",
+ "tests/test_tf_completion_deprecated.py::test_hidden_items_are_never_offered",
+ "tests/test_tf_completion_deprecated.py::test_items_say_whether_they_are_deprecated",
+ "tests/test_tf_completion_deprecated.py::test_used_options_and_argument_values_are_unchanged"
+]

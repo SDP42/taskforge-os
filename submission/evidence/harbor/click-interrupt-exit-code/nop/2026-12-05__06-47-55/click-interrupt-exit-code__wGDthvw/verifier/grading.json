@@ -1,0 +1,32 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "seconds": 5.59,
+  "fail_to_pass": {
+    "total": 15,
+    "passed": 0,
+    "failing": [
+      "tests/test_tf_interrupt_exit_code.py::test_abort_records_whether_it_was_an_interrupt",
+      "tests/test_tf_interrupt_exit_code.py::test_code_can_report_an_interrupt_itself",
+      "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_confirmation",
+      "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_hidden_prompt",
+      "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_a_prompt",
+      "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_at_an_option_prompt",
+      "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_in_a_command_uses_the_configured_status",
+      "tests/test_tf_interrupt_exit_code.py::test_ctrl_c_still_reports_aborted",
+      "tests/test_tf_interrupt_exit_code.py::test_declined_confirmation_still_exits_1",
+      "tests/test_tf_interrupt_exit_code.py::test_end_of_input_at_a_prompt_still_exits_1",
+      "tests/test_tf_interrupt_exit_code.py::test_explicit_abort_still_exits_1",
+      "tests/test_tf_interrupt_exit_code.py::test_other_exit_codes_are_unchanged",
+      "tests/test_tf_interrupt_exit_code.py::test_outside_standalone_mode_the_abort_says_why",
+      "tests/test_tf_interrupt_exit_code.py::test_the_program_entry_point_decides",
+      "tests/test_tf_interrupt_exit_code.py::test_without_the_setting_nothing_changes"
+    ]
+  },
+  "pass_to_pass": {
+    "total": 2434,
+    "passed": 2434,
+    "failing": []
+  },
+  "collection_errors": []
+}

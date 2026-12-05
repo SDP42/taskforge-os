@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-bytesize-param-type-1000"
+    },
+    "trial_name": "click-bytesize-param-type-1000__Y6ajqTg",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-bytesize-param-type-1000/nop/2026-12-05__06-57-10",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cb9b506c-4155-4c6d-a294-9f4bfc7e7e42"
+}

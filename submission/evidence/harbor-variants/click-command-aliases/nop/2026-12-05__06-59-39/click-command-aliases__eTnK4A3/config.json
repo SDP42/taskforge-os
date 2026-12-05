@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-command-aliases"
+    },
+    "trial_name": "click-command-aliases__eTnK4A3",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-command-aliases/nop/2026-12-05__06-59-39",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2fb4ed32-7c57-4af7-ac1b-c21575e0300b"
+}

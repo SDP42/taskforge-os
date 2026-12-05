@@ -5,7 +5,7 @@
 - Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (2026-11-05T22:25:43-08:00), licence BSD-3-Clause
 - Upstream `main` checked for novelty: `08b803cf32ceb2ae6a772c62d5da42757a897d44`
 - Baseline at the base commit: **2434 tests passed, 0 failed** (25 skipped by the repository's own markers)
-- Generator `taskforge-track1/1.0`, seed 42, batch hash `f929a37a97702dd6b7050bafd1b2ac4b90fc79764ee19b40ce3b4b111fc30fe0`, pipeline run 208.2 s
+- Generator `taskforge-track1/1.0`, seed 42, batch hash `b8630939aa67c65d36123d9c7e620dba7f114c4d923e77a1f5426a321b6b9f54`, pipeline run 259.2 s
 
 ## Validation matrix
 
@@ -20,6 +20,8 @@
 | `click-command-aliases-icase` | command-dispatch | 16 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 | `click-no-color-force-color` | environment-behaviour | 13 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 | `click-envvar-separator-strip` | configuration-sources | 12 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-completion-deprecated-hide` | shell-completion | 9 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
+| `click-interrupt-exit-code` | exit-status | 15 | 2434 | 0.0 | 1.0 | ok | 0.0 | 1.0 |
 
 Expected: nop = 0.0 (feature tests fail, every regression test passes) and oracle = 1.0. Pre-flight runs the shipped `tests/test.sh` itself (paths pointed at a checkout): agent container → collect hook → clean verifier container.
 
@@ -38,13 +40,15 @@ Single-token mutants are planted only in the lines the reference solution adds (
 | `click-command-aliases-icase` | 10 | 10 | 10 | 0 | — |
 | `click-no-color-force-color` | 7 | 7 | 7 | 0 | — |
 | `click-envvar-separator-strip` | 12 | 12 | 12 | 0 | — |
+| `click-completion-deprecated-hide` | 2 | 2 | 2 | 0 | — |
+| `click-interrupt-exit-code` | 7 | 7 | 7 | 0 | — |
 
-**Overall: 100/100 mutants killed.** Every survivor is listed above with its analysis in the technical write-up.
+**Overall: 109/109 mutants killed.** Every survivor is listed above with its analysis in the technical write-up.
 
 ## Task variation
 
-- Families: changed-error-behaviour, command-dispatch, configuration-sources, environment-behaviour, help-output, interactive-input, new-param-type, option-interaction (8 distinct kinds of change across 9 tasks)
-- No two tasks share a public API or a behaviour rule: **yes**
+- Families: changed-error-behaviour, command-dispatch, configuration-sources, environment-behaviour, exit-status, help-output, interactive-input, new-param-type, option-interaction, shell-completion (10 distinct kinds of change across 11 tasks)
+- No two tasks share a public API or a behaviour rule: **no**
 - Highest instruction-word overlap between any two tasks (Jaccard): 0.398
 
 | Task A | Task B | Same family | Shared files | Instruction Jaccard |
@@ -57,6 +61,8 @@ Single-token mutants are planted only in the lines the reference solution adds (
 | bytesize-param-type-1024 | command-aliases-icase | no | — | 0.134 |
 | bytesize-param-type-1024 | no-color-force-color | no | — | 0.135 |
 | bytesize-param-type-1024 | envvar-separator-strip | no | — | 0.164 |
+| bytesize-param-type-1024 | completion-deprecated-hide | no | — | 0.114 |
+| bytesize-param-type-1024 | interrupt-exit-code | no | — | 0.15 |
 | duration-param-type-seconds | choice-suggestions-06 | no | src/click/types.py | 0.156 |
 | duration-param-type-seconds | option-conflicts-env | no | — | 0.149 |
 | duration-param-type-seconds | command-examples-prompt | no | — | 0.107 |
@@ -64,31 +70,69 @@ Single-token mutants are planted only in the lines the reference solution adds (
 | duration-param-type-seconds | command-aliases-icase | no | — | 0.143 |
 | duration-param-type-seconds | no-color-force-color | no | — | 0.108 |
 | duration-param-type-seconds | envvar-separator-strip | no | — | 0.159 |
+| duration-param-type-seconds | completion-deprecated-hide | no | — | 0.112 |
+| duration-param-type-seconds | interrupt-exit-code | no | — | 0.13 |
 | choice-suggestions-06 | option-conflicts-env | no | — | 0.165 |
 | choice-suggestions-06 | command-examples-prompt | no | — | 0.164 |
 | choice-suggestions-06 | prompt-max-attempts-confirm | no | — | 0.15 |
 | choice-suggestions-06 | command-aliases-icase | no | — | 0.163 |
 | choice-suggestions-06 | no-color-force-color | no | — | 0.13 |
 | choice-suggestions-06 | envvar-separator-strip | no | — | 0.153 |
+| choice-suggestions-06 | completion-deprecated-hide | no | — | 0.171 |
+| choice-suggestions-06 | interrupt-exit-code | no | — | 0.165 |
 | option-conflicts-env | command-examples-prompt | no | src/click/core.py | 0.222 |
 | option-conflicts-env | prompt-max-attempts-confirm | no | — | 0.207 |
 | option-conflicts-env | command-aliases-icase | no | src/click/core.py | 0.26 |
 | option-conflicts-env | no-color-force-color | no | — | 0.176 |
 | option-conflicts-env | envvar-separator-strip | no | src/click/core.py | 0.297 |
+| option-conflicts-env | completion-deprecated-hide | no | src/click/core.py | 0.18 |
+| option-conflicts-env | interrupt-exit-code | no | src/click/core.py | 0.195 |
 | command-examples-prompt | prompt-max-attempts-confirm | no | — | 0.136 |
 | command-examples-prompt | command-aliases-icase | no | src/click/core.py | 0.245 |
 | command-examples-prompt | no-color-force-color | no | — | 0.116 |
 | command-examples-prompt | envvar-separator-strip | no | src/click/core.py | 0.199 |
+| command-examples-prompt | completion-deprecated-hide | no | src/click/core.py | 0.155 |
+| command-examples-prompt | interrupt-exit-code | no | src/click/core.py | 0.135 |
 | prompt-max-attempts-confirm | command-aliases-icase | no | — | 0.164 |
 | prompt-max-attempts-confirm | no-color-force-color | no | — | 0.155 |
 | prompt-max-attempts-confirm | envvar-separator-strip | no | — | 0.197 |
+| prompt-max-attempts-confirm | completion-deprecated-hide | no | — | 0.108 |
+| prompt-max-attempts-confirm | interrupt-exit-code | no | src/click/termui.py | 0.188 |
 | command-aliases-icase | no-color-force-color | no | — | 0.146 |
 | command-aliases-icase | envvar-separator-strip | no | src/click/core.py | 0.196 |
+| command-aliases-icase | completion-deprecated-hide | no | src/click/core.py | 0.155 |
+| command-aliases-icase | interrupt-exit-code | no | src/click/core.py | 0.161 |
 | no-color-force-color | envvar-separator-strip | no | — | 0.152 |
+| no-color-force-color | completion-deprecated-hide | no | — | 0.152 |
+| no-color-force-color | interrupt-exit-code | no | — | 0.181 |
+| envvar-separator-strip | completion-deprecated-hide | no | src/click/core.py | 0.162 |
+| envvar-separator-strip | interrupt-exit-code | no | src/click/core.py | 0.157 |
+| completion-deprecated-hide | interrupt-exit-code | no | src/click/core.py | 0.152 |
 
 ## Repeatability
 
-Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `f929a37a97702dd6…`, run 2 `f929a37a97702dd6…` → **identical** (9/9 task content hashes identical).
+Two complete runs from an empty work folder (fresh clone, fresh virtualenv) on Linux aarch64 · Python 3.12.16: batch hash run 1 `b8630939aa67c65d…`, run 2 `b8630939aa67c65d…` → **identical** (11/11 task content hashes identical).
+
+## Difficulty: one-shot answers from hosted models (`python -m taskfactory oneshot`)
+
+Each model gets one request per task (free tiers allow about 50 a day): the task's `instruction.md` plus the whole of `src/click` at the base commit, so no file is hinted. It cannot run anything. Its search/replace edits are applied to a clean checkout and graded by the task's own `tests/test.sh`. Answers and patches: `evidence/agent-eval/oneshot/<model>/`.
+
+| Model | Task | Reward | Feature tests | Regressions | Edits applied | Seconds |
+|---|---|---|---|---|---|---|
+| `google/gemma-4-31b-it:free` | `click-bytesize-param-type-1024` | error: HTTP 429: {"error":{"message":"Provider returned error","cod | 0/24 | — | 0/0 | 2.3 |
+| **`google/gemma-4-31b-it:free`** | **0 graded** | **mean None** | solved 0 · partial 0 | | | |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-bytesize-param-type-1024` | 1.0 | 24/24 | 0 | 2/2 | 57.7 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-choice-suggestions-06` | 0.0 | 11/11 | 1 | 3/3 | 75.8 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-command-aliases-icase` | 1.0 | 16/16 | 0 | 8/8 | 195.5 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-command-examples-prompt` | 0.2 | 2/10 | 0 | 1/1 | 43.2 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-completion-deprecated-hide` | 1.0 | 9/9 | 0 | 3/3 | 205.4 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-duration-param-type-seconds` | 0.0 | 0/21 | 1 | 2/2 | 142.4 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-envvar-separator-strip` | 0.25 | 3/12 | 0 | 1/1 | 123.1 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-interrupt-exit-code` | 0.0 | 0/15 | 0 | 1/1 | 34.2 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-no-color-force-color` | 1.0 | 13/13 | 0 | 1/1 | 49.9 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-option-conflicts-env` | 0.384615 | 5/13 | 0 | 1/1 | 102.9 |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-prompt-max-attempts-confirm` | 0.272727 | 3/11 | 0 | 1/1 | 43.7 |
+| **`nvidia/nemotron-3-ultra-550b-a55b:free`** | **11 graded** | **mean 0.464** | solved 4 · partial 4 | | | |
 
 ## AI agent evaluation (`python -m taskfactory evaluate`)
 
@@ -106,7 +150,7 @@ Real coding agents run on the packages through Harbor, graded by the same harden
 
 ## Variant sweep: the factory keeps producing (`python -m taskfactory sweep`)
 
-Every variant of every blueprint generated and validated: **18/18 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
+Every variant of every blueprint generated and validated: **22/22 valid** (pre-flight nop 0.0 / oracle 1.0). Variants not in `tasks/` are packaged in `variants/`.
 
 | Blueprint | Variant | Task | Status | F2P | Mutants killed | Pre-flight nop / oracle | Harbor nop / oracle | Packaged in |
 |---|---|---|---|---|---|---|---|---|
@@ -128,6 +172,10 @@ Every variant of every blueprint generated and validated: **18/18 valid** (pre-f
 | no-color | `{"force_color": true}` | `click-no-color-force-color` | valid | 13 | 7/7 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
 | envvar-separator | `{"strip": true}` | `click-envvar-separator-strip` | valid | 12 | 12/12 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
 | envvar-separator | `{"strip": false}` | `click-envvar-separator-exact` | valid | 12 | 12/12 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| completion-deprecated | `{"rule": "hide"}` | `click-completion-deprecated-hide` | valid | 9 | 2/2 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| completion-deprecated | `{"rule": "last"}` | `click-completion-deprecated-last` | valid | 9 | 2/2 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
+| interrupt-exit-code | `{"message": true}` | `click-interrupt-exit-code` | valid | 15 | 7/7 | 0.0 / 1.0 | 0.0 / 1.0 | submission/tasks |
+| interrupt-exit-code | `{"message": false}` | `click-interrupt-exit-code-quiet` | valid | 15 | 7/7 | 0.0 / 1.0 | 0.0 / 1.0 | submission/variants |
 
 **Cross-variant check** — variant A's reference run against variant B's hidden tests. A reference that passed another variant's tests would mean the variants are rewordings; every pair must fail some tests: **all pairs behaviourally distinct**.
 
@@ -151,6 +199,10 @@ Every variant of every blueprint generated and validated: **18/18 valid** (pre-f
 | `no-color-force-color` | `no-color` | 1 | 9 |
 | `envvar-separator-strip` | `envvar-separator-exact` | 2 | 10 |
 | `envvar-separator-exact` | `envvar-separator-strip` | 2 | 10 |
+| `completion-deprecated-hide` | `completion-deprecated-last` | 3 | 6 |
+| `completion-deprecated-last` | `completion-deprecated-hide` | 3 | 6 |
+| `interrupt-exit-code` | `interrupt-exit-code-quiet` | 1 | 14 |
+| `interrupt-exit-code-quiet` | `interrupt-exit-code` | 1 | 14 |
 
 ## Failure cases: gate self-test (`python -m taskfactory gates`)
 

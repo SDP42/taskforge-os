@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:14:01",
+ "at": "2026-12-05T07:13:12",
  "repository": {
   "repo_url": "https://github.com/pallets/click.git",
   "ref": "8.5.1",
@@ -301,5 +301,5 @@
   }
  ],
  "all_ok": true,
- "seconds": 119.8
+ "seconds": 131.7
 }

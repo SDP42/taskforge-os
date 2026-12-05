@@ -1,8 +1,8 @@
 {
- "at": "2026-12-05T04:21:08",
+ "at": "2026-12-05T07:22:09",
  "platform": "Linux aarch64 \u00b7 Python 3.12.16",
- "run1_batch_hash": "f929a37a97702dd6b7050bafd1b2ac4b90fc79764ee19b40ce3b4b111fc30fe0",
- "run2_batch_hash": "f929a37a97702dd6b7050bafd1b2ac4b90fc79764ee19b40ce3b4b111fc30fe0",
+ "run1_batch_hash": "b8630939aa67c65d36123d9c7e620dba7f114c4d923e77a1f5426a321b6b9f54",
+ "run2_batch_hash": "b8630939aa67c65d36123d9c7e620dba7f114c4d923e77a1f5426a321b6b9f54",
  "identical": true,
  "tasks": [
   {
@@ -57,6 +57,18 @@
    "task_id": "click-envvar-separator-strip",
    "run1": "de7146aac4f6faa87e7cd812aa01a06351b9fe9ec4f9270a68679be8c40825c3",
    "run2": "de7146aac4f6faa87e7cd812aa01a06351b9fe9ec4f9270a68679be8c40825c3",
+   "identical": true
+  },
+  {
+   "task_id": "click-completion-deprecated-hide",
+   "run1": "033059069f5463dd7069a049cb6761afd91ef4d67d0aefe9f5018e97e4c566b5",
+   "run2": "033059069f5463dd7069a049cb6761afd91ef4d67d0aefe9f5018e97e4c566b5",
+   "identical": true
+  },
+  {
+   "task_id": "click-interrupt-exit-code",
+   "run1": "45c97ee5ade154489d6b80c0971ec6d7ea083e83b1a04d0d04e3eb2074699879",
+   "run2": "45c97ee5ade154489d6b80c0971ec6d7ea083e83b1a04d0d04e3eb2074699879",
    "identical": true
   }
  ],

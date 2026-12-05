@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-05__07-00-16",
+    "jobs_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-command-aliases/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/swayampanchal/innovdata/submission/variants/click-command-aliases"
+        }
+    ]
+}

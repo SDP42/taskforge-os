@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-prompt-max-attempts"
+    },
+    "trial_name": "click-prompt-max-attempts__uCHVv4X",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-prompt-max-attempts/oracle/2026-12-05__07-10-21",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f756fefd-cdc5-405d-a7f1-e3855fcd4e0e"
+}

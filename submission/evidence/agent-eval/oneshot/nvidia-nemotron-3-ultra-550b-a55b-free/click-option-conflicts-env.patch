@@ -1,0 +1,29 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..191a5ee 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: cabc.Sequence[str] | str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3054,7 +3055,15 @@ class Option(Parameter):
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
+ 
+-        # Phase 5: validate. Raises on illegal kwarg combinations.
++        # Phase 5: conflicts_with
++        if conflicts_with is None:
++            self.conflicts_with: tuple[str, ...] = ()
++        elif isinstance(conflicts_with, str):
++            self.conflicts_with = (conflicts_with,)
++        else:
++            self.conflicts_with = tuple(conflicts_with)
++
++        # Phase 6: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
+     @property

@@ -92,6 +92,7 @@ def main() -> None:
     os_.add_argument("--max-requests", type=int, default=20, help="stop after this many requests (free tiers allow few a day)")
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
+    h.add_argument("--only", nargs="*", help="re-run only these task ids and merge them into the existing matrix")
     a = ap.parse_args()
     from . import report
     if a.cmd == "report":
@@ -173,11 +174,12 @@ def main() -> None:
         root = Path(a.tasks)
         suffix = "" if root.name == "tasks" else f"-{root.name}"     # submission/variants → harbor-matrix-variants.json
         ev = root.parent / "evidence" / f"harbor{suffix}"
-        results = {}
-        for task in sorted(p for p in root.iterdir() if (p / "task.toml").exists()):
+        matrix = root.parent / "evidence" / f"harbor-matrix{suffix}.json"
+        results = json.loads(matrix.read_text()) if a.only and matrix.exists() else {}
+        for task in sorted(p for p in root.iterdir() if (p / "task.toml").exists() and (not a.only or p.name in a.only)):
             results[task.name] = {ag: pipeline.harbor_run(task, ag, ev / task.name / ag) for ag in ("nop", "oracle")}
             print(task.name, {k: v.get("reward") for k, v in results[task.name].items()}, flush=True)
-        (root.parent / "evidence" / f"harbor-matrix{suffix}.json").write_text(json.dumps(results, indent=1))
+        matrix.write_text(json.dumps(results, indent=1))
         mf = root.parent / "evidence" / "manifest.json"
         if not suffix and mf.exists():   # and the manifest, so both always show the latest Docker run
             m = json.loads(mf.read_text())

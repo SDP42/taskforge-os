@@ -1,0 +1,134 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................sssssssssssssssssssss............... [ 64%]
+...ss................................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+.......s...........FFFFFFFFF............................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+__________________ test_items_say_whether_they_are_deprecated __________________
+
+    def test_items_say_whether_they_are_deprecated():
+        items = by_value(make_group(), [], "") | by_value(make_group(), [], "b") | by_value(make_group(), [], "l")
+>       assert items["begin"].deprecated is True and items["launch"].deprecated is True
+E       assert (None is True)
+E        +  where None = <click.shell_completion.CompletionItem object at 0xfef7ceef86c0>.deprecated
+
+tests/test_tf_completion_deprecated.py:64: AssertionError
+__________________ test_help_text_keeps_the_deprecated_label ___________________
+
+    def test_help_text_keeps_the_deprecated_label():
+        begin = by_value(make_group(), [], "b")["begin"]
+>       assert begin.deprecated is True
+E       assert None is True
+E        +  where None = <click.shell_completion.CompletionItem object at 0xfef7ceef8a80>.deprecated
+
+tests/test_tf_completion_deprecated.py:72: AssertionError
+_____________________ test_hidden_items_are_never_offered ______________________
+
+    def test_hidden_items_are_never_offered():
+>       assert [item.deprecated for item in complete(make_group(), [], "s")] == [False, False, False]
+E       assert [None, None, None] == [False, False, False]
+E         
+E         At index 0 diff: None != False
+E         Use -v to get more diff
+
+tests/test_tf_completion_deprecated.py:78: AssertionError
+__________ test_an_old_name_still_completes_when_nothing_else_matches __________
+
+    def test_an_old_name_still_completes_when_nothing_else_matches():
+>       assert [item.deprecated for item in complete(make_group(), [], "b")] == [True]
+E       assert [None] == [True]
+E         
+E         At index 0 diff: None != True
+E         Use -v to get more diff
+
+tests/test_tf_completion_deprecated.py:85: AssertionError
+_____________ test_used_options_and_argument_values_are_unchanged ______________
+
+    def test_used_options_and_argument_values_are_unchanged():
+        assert "--level" not in values(make_command(), ["--level", "1"], "--l")
+>       assert by_value(make_command(), ["--level", "1"], "--n")["--name"].deprecated is False
+E       assert None is False
+E        +  where None = <click.shell_completion.CompletionItem object at 0xfef7ceed7200>.deprecated
+
+tests/test_tf_completion_deprecated.py:94: AssertionError
+______________________ test_deprecated_commands_still_run ______________________
+
+    def test_deprecated_commands_still_run():
+>       assert by_value(make_group(), [], "la")["launch"].deprecated is True
+E       assert None is True
+E        +  where None = <click.shell_completion.CompletionItem object at 0xfef7cef2abc0>.deprecated
+
+tests/test_tf_completion_deprecated.py:105: AssertionError
+____________________ test_deprecated_commands_are_left_out _____________________
+
+    def test_deprecated_commands_are_left_out():
+>       assert values(make_group(), [], "") == ["start", "status", "stop"]
+E       AssertionError: assert ['begin', 'la...atus', 'stop'] == ['start', 'status', 'stop']
+E         
+E         At index 0 diff: 'begin' != 'start'
+E         Left contains 2 more items, first extra item: 'status'
+E         Use -v to get more diff
+
+tests/test_tf_completion_deprecated.py:111: AssertionError
+_____________________ test_deprecated_options_are_left_out _____________________
+
+    def test_deprecated_options_are_left_out():
+>       assert values(make_command(), [], "--") == ["--name", "--level", "--help"]
+E       AssertionError: assert ['--name', '-...ur', '--help'] == ['--name', '-...el', '--help']
+E         
+E         At index 1 diff: '--label' != '--level'
+E         Left contains 3 more items, first extra item: '--colour'
+E         Use -v to get more diff
+
+tests/test_tf_completion_deprecated.py:116: AssertionError
+__________________ test_chained_siblings_follow_the_same_rule __________________
+
+    def test_chained_siblings_follow_the_same_rule():
+        got = values(make_group(chain=True), ["start"], "")
+        assert "stop" in got and "status" in got
+>       assert "begin" not in got and "launch" not in got
+E       AssertionError: assert ('begin' not in ['begin', 'launch', 'status', 'stop'])
+
+tests/test_tf_completion_deprecated.py:124: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tf_completion_deprecated.py::test_items_say_whether_they_are_deprecated
+FAILED tests/test_tf_completion_deprecated.py::test_help_text_keeps_the_deprecated_label
+FAILED tests/test_tf_completion_deprecated.py::test_hidden_items_are_never_offered
+FAILED tests/test_tf_completion_deprecated.py::test_an_old_name_still_completes_when_nothing_else_matches
+FAILED tests/test_tf_completion_deprecated.py::test_used_options_and_argument_values_are_unchanged
+FAILED tests/test_tf_completion_deprecated.py::test_deprecated_commands_still_run
+FAILED tests/test_tf_completion_deprecated.py::test_deprecated_commands_are_left_out
+FAILED tests/test_tf_completion_deprecated.py::test_deprecated_options_are_left_out
+FAILED tests/test_tf_completion_deprecated.py::test_chained_siblings_follow_the_same_rule
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.50s
+[taskforge-grade] reward=0.0 feature=0/9 regression_failures=0/2434

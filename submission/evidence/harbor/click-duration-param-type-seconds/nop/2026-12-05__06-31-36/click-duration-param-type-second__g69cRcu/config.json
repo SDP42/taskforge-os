@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-duration-param-type-seconds"
+    },
+    "trial_name": "click-duration-param-type-second__g69cRcu",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-duration-param-type-seconds/nop/2026-12-05__06-31-36",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "319a1da6-9305-40ab-b17e-95852e2a4017"
+}

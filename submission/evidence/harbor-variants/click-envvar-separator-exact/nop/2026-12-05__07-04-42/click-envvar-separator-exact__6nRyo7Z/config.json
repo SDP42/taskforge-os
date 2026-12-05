@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/variants/click-envvar-separator-exact"
+    },
+    "trial_name": "click-envvar-separator-exact__6nRyo7Z",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor-variants/click-envvar-separator-exact/nop/2026-12-05__07-04-42",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b6e5b2c1-9e87-4525-9fd8-8de317238a82"
+}

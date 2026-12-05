@@ -1,41 +1,49 @@
-[04:17:40] clone https://github.com/pallets/click.git
-[04:17:46] base 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (2026-11-05T22:25:43-08:00); upstream main = 08b803cf32ce; pytest 9.0.2
-[04:17:46] create virtualenv venv-cf19179e8e
-[04:17:50] baseline: 2434 passed, 0 failed, 25 skipped
-[04:17:50] generate bytesize-param-type-1024 (new-param-type) variant={'base': 1024, 'label': 'binary (JEDEC)'}
-[04:17:58]   derive bytesize-param-type-1024: F2P 24/24 · P2P 2434 · OK
-[04:18:04]   mutate bytesize-param-type-1024: 15/15 mutants killed (15 by the feature tests, 0 by regression tests)
-[04:18:14]   preflight click-bytesize-param-type-1024: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:18:14] generate duration-param-type-seconds (new-param-type) variant={'bare': 'seconds', 'weeks': True}
-[04:18:22]   derive duration-param-type-seconds: F2P 21/21 · P2P 2434 · OK
-[04:18:29]   mutate duration-param-type-seconds: 17/17 mutants killed (17 by the feature tests, 0 by regression tests)
-[04:18:38]   preflight click-duration-param-type-seconds: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:18:38] generate choice-suggestions-06 (changed-error-behaviour) variant={'cutoff': 0.6}
-[04:18:46]   derive choice-suggestions-06: F2P 11/11 · P2P 2434 · OK
-[04:18:48]   mutate choice-suggestions-06: 4/4 mutants killed (4 by the feature tests, 0 by regression tests)
-[04:18:57]   preflight click-choice-suggestions-06: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:18:57] generate option-conflicts-env (option-interaction) variant={'word': 'together with', 'env': True}
-[04:19:05]   derive option-conflicts-env: F2P 13/13 · P2P 2434 · OK
-[04:19:11]   mutate option-conflicts-env: 14/14 mutants killed (14 by the feature tests, 0 by regression tests)
-[04:19:20]   preflight click-option-conflicts-env: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:19:20] generate command-examples-prompt (help-output) variant={'prompt': '$ '}
-[04:19:28]   derive command-examples-prompt: F2P 10/10 · P2P 2434 · OK
-[04:19:31]   mutate command-examples-prompt: 5/5 mutants killed (5 by the feature tests, 0 by regression tests)
-[04:19:40]   preflight click-command-examples-prompt: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:19:40] generate prompt-max-attempts-confirm (interactive-input) variant={'message': 'Giving up after {count} failed attempts.', 'count_mismatch': True}
-[04:19:48]   derive prompt-max-attempts-confirm: F2P 11/11 · P2P 2434 · OK
-[04:19:54]   mutate prompt-max-attempts-confirm: 16/16 mutants killed (16 by the feature tests, 0 by regression tests)
-[04:20:03]   preflight click-prompt-max-attempts-confirm: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:20:03] generate command-aliases-icase (command-dispatch) variant={'ignore_case': True}
-[04:20:12]   derive command-aliases-icase: F2P 16/16 · P2P 2434 · OK
-[04:20:16]   mutate command-aliases-icase: 10/10 mutants killed (10 by the feature tests, 0 by regression tests)
-[04:20:25]   preflight click-command-aliases-icase: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:20:25] generate no-color-force-color (environment-behaviour) variant={'force_color': True}
-[04:20:34]   derive no-color-force-color: F2P 13/13 · P2P 2434 · OK
-[04:20:36]   mutate no-color-force-color: 7/7 mutants killed (7 by the feature tests, 0 by regression tests)
-[04:20:46]   preflight click-no-color-force-color: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:20:46] generate envvar-separator-strip (configuration-sources) variant={'strip': True}
-[04:20:54]   derive envvar-separator-strip: F2P 12/12 · P2P 2434 · OK
-[04:20:59]   mutate envvar-separator-strip: 12/12 mutants killed (12 by the feature tests, 0 by regression tests)
-[04:21:08]   preflight click-envvar-separator-strip: nop=0.0 oracle=1.0 → OK; harbor lint ok
-[04:21:08] done: 9 task(s), 0 skipped, batch f929a37a97702dd6 in 208.2s
+[07:17:50] clone https://github.com/pallets/click.git
+[07:17:57] base 8.5.1 = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (2026-11-05T22:25:43-08:00); upstream main = 08b803cf32ce; pytest 9.0.2
+[07:17:57] create virtualenv venv-cf19179e8e
+[07:18:02] baseline: 2434 passed, 0 failed, 25 skipped
+[07:18:02] generate bytesize-param-type-1024 (new-param-type) variant={'base': 1024, 'label': 'binary (JEDEC)'}
+[07:18:10]   derive bytesize-param-type-1024: F2P 24/24 · P2P 2434 · OK
+[07:18:17]   mutate bytesize-param-type-1024: 15/15 mutants killed (15 by the feature tests, 0 by regression tests)
+[07:18:26]   preflight click-bytesize-param-type-1024: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:18:26] generate duration-param-type-seconds (new-param-type) variant={'bare': 'seconds', 'weeks': True}
+[07:18:35]   derive duration-param-type-seconds: F2P 21/21 · P2P 2434 · OK
+[07:18:41]   mutate duration-param-type-seconds: 17/17 mutants killed (17 by the feature tests, 0 by regression tests)
+[07:18:51]   preflight click-duration-param-type-seconds: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:18:51] generate choice-suggestions-06 (changed-error-behaviour) variant={'cutoff': 0.6}
+[07:19:01]   derive choice-suggestions-06: F2P 11/11 · P2P 2434 · OK
+[07:19:03]   mutate choice-suggestions-06: 4/4 mutants killed (4 by the feature tests, 0 by regression tests)
+[07:19:12]   preflight click-choice-suggestions-06: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:19:12] generate option-conflicts-env (option-interaction) variant={'word': 'together with', 'env': True}
+[07:19:21]   derive option-conflicts-env: F2P 13/13 · P2P 2434 · OK
+[07:19:27]   mutate option-conflicts-env: 14/14 mutants killed (14 by the feature tests, 0 by regression tests)
+[07:19:37]   preflight click-option-conflicts-env: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:19:37] generate command-examples-prompt (help-output) variant={'prompt': '$ '}
+[07:19:45]   derive command-examples-prompt: F2P 10/10 · P2P 2434 · OK
+[07:19:47]   mutate command-examples-prompt: 5/5 mutants killed (5 by the feature tests, 0 by regression tests)
+[07:19:57]   preflight click-command-examples-prompt: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:19:57] generate prompt-max-attempts-confirm (interactive-input) variant={'message': 'Giving up after {count} failed attempts.', 'count_mismatch': True}
+[07:20:06]   derive prompt-max-attempts-confirm: F2P 11/11 · P2P 2434 · OK
+[07:20:12]   mutate prompt-max-attempts-confirm: 16/16 mutants killed (16 by the feature tests, 0 by regression tests)
+[07:20:21]   preflight click-prompt-max-attempts-confirm: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:20:21] generate command-aliases-icase (command-dispatch) variant={'ignore_case': True}
+[07:20:30]   derive command-aliases-icase: F2P 16/16 · P2P 2434 · OK
+[07:20:34]   mutate command-aliases-icase: 10/10 mutants killed (10 by the feature tests, 0 by regression tests)
+[07:20:44]   preflight click-command-aliases-icase: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:20:44] generate no-color-force-color (environment-behaviour) variant={'force_color': True}
+[07:20:52]   derive no-color-force-color: F2P 13/13 · P2P 2434 · OK
+[07:20:55]   mutate no-color-force-color: 7/7 mutants killed (7 by the feature tests, 0 by regression tests)
+[07:21:05]   preflight click-no-color-force-color: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:21:05] generate envvar-separator-strip (configuration-sources) variant={'strip': True}
+[07:21:14]   derive envvar-separator-strip: F2P 12/12 · P2P 2434 · OK
+[07:21:20]   mutate envvar-separator-strip: 12/12 mutants killed (12 by the feature tests, 0 by regression tests)
+[07:21:29]   preflight click-envvar-separator-strip: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:21:29] generate completion-deprecated-hide (shell-completion) variant={'rule': 'hide'}
+[07:21:38]   derive completion-deprecated-hide: F2P 9/9 · P2P 2434 · OK
+[07:21:39]   mutate completion-deprecated-hide: 2/2 mutants killed (2 by the feature tests, 0 by regression tests)
+[07:21:48]   preflight click-completion-deprecated-hide: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:21:48] generate interrupt-exit-code (exit-status) variant={'message': True}
+[07:21:56]   derive interrupt-exit-code: F2P 15/15 · P2P 2434 · OK
+[07:21:59]   mutate interrupt-exit-code: 7/7 mutants killed (7 by the feature tests, 0 by regression tests)
+[07:22:09]   preflight click-interrupt-exit-code: nop=0.0 oracle=1.0 → OK; harbor lint ok
+[07:22:09] done: 11 task(s), 0 skipped, batch b8630939aa67c65d in 259.2s

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/swayampanchal/innovdata/submission/tasks/click-no-color-force-color"
+    },
+    "trial_name": "click-no-color-force-color__SiFQfWm",
+    "trials_dir": "/Users/swayampanchal/innovdata/submission/evidence/harbor/click-no-color-force-color/nop/2026-12-05__06-42-12",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "881ef68c-56f6-49e4-a93b-20495cbc642b"
+}

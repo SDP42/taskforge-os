@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T04:12:01",
+ "at": "2026-12-05T06:57:09",
  "repository": {
   "repo_url": "https://github.com/pallets/click.git",
   "ref": "8.5.1",
@@ -364,10 +364,88 @@
     "score": 1.0
    },
    "packaged_in": "submission/variants"
+  },
+  {
+   "blueprint": "completion-deprecated",
+   "variant_index": 0,
+   "params": {
+    "rule": "hide"
+   },
+   "task_id": "click-completion-deprecated-hide",
+   "status": "valid",
+   "f2p": 9,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
+   "packaged_in": "submission/tasks"
+  },
+  {
+   "blueprint": "completion-deprecated",
+   "variant_index": 1,
+   "params": {
+    "rule": "last"
+   },
+   "task_id": "click-completion-deprecated-last",
+   "status": "valid",
+   "f2p": 9,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": {
+    "total": 2,
+    "killed": 2,
+    "killed_by_feature_tests": 2,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
+  },
+  {
+   "blueprint": "interrupt-exit-code",
+   "variant_index": 0,
+   "params": {
+    "message": true
+   },
+   "task_id": "click-interrupt-exit-code",
+   "status": "valid",
+   "f2p": 15,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": null,
+   "packaged_in": "submission/tasks"
+  },
+  {
+   "blueprint": "interrupt-exit-code",
+   "variant_index": 1,
+   "params": {
+    "message": false
+   },
+   "task_id": "click-interrupt-exit-code-quiet",
+   "status": "valid",
+   "f2p": 15,
+   "p2p": 2434,
+   "preflight": {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   "mutation": {
+    "total": 7,
+    "killed": 7,
+    "killed_by_feature_tests": 7,
+    "score": 1.0
+   },
+   "packaged_in": "submission/variants"
   }
  ],
- "valid": 18,
- "total": 18,
+ "valid": 22,
+ "total": 22,
  "cross_variant": [
   {
    "blueprint": "bytesize-param-type",
@@ -407,7 +485,7 @@
    "tests_of": "choice-suggestions-075",
    "failed": 1,
    "passed": 10,
-   "summary": "1 failed, 10 passed in 0.03s"
+   "summary": "1 failed, 10 passed in 0.04s"
   },
   {
    "blueprint": "choice-suggestions",
@@ -463,7 +541,7 @@
    "tests_of": "prompt-max-attempts",
    "failed": 7,
    "passed": 4,
-   "summary": "7 failed, 4 passed in 0.05s"
+   "summary": "7 failed, 4 passed in 0.04s"
   },
   {
    "blueprint": "command-aliases",
@@ -503,7 +581,7 @@
    "tests_of": "envvar-separator-exact",
    "failed": 2,
    "passed": 10,
-   "summary": "2 failed, 10 passed in 0.03s"
+   "summary": "2 failed, 10 passed in 0.04s"
   },
   {
    "blueprint": "envvar-separator",
@@ -511,9 +589,41 @@
    "tests_of": "envvar-separator-strip",
    "failed": 2,
    "passed": 10,
-   "summary": "2 failed, 10 passed in 0.03s"
+   "summary": "2 failed, 10 passed in 0.04s"
+  },
+  {
+   "blueprint": "completion-deprecated",
+   "reference_of": "completion-deprecated-hide",
+   "tests_of": "completion-deprecated-last",
+   "failed": 3,
+   "passed": 6,
+   "summary": "3 failed, 6 passed in 0.04s"
+  },
+  {
+   "blueprint": "completion-deprecated",
+   "reference_of": "completion-deprecated-last",
+   "tests_of": "completion-deprecated-hide",
+   "failed": 3,
+   "passed": 6,
+   "summary": "3 failed, 6 passed in 0.05s"
+  },
+  {
+   "blueprint": "interrupt-exit-code",
+   "reference_of": "interrupt-exit-code",
+   "tests_of": "interrupt-exit-code-quiet",
+   "failed": 1,
+   "passed": 14,
+   "summary": "1 failed, 14 passed in 0.05s"
+  },
+  {
+   "blueprint": "interrupt-exit-code",
+   "reference_of": "interrupt-exit-code-quiet",
+   "tests_of": "interrupt-exit-code",
+   "failed": 1,
+   "passed": 14,
+   "summary": "1 failed, 14 passed in 0.05s"
   }
  ],
  "behaviourally_distinct": true,
- "seconds": 370.3
+ "seconds": 459.4
 }
