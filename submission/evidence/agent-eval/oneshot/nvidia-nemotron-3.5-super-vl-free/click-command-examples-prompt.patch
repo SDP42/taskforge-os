@@ -1,0 +1,84 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..91ecfff 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,6 +1032,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    examples: list[str | tuple[str, str]]
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1048,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str | tuple[str, str]] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,9 +1078,10 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.examples = list(examples) if examples else []
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info_dict = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1088,6 +1091,14 @@ class Command:
+             "deprecated": self.deprecated,
+         }
+ 
++        if self.examples:
++            info_dict["examples"] = [
++                example if isinstance(example, str) else list(example)
++                for example in self.examples
++            ]
++
++        return info_dict
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -1267,12 +1278,14 @@ class Command:
+         -   :meth:`format_help_text`
+         -   :meth:`format_arguments`
+         -   :meth:`format_options`
++        -   :meth:`format_examples`
+         -   :meth:`format_epilog`
+         """
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1327,6 +1340,21 @@ class Command:
+             with formatter.indentation():
+                 formatter.write_text(epilog)
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the examples into the formatter if they exist."""
++        if not self.examples:
++            return
++
++        with formatter.section(_("Examples")):
++            for example in self.examples:
++                if isinstance(example, tuple):
++                    description, command = example
++                    formatter.write(f"{'':>{formatter.current_indent}}{description}\n")
++                    with formatter.indentation():
++                        formatter.write(f"$ {ctx.command_path} {command}\n")
++                else:
++                    formatter.write(f"{'':>{formatter.current_indent}}$ {ctx.command_path} {example}\n")
++
+     def make_context(
+         self,
+         info_name: str | None,

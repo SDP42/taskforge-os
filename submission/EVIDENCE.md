@@ -119,8 +119,6 @@ Each model gets one request per task (free tiers allow about 50 a day): the task
 
 | Model | Task | Reward | Feature tests | Regressions | Edits applied | Seconds |
 |---|---|---|---|---|---|---|
-| `google/gemma-4-31b-it:free` | `click-bytesize-param-type-1024` | error: HTTP 429: {"error":{"message":"Provider returned error","cod | 0/24 | — | 0/0 | 2.3 |
-| **`google/gemma-4-31b-it:free`** | **0 graded** | **mean None** | solved 0 · partial 0 | | | |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-bytesize-param-type-1024` | 1.0 | 24/24 | 0 | 2/2 | 57.7 |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-choice-suggestions-06` | 0.0 | 11/11 | 1 | 3/3 | 75.8 |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-command-aliases-icase` | 1.0 | 16/16 | 0 | 8/8 | 195.5 |
@@ -133,6 +131,18 @@ Each model gets one request per task (free tiers allow about 50 a day): the task
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-option-conflicts-env` | 0.384615 | 5/13 | 0 | 1/1 | 102.9 |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `click-prompt-max-attempts-confirm` | 0.272727 | 3/11 | 0 | 1/1 | 43.7 |
 | **`nvidia/nemotron-3-ultra-550b-a55b:free`** | **11 graded** | **mean 0.464** | solved 4 · partial 4 | | | |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-bytesize-param-type-1024` | 0.0 | 24/24 | 1 | 3/3 | 184.9 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-choice-suggestions-06` | 0.0 | 11/11 | 1 | 3/3 | 36.0 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-command-aliases-icase` | 1.0 | 16/16 | 0 | 7/7 | 183.1 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-command-examples-prompt` | 0.8 | 8/10 | 0 | 6/6 | 65.2 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-completion-deprecated-hide` | 0.0 | 0/9 | 50 | 3/3 | 116.7 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-duration-param-type-seconds` | 0.0 | 21/21 | 1 | 3/3 | 196.3 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-envvar-separator-strip` | 1.0 | 12/12 | 0 | 3/3 | 83.1 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-interrupt-exit-code` | 0.0 | 15/15 | 1 | 8/8 | 148.4 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-no-color-force-color` | 1.0 | 13/13 | 0 | 2/2 | 66.1 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-option-conflicts-env` | 1.0 | 13/13 | 0 | 5/5 | 110.1 |
+| `nvidia/nemotron-3.5-super-vl:free` | `click-prompt-max-attempts-confirm` | 1.0 | 11/11 | 0 | 8/8 | 73.1 |
+| **`nvidia/nemotron-3.5-super-vl:free`** | **11 graded** | **mean 0.527** | solved 5 · partial 1 | | | |
 
 ## AI agent evaluation (`python -m taskfactory evaluate`)
 

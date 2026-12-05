@@ -1,0 +1,511 @@
+{
+ "kind": "one-shot",
+ "model": "nvidia/nemotron-3.5-super-vl:free",
+ "api": "openrouter",
+ "at": "2026-12-05T13:23:09",
+ "repository": {
+  "repo_url": "https://github.com/pallets/click.git",
+  "ref": "8.5.1",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+ },
+ "requests": 11,
+ "tasks": [
+  {
+   "task_id": "click-bytesize-param-type-1024",
+   "seconds": 184.9,
+   "usage": {
+    "prompt_tokens": 105546,
+    "completion_tokens": 26849,
+    "total_tokens": 132395,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 25672,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 3,
+    "applied": 3,
+    "failed": []
+   },
+   "reward": 0.0,
+   "feature_passed": 24,
+   "feature_total": 24,
+   "regressions": 1,
+   "broken": [
+    "tests/test_imports.py::test_light_imports"
+   ],
+   "patch_lines": 110
+  },
+  {
+   "task_id": "click-choice-suggestions-06",
+   "seconds": 36.0,
+   "usage": {
+    "prompt_tokens": 105263,
+    "completion_tokens": 4173,
+    "total_tokens": 109436,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3713,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 3,
+    "applied": 3,
+    "failed": []
+   },
+   "reward": 0.0,
+   "feature_passed": 11,
+   "feature_total": 11,
+   "regressions": 1,
+   "broken": [
+    "tests/test_imports.py::test_light_imports"
+   ],
+   "patch_lines": 23
+  },
+  {
+   "task_id": "click-command-aliases-icase",
+   "seconds": 183.1,
+   "usage": {
+    "prompt_tokens": 105401,
+    "completion_tokens": 26902,
+    "total_tokens": 132303,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 25165,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 7,
+    "applied": 7,
+    "failed": []
+   },
+   "reward": 1.0,
+   "feature_passed": 16,
+   "feature_total": 16,
+   "regressions": 0,
+   "broken": [],
+   "patch_lines": 83
+  },
+  {
+   "task_id": "click-command-examples-prompt",
+   "seconds": 65.2,
+   "usage": {
+    "prompt_tokens": 105208,
+    "completion_tokens": 9197,
+    "total_tokens": 114405,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8112,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 6,
+    "applied": 6,
+    "failed": []
+   },
+   "reward": 0.8,
+   "feature_passed": 8,
+   "feature_total": 10,
+   "regressions": 0,
+   "broken": [],
+   "patch_lines": 32
+  },
+  {
+   "task_id": "click-completion-deprecated-hide",
+   "seconds": 116.7,
+   "usage": {
+    "prompt_tokens": 105188,
+    "completion_tokens": 16985,
+    "total_tokens": 122173,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 15790,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 3,
+    "applied": 3,
+    "failed": []
+   },
+   "reward": 0.0,
+   "feature_passed": 0,
+   "feature_total": 9,
+   "regressions": 50,
+   "broken": [
+    "tests/test_deprecations.py::test_attr_deprecated[click-BaseCommand-_BaseCommand]",
+    "tests/test_deprecations.py::test_attr_deprecated[click-MultiCommand-_MultiCommand]",
+    "tests/test_deprecations.py::test_attr_deprecated[click-OptionParser-_OptionParser]",
+    "tests/test_deprecations.py::test_attr_deprecated[click-__version__-8.5.1]",
+    "tests/test_deprecations.py::test_attr_deprecated[click-get_binary_stream-_get_binary_stream]",
+    "tests/test_deprecations.py::test_attr_deprecated[click-get_text_stream-_get_text_stream]",
+    "tests/test_deprecations.py::test_attr_deprecated[click.core-BaseCommand-_BaseCommand]",
+    "tests/test_deprecations.py::test_attr_deprecated[click.core-MultiCommand-_MultiCommand]",
+    "tests/test_deprecations.py::test_attr_deprecated[click.parser-Argument-_Argument]",
+    "tests/test_deprecations.py::test_attr_deprecated[click.parser-Option-_Option]"
+   ],
+   "patch_lines": 50
+  },
+  {
+   "task_id": "click-duration-param-type-seconds",
+   "seconds": 196.3,
+   "usage": {
+    "prompt_tokens": 105495,
+    "completion_tokens": 27553,
+    "total_tokens": 133048,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 26253,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 3,
+    "applied": 3,
+    "failed": []
+   },
+   "reward": 0.0,
+   "feature_passed": 21,
+   "feature_total": 21,
+   "regressions": 1,
+   "broken": [
+    "tests/test_imports.py::test_light_imports"
+   ],
+   "patch_lines": 154
+  },
+  {
+   "task_id": "click-envvar-separator-strip",
+   "seconds": 83.1,
+   "usage": {
+    "prompt_tokens": 105315,
+    "completion_tokens": 11614,
+    "total_tokens": 116929,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10844,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 3,
+    "applied": 3,
+    "failed": []
+   },
+   "reward": 1.0,
+   "feature_passed": 12,
+   "feature_total": 12,
+   "regressions": 0,
+   "broken": [],
+   "patch_lines": 25
+  },
+  {
+   "task_id": "click-interrupt-exit-code",
+   "seconds": 148.4,
+   "usage": {
+    "prompt_tokens": 105332,
+    "completion_tokens": 19649,
+    "total_tokens": 124981,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 18652,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 8,
+    "applied": 8,
+    "failed": []
+   },
+   "reward": 0.0,
+   "feature_passed": 15,
+   "feature_total": 15,
+   "regressions": 1,
+   "broken": [
+    "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode"
+   ],
+   "patch_lines": 39
+  },
+  {
+   "task_id": "click-no-color-force-color",
+   "seconds": 66.1,
+   "usage": {
+    "prompt_tokens": 105227,
+    "completion_tokens": 9114,
+    "total_tokens": 114341,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 104064,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8750,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 2,
+    "applied": 2,
+    "failed": []
+   },
+   "reward": 1.0,
+   "feature_passed": 13,
+   "feature_total": 13,
+   "regressions": 0,
+   "broken": [],
+   "patch_lines": 16
+  },
+  {
+   "task_id": "click-option-conflicts-env",
+   "seconds": 110.1,
+   "usage": {
+    "prompt_tokens": 105348,
+    "completion_tokens": 16412,
+    "total_tokens": 121760,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 15441,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 5,
+    "applied": 5,
+    "failed": []
+   },
+   "reward": 1.0,
+   "feature_passed": 13,
+   "feature_total": 13,
+   "regressions": 0,
+   "broken": [],
+   "patch_lines": 50
+  },
+  {
+   "task_id": "click-prompt-max-attempts-confirm",
+   "seconds": 73.1,
+   "usage": {
+    "prompt_tokens": 105231,
+    "completion_tokens": 10920,
+    "total_tokens": 116151,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 9320,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "provider": "Nvidia",
+   "control_reward": 0.0,
+   "environment_noise": [
+    "tests/test_types/test_Path.py::test_path_surrogates"
+   ],
+   "edits": {
+    "blocks": 8,
+    "applied": 8,
+    "failed": []
+   },
+   "reward": 1.0,
+   "feature_passed": 11,
+   "feature_total": 11,
+   "regressions": 0,
+   "broken": [],
+   "patch_lines": 31
+  }
+ ],
+ "graded": 11,
+ "solved": 5,
+ "partial": 1,
+ "mean_reward": 0.527,
+ "seconds": 1395.1
+}

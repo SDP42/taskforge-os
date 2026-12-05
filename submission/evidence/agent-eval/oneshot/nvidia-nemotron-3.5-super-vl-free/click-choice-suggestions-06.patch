@@ -1,0 +1,54 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..85c1a5b 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+ 
+ import abc
+ import collections.abc as cabc
++import difflib
+ import enum
+ import os
+ import stat
+@@ -373,10 +374,14 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+     case_sensitive: bool
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        suggest: bool = False,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.suggest = suggest
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+         return {
+@@ -483,12 +488,24 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         .. versionadded:: 8.2
+         """
+         choices_str = ", ".join(map(repr, self._normalized_mapping(ctx=ctx).values()))
+-        return ngettext(
++        message = ngettext(
+             "{value!r} is not {choice}.",
+             "{value!r} is not one of {choices}.",
+             len(self.choices),
+         ).format(value=value, choice=choices_str, choices=choices_str)
+ 
++        if self.suggest:
++            matches = difflib.get_close_matches(
++                self.normalize_choice(choice=value, ctx=ctx),
++                list(self._normalized_mapping(ctx=ctx).values()),
++                n=1,
++                cutoff=0.6,
++            )
++            if matches:
++                message = f"{message} Did you mean '{matches[0]}'?"
++
++        return message
++
+     def __repr__(self) -> str:
+         return _("Choice({choices})").format(choices=list(self.choices))
+ 

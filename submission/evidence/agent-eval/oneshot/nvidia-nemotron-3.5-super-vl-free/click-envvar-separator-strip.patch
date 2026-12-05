@@ -1,0 +1,55 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..541332a 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,6 +2999,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        envvar_separator: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3011,17 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        if envvar_separator is not None:
++            if envvar_separator == "":
++                raise ValueError("'envvar_separator' cannot be an empty string.")
++            if not (self.multiple or self.nargs > 1):
++                raise TypeError(
++                    "'envvar_separator' is only valid for options that take"
++                    " several values ('multiple' or 'nargs' > 1)."
++                )
++
++        self.envvar_separator = envvar_separator
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3217,6 +3229,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.envvar_separator is not None:
++            info_dict["envvar_separator"] = self.envvar_separator
+         return info_dict
+ 
+     def get_default(
+@@ -3616,7 +3630,14 @@ class Option(Parameter):
+         # Split the envvar value if it is allowed to be repeated.
+         value_depth = (self.nargs != 1) + bool(self.multiple)
+         if value_depth > 0:
+-            multi_rv = self.type.split_envvar_value(rv)
++            if self.envvar_separator is not None:
++                multi_rv = [
++                    item
++                    for item in (part.strip() for part in rv.split(self.envvar_separator))
++                    if item
++                ]
++            else:
++                multi_rv = self.type.split_envvar_value(rv)
+             if self.multiple and self.nargs != 1:
+                 multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]
+ 
