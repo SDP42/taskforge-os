@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TaskForge pitch scenes</title>
+<style>
+@font-face { font-family: "Grotesk"; font-weight: 500; src: url("../../../frontend/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2"); }
+@font-face { font-family: "Grotesk"; font-weight: 700; src: url("../../../frontend/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2"); }
+@font-face { font-family: "Serif"; font-weight: 400; src: url("../../../frontend/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2"); }
+@font-face { font-family: "Mono"; font-weight: 500; src: url("../../../frontend/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2"); }
+@font-face { font-family: "Plex"; font-weight: 500; src: url("../../../frontend/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2"); }
+@font-face { font-family: "Plex"; font-weight: 600; src: url("../../../frontend/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2"); }
+:root { --bg:#05070d; --ink:#eef4ff; --dim:#8a96ad; --cu:#e8925a; --cy:#22e1ff; --ok:#3ddc84; --bad:#ff4d5e; --gold:#ffc861; --panel:#0c1220; --line:#1d2740; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Plex", system-ui, sans-serif; }
+#stage { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(1200px 700px at 50% 38%, #101a30 0%, #070a14 60%, #04060b 100%); }
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 64px 64px; mask-image: radial-gradient(closest-side at 50% 45%, #000 40%, transparent 100%); }
+.abs { position: absolute; }
+.center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.kicker { font: 500 30px/1 "Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--cy); }
+.h1 { font: 700 96px/1.02 "Grotesk", sans-serif; letter-spacing: -.02em; }
+.h2 { font: 700 64px/1.08 "Grotesk", sans-serif; letter-spacing: -.01em; }
+.serif { font-family: "Serif", serif; font-weight: 400; font-style: italic; }
+.mono { font-family: "Mono", monospace; }
+.card { background: linear-gradient(180deg, #111a2e, #0b1120); border: 1px solid #24314f; border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); }
+.chip { display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px; border-radius: 999px; border: 1px solid #2a3a5e; background: #0d1426; font: 500 32px/1 "Mono", monospace; }
+.dot { width: 34px; height: 34px; border-radius: 9px; background: #1a2338; border: 1px solid #2a3756; }
+.dot.g { background: var(--ok); border-color: #8ff0b8; box-shadow: 0 0 18px rgba(61,220,132,.65); }
+.dot.r { background: var(--bad); border-color: #ff9aa4; box-shadow: 0 0 26px rgba(255,77,94,.9); }
+.small { width: 14px; height: 14px; border-radius: 4px; }
+.x { color: var(--bad); font: 700 150px/1 "Grotesk"; text-shadow: 0 0 40px rgba(255,77,94,.6); }
+.tick { color: var(--ok); }
+.hl { background: linear-gradient(transparent 55%, rgba(232,146,90,.55) 55%); padding: 0 6px; }
+svg text { font-family: "Grotesk", sans-serif; }
+</style>
+<script src="../../../frontend/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const SCENE = Q.get("s") || "hook";
+const D = parseFloat(Q.get("d") || "8");
+const CUES = (Q.get("cues") || "").split(",").filter(Boolean).map(Number);
+const cue = (i, frac) => (CUES[i] !== undefined ? CUES[i] : D * frac);
+const st = document.getElementById("stage");
+const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); const n = t.content.firstElementChild; st.appendChild(n); return n; };
+const tl = gsap.timeline({ paused: true });
+const E = "power3.out", PRO = "cubic-bezier(0,0,0.2,1)";
+const fmt = (n) => n.toLocaleString("en-IN");
+const short = (m) => m.replace(/^nvidia\//, "").replace(/:free$/, "").replace(/-a55b|-vl/g, "").replace(/-550b/, "").replace(/nemotron-/, "Nemotron ").replace(/-/g, " ").replace(/\b(\w)/g, (c) => c.toUpperCase());
+
+/* ---------- cartoon parts (flat SVG) ---------- */
+function priya(mood) {
+  const mouth = mood === "happy" ? '<path d="M-22 30 Q0 54 22 30" stroke="#5b2a1e" stroke-width="7" fill="#7a2f24" stroke-linecap="round"/>'
+    : '<path d="M-16 38 Q0 30 16 38" stroke="#5b2a1e" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  const brows = mood === "happy" ? '<path d="M-44 -18 q14 -12 28 0 M16 -18 q14 -12 28 0" stroke="#1b1420" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    : '<path d="M-44 -14 q14 -6 28 -2 M16 -16 q14 -4 28 2" stroke="#1b1420" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  return `<g class="priya">
+    <path d="M-150 420 Q-150 180 0 170 Q150 180 150 420 Z" fill="#2bb3a3"/>
+    <path d="M-40 175 L0 230 L40 175" fill="#1f8f83"/>
+    <rect x="-26" y="120" width="52" height="66" rx="20" fill="#c98b62"/>
+    <g class="head">
+      <circle cx="0" cy="-130" r="58" fill="#1b1420"/>
+      <ellipse cx="0" cy="0" rx="100" ry="118" fill="#d99a6c"/>
+      <path d="M-104 -10 Q-112 -120 0 -126 Q112 -120 104 -10 Q96 -70 30 -84 Q-10 -60 -70 -78 Q-100 -60 -104 -10Z" fill="#1b1420"/>
+      ${brows}
+      <ellipse cx="-30" cy="4" rx="9" ry="12" fill="#1b1420" class="eye"/><ellipse cx="30" cy="4" rx="9" ry="12" fill="#1b1420" class="eye"/>
+      <ellipse cx="-58" cy="30" rx="16" ry="9" fill="#e9876e" opacity=".55"/><ellipse cx="58" cy="30" rx="16" ry="9" fill="#e9876e" opacity=".55"/>
+      ${mouth}
+      <circle cx="-100" cy="20" r="9" fill="#ffc861"/><circle cx="100" cy="20" r="9" fill="#ffc861"/>
+    </g></g>`;
+}
+function robot(extra = "") {
+  return `<g class="robot">
+    <line x1="0" y1="-150" x2="0" y2="-112" stroke="#9fb3c8" stroke-width="8"/><circle cx="0" cy="-158" r="14" fill="#ff4d5e" class="bulb"/>
+    <rect x="-100" y="-112" width="200" height="160" rx="36" fill="#c9d6e6"/><rect x="-78" y="-86" width="156" height="92" rx="22" fill="#0b1628"/>
+    <rect x="-52" y="-62" width="30" height="40" rx="8" fill="#22e1ff" class="eye"/><rect x="22" y="-62" width="30" height="40" rx="8" fill="#22e1ff" class="eye"/>
+    <rect x="-80" y="60" width="160" height="150" rx="30" fill="#a9bbd1"/><circle cx="0" cy="120" r="20" fill="#e8925a"/>
+    ${extra}</g>`;
+}
+function crossAt(x, y, cls = "") { return el(`<div class="abs x ${cls}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%)">✗</div>`); }
+
+/* ---------- scenes ---------- */
+const S = {};
+
+S.hook = () => {
+  const h = TF.hook;
+  el(`<div class="abs kicker" style="left:140px;top:110px">One-shot answer · ${short(h.model)} · task ${h.task}</div>`);
+  const left = el(`<div class="abs card" style="left:140px;top:200px;width:760px;height:600px;padding:44px">
+    <div class="kicker" style="color:var(--ok)">Hidden feature tests</div>
+    <div id="hf" style="display:grid;grid-template-columns:repeat(6,1fr);gap:22px;margin-top:46px"></div>
+    <div id="hfn" class="h2 mono" style="margin-top:60px;font-size:84px">0/${h.total}</div></div>`);
+  for (let i = 0; i < h.total; i++) left.querySelector("#hf").appendChild(Object.assign(document.createElement("div"), { className: "dot" }));
+  left.querySelectorAll(".dot").forEach((d) => Object.assign(d.style, { width: "84px", height: "84px", borderRadius: "18px" }));
+  const right = el(`<div class="abs card" style="left:1000px;top:190px;width:780px;height:600px;padding:44px;opacity:0">
+    <div class="kicker">click's existing tests · ${fmt(TF.baseline)}</div>
+    <div id="ex" style="display:grid;grid-template-columns:repeat(30,14px);gap:8px;margin-top:40px"></div>
+    <div id="bad" class="mono" style="margin-top:34px;font-size:44px;color:var(--bad);opacity:0">✗ ${h.broken}</div></div>`);
+  const ex = right.querySelector("#ex"); const N = 450, R = 287;
+  for (let i = 0; i < N; i++) ex.appendChild(Object.assign(document.createElement("div"), { className: "dot small" }));
+  const hfDots = left.querySelectorAll(".dot"), exDots = ex.children, cnt = { n: 0 };
+  tl.from([left], { y: 50, opacity: 0, duration: .7, ease: E }, 0);
+  const g0 = cue(1, .3);
+  hfDots.forEach((d, i) => tl.call(() => d.classList.add("g"), null, g0 + 0.12 * i * Math.pow(0.93, i)));
+  tl.to(cnt, { n: h.total, duration: 0.12 * h.total * 0.75, ease: "none", onUpdate: () => (left.querySelector("#hfn").textContent = `${Math.round(cnt.n)}/${h.total} ✓`) }, g0);
+  tl.to(left.querySelector("#hfn"), { color: "#3ddc84", duration: .3 }, g0 + 1.2);
+  const r0 = cue(2, .62);
+  tl.to(right, { opacity: 1, duration: .5, ease: E }, r0 - 1.2);
+  for (let i = 0; i < N; i++) if (i !== R) tl.call(() => exDots[i].classList.add("g"), null, r0 - .9 + i * .0019);
+  tl.call(() => exDots[R].classList.add("r"), null, r0 + .3);
+  tl.fromTo(exDots[R], { scale: 1 }, { scale: 3.2, duration: .35, ease: "back.out(3)" }, r0 + .3);
+  tl.to(right.querySelector("#bad"), { opacity: 1, duration: .3 }, r0 + .5);
+  tl.to(right, { borderColor: "#ff4d5e", boxShadow: "0 0 80px rgba(255,77,94,.35)", duration: .3 }, r0 + .5);
+  const reward = el(`<div class="abs center h1 mono" style="color:var(--bad);font-size:120px;opacity:0;top:850px">reward 0.0</div>`);
+  tl.to(reward, { opacity: 1, duration: .25 }, r0 + 1.4);
+  tl.to(st, { opacity: 0, duration: .35, ease: "power2.in" }, D - .2);
+};
+
+S.brand = () => {
+  const word = "TaskForge";
+  const wrap = el(`<div class="abs center" style="display:flex;gap:10px;top:470px"></div>`);
+  const letters = [...word].map((c) => { const d = document.createElement("div"); d.className = "card"; d.textContent = c;
+    Object.assign(d.style, { width: "150px", height: "190px", display: "grid", placeItems: "center", font: '700 140px/1 "Grotesk"', color: c === "F" || c === "T" ? "#e8925a" : "#eef4ff", borderRadius: "18px" }); wrap.appendChild(d); return d; });
+  const sub = el(`<div class="abs center kicker" style="top:680px;font-size:34px;opacity:0;white-space:nowrap">Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</div>`);
+  const t0 = cue(1, .45) - .9;
+  letters.forEach((d, i) => tl.from(d, { x: gsap.utils.random(-900, 900), y: gsap.utils.random(-600, 600), rotation: gsap.utils.random(-70, 70), opacity: 0, duration: .9 - i * .05, ease: "power4.out" }, t0 + i * .11 * Math.pow(.85, i)));
+  tl.to(sub, { opacity: 1, duration: .5 }, t0 + 1.6);
+  tl.fromTo(wrap, { scale: 1 }, { scale: 1.04, duration: 2.5, ease: "sine.inOut" }, t0 + 1.2);
+};
+
+S.priya1 = () => {
+  const svg = el(`<svg class="abs" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <rect x="0" y="830" width="1920" height="250" fill="#0a0f1c"/><rect x="380" y="780" width="1160" height="40" rx="12" fill="#3a2b22"/>
+    <g id="mon" transform="translate(1180,520)"><rect x="-300" y="-230" width="600" height="390" rx="26" fill="#111a2e" stroke="#2a3a5e" stroke-width="6"/>
+      <rect x="-30" y="160" width="60" height="100" fill="#26324d"/><rect x="-110" y="250" width="220" height="24" rx="10" fill="#26324d"/>
+      <text x="-250" y="-160" fill="#8a96ad" font-size="34" font-weight="700">LEADERBOARD</text>
+      <g id="rows">
+        <rect x="-250" y="-120" width="500" height="64" rx="12" fill="#1c2a47"/><text x="-226" y="-76" fill="#eef4ff" font-size="36" font-weight="700">Model X</text><text x="230" y="-76" text-anchor="end" fill="#3ddc84" font-size="44" font-weight="700" id="pct">92%</text>
+        <rect x="-250" y="-40" width="420" height="44" rx="10" fill="#16213a"/><rect x="-250" y="20" width="360" height="44" rx="10" fill="#16213a"/></g></g>
+    <g id="pr" transform="translate(620,520)">${priya("think")}</g>
+    <g id="mug" transform="translate(860,760)"><rect x="-34" y="-60" width="68" height="70" rx="12" fill="#e8925a"/><path d="M34 -44 q30 0 30 22 q0 22 -30 22" stroke="#e8925a" stroke-width="10" fill="none"/>
+      <path class="steam" d="M-10 -80 q-14 -20 0 -40 q14 -20 0 -40" stroke="#8a96ad" stroke-width="6" fill="none" opacity=".6"/></g>
+    <g id="bub" transform="translate(830,230)" opacity="0"><circle cx="-150" cy="150" r="14" fill="#eef4ff"/><circle cx="-110" cy="110" r="22" fill="#eef4ff"/>
+      <rect x="-80" y="-40" width="520" height="140" rx="70" fill="#eef4ff"/><text x="180" y="45" text-anchor="middle" fill="#0b1120" font-size="46" font-weight="700">…but can it really code?</text></g>
+  </svg>`);
+  el(`<div class="abs kicker" style="left:140px;top:110px">Meet Priya · she runs model evaluation at an AI lab</div>`);
+  tl.from(svg.querySelector("#pr"), { y: 500, duration: 1.1, ease: "power4.out" }, .1);
+  tl.from(svg.querySelector("#mon"), { x: 500, opacity: 0, duration: 1, ease: E }, .4);
+  tl.from(svg.querySelector("#mug"), { y: 60, opacity: 0, duration: .6, ease: E }, .9);
+  tl.to(svg.querySelector(".steam"), { y: -14, opacity: 0, duration: 1.6, repeat: 4, ease: "sine.out" }, 1);
+  const pct = { v: 0 }; tl.to(pct, { v: 92, duration: 1.2, ease: E, onUpdate: () => (svg.querySelector("#pct").textContent = Math.round(pct.v) + "%") }, cue(2, .6) - .3);
+  const tb = Math.min(D - 1.6, cue(2, .6) + 1.6);
+  tl.to(svg.querySelector("#bub"), { opacity: 1, duration: .5, ease: E }, tb);
+  tl.from(svg.querySelector("#bub"), { scale: .6, transformOrigin: "0px 150px", duration: .6, ease: "back.out(2)" }, tb);
+  tl.to(svg.querySelector(".head"), { rotation: -6, transformOrigin: "0px 100px", duration: .5, ease: "sine.inOut" }, tb + .1);
+};
+
+S.priya2 = () => {
+  const cols = [
+    { t: "Memorised", svg: `${robot('<rect x="-120" y="40" width="240" height="160" rx="10" fill="#eef4ff" transform="rotate(-6)"/><text x="0" y="110" text-anchor="middle" fill="#0b1120" font-size="30" font-weight="700" transform="rotate(-6)">BENCHMARK</text><text x="0" y="150" text-anchor="middle" fill="#ff4d5e" font-size="26" font-weight="700" transform="rotate(-6)">ANSWER KEY</text>')}` },
+    { t: "Tests that never fail", svg: `<g><rect x="-120" y="-20" width="240" height="200" rx="14" fill="#7a5a3a"/><path d="M-120 -20 L-60 40 L0 -10 L50 50 L120 -20" stroke="#3a2b22" stroke-width="10" fill="none"/><text x="0" y="120" text-anchor="middle" fill="#ffc861" font-size="34" font-weight="700">BROKEN</text>
+      <g class="stamp" transform="translate(40,-120) rotate(-12)"><rect x="-120" y="-50" width="240" height="100" rx="14" fill="none" stroke="#3ddc84" stroke-width="10"/><text x="0" y="22" text-anchor="middle" fill="#3ddc84" font-size="64" font-weight="700">PASS</text></g>
+      <circle cx="-150" cy="-150" r="56" fill="#ffc861"/><circle cx="-168" cy="-160" r="7" fill="#0b1120"/><circle cx="-132" cy="-160" r="7" fill="#0b1120"/><path d="M-176 -136 q26 22 52 0" stroke="#0b1120" stroke-width="6" fill="none"/></g>` },
+    { t: "Not repeatable", svg: `<g><g class="d1" transform="translate(-80,40)"><rect x="-70" y="-70" width="140" height="140" rx="26" fill="#eef4ff"/><circle cx="-34" cy="-34" r="14" fill="#0b1120"/><circle cx="34" cy="34" r="14" fill="#0b1120"/></g>
+      <g class="d2" transform="translate(90,20)"><rect x="-70" y="-70" width="140" height="140" rx="26" fill="#eef4ff"/><circle cx="-34" cy="-34" r="14" fill="#0b1120"/><circle cx="0" cy="0" r="14" fill="#0b1120"/><circle cx="34" cy="34" r="14" fill="#0b1120"/><circle cx="34" cy="-34" r="14" fill="#0b1120"/><circle cx="-34" cy="34" r="14" fill="#0b1120"/></g>
+      <text x="-80" y="170" text-anchor="middle" fill="#8a96ad" font-size="30" font-family="Mono">run 1</text><text x="90" y="170" text-anchor="middle" fill="#8a96ad" font-size="30">run 2</text></g>` },
+  ];
+  cols.forEach((c, i) => {
+    const x = 340 + i * 620;
+    const g = el(`<div class="abs" style="left:${x - 280}px;top:170px;width:560px;height:640px">
+      <svg width="560" height="520" viewBox="-280 -300 560 520">${c.svg}</svg>
+      <div class="h2" style="text-align:center;font-size:52px">${c.t}</div></div>`);
+    const at = cue(i, [.02, .36, .68][i]);
+    tl.from(g, { y: 80, opacity: 0, duration: .7, ease: E }, at);
+    if (i === 0) tl.to(g.querySelectorAll(".eye"), { scaleY: .15, transformOrigin: "center", duration: .12, yoyo: true, repeat: 3 }, at + .5);
+    if (i === 1) tl.from(g.querySelector(".stamp"), { scale: 2.4, opacity: 0, transformOrigin: "center", duration: .35, ease: "power4.in" }, at + .5);
+    if (i === 2) { tl.from(g.querySelector(".d1"), { rotation: 360, x: -260, duration: .8, ease: E }, at + .2); tl.from(g.querySelector(".d2"), { rotation: -360, x: 260, duration: .8, ease: E }, at + .35); }
+    const x2 = crossAt(x + 190, 300); tl.from(x2, { scale: 3, opacity: 0, duration: .3, ease: "power4.in" }, at + 1.4);
+  });
+};
+
+S.brief = () => {
+  const card = el(`<div class="abs center card" style="width:1280px;padding:70px 80px;background:#f3efe6;color:#141a26;border:none;top:470px">
+    <div class="kicker" style="color:#9a5a2c">The brief · Track 1 · Coding Task Factory</div>
+    <div style="font:600 52px/1.45 'Plex';margin-top:34px">
+      <div class="l">① Generate tasks from a <span class="hl">real codebase</span></div>
+      <div class="l">② A <span class="hl">reference solution</span> + automated tests</div>
+      <div class="l">③ Proof they are <span class="hl">diverse, reliable, repeatable</span></div></div></div>`);
+  tl.from(card, { rotationX: 70, y: 200, opacity: 0, transformPerspective: 1600, duration: 1.1, ease: "power4.out" }, .1);
+  const ls = card.querySelectorAll(".l"), hs = card.querySelectorAll(".hl");
+  ls.forEach((l, i) => { tl.from(l, { x: -40, opacity: 0, duration: .5, ease: E }, .7 + i * .45);
+    tl.fromTo(hs[i], { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: .6, ease: E }, cue(0, 0) + D * (.3 + i * .18)); });
+  hs.forEach((h) => Object.assign(h.style, { backgroundRepeat: "no-repeat" }));
+};
+
+S.factory = () => {
+  el(`<div class="abs kicker" style="left:140px;top:110px">The pipeline · ${TF.repo} → Harbor 0.25</div>`);
+  const belt = el(`<div class="abs" style="left:120px;top:600px;width:1680px;height:34px;border-radius:17px;background:repeating-linear-gradient(90deg,#1b253d 0 40px,#141c30 40px 80px);border:1px solid #2a3756"></div>`);
+  const names = ["Blueprint", "Reference patch", "Hidden tests", "5 gates", "Harbor task"];
+  const icons = ["✎", "⎇", "◉", "⛩", "⚓"];
+  const sts = names.map((n, i) => el(`<div class="abs card" style="left:${300 + i * 300}px;top:330px;width:240px;height:210px;display:grid;place-items:center;text-align:center;padding:20px">
+      <div style="font:700 74px/1 Grotesk;color:var(--cy)">${icons[i]}</div><div style="font:600 34px/1.15 Plex">${n}</div></div>`));
+  const src = el(`<div class="abs card mono" style="left:60px;top:380px;width:200px;height:150px;display:grid;place-items:center;text-align:center;font-size:30px;color:var(--cu)">pallets/<br>click</div>`);
+  const tk = el(`<div class="abs card" style="left:150px;top:560px;width:120px;height:80px;border-radius:14px;background:#e8925a;display:grid;place-items:center;font:700 30px Mono;color:#140b05">task</div>`);
+  const t0 = .2;
+  tl.from(belt, { scaleX: 0, transformOrigin: "left", duration: .8, ease: E }, t0);
+  tl.from(src, { x: -200, opacity: 0, duration: .6, ease: E }, t0 + .2);
+  sts.forEach((s, i) => tl.from(s, { y: -120, opacity: 0, duration: .55, ease: "back.out(1.6)" }, t0 + .4 + i * .14 * Math.pow(.85, i)));
+  tl.to(belt, { backgroundPositionX: "-1600px", duration: D, ease: "none" }, 0);
+  const travel = D - 2.2;
+  sts.forEach((s, i) => {
+    const at = 1.4 + travel * (i + .5) / names.length;
+    tl.to(tk, { x: 300 + i * 300 + 60 - 150, duration: travel / names.length * .8, ease: "power2.inOut" }, at - travel / names.length * .8);
+    tl.to(s, { borderColor: "#22e1ff", boxShadow: "0 0 60px rgba(34,225,255,.35)", duration: .25 }, at);
+  });
+  tl.to(tk, { background: "#3ddc84", duration: .3 }, D - .8);
+};
+
+S.gates = () => {
+  const g = [["fail", "Tests fail on the base code"], ["pass", "Tests pass with the reference"], [fmt(TF.baseline), "existing tests still pass"], [`${TF.mutants[0]}/${TF.mutants[1]}`, "planted bugs caught"], ["×2", "same batch hash"]];
+  el(`<div class="abs kicker" style="left:140px;top:110px">Five gates · nothing ships unless it survives all five</div>`);
+  const arches = g.map(([big, small], i) => el(`<div class="abs" style="left:${170 + i * 330}px;top:250px;width:260px;height:520px">
+    <div class="arch" style="position:absolute;inset:0;border:10px solid #2a3756;border-bottom:none;border-radius:130px 130px 0 0"></div>
+    <div style="position:absolute;top:150px;width:100%;text-align:center"><div class="num" style="font:700 ${big.length > 5 ? 50 : big.length > 4 ? 60 : 72}px/1 Grotesk;color:#8a96ad">${big}</div>
+      <div style="font:500 30px/1.2 Plex;color:#8a96ad;margin-top:16px;padding:0 18px">${small}</div></div>
+    <div class="lamp" style="position:absolute;top:30px;left:105px;width:50px;height:50px;border-radius:50%;background:#1a2338"></div></div>`));
+  const card = el(`<div class="abs card" style="left:20px;top:620px;width:130px;height:90px;border-radius:14px;background:#e8925a;display:grid;place-items:center;font:700 30px Mono;color:#140b05">task</div>`);
+  const weak = el(`<div class="abs card" style="left:20px;top:620px;width:130px;height:90px;border-radius:14px;background:#7a5a3a;display:grid;place-items:center;font:700 26px Mono;color:#f3efe6;opacity:0">weak test</div>`);
+  arches.forEach((a, i) => tl.from(a, { y: 80, opacity: 0, duration: .55, ease: E }, .2 + i * .1));
+  // gate i lights at sentence cues: s1 = gates 1+2, s2 = gate 3, s3 = gate 4, s4 = gate 5
+  const at = [cue(1, .2), cue(1, .2) + 1.2, cue(2, .45), cue(3, .62), cue(4, .85)];
+  arches.forEach((a, i) => {
+    tl.to(card, { x: 170 + i * 330 + 65 - 20, duration: .7, ease: "power2.inOut" }, at[i] - .7);
+    tl.to(a.querySelector(".arch"), { borderColor: "#3ddc84", boxShadow: "0 0 40px rgba(61,220,132,.45)", duration: .2 }, at[i]);
+    tl.to(a.querySelector(".lamp"), { background: "#3ddc84", boxShadow: "0 0 30px #3ddc84", duration: .2 }, at[i]);
+    tl.to(a.querySelector(".num"), { color: "#eef4ff", scale: 1.12, duration: .2, yoyo: true, repeat: 1 }, at[i]);
+    if (i === 3) { // the weak test bounces off the planted-bug gate
+      tl.set(weak, { opacity: 1, x: 0 }, at[i] - .3);
+      tl.to(weak, { x: 170 + 3 * 330 - 160, duration: .7, ease: "power2.in" }, at[i] + .1);
+      tl.to(weak, { x: 170 + 3 * 330 - 420, y: 120, rotation: -25, background: "#ff4d5e", duration: .6, ease: "power3.out" }, at[i] + .8);
+      tl.to(weak, { opacity: 0, duration: .4 }, at[i] + 1.8);
+    }
+  });
+  tl.to(card, { x: 1720, background: "#3ddc84", duration: .8, ease: "power2.inOut" }, Math.min(D - .9, at[4] + .6));
+};
+
+S.terminal = () => {
+  const keys = Object.keys(TF.taskIds.length ? Object.fromEntries(TF.taskIds.map((t) => [t, 1])) : {});
+  const box = el(`<div class="abs center card" style="width:1500px;height:740px;padding:0;overflow:hidden;background:#06090f;top:470px">
+    <div style="height:56px;background:#111827;display:flex;align-items:center;gap:12px;padding:0 22px"><span style="width:18px;height:18px;border-radius:50%;background:#ff5f57"></span><span style="width:18px;height:18px;border-radius:50%;background:#febc2e"></span><span style="width:18px;height:18px;border-radius:50%;background:#28c840"></span>
+      <span class="mono" style="margin-left:20px;color:#8a96ad;font-size:24px">judge container · replayed from submission/evidence/harbor-matrix.json</span></div>
+    <pre id="t" class="mono" style="padding:30px 38px;font-size:30px;line-height:1.5;color:#cfe3ff;white-space:pre-wrap"></pre></div>`);
+  const pre = box.querySelector("#t");
+  const lines = [["$ ", "#22e1ff"], ["./judge.sh run", "#eef4ff", true]];
+  let text = "";
+  const add = (s, c = "#cfe3ff") => (text += `<span style="color:${c}">${s}</span>`);
+  const cmd = "./judge.sh run";
+  const tCmd = .3;
+  for (let i = 0; i <= cmd.length; i++) tl.call(() => (pre.innerHTML = `<span style="color:#22e1ff">$ </span>${cmd.slice(0, i)}<span style="background:#eef4ff">&nbsp;</span>`), null, tCmd + i * .045);
+  const base = `<span style="color:#22e1ff">$ </span>${cmd}\n`;
+  const rows = keys.slice(0, 11);
+  let acc = base, last = 0;
+  rows.forEach((t, i) => {
+    const line = `<span style="color:#8a96ad">harbor</span> ${t.padEnd(36)} <span style="color:#8a96ad">nop</span> <span style="color:#ff8a95">0.0</span>  <span style="color:#8a96ad">oracle</span> <span style="color:#3ddc84">1.0</span>\n`;
+    const at = tCmd + cmd.length * .045 + .3 + i * .22 * Math.pow(.9, i);
+    tl.call(() => { acc += line; pre.innerHTML = acc; }, null, at);
+    last = at;
+  });
+  tl.call(() => { pre.innerHTML = acc + `\n<span style="color:#3ddc84;font-weight:700">✓ ${TF.harbor[0]}/${TF.harbor[1]} packages · nop 0.0 · oracle 1.0 · batch ${TF.batch.slice(0, 8)}…</span>`; }, null, Math.max(D - 1.2, last + .3));
+  tl.from(box, { y: 60, opacity: 0, duration: .5, ease: E }, 0);
+};
+
+S.difficulty = () => {
+  const models = [...TF.oneshot].sort((a, b) => b.solved - a.solved).map((o) => ({ n: short(o.model), v: o.solved, t: o.graded, caught: o.caught.length }));
+  models.push({ n: TF.local.model, v: TF.local.solved, t: TF.local.tasks, caught: 0 });
+  el(`<div class="abs kicker" style="left:140px;top:110px">How hard are the tasks? · one-shot answers, graded by the shipped verifier</div>`);
+  const svg = el(`<svg class="abs" style="left:110px;top:200px" width="560" height="620" viewBox="-280 -320 560 620">${robot()}
+    <path class="sweat" d="M120 -80 q14 24 0 34 q-14 -10 0 -34z" fill="#22e1ff"/><path class="sweat" d="M-130 -60 q14 24 0 34 q-14 -10 0 -34z" fill="#22e1ff"/></svg>`);
+  tl.from(svg, { x: -300, opacity: 0, duration: .8, ease: E }, .1);
+  tl.to(svg.querySelectorAll(".sweat"), { y: 40, opacity: 0, duration: .9, repeat: 3, stagger: .3, ease: "power1.in" }, .6);
+  const bars = models.map((m, i) => el(`<div class="abs" style="left:760px;top:${260 + i * 170}px;width:1040px">
+    <div style="font:600 38px/1 Plex;margin-bottom:18px;display:flex;justify-content:space-between"><span>${m.n}</span><span class="mono" style="color:var(--gold)">${m.v}/${m.t} solved</span></div>
+    <div style="height:64px;border-radius:14px;background:#141c30;position:relative;overflow:hidden">
+      <div class="fill" style="position:absolute;left:0;top:0;bottom:0;width:${(m.v / m.t) * 100}%;background:linear-gradient(90deg,#e8925a,#ffc861);border-radius:14px"></div>
+      <div class="crack" style="position:absolute;left:${(m.v / m.t) * 100}%;top:0;bottom:0;width:${(m.caught / m.t) * 100}%;background:repeating-linear-gradient(135deg,#ff4d5e 0 14px,#5a1520 14px 28px);opacity:0"></div></div></div>`));
+  bars.forEach((b, i) => { tl.from(b, { opacity: 0, x: 60, duration: .5, ease: E }, cue(1, .25) + i * .25); tl.from(b.querySelector(".fill"), { width: 0, duration: 1, ease: E }, cue(1, .25) + i * .25 + .1); });
+  const t2 = cue(3, .6);
+  bars.forEach((b) => tl.to(b.querySelector(".crack"), { opacity: 1, duration: .3 }, t2));
+  const note = el(`<div class="abs card" style="left:760px;top:800px;width:1040px;padding:24px 30px;border-color:#ff4d5e;opacity:0;font:600 36px/1.3 Plex">
+    <span style="color:var(--bad)">${TF.caughtPerfect} answers</span> passed every hidden feature test but broke an existing click test. Reward 0 — the verifier caught all ${TF.caughtPerfect}.</div>`);
+  tl.to(note, { opacity: 1, y: -10, duration: .5, ease: E }, t2 + .4);
+};
+
+function toon(kind) {
+  el(`<div class="abs kicker" style="left:140px;top:110px">${{ codeblue: "Code Blue · emergency response for a crashed agent", radar: "Novelty Radar · upstream keeps moving", relay: "Relay Tasks · a failed attempt is not wasted" }[kind]}</div>`);
+  if (kind === "codeblue") {
+    const svg = el(`<svg class="abs" width="1920" height="1080" viewBox="0 0 1920 1080"><rect y="760" width="1920" height="320" fill="#0a0f1c"/><rect y="800" width="1920" height="12" fill="#26324d"/>
+      <g id="car" transform="translate(640,700) rotate(14)"><rect x="-150" y="-70" width="300" height="110" rx="30" fill="#c9d6e6"/><rect x="-90" y="-130" width="170" height="80" rx="24" fill="#9fb3c8"/><rect x="-60" y="-112" width="38" height="44" rx="10" fill="#22e1ff"/><rect x="10" y="-112" width="38" height="44" rx="10" fill="#22e1ff"/><circle cx="-90" cy="50" r="40" fill="#141a26"/><circle cx="90" cy="50" r="40" fill="#141a26"/>
+        <text x="0" y="10" text-anchor="middle" fill="#0b1120" font-size="34" font-weight="700">AGENT</text></g>
+      <g id="smoke" transform="translate(560,600)"><circle r="40" fill="#5a6478" opacity=".6"/><circle cx="40" cy="-40" r="30" fill="#5a6478" opacity=".5"/></g>
+      <g id="test" transform="translate(860,690)"><rect x="-70" y="-130" width="140" height="220" rx="14" fill="#ff4d5e"/><text x="0" y="-30" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">existing</text><text x="0" y="10" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">test</text></g>
+      <g id="amb" transform="translate(2300,680)"><rect x="-200" y="-110" width="400" height="190" rx="26" fill="#eef4ff"/><rect x="-40" y="-60" width="80" height="80" fill="#ff4d5e"/><rect x="-14" y="-86" width="28" height="132" fill="#ff4d5e" transform="rotate(90 0 -20)"/><rect x="-14" y="-86" width="28" height="132" fill="#ff4d5e"/>
+        <rect id="siren" x="-40" y="-150" width="80" height="40" rx="12" fill="#22e1ff"/><circle cx="-120" cy="90" r="44" fill="#141a26"/><circle cx="120" cy="90" r="44" fill="#141a26"/><text x="0" y="60" text-anchor="middle" fill="#0b1120" font-size="30" font-weight="700">CODE BLUE</text></g></svg>`);
+    tl.from(svg.querySelector("#car"), { x: -900, rotation: 0, duration: .9, ease: "power2.in" }, .1);
+    tl.from(svg.querySelector("#smoke"), { scale: 0, opacity: 0, transformOrigin: "center", duration: .6 }, 1);
+    tl.to(svg.querySelector("#smoke"), { y: -60, duration: 2, ease: "sine.out" }, 1);
+    tl.to(svg.querySelector("#amb"), { x: 1460, duration: 1.3, ease: "power3.out" }, Math.max(1.3, D * .35));
+    tl.to(svg.querySelector("#siren"), { fill: "#ff4d5e", duration: .2, repeat: 12, yoyo: true }, Math.max(1.3, D * .35));
+  }
+  if (kind === "radar") {
+    const svg = el(`<svg class="abs" width="1920" height="1080" viewBox="0 0 1920 1080"><g transform="translate(960,560)">
+      <circle r="400" fill="#06140f" stroke="#1f6b4a" stroke-width="4"/><circle r="270" fill="none" stroke="#1f6b4a" stroke-width="3"/><circle r="140" fill="none" stroke="#1f6b4a" stroke-width="3"/>
+      <line x1="-400" x2="400" stroke="#1f6b4a" stroke-width="2"/><line y1="-400" y2="400" stroke="#1f6b4a" stroke-width="2"/>
+      <g id="sweep"><path d="M0 0 L400 0 A400 400 0 0 0 283 -283 Z" fill="url(#sw)"/></g>
+      <defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="-1"><stop offset="0" stop-color="#3ddc84" stop-opacity=".0"/><stop offset="1" stop-color="#3ddc84" stop-opacity=".55"/></linearGradient></defs>
+      <g id="ship" transform="translate(-300,-180)"><path d="M-60 0 L60 0 L40 30 L-40 30Z" fill="#e8925a"/><rect x="-6" y="-60" width="10" height="60" fill="#eef4ff"/><path d="M4 -58 L50 -20 L4 -20Z" fill="#eef4ff"/><text x="0" y="70" text-anchor="middle" fill="#e8925a" font-size="30" font-weight="700">click upstream</text></g>
+      ${TF.taskIds.map((t, i) => `<circle class="blip" cx="${Math.cos(i * 2.1) * (120 + (i * 37) % 240)}" cy="${Math.sin(i * 2.1) * (120 + (i * 37) % 240)}" r="12" fill="#3ddc84"/>`).join("")}</g></svg>`);
+    const sw = svg.querySelector("#sweep"), ang = { a: 0 }; tl.to(ang, { a: -720, duration: D, ease: "none", onUpdate: () => sw.setAttribute("transform", `rotate(${ang.a})`) }, 0);
+    tl.to(svg.querySelector("#ship"), { x: 160, y: 120, duration: D, ease: "sine.inOut" }, 0);
+    tl.from(svg.querySelectorAll(".blip"), { scale: 0, transformOrigin: "center", duration: .4, stagger: .12, ease: "back.out(3)" }, .4);
+  }
+  if (kind === "relay") {
+    const svg = el(`<svg class="abs" width="1920" height="1080" viewBox="0 0 1920 1080"><rect y="780" width="1920" height="300" fill="#7a3b26"/><g stroke="#eef4ff" stroke-width="6" opacity=".6"><line x1="0" y1="860" x2="1920" y2="860"/><line x1="0" y1="960" x2="1920" y2="960"/></g>
+      <g id="r1" transform="translate(-200,690)"><circle cy="-140" r="46" fill="#9fb3c8"/><rect x="-36" y="-96" width="72" height="130" rx="30" fill="#c9d6e6"/><text y="-10" text-anchor="middle" font-size="26" fill="#0b1120" font-weight="700">leg 1</text></g>
+      <g id="r2" transform="translate(1300,690)"><circle cy="-140" r="46" fill="#ffc861"/><rect x="-36" y="-96" width="72" height="130" rx="30" fill="#e8925a"/><text y="-10" text-anchor="middle" font-size="26" fill="#0b1120" font-weight="700">leg 2</text></g>
+      <g id="baton" transform="translate(-160,660)"><rect x="-60" y="-14" width="120" height="28" rx="14" fill="#ffc861"/><circle r="40" fill="#ffc861" opacity=".25"/></g></svg>`);
+    const t1 = Math.min(1.6, D * .3);
+    tl.to(svg.querySelector("#r1"), { x: 1000, duration: t1, ease: "power1.in" }, .1);
+    tl.to(svg.querySelector("#baton"), { x: 1040, duration: t1, ease: "power1.in" }, .1);
+    tl.to(svg.querySelector("#r1"), { rotation: 70, y: 760, transformOrigin: "center", duration: .4, ease: "power2.in" }, t1 + .1);
+    tl.to(svg.querySelector("#baton"), { x: 1270, y: 600, rotation: 360, duration: .6, ease: "power2.out" }, t1 + .1);
+    tl.to(svg.querySelector("#r2"), { x: 2200, duration: D - t1 - .8, ease: "power2.in" }, t1 + .8);
+    tl.to(svg.querySelector("#baton"), { x: 2240, duration: D - t1 - .8, ease: "power2.in" }, t1 + .8);
+  }
+}
+S["toon-codeblue"] = () => toon("codeblue");
+S["toon-radar"] = () => toon("radar");
+S["toon-relay"] = () => toon("relay");
+
+S.arch = () => {
+  el(`<div class="abs kicker" style="left:140px;top:90px">Architecture · local-first, every number read from evidence</div>`);
+  const L = [
+    ["Factory", "taskfactory · Python", ["git worktrees of click", "pytest + mutation testing", "blueprints → Harbor tasks"], "#e8925a"],
+    ["Verify", "Harbor 0.25 · Docker", ["nop 0.0 / oracle 1.0", "judge.sh image", "same hash twice"], "#ffc861"],
+    ["Backend", "FastAPI · Python", ["story conductor", "egress guard + Vault", "Ollama local · OpenRouter free"], "#22e1ff"],
+    ["Front end", "React · Vite · TypeScript", ["Three.js / react-three-fiber", "GSAP · Framer Motion", "Zustand · React Query"], "#3ddc84"],
+    ["Evidence", "submission/evidence", ["JSON + logs per task", "every UI number", "test_doc_numbers guard"], "#c9a7ff"],
+  ];
+  const boxes = L.map(([t, s, items, c], i) => el(`<div class="abs card" style="left:${80 + i * 360}px;top:${i % 2 ? 360 : 230}px;width:320px;padding:30px;border-top:6px solid ${c}">
+    <div style="font:700 44px/1 Grotesk;color:${c}">${t}</div><div class="mono" style="font-size:24px;color:#8a96ad;margin:12px 0 20px">${s}</div>
+    ${items.map((x) => `<div style="font:500 28px/1.35 Plex;margin-top:8px">· ${x}</div>`).join("")}</div>`));
+  const svg = el(`<svg class="abs" width="1920" height="1080" style="pointer-events:none">${[0, 1, 2, 3].map((i) => `<path class="ar" d="M${80 + i * 360 + 320} ${i % 2 ? 520 : 390} C ${80 + i * 360 + 360} ${i % 2 ? 520 : 390}, ${80 + i * 360 + 340} ${i % 2 ? 390 : 520}, ${80 + (i + 1) * 360} ${i % 2 ? 390 : 520}" stroke="#2f4470" stroke-width="5" fill="none" marker-end="url(#ah)"/>`).join("")}
+    <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f4470"/></marker></defs>
+    <circle id="pulse" r="12" fill="#ffc861" opacity="0"/></svg>`);
+  const per = (D - 2.5) / L.length;
+  boxes.forEach((b, i) => { tl.from(b, { y: 60, opacity: 0, duration: .6, ease: E }, .2 + i * per);
+    tl.from(b.querySelectorAll("div:nth-child(n+3)"), { x: -20, opacity: 0, stagger: .12, duration: .35 }, .5 + i * per); });
+  svg.querySelectorAll(".ar").forEach((p, i) => { const len = p.getTotalLength(); p.style.strokeDasharray = len; tl.fromTo(p, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: .5 }, .2 + (i + 1) * per - .2); });
+  const pulse = svg.querySelector("#pulse"), paths = [...svg.querySelectorAll(".ar")];
+  const tp = D - 2.2;
+  tl.set(pulse, { opacity: 1 }, tp);
+  paths.forEach((p, i) => { const o = { t: 0 }; tl.to(o, { t: 1, duration: .38, ease: "none", onUpdate: () => { const pt = p.getPointAtLength(o.t * p.getTotalLength()); pulse.setAttribute("cx", pt.x); pulse.setAttribute("cy", pt.y); } }, tp + i * .38); });
+  tl.to(pulse, { opacity: 0, duration: .2 }, tp + 1.6);
+  const stack = el(`<div class="abs mono" style="left:0;right:0;top:780px;text-align:center;font-size:32px;color:#8a96ad;opacity:0">Python · Harbor 0.25 · Docker · FastAPI · Ollama · React · Vite · Three.js · GSAP</div>`);
+  tl.to(stack, { opacity: 1, duration: .5 }, D - 2.5);
+};
+
+S.wall = () => {
+  const tiles = [[`${TF.tasks}`, `tasks · ${TF.families} families`], [`${TF.harbor[0]}/${TF.harbor[1]}`, "pass in Harbor"], [`${TF.mutants[0]}/${TF.mutants[1]}`, "planted bugs caught"],
+    [`${TF.sweep[0]}/${TF.sweep[1]}`, "variants valid"], [`${TF.gates[0]}/${TF.gates[1]}`, "gate cases"], ["×2", `same hash ${TF.batch.slice(0, 8)}`]];
+  const ts = tiles.map(([n, l], i) => el(`<div class="abs card" style="left:${190 + (i % 3) * 530}px;top:${170 + Math.floor(i / 3) * 330}px;width:480px;height:280px;padding:40px">
+    <div class="n" style="font:700 ${n.length > 5 ? 96 : 120}px/1 Grotesk;color:var(--gold)">${n}</div><div style="font:500 36px/1.2 Plex;color:#c8d2e6;margin-top:20px">${l}</div></div>`));
+  ts.forEach((t, i) => { const at = .2 + i * .55 * Math.pow(.88, i);
+    tl.from(t, { scale: .6, opacity: 0, duration: .45, ease: "back.out(1.7)" }, at);
+    const n = t.querySelector(".n"), txt = n.textContent, m = txt.match(/^(\d+)(\/\d+)?$/);
+    if (m) { const o = { v: 0 }; tl.to(o, { v: +m[1], duration: .7, ease: E, onUpdate: () => (n.textContent = Math.round(o.v) + (m[2] || "")) }, at); } });
+};
+
+S.finale = () => {
+  const svg = el(`<svg class="abs" style="left:60px;top:240px" width="520" height="700" viewBox="-260 -300 520 700">${priya("happy")}</svg>`);
+  const card = el(`<div class="abs card" style="left:560px;top:260px;width:560px;padding:36px;border-color:#3ddc84">
+    <div class="kicker" style="color:var(--ok)">TaskForge report</div>
+    ${TF.oneshot.map((o) => `<div style="font:600 34px/1.4 Plex;margin-top:14px">${short(o.model)} · <span class="mono" style="color:var(--gold)">${o.solved}/${o.graded}</span></div>`).join("")}
+    <div style="font:500 28px/1.4 Plex;color:#8a96ad;margin-top:16px">verified by hidden tests, nothing memorised</div></div>`);
+  tl.from(svg, { y: 400, duration: .9, ease: "power4.out" }, 0);
+  tl.from(card, { x: 300, opacity: 0, duration: .7, ease: E }, .4);
+  tl.to(svg.querySelector(".priya"), { y: -16, duration: .35, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1);
+  // launch photo: one element from every feature flies in around the wordmark
+  const tEnd = Math.max(2.6, cue(1, .5) - .2);
+  tl.to([svg, card], { opacity: 0, duration: .4 }, tEnd - .4);
+  const word = el(`<div class="abs center" style="top:470px;text-align:center"><div style="font:700 170px/1 Grotesk;letter-spacing:-.03em"><span style="color:var(--cu)">Task</span>Forge</div>
+    <div class="serif" style="font-size:60px;color:#c8d2e6;margin-top:10px">tasks you can trust, proof you can rerun</div></div>`);
+  const end = el(`<div class="abs mono" style="left:0;right:0;top:860px;text-align:center;font-size:36px;color:var(--cy)">github.com/SDP42/taskforge-os · ./judge.sh run</div>`);
+  const pieces = [["⛩ 5 gates", -720, -330], [`◉ ${TF.mutants[0]}/${TF.mutants[1]} bugs`, 0, -400], [`⚓ Harbor ${TF.harbor[0]}/${TF.harbor[1]}`, 720, -330], [`✚ Code Blue ${TF.codeblue[0]}/${TF.codeblue[1]}`, -790, -60],
+    [`◎ Radar ${TF.radar[0]}/${TF.radar[1]}`, 790, -60], [`⟿ Relay ${TF.relay[0]}/${TF.relay[1]}`, -520, 200], [`▦ ${TF.apps} apps`, 520, 200]];
+  const ps = pieces.map(([t]) => el(`<div class="abs chip" style="left:960px;top:540px;transform:translate(-50%,-50%);opacity:0;white-space:nowrap;font-size:34px">${t}</div>`));
+  tl.fromTo(word, { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .8, ease: "power4.out" }, tEnd);
+  ps.forEach((p, i) => { const [, dx, dy] = pieces[i]; const a = Math.atan2(dy, dx);
+    tl.fromTo(p, { x: Math.cos(a) * 1400, y: Math.sin(a) * 900, opacity: 1 }, { x: dx, y: dy, duration: .75 - i * .05, ease: "power4.out" }, tEnd + .4 + i * .12 * Math.pow(.85, i)); });
+  tl.from(end, { opacity: 0, y: 20, duration: .5 }, tEnd + 1.4);
+  tl.to(st, { opacity: 0, duration: .6 }, D + 1.4);
+};
+
+(S[SCENE] || S.hook)();
+window.__ready = document.fonts.ready.then(() => true);
+window.__play = () => tl.play(0);
+window.__seek = (t) => { tl.seek(t, false); tl.pause(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+[
+ {
+  "id": "01-hook",
+  "kind": "anim",
+  "s": "hook",
+  "chapter": "",
+  "say": "An AI model wrote this feature. Every hidden test passed. And it still broke the library."
+ },
+ {
+  "id": "02-brand",
+  "kind": "anim",
+  "s": "brand",
+  "chapter": "",
+  "say": "We built the factory that catches that. This is TaskForge."
+ },
+ {
+  "id": "03-priya",
+  "kind": "anim",
+  "s": "priya1",
+  "chapter": "The problem",
+  "say": "Meet Priya. She has to decide which AI model can really write code. The leaderboards say ninety-two percent."
+ },
+ {
+  "id": "04-doubt",
+  "kind": "anim",
+  "s": "priya2",
+  "chapter": "The problem",
+  "say": "But public benchmarks leak into training data. Many generated tests pass on broken code. And run the same generator twice, you get different tasks."
+ },
+ {
+  "id": "05-brief",
+  "kind": "anim",
+  "s": "brief",
+  "chapter": "The brief",
+  "say": "The brief asked for exactly this: real tasks from a real codebase, with a reference solution, tests, and proof."
+ },
+ {
+  "id": "06-factory",
+  "kind": "anim",
+  "s": "factory",
+  "chapter": "Our approach",
+  "say": "We picked pallets click and built a pipeline. Each blueprint writes a real feature, its reference patch, hidden tests, and a Harbor task."
+ },
+ {
+  "id": "07-gates",
+  "kind": "anim",
+  "s": "gates",
+  "chapter": "Our approach",
+  "say": "Nothing ships unless it survives five gates. Tests must fail before the change, and pass after. All two thousand, four hundred and thirty-four existing click tests must still pass. We plant bugs in every reference, and the tests must catch all one hundred and nine. And two clean runs must give the same hash."
+ },
+ {
+  "id": "08-harbor",
+  "kind": "live",
+  "app": "harbor",
+  "chapter": "Live · Track 1",
+  "tag": "11 tasks · 10 families · Harbor 22/22",
+  "say": "Here is the real product. Track 1 lives in the Forge space: eleven tasks, in ten different areas of click."
+ },
+ {
+  "id": "09-explorer",
+  "kind": "live",
+  "app": "package",
+  "chapter": "Live · Track 1",
+  "tag": "Instruction · hidden tests · reference patch",
+  "say": "Every task reads like a real ticket. Behind it are hidden tests, and a reference patch the agent never sees."
+ },
+ {
+  "id": "10-matrix",
+  "kind": "live",
+  "app": "matrix",
+  "chapter": "Live · Track 1",
+  "tag": "nop 0.0 · oracle 1.0 on every package",
+  "say": "Harbor runs every package twice. No change scores zero. The reference scores one."
+ },
+ {
+  "id": "11-hash",
+  "kind": "live",
+  "app": "hash",
+  "chapter": "Live · Track 1",
+  "tag": "Batch hash identical on two clean runs",
+  "say": "Every stage of the forge line is verified. And two clean runs give exactly the same batch hash."
+ },
+ {
+  "id": "12-variants",
+  "kind": "live",
+  "app": "variants",
+  "chapter": "Live · Track 1",
+  "tag": "22/22 variants valid · 10 families",
+  "say": "Variation is measured too. Every task has a variant, and a sweep proves each one behaves differently."
+ },
+ {
+  "id": "13-judge",
+  "kind": "anim",
+  "s": "terminal",
+  "chapter": "Live · Track 1",
+  "say": "And a judge can rerun all of it, with one command."
+ },
+ {
+  "id": "14-hard",
+  "kind": "anim",
+  "s": "difficulty",
+  "chapter": "Is it hard?",
+  "say": "Are the tasks hard? We asked free frontier models for one-shot answers. The best solved five of eleven. And five answers passed every feature test, but broke an existing click test. Our verifier caught all five."
+ },
+ {
+  "id": "15-cb-toon",
+  "kind": "anim",
+  "s": "toon-codeblue",
+  "chapter": "Unique · Code Blue",
+  "say": "When an agent crashes into an existing test, the whole attempt scores zero."
+ },
+ {
+  "id": "16-cb-live",
+  "kind": "live",
+  "app": "codeblue",
+  "chapter": "Unique · Code Blue",
+  "tag": "Code Blue · 18/21 crashes rescued",
+  "say": "Code Blue finds the exact hunk that caused it. Here, a real model's import of difflib. It saves the rest, and briefs a backup agent. Eighteen of twenty-one crashes rescued."
+ },
+ {
+  "id": "17-radar-toon",
+  "kind": "anim",
+  "s": "toon-radar",
+  "chapter": "Unique · Novelty Radar",
+  "say": "Upstream keeps moving. If click ships one of our features, that task is no longer new."
+ },
+ {
+  "id": "18-radar-live",
+  "kind": "live",
+  "app": "radar",
+  "chapter": "Unique · Novelty Radar",
+  "tag": "Radar · 11/11 clear · drills 11/11",
+  "say": "The radar rechecks every task against newer code, and storm drills prove it catches a clash. Eleven of eleven."
+ },
+ {
+  "id": "19-relay-toon",
+  "kind": "anim",
+  "s": "toon-relay",
+  "chapter": "Unique · Relay",
+  "say": "And a failed attempt is not wasted."
+ },
+ {
+  "id": "20-relay-live",
+  "kind": "live",
+  "app": "relay",
+  "chapter": "Unique · Relay",
+  "tag": "Relay · 10/10 leg-2 tasks validated",
+  "say": "Relay turns it into a new task: keep what works, and finish the rest. Ten of ten relay tasks validated."
+ },
+ {
+  "id": "21-os",
+  "kind": "live",
+  "app": "montage",
+  "chapter": "TaskForge OS",
+  "tag": "61 apps · 8 spaces · every number from a real endpoint",
+  "say": "Around the factory, we built TaskForge OS. Sixty-one apps in eight spaces, to evaluate agents, guard AI-written code, run a company, and train people. Every number you see comes from a real call."
+ },
+ {
+  "id": "22-story",
+  "kind": "live",
+  "app": "story",
+  "chapter": "TaskForge OS",
+  "tag": "Story Mode · real decisions · Private Vault",
+  "say": "Story Mode turns it into a story you can click through, with real human decisions. And the Vault seals the machine: local models only, nothing leaves."
+ },
+ {
+  "id": "23-arch",
+  "kind": "anim",
+  "s": "arch",
+  "chapter": "Architecture",
+  "say": "Under the hood: a Python factory drives git, pytest and mutation testing, and packages Harbor tasks for Docker. A FastAPI backend serves the evidence, with an egress guard, and local models through Ollama. The front end is React, Vite and Three.js, and every number is read from the evidence files."
+ },
+ {
+  "id": "24-wall",
+  "kind": "anim",
+  "s": "wall",
+  "chapter": "The proof",
+  "say": "Eleven tasks. Twenty-two of twenty-two pass in Harbor. One hundred and nine of one hundred and nine planted bugs caught. Same hash, every time."
+ },
+ {
+  "id": "25-finale",
+  "kind": "anim",
+  "s": "finale",
+  "chapter": "",
+  "say": "Now Priya knows which model can really code. TaskForge: tasks you can trust, and proof you can rerun."
+ }
+]
