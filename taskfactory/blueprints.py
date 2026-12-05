@@ -11,7 +11,7 @@ Families (each touches a different part of click and a different kind of behavio
   new-param-type (ByteSize, Duration) · changed-error-behaviour (Choice suggestions) · option-interaction (conflicts)
   · help-output (Examples section) · interactive-input (prompt attempt limit) · command-dispatch (command aliases)
   · environment-behaviour (NO_COLOR) · configuration-sources (envvar separator) · shell-completion (deprecated items)
-  · exit-status (Ctrl+C exits 130)
+  · exit-status (opt-in exit status for Ctrl+C)
 """
 from __future__ import annotations
 
@@ -2414,10 +2414,10 @@ class CompletionDeprecated:
 # =====================================================================================================================
 class InterruptExitCode:
     slug, family = "interrupt-exit-code", "exit-status"
-    symbols = [r"\binterrupted\b"]
+    symbols = [r"\binterrupted\b", r"interrupt_exit_code"]
 
     def variants(self):
-        # Rule change between variants: Ctrl+C still prints "Aborted!" or exits quietly; both exit with 130.
+        # Rule change between variants: an opted-in program still prints "Aborted!" on Ctrl+C, or exits quietly.
         return [{"message": True}, {"message": False}]
 
     def build(self, repo: Path, p: dict) -> Feature:
@@ -2441,23 +2441,42 @@ class InterruptExitCode:
                             "        except (KeyboardInterrupt, EOFError) as e:\n"
                             "            raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from None\n", "confirm")
         core = _read(repo, "src/click/core.py")
-        abort_body = ("                if e.interrupted:\n                    # 128 + SIGINT, as shells report it.\n"
-                      "                    exit_code = 130\n\n                report = _echo_aborted\n" if msg else
-                      "                if e.interrupted:\n                    # 128 + SIGINT, as shells report it.\n"
-                      "                    exit_code = 130\n                else:\n                    report = _echo_aborted\n")
-        kbd_body = ("                if isinstance(e, KeyboardInterrupt):\n                    exit_code = 130\n\n"
-                    "                report = _echo_aborted\n" if msg else
-                    "                if isinstance(e, KeyboardInterrupt):\n                    exit_code = 130\n                else:\n"
-                    "                    report = _echo_aborted\n")
+        core = replace_once(core, "                        by using a string as the value.\n\n    .. versionchanged:: 8.2\n"
+                                  "        This is the base class for all commands, not ``BaseCommand``.\n",
+                            "                        by using a string as the value.\n"
+                            "    :param interrupt_exit_code: the exit status when the user\n"
+                            "                                interrupts the program with Ctrl+C. Only\n"
+                            "                                the command whose ``main`` runs uses it.\n"
+                            "                                ``None`` keeps the default status 1.\n\n"
+                            "    .. versionchanged:: 8.2\n"
+                            "        This is the base class for all commands, not ``BaseCommand``.\n", "Command docstring")
+        core = replace_once(core, "    hidden: bool\n    deprecated: bool | str\n\n    def __init__(\n",
+                            "    hidden: bool\n    deprecated: bool | str\n    interrupt_exit_code: int | None\n\n    def __init__(\n",
+                            "Command annotations")
+        core = replace_once(core, "        hidden: bool = False,\n        deprecated: bool | str = False,\n    ) -> None:\n"
+                                  "        #: the name the command thinks it has.",
+                            "        hidden: bool = False,\n        deprecated: bool | str = False,\n"
+                            "        interrupt_exit_code: int | None = None,\n    ) -> None:\n"
+                            "        #: the name the command thinks it has.", "Command signature")
+        core = replace_once(core, "        self.hidden = hidden\n        self.deprecated = deprecated\n\n    def to_info_dict(",
+                            "        self.hidden = hidden\n        self.deprecated = deprecated\n"
+                            "        self.interrupt_exit_code = interrupt_exit_code\n\n    def to_info_dict(", "Command attributes")
+        cond_abort = "                if e.interrupted and self.interrupt_exit_code is not None:\n"
+        cond_kbd = ("                if (\n                    isinstance(e, KeyboardInterrupt)\n"
+                    "                    and self.interrupt_exit_code is not None\n                ):\n")
+        then = "                    exit_code = self.interrupt_exit_code\n"
+        tail = ("\n                report = _echo_aborted\n" if msg else
+                "                else:\n                    report = _echo_aborted\n")
         core = replace_once(core, "            except Abort:\n                if not standalone_mode:\n                    raise\n\n"
                                   "                report = _echo_aborted\n",
-                            "            except Abort as e:\n                if not standalone_mode:\n                    raise\n\n" + abort_body,
-                            "main Abort handler")
+                            "            except Abort as e:\n                if not standalone_mode:\n                    raise\n\n"
+                            + cond_abort + then + tail, "main Abort handler")
         core = replace_once(core, "                if not standalone_mode:\n                    raise Abort() from e\n\n"
                                   "                report = _echo_aborted\n",
-                            "                if not standalone_mode:\n"
-                            "                    raise Abort(interrupted=isinstance(e, KeyboardInterrupt)) from e\n\n" + kbd_body,
-                            "main interrupt handler")
+                            "                if not standalone_mode:\n                    abort = Abort()\n"
+                            "                    abort.interrupted = isinstance(e, KeyboardInterrupt)\n"
+                            "                    raise abort from e\n\n"
+                            + cond_kbd + then + tail, "main interrupt handler")
         tests = _dedent(r'''
             import io
 
@@ -2488,16 +2507,16 @@ class InterruptExitCode:
                 readinto1 = readinto
 
 
-            def command(body):
-                @click.command()
+            def command(body, code=130):
+                @click.command(interrupt_exit_code=code)
                 def cli():
                     body()
 
                 return cli
 
 
-            def run(body, **kwargs):
-                return CliRunner().invoke(command(body), [], **kwargs)
+            def run(body, code=130, **kwargs):
+                return CliRunner().invoke(command(body, code), [], **kwargs)
 
 
             def interrupt():
@@ -2510,12 +2529,21 @@ class InterruptExitCode:
                 assert e.interrupted is True and str(e) == "stopped" and isinstance(e, RuntimeError)
 
 
-            def test_ctrl_c_in_a_command_exits_130():
+            def test_ctrl_c_in_a_command_uses_the_configured_status():
                 assert run(interrupt).exit_code == 130
+                assert run(interrupt, code=75).exit_code == 75
 
 
-            def test_ctrl_c_in_a_subcommand_exits_130():
-                @click.group()
+            def test_without_the_setting_nothing_changes():
+                assert click.Command("plain").interrupt_exit_code is None
+                result = run(interrupt, code=None)
+                assert result.exit_code == 1 and result.stderr == "\n" + ABORTED
+                result = run(lambda: click.prompt("Name"), code=None, input=CtrlC())
+                assert result.exit_code == 1 and result.stderr == ABORTED
+
+
+            def test_the_program_entry_point_decides():
+                @click.group(interrupt_exit_code=130)
                 def cli():
                     pass
 
@@ -2523,20 +2551,37 @@ class InterruptExitCode:
                 def sub():
                     raise KeyboardInterrupt
 
+                @click.group()
+                def plain():
+                    pass
+
+                @plain.command(interrupt_exit_code=130)
+                def other():
+                    raise KeyboardInterrupt
+
                 assert CliRunner().invoke(cli, ["sub"]).exit_code == 130
+                assert CliRunner().invoke(plain, ["other"]).exit_code == 1
 
 
-            def test_ctrl_c_at_a_prompt_exits_130():
+            def test_ctrl_c_at_a_prompt():
                 assert run(lambda: click.prompt("Name"), input=CtrlC()).exit_code == 130
 
 
-            def test_ctrl_c_at_a_hidden_prompt_exits_130():
-                result = run(lambda: click.prompt("Password", hide_input=True), input=CtrlC())
-                assert result.exit_code == 130
+            def test_ctrl_c_at_a_hidden_prompt():
+                assert run(lambda: click.prompt("Password", hide_input=True), input=CtrlC()).exit_code == 130
 
 
-            def test_ctrl_c_at_a_confirmation_exits_130():
+            def test_ctrl_c_at_a_confirmation():
                 assert run(lambda: click.confirm("Continue?"), input=CtrlC()).exit_code == 130
+
+
+            def test_ctrl_c_at_an_option_prompt():
+                @click.command(interrupt_exit_code=130)
+                @click.option("--name", prompt="Name")
+                def cli(name):
+                    pass
+
+                assert CliRunner().invoke(cli, [], input=CtrlC()).exit_code == 130
 
 
             def test_end_of_input_at_a_prompt_still_exits_1():
@@ -2557,12 +2602,10 @@ class InterruptExitCode:
                 def body():
                     raise click.Abort()
 
-                assert click.Abort().interrupted is False
-
-                result = run(body)
-                assert result.exit_code == 1 and result.stderr == ABORTED
+                assert run(body).exit_code == 1 and run(body).stderr == ABORTED
                 result = run(lambda: click.get_current_context().abort())
                 assert result.exit_code == 1 and result.stderr == ABORTED
+                assert run(interrupt).exit_code == 130
 
 
             def test_code_can_report_an_interrupt_itself():
@@ -2570,6 +2613,7 @@ class InterruptExitCode:
                     raise click.Abort(interrupted=True)
 
                 assert run(body).exit_code == 130
+                assert run(body, code=None).exit_code == 1
 
 
             def test_other_exit_codes_are_unchanged():
@@ -2611,31 +2655,38 @@ class InterruptExitCode:
             msg_tests = r'''
 
             def test_ctrl_c_exits_quietly():
-                assert run(interrupt).stderr == "\n"
+                result = run(interrupt)
+                assert result.exit_code == 130 and result.stderr == "\n"
                 assert run(lambda: click.prompt("Name"), input=CtrlC()).stderr == ""
                 assert run(lambda: click.confirm("Continue?"), input=CtrlC()).stderr == ""
 '''
         tests = tests.replace("__MSGTESTS__", textwrap.dedent(msg_tests))
         message_rule = ("click still writes `Aborted!` to standard error, exactly as today; only the exit status changes."
                         if msg else
-                        "Ctrl+C exits **quietly**: click does not write `Aborted!` (the blank line that closes the "
-                        "terminal's `^C` echo, written when the interrupt reaches the command itself, stays). Other "
-                        "aborts still write `Aborted!`.")
+                        "When the setting applies, Ctrl+C exits **quietly**: click does not write `Aborted!` (the blank "
+                        "line that closes the terminal's `^C` echo, written when the interrupt reaches the command itself, "
+                        "stays). Other aborts still write `Aborted!`.")
         instruction = _dedent(f'''
-            # Exit with status 130 when the user presses Ctrl+C
+            # Let a program choose its exit status for Ctrl+C
 
             Shells, `make` and most Unix tools report an interrupted program with exit status **130** (128 + SIGINT).
-            A click program exits with **1** instead, the same status as any other failure, so scripts and CI cannot tell
-            "the user pressed Ctrl+C" apart from "the command failed".
+            A click program always exits with **1**, the same status as any other failure, so scripts and CI cannot
+            tell "the user pressed Ctrl+C" apart from "the command failed". Changing the default would break programs
+            that rely on it, so this is opt-in.
 
             ## Requirements
 
-            - When the user presses Ctrl+C (a `KeyboardInterrupt`) while a command runs, including while
-              `click.prompt` (visible or hidden input) or `click.confirm` is waiting for an answer, the program exits
-              with status **130** in standalone mode.
-            - Everything else keeps exit status **1**: end of input (Ctrl+D / closed stdin) at a prompt, a declined
-              `click.confirm(..., abort=True)`, `ctx.abort()` and a plain `raise click.Abort()`. Other exit statuses
-              (usage errors 2, `ClickException` 1, `ctx.exit(n)`) are unchanged.
+            - `click.Command` (and so `click.Group` and the `@click.command` / `@click.group` decorators) accepts a
+              new keyword argument `interrupt_exit_code: int | None = None`, stored as the attribute of the same name.
+            - When it is set on the command whose `main()` runs (the program's entry point; for a group, the group
+              itself, not its subcommands), a Ctrl+C (`KeyboardInterrupt`) exits with that status in standalone mode.
+              This covers Ctrl+C while the command runs and while `click.prompt` (visible or hidden input, including
+              option prompts) or `click.confirm` is waiting for an answer.
+            - With `None` (the default) nothing changes: status 1 and the current output.
+            - Everything else keeps exit status **1** even when the setting is used: end of input (Ctrl+D / closed
+              stdin) at a prompt, a declined `click.confirm(..., abort=True)`, `ctx.abort()` and a plain
+              `raise click.Abort()`. Other exit statuses (usage errors 2, `ClickException` 1, `ctx.exit(n)`) are
+              unchanged.
             - {message_rule}
             - `click.Abort` records the reason: it takes a keyword-only `interrupted: bool = False` (positional
               arguments still work as for any exception) and exposes it as the `interrupted` attribute. Code may
@@ -2645,8 +2696,13 @@ class InterruptExitCode:
 
             ## Example
 
+            ```python
+            @click.command(interrupt_exit_code=130)
+            def deploy(): ...
+            ```
+
             ```console
-            $ mytool deploy     # user presses Ctrl+C
+            $ deploy     # user presses Ctrl+C
             $ echo $?
             130
             ```
@@ -2656,12 +2712,13 @@ class InterruptExitCode:
             Do not change other output or exit behaviour; all existing tests must keep passing.
         ''')
         return Feature(self.slug + ("" if msg else "-quiet"), self.family,
-                       "Exit status 130 on Ctrl+C" + ("" if msg else ", quietly"),
-                       "Interrupted programs exit with status 130",
+                       "Opt-in exit status for Ctrl+C" + ("" if msg else ", quietly"),
+                       "Programs can exit with their own status (e.g. 130) when interrupted",
                        {"src/click/exceptions.py": exc, "src/click/termui.py": term, "src/click/core.py": core},
                        instruction, "test_tf_interrupt_exit_code", tests,
                        ["exit statuses", "Ctrl+C vs end of input vs declined confirmation", "prompt and confirm",
-                        "standalone vs embedded mode"], ["click.Abort(interrupted=...)"], p, "medium")
+                        "entry-point setting", "standalone vs embedded mode"],
+                       ["click.Command(..., interrupt_exit_code=None)", "click.Abort(interrupted=...)"], p, "medium")
 
 
 BLUEPRINTS = [ByteSize(), Duration(), ChoiceSuggestions(), OptionConflicts(), CommandExamples(), PromptAttempts(),
