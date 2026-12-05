@@ -1,0 +1,275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>TaskForge · Project report</title><style>
+@font-face{font-family:Serif;src:url(../../frontend/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2)}
+@font-face{font-family:Serif;font-style:italic;src:url(../../frontend/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
+@font-face{font-family:Sans;font-weight:400;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2)}
+@font-face{font-family:Sans;font-weight:500;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2)}
+@font-face{font-family:Sans;font-weight:600;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2)}
+@font-face{font-family:Sans;font-weight:700;src:url(../../frontend/node_modules/@fontsource/geist-sans/files/geist-sans-latin-700-normal.woff2)}
+@font-face{font-family:Mono;font-weight:400;src:url(../../frontend/node_modules/@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:600;src:url(../../frontend/node_modules/@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff2)}
+@page{size:A4;margin:0}
+:root{--paper:#f6f2ea;--paper2:#ece6da;--ink:#16263a;--ink2:#3b4d66;--dim:#6b7a8f;--line:rgba(22,38,58,.14);
+  --molten:#d9611a;--molten2:#f08a2c;--steel:#2f6db5;--ok:#1f8a5b;--bad:#c0392b;--stamp:#a9740a;
+  --iron:#121110;--iron2:#1b1917;--iron3:#24211e;--ash:#ede7dd;--ash2:#c2b9ac}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:400 10.2pt/1.52 Sans,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:20mm 18mm 18mm;background:var(--paper)}
+.page::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:8mm 8mm;opacity:.28;pointer-events:none}
+.page>*{position:relative}
+.run{position:absolute;left:18mm;right:18mm;top:9mm;display:flex;justify-content:space-between;font:500 7.4pt/1 Mono;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.run b{color:var(--molten);font-weight:600}
+.foot{position:absolute;left:18mm;right:18mm;bottom:8mm;display:flex;justify-content:space-between;font:400 7.4pt/1 Mono;color:var(--dim)}
+h1{font:400 34pt/1.02 Serif;letter-spacing:-.01em;margin-bottom:5mm}
+h1 em,h2 em{font-style:italic;color:var(--molten)}
+h2{font:400 21pt/1.1 Serif;margin:0 0 3mm}
+h3{font:600 11pt/1.3 Sans;margin:4.5mm 0 1.6mm;color:var(--ink)}
+.kick{font:600 7.8pt/1 Mono;letter-spacing:.16em;text-transform:uppercase;color:var(--molten);margin-bottom:3mm;display:block}
+p{margin:0 0 2.4mm} p.lead{font-size:12pt;line-height:1.5;color:var(--ink2)}
+ul,ol{margin:0 0 2.6mm 5mm} li{margin:0 0 1.1mm}
+code,.mono{font:400 8.6pt/1.4 Mono} code{background:rgba(22,38,58,.07);padding:.2mm 1.2mm;border-radius:1mm}
+pre{font:400 7.9pt/1.45 Mono;background:var(--iron2);color:#e9e2d6;border-radius:2.5mm;padding:3.2mm 4mm;margin:1mm 0 3mm;white-space:pre-wrap;border:1px solid #2e2a26}
+pre .c{color:#a1988b} pre .k{color:#f5b83d} pre .g{color:#9be3b8}
+table{width:100%;border-collapse:collapse;margin:1mm 0 3.5mm;font-size:8.7pt}
+th{text-align:left;font:600 7.2pt/1.2 Mono;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);border-bottom:1.5px solid var(--ink);padding:1.6mm 1.6mm}
+td{padding:1.5mm 1.6mm;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:Mono;white-space:nowrap} .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600}
+figure{margin:1mm 0 4mm} figure img{width:100%;display:block;border-radius:2.5mm;border:1px solid rgba(22,38,58,.25);box-shadow:0 2mm 6mm rgba(22,38,58,.16)}
+figure.short img{height:62mm;object-fit:cover;object-position:top} figure.s2 img{height:40mm}
+figcaption{font:400 7.8pt/1.35 Mono;color:var(--dim);margin-top:1.6mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm} .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.card{background:#fbf9f4;border:1px solid var(--line);border-radius:3mm;padding:3.6mm 4mm;box-shadow:0 1px 0 rgba(22,38,58,.08),0 2mm 5mm rgba(22,38,58,.06)}
+.card h3{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:3mm 0 5mm}
+.stat{background:var(--iron2);color:var(--ash);border-radius:3mm;padding:3.6mm 4mm;border:1px solid #2e2a26}
+.stat b{display:block;font:400 22pt/1 Serif;color:#ffb547} .stat span{font:500 7.4pt/1.3 Mono;letter-spacing:.06em;text-transform:uppercase;color:var(--ash2)}
+.callout{border-left:3px solid var(--molten);background:rgba(217,97,26,.07);padding:3mm 4mm;border-radius:0 2.5mm 2.5mm 0;margin:2mm 0 4mm}
+.callout.steel{border-color:var(--steel);background:rgba(47,109,181,.07)}
+.pill{display:inline-block;font:600 7pt/1 Mono;letter-spacing:.06em;padding:1mm 2mm;border-radius:99px;border:1px solid currentColor;margin-right:1mm}
+.flow{display:flex;gap:1.6mm;align-items:stretch;margin:3mm 0 4mm;flex-wrap:wrap}
+.flow div{flex:1;min-width:20mm;background:#fbf9f4;border:1px solid var(--line);border-top:2.5px solid var(--molten);border-radius:2mm;padding:2.2mm 2.4mm;font:500 7.6pt/1.3 Sans}
+.flow div b{display:block;font:600 7pt/1.2 Mono;letter-spacing:.06em;text-transform:uppercase;color:var(--molten);margin-bottom:.8mm}
+.bar{height:4.2mm;border-radius:1mm;background:rgba(22,38,58,.1);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--molten),#f5b83d)}
+.bar s{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--bad) 0 2mm,#f1c3bd 2mm 4mm)}
+.toc{columns:2;column-gap:10mm;font-size:9.6pt} .toc div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:1.3mm 0;break-inside:avoid}
+.toc b{font:600 8pt Mono;color:var(--molten);margin-right:3mm}
+/* cover: Foundry iron */
+.cover{background:radial-gradient(160mm 120mm at 78% 18%,rgba(255,122,26,.28),transparent 60%),radial-gradient(140mm 140mm at 10% 95%,rgba(156,195,230,.12),transparent 60%),var(--iron);color:var(--ash);padding:24mm 20mm}
+.cover::before{background-image:linear-gradient(rgba(237,231,221,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(237,231,221,.06) 1px,transparent 1px);opacity:1}
+.cover .kick{color:#ffb547} .cover h1{font-size:54pt;color:#fff7ea;margin:10mm 0 6mm} .cover h1 em{color:#ff7a1a}
+.cover p.lead{color:var(--ash2);font-size:13pt;max-width:150mm}
+.cover .stat{background:rgba(255,248,236,.05);border-color:rgba(237,231,221,.14)}
+.cover .meta{position:absolute;left:20mm;right:20mm;bottom:18mm;font:400 8pt/1.6 Mono;color:var(--ash2);display:flex;justify-content:space-between;border-top:1px solid rgba(237,231,221,.18);padding-top:4mm}
+.cover figure img{border-color:rgba(237,231,221,.2);box-shadow:0 8mm 20mm rgba(0,0,0,.5)}
+.divider{background:var(--iron);color:var(--ash)} .divider::before{opacity:0}
+.divider h1{color:#fff7ea;font-size:44pt;margin-top:70mm} .divider p.lead{color:var(--ash2)}
+</style></head><body><section class="page cover"><span class="kick">Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span>
+      <h1>Task<em>Forge</em></h1>
+      <p class="lead">A factory that turns a real open-source repository into <b style="color:#fff7ea">validated feature-development tasks</b>
+      for AI coding agents, and proves every one of them by running code. Built on pallets/click 8.5.1, shipped as Harbor 0.25 packages,
+      with a control room around it.</p>
+      <div class="stats"><div class="stat"><b>11</b><span>tasks · 10 families</span></div><div class="stat"><b>22/22</b><span>Harbor nop 0 · oracle 1</span></div><div class="stat"><b>109/109</b><span>planted bugs caught</span></div><div class="stat"><b>22/22</b><span>variants valid</span></div></div><div class="stats"><div class="stat"><b>13/13</b><span>gate self-test cases</span></div><div class="stat"><b>2,434</b><span>existing tests kept green</span></div><div class="stat"><b>×2</b><span>same hash b8630939</span></div><div class="stat"><b>61</b><span>apps · 8 spaces</span></div></div>
+      <figure class=""><img src="img/harbor.jpg"><figcaption>The Harbor Factory app: the real batch, live from submission/evidence.</figcaption></figure>
+      <div class="meta"><span>Project report · github.com/SDP42/taskforge-os</span><span>5 December 2026</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Contents</span></div><span class="kick">Contents</span><h1>At a <em>glance</em></h1>
+      <div class="toc"><div><span><b>1</b>At a glance</span><span class="mono">2</span></div><div><span><b>2</b>The problem</span><span class="mono">3</span></div><div><span><b>3</b>The brief and our answer</span><span class="mono">4</span></div><div><span><b>4</b>Our approach: the factory</span><span class="mono">5</span></div><div><span><b>5</b>The five gates</span><span class="mono">6</span></div><div><span><b>6</b>The eleven tasks</span><span class="mono">7</span></div><div><span><b>7</b>Meaningful variation</span><span class="mono">8</span></div><div><span><b>8</b>Inside a task package</span><span class="mono">9</span></div><div><span><b>9</b>Repeatable, the way judges run it</span><span class="mono">10</span></div><div><span><b>10</b>Are the tasks hard? Real models</span><span class="mono">11</span></div><div><span><b>11</b>Code Blue</span><span class="mono">12</span></div><div><span><b>12</b>Novelty Radar</span><span class="mono">13</span></div><div><span><b>13</b>Relay Tasks</span><span class="mono">14</span></div><div><span><b>14</b>TaskForge OS: the control room</span><span class="mono">15</span></div><div><span><b>15</b>Story Mode, Vault and Business</span><span class="mono">17</span></div><div><span><b>16</b>Architecture and tech stack</span><span class="mono">18</span></div><div><span><b>17</b>Honesty: what is live and what is not</span><span class="mono">19</span></div><div><span><b>18</b>Reproduce it</span><span class="mono">20</span></div><div><span><b>19</b>Impact and what comes next</span><span class="mono">21</span></div><div><span><b>20</b>Models, tools and licences</span><span class="mono">22</span></div></div>
+      <h3 style="margin-top:8mm">What we built</h3>
+      <p class="lead">TaskForge reads pallets/click at release 8.5.1 and writes 11 realistic feature tasks in 10 different
+      areas of the library, each with an instruction, a reference patch, hidden tests and a Docker environment, packaged for Harbor 0.25.
+      Nothing ships unless running code proves it.</p>
+      <div class="cols"><div class="card"><h3>Proof, not promises</h3><ul>
+        <li>Every hidden test fails on the base code and passes with the reference.</li>
+        <li>All 2,434 existing click tests stay green.</li>
+        <li>109/109 planted bugs are caught by the hidden tests.</li>
+        <li>Harbor scores nop 0.0 and oracle 1.0 on all 22 packages.</li>
+        <li>Two clean runs give the same batch hash <code>b8630939aa67…</code>.</li></ul></div>
+      <div class="card"><h3>Beyond the brief</h3><ul>
+        <li><b>Difficulty measured</b> with real models: the best free model solved 5/11 in one shot; 5 "perfect" answers were caught breaking click.</li>
+        <li><b>Code Blue</b> rescues crashed attempts: 18/21.</li>
+        <li><b>Novelty Radar</b> re-checks upstream: 11/11 clear, drills 11/11.</li>
+        <li><b>Relay Tasks</b> turn failures into new tasks: 10/10.</li>
+        <li><b>TaskForge OS</b>: 61 apps in 8 spaces, every number from a real endpoint.</li></ul></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>2</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>The problem</span></div><span class="kick">1 · The problem</span><h1>Leaderboards say <em>92%</em>. Can the model really code?</h1>
+      <p class="lead">Teams that buy, fine-tune or ship AI coding agents need to know what the agent can really do on real code. The usual
+      sources of tasks fail them in three ways.</p>
+      <div class="cols"><figure class=""><img src="img/priya.jpg"><figcaption>Priya runs model evaluation at an AI lab. She needs tasks she can trust.</figcaption></figure><figure class=""><img src="img/doubt.jpg"><figcaption>Three ways task sets fail: memorised answers, tests that never fail, results that change run to run.</figcaption></figure></div>
+      <div class="cols3"><div class="card"><h3>Memorised</h3><p>Public benchmarks leak into training data. A high score can mean the model has seen the answer.</p></div>
+      <div class="card"><h3>Tests that never fail</h3><p>Generated tests often pass on broken code, so a task can be "solved" by doing nothing.</p></div>
+      <div class="card"><h3>Not repeatable</h3><p>Run the same generator twice and you get different tasks, so results can't be compared or audited.</p></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>3</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>The brief</span></div><span class="kick">2 · The brief and our answer</span><h1>Generate. Validate. <em>Prove.</em></h1>
+      <figure class=""><img src="img/brief.jpg"><figcaption>The Track 1 brief in three lines.</figcaption></figure>
+      <table><tr><th>The brief asks for</th><th>Our answer</th><th>Where to check</th></tr>
+      <tr><td>A pipeline that generates tasks from an existing codebase</td><td><code>python -m taskfactory run</code>: pallets/click 8.5.1 (commit <code>cf19179e8e2f</code>) → 11 Harbor 0.25 packages, generated in a Linux container</td><td class="n">submission/tasks/</td></tr>
+      <tr><td>Feature development, not bug fixes</td><td>Every task adds behaviour click does not have; a novelty gate checks the base <b>and</b> upstream <code>main</code></td><td class="n">TASKS.md</td></tr>
+      <tr><td>A reference solution and automated tests</td><td><code>solution/feature.patch</code>, hidden <code>tests/test_tf_*.py</code>, FAIL_TO_PASS and PASS_TO_PASS derived by running them</td><td class="n">tests/, solution/</td></tr>
+      <tr><td>The official reward rule</td><td>0.0 if any existing test breaks, else the share of feature tests passing (<code>tests/grade.py</code>)</td><td class="n">grading.json</td></tr>
+      <tr><td>At least five tasks that differ in behaviour</td><td>11 tasks in 10 families + 11 variants; a cross-variant sweep proves each pair behaves differently</td><td class="n">sweep.json</td></tr>
+      <tr><td>Evidence: diverse, reliable, repeatable</td><td>Harbor matrix, mutation scores, gate self-test, sweep and two-run hash, all regenerated by the pipeline</td><td class="n">EVIDENCE.md</td></tr>
+      <tr><td>A technical explanation</td><td>docs/13, the technical document and this report</td><td class="n">docs/</td></tr></table>
+      <div class="callout"><b>One rule runs through everything:</b> a coding task is only worth something if running code proves it. Nothing in
+      <code>submission/</code> is edited by hand. Every fix went into the generator, and the whole batch is regenerated from scratch.</div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>4</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Approach</span></div><span class="kick">3 · Our approach</span><h1>A factory, <em>not</em> a prompt</h1>
+      <p class="lead">Tasks come from <b>blueprints</b>: small generators that read click's real source, make anchored edits that fail loudly if the
+      code moved, and write the instruction, the reference patch and the hidden tests from the same seeded parameters, so the three always agree.</p>
+      <figure class=""><img src="img/factory.jpg"><figcaption>The pipeline: blueprint → reference patch → hidden tests → five gates → Harbor task.</figcaption></figure>
+      <div class="flow"><div><b>prepare</b>clone, checkout 8.5.1, pin pytest</div><div><b>baseline</b>2,434 existing tests must pass</div>
+      <div><b>novelty</b>symbols absent at base and upstream</div><div><b>derive</b>run suite on base and base+reference</div>
+      <div><b>mutate</b>plant bugs; tests must catch them</div><div><b>package</b>Harbor 0.25 directory</div><div><b>pre-flight</b>nop 0.0 / oracle 1.0</div>
+      <div><b>harbor</b>lint + run in Docker</div><div><b>report</b>manifest, hash, evidence</div></div>
+      <div class="cols"><div><h3>Why blueprints, not free-form LLM tasks</h3><p>A reference must be correct and the tests must be meaningful. A model can
+      propose tasks (<code>taskfactory propose</code>), but the same gates decide, and the submitted batch is generated without any model at all, so it is
+      deterministic.</p></div><div><h3>Rejected, never hand-fixed</h3><p>A candidate that fails a gate is rejected and logged. During development the gates
+      rejected references that broke six <code>to_info_dict</code> tests and "feature" tests that already passed on the base. Both were fixed in the blueprint.</p></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>5</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>The five gates</span></div><span class="kick">4 · Validation</span><h1>The five <em>gates</em></h1>
+      <figure class="short"><img src="img/gates.jpg"><figcaption>Each task must clear all five gates. A weak test bounces off the planted-bug gate.</figcaption></figure>
+      <table><tr><th>#</th><th>Gate</th><th>How it is checked</th><th>Result</th></tr>
+      <tr><td class="n">1</td><td>Tests fail on the base code</td><td>Hidden tests run on click 8.5.1 unchanged</td><td class="ok">all fail</td></tr>
+      <tr><td class="n">2</td><td>Tests pass with the reference</td><td>FAIL_TO_PASS must equal <b>all</b> feature tests</td><td class="ok">all pass</td></tr>
+      <tr><td class="n">3</td><td>No regressions</td><td>Full click suite with the reference applied</td><td class="ok">2,434 green</td></tr>
+      <tr><td class="n">4</td><td>Tests are sharp</td><td>Single-token mutants in the added lines must be killed</td><td class="ok">109/109</td></tr>
+      <tr><td class="n">5</td><td>Repeatable</td><td>Two clean runs, canonical JSON, SHA-256 batch hash</td><td class="ok">identical</td></tr></table>
+      <h3>The gates are tested too</h3><p><code>taskfactory gates</code> feeds in things that must fail. 13/13 cases behave as required.</p>
+      <table><tr><th>Case</th><th>Fed in</th><th>Must happen</th></tr>
+      <tr><td class="n">G1–G2</td><td>A feature click already has; edits anchored on code that isn't there</td><td>rejected</td></tr>
+      <tr><td class="n">G3–G5</td><td>A test that already passes; a reference that breaks 6 tests; a reference that skips a requirement</td><td>rejected</td></tr>
+      <tr><td class="n">V1–V4</td><td>nop, oracle, partial, feature + regression</td><td>0.0, 1.0, 0.8, 0.0</td></tr>
+      <tr><td class="n">V5–V8</td><td>Edit tests to hide a break; root <code>conftest.py</code>; <code>sitecustomize</code> plugin; <code>pytest.ini</code></td><td>0.0</td></tr></table>
+      <div class="callout steel">The self-test found a real reward hack in our first version: an agent that only added a <code>conftest.py</code> rewriting
+      reports to "passed" scored 1.0. The verifier now applies only <code>src/click/*</code> and restores the tests, so it scores 0.0.</div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>6</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>The tasks</span></div><span class="kick">5 · The batch</span><h1>The eleven <em>tasks</em></h1>
+      <p class="lead">Each task touches a different part of click and changes what users can do, not just wording.</p>
+      <table><tr><th>Task</th><th>Feature</th><th>Family</th><th>F2P</th><th>Mutants</th><th>nop / oracle</th></tr><tr><td class='n'>bytesize-param-type-1024</td><td>ByteSize parameter type (binary (JEDEC) units)</td><td>new-param-type</td><td class='n'>24</td><td class='n'>15/15</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>duration-param-type-seconds</td><td>Duration parameter type (bare numbers are seconds)</td><td>new-param-type</td><td class='n'>21</td><td class='n'>17/17</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>choice-suggestions-06</td><td>Suggest close matches for invalid Choice values (cutoff 0.6)</td><td>changed-error-behaviour</td><td class='n'>11</td><td class='n'>4/4</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>option-conflicts-env</td><td>Mutually exclusive options (conflicts_with, command line + environment)</td><td>option-interaction</td><td class='n'>13</td><td class='n'>14/14</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>command-examples-prompt</td><td>Examples section in help (with $ prompt)</td><td>help-output</td><td class='n'>10</td><td class='n'>5/5</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>prompt-max-attempts-confirm</td><td>Limit invalid prompt attempts (max_attempts, mismatches count)</td><td>interactive-input</td><td class='n'>11</td><td class='n'>16/16</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>command-aliases-icase</td><td>Command aliases (case-insensitive matching)</td><td>command-dispatch</td><td class='n'>16</td><td class='n'>10/10</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>no-color-force-color</td><td>Honour NO_COLOR and FORCE_COLOR</td><td>environment-behaviour</td><td class='n'>13</td><td class='n'>7/7</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>envvar-separator-strip</td><td>Custom envvar separator (items stripped, empties dropped)</td><td>configuration-sources</td><td class='n'>12</td><td class='n'>12/12</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>completion-deprecated-hide</td><td>Deprecated commands and options in shell completion</td><td>shell-completion</td><td class='n'>9</td><td class='n'>2/2</td><td class='n ok'>0.0 / 1.0</td></tr><tr><td class='n'>interrupt-exit-code</td><td>Opt-in exit status for Ctrl+C</td><td>exit-status</td><td class='n'>15</td><td class='n'>7/7</td><td class='n ok'>0.0 / 1.0</td></tr></table>
+      <figure class="short s2"><img src="img/package.jpg"><figcaption>Task Explorer in Harbor Factory: the instruction an agent reads, with the hidden tests and the reference patch one tab away.</figcaption></figure><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>7</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Variation</span></div><span class="kick">6 · Variation</span><h1>Different <em>rules</em>, not different words</h1>
+      <p class="lead">The brief wants tasks that differ in behaviour, rules or interactions. We measure that instead of asserting it.</p>
+      <div class="cols"><div class="card"><h3>Ten families</h3><p>New parameter types, changed error behaviour, option interactions, help output,
+      interactive input, command dispatch, environment behaviour, configuration sources, shell completion and exit status.</p></div>
+      <div class="card"><h3>Seeds change the rules</h3><p><code>ByteSize</code> variants disagree on what <code>1KB</code> means (1000 vs 1024). <code>Duration</code> variants disagree on a bare number.
+      Choice suggestions move the fuzzy cut-off. Completion hides deprecated items or lists them last.</p></div></div>
+      <figure class="short"><img src="img/variants.jpg"><figcaption>The variant packages and the variation footer in Harbor Factory.</figcaption></figure>
+      <table><tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Every variant of every blueprint generated and validated</td><td class="ok">22/22 valid</td></tr>
+      <tr><td>Each variant's reference fails its sibling's hidden tests, both ways</td><td class="ok">behaviourally distinct</td></tr>
+      <tr><td>Shared public API or behaviour rule between any two tasks</td><td class="ok">none</td></tr>
+      <tr><td>Highest word overlap between two instructions (Jaccard)</td><td class="n">0.398</td></tr></table>
+      <div class="callout">The sweep caught a real weakness: the 0.75 Choice variant passed every test of the 0.6 variant, because the tests never probed
+      the band in between. The blueprint now picks probes tightest around its own cut-off.</div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>8</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Anatomy</span></div><span class="kick">7 · Anatomy</span><h1>Inside a task <em>package</em></h1>
+      <pre><span class="k">click-option-conflicts-env/</span>
+  instruction.md            <span class="c"># the only file the agent sees</span>
+  task.toml                 <span class="c"># schema 1.4: base commit, licence, family, seed, content hash</span>
+  environment/Dockerfile    <span class="c"># python:3.12-slim + git + less; click at the base commit; pytest 9.0.2</span>
+  solution/feature.patch    <span class="c"># the reference implementation</span>
+  tests/test.sh · grade.py  <span class="c"># hardened verifier and the official reward rule</span>
+  tests/test_tf_*.py        <span class="c"># hidden feature tests</span>
+  tests/fail_to_pass.json   <span class="c"># derived by running, never written by hand</span>
+  tests/pass_to_pass.json   <span class="c"># all 2,434 existing tests</span></pre>
+      <div class="cols"><div><h3>A verifier the agent can't game</h3><ul><li>Harbor's <b>separate</b> verifier environment: a collect hook saves the agent's diff.</li>
+      <li>A fresh container applies <b>only</b> <code>src/click/*</code>, restores the original tests and adds the hidden ones.</li>
+      <li>So the agent can't edit tests, pytest config, the grader or installed tools.</li></ul></div>
+      <div><h3>Found by running, not by reading</h3><ul><li>The first oracle run scored 0.0: <code>python:3.12-slim</code> has no <code>less</code>, and 24 pager tests failed. The generator now installs it.</li>
+      <li>A no-network verifier broke real agents on some hosts. The tests are offline by design, so the setting was removed.</li></ul></div></div>
+      <figure class=""><img src="img/matrix.jpg"><figcaption>Validation matrix: nop 0.0 and oracle 1.0 for every package, with mutants, novelty and test counts.</figcaption></figure><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>9</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Repeatability</span></div><span class="kick">8 · Repeatability</span><h1>Run it the way <em>judges</em> do</h1>
+      <pre><span class="c"># one container, only Docker needed on the host</span>
+taskfactory/judge.sh run        <span class="c"># rebuilds all 11 tasks and the batch hash</span>
+taskfactory/judge.sh repeat     <span class="c"># two clean runs, hashes compared</span>
+harbor run -p submission/tasks/click-option-conflicts-env -a oracle   <span class="g"># → 1.0</span>
+harbor run -p submission/tasks/click-option-conflicts-env -a nop      <span class="g"># → 0.0</span></pre>
+      <figure class=""><img src="img/hash.jpg"><figcaption>The forge line in 3D: every stage verified in the last run, and the batch hash.</figcaption></figure>
+      <div class="cols"><div class="card"><h3>Generated in Linux, like the grader</h3><p>click's suite differs by platform (one test is skipped on macOS).
+      Generating inside the Linux judge container gives the exact PASS_TO_PASS list Harbor grades against, and judges reproduce the hash.</p></div>
+      <div class="card"><h3>Checked from a fresh clone</h3><p>We cloned from GitHub, built the image with <code>--no-cache</code> and followed the README word for word:
+      nop 0.0, oracle 1.0, and <code>judge.sh run</code> reproduced <code>b8630939aa67c65d…</code> exactly. Platform: Linux aarch64 · Python 3.12.16.</p></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>10</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Difficulty</span></div><span class="kick">9 · Difficulty</span><h1>Are the tasks <em>hard</em>? We asked real models.</h1>
+      <figure class=""><img src="img/hard.jpg"><figcaption>One-shot answers from free frontier models, graded by the shipped verifier.</figcaption></figure>
+      <div style="margin:2mm 0 4mm"><div style='margin:0 0 3mm'><div style='display:flex;justify-content:space-between;font-size:8.8pt'><b style='font-weight:600'>Nemotron 3.5 Super (free, one shot)</b><span class='mono'>5/11 solved · mean 0.527</span></div><div class='bar'><i style='width:45.5%'></i><s style='left:45.5%;width:36.4%'></s></div></div><div style='margin:0 0 3mm'><div style='display:flex;justify-content:space-between;font-size:8.8pt'><b style='font-weight:600'>Nemotron 3 Ultra (free, one shot)</b><span class='mono'>4/11 solved · mean 0.464</span></div><div class='bar'><i style='width:36.4%'></i><s style='left:36.4%;width:9.1%'></s></div></div><div style='margin:0 0 3mm'><div style='display:flex;justify-content:space-between;font-size:8.8pt'><b style='font-weight:600'>qwen2.5-coder 1.5B · terminus-2 agent · local CPU</b><span class='mono'>0/11 solved · mean 0.0</span></div><div class='bar'><i style='width:0.0%'></i><s style='left:0.0%;width:0.0%'></s></div></div></div>
+      <p><b>Protocol.</b> One request per task (the free tier allows 50 a day). The model sees <code>instruction.md</code> and all of <code>src/click</code>
+      (about 105k tokens, so no file is hinted), can't run anything, and answers with search/replace edits. We apply them to a clean checkout and grade them
+      with the task's own <code>tests/test.sh</code>. Every answer and patch is kept in <code>evidence/agent-eval/oneshot/</code>.</p>
+      <div class="callout"><b>The striking result:</b> 5 answers passed <b>every</b> hidden feature test and still scored 0.0. Four added a heavy import
+      (<code>test_light_imports</code> keeps <code>import click</code> light) and one changed how <code>Abort</code> is built. Neither contract is in the instruction.
+      This is the zero-regression rule catching realistic mistakes. The hatched part of each bar shows these answers.</div>
+      <p>A small local model (qwen2.5-coder 1.5B, CPU only) run as a real <code>terminus-2</code> agent through Harbor solved 0/11 with 0 regressions.
+      The tasks are solvable, not trivial, and they separate models.</p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>11</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Code Blue</span></div><span class="kick">10 · Unique feature</span><h1>Code <em>Blue</em></h1>
+      <p class="lead">One broken existing test zeroes an attempt, however much of the feature was right. That's correct for grading, but it throws away
+      diagnostic value. Code Blue answers it like an emergency call.</p>
+      <div class="cols"><figure class=""><img src="img/cbtoon.jpg"><figcaption>The idea: an agent crashes into an existing test.</figcaption></figure><figure class=""><img src="img/codeblue.jpg"><figcaption>The real incident: Nemotron 3 Ultra on choice-suggestions-06.</figcaption></figure></div>
+      <div class="flow"><div><b>control</b>grade the reference here; its breaks are noise</div><div><b>SOS</b>grade the crashed patch with test.sh</div>
+      <div><b>triage</b>leave out one hunk at a time, re-grade</div><div><b>salvage</b>keep everything but the culprit</div><div><b>handover</b>a brief for a backup agent</div></div>
+      <table><tr><th>Measure</th><th>Result</th></tr><tr><td>Crashes rescued with 0 regressions left</td><td class="ok">18/21</td></tr>
+      <tr><td>Reward recovered across incidents</td><td class="n">+13.6514</td></tr>
+      <tr><td>Real model patches answered</td><td>The Ultra answer's <code>import difflib</code> found as the culprit; the Super answer's <code>Abort</code> change found and salvaged</td></tr></table>
+      <p>The handover brief says what to keep, shows the culprit diff and the tests it broke, and lists the feature tests still to deliver:
+      "Do not repeat: <code>import difflib</code> broke <code>test_light_imports</code>."</p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>12</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Novelty Radar</span></div><span class="kick">11 · Unique feature</span><h1>Novelty <em>Radar</em></h1>
+      <p class="lead">A task is only worth shipping while upstream doesn't have the feature. The pipeline checks once; the radar keeps checking.</p>
+      <div class="cols"><figure class=""><img src="img/radartoon.jpg"><figcaption>The idea: upstream keeps moving.</figcaption></figure><figure class=""><img src="img/radar.jpg"><figcaption>The real radar: every task re-checked against newer refs.</figcaption></figure></div>
+      <table><tr><th>Check</th><th>What it does</th></tr><tr><td>Refs</td><td>Every newer release tag, <code>main</code> and branches, with how far ahead each is</td></tr>
+      <tr><td>Storm</td><td>Greps each task's own symbols in every newer ref (PCRE)</td></tr><tr><td>Drift</td><td><code>git apply --check</code> of the reference on <code>main</code></td></tr>
+      <tr><td>Storm drill</td><td>Commits the task's reference on a scratch ref, checks the radar catches it, quarantines the task and picks a stand-in</td></tr></table>
+      <div class="stats"><div class="stat"><b>11/11</b><span>tasks clear</span></div><div class="stat"><b>0</b><span>storms</span></div><div class="stat"><b>0</b><span>drifting</span></div><div class="stat"><b>11/11</b><span>drills caught</span></div></div>
+      <div class="callout steel"><b>A real bug it found:</b> Apple's git ignores <code>\b</code> in <code>git grep -E</code>, so drills for two tasks found nothing on a Mac.
+      The same grep powers the novelty gate, which now uses PCRE (<code>-P</code>). Linux was never affected.</div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>13</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Relay Tasks</span></div><span class="kick">12 · Unique feature</span><h1>Relay <em>Tasks</em></h1>
+      <p class="lead">An agent that stalls or crashes leaves unfinished work. The factory turns it into the baton of a new leg-2 task, which must keep what
+      passes and finish the rest.</p>
+      <div class="cols"><figure class=""><img src="img/relaytoon.jpg"><figcaption>The idea: a failed attempt hands over the baton.</figcaption></figure><figure class=""><img src="img/relay.jpg"><figcaption>The real relay app: leg 1 → leg 2 on an athletics track.</figcaption></figure></div>
+      <ul><li><b>Batons:</b> a <i>stall</i> (a prefix of the reference that breaks nothing) or a <i>salvage</i> (a Code Blue rescue with features still missing).</li>
+      <li><b>Image:</b> the leg-2 Dockerfile applies and commits the baton and tags it <code>relay-baton</code>; the collect hook diffs against that tag.</li>
+      <li><b>Grading:</b> feature tests the baton already passes join PASS_TO_PASS; the rest are FAIL_TO_PASS. The oracle is the reference minus the baton.</li></ul>
+      <div class="stats"><div class="stat"><b>10/10</b><span>leg-2 tasks valid in Harbor</span></div><div class="stat"><b>nop 0.0</b><span>pre-flight</span></div><div class="stat"><b>oracle 1.0</b><span>pre-flight</span></div><div class="stat"><b>0</b><span>packages shipped broken</span></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>14</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>TaskForge OS</span></div><span class="kick">13 · TaskForge OS</span><h1>The <em>control room</em> around the factory</h1>
+      <p class="lead">TaskForge OS is a browser operating system (61 apps in 8 spaces) that runs the factory, shows its evidence and
+      uses execution-verified tasks for more than benchmarks: judging agents, gating AI pull requests, training people. It is extra to Track 1, which needs only <code>taskfactory/</code>.</p>
+      <table><tr><th>Space</th><th>Apps</th><th>What is in it</th></tr><tr><td><b>Home</b><br><span style='color:var(--dim);font-size:8pt'>What&#x27;s happening, what needs me, where to go</span></td><td class='n'>3</td><td style='font-size:8.2pt'>Home, Ask JARVIS, Stories</td></tr><tr><td><b>Forge</b><br><span style='color:var(--dim);font-size:8pt'>Turn a repo into validated coding tasks — Track 1 lives here</span></td><td class='n'>11</td><td style='font-size:8.2pt'>Test LED Wall, Repeatability Proof, Diversity Galaxy, Task Families, Harbor Factory, Code Blue, Novelty Radar, Relay Tasks, Task Explorer, Factory, Kernel Monitor</td></tr><tr><td><b>Evaluate</b><br><span style='color:var(--dim);font-size:8pt'>Which agent or model can we trust, at what cost</span></td><td class='n'>8</td><td style='font-size:8.2pt'>Capability Frontier, Eval Lab, Swarm Arena, Cost Router, Agent HR, Multiverse Replay, Context Lab, Arena</td></tr><tr><td><b>Guard</b><br><span style='color:var(--dim);font-size:8pt'>Ship AI-written code safely</span></td><td class='n'>11</td><td style='font-size:8.2pt'>Risk &amp; Test Gaps, Trust Court, Code Tectonics, Requirement Web, Production Shadow, Injection Gauntlet, Slopsquat Shield, Regression Vaccines, Doc Rings, Vibe-Code Autopsy, Feature Lab</td></tr><tr><td><b>Operate</b><br><span style='color:var(--dim);font-size:8pt'>Run the company with an AI operator</span></td><td class='n'>7</td><td style='font-size:8.2pt'>Command Center, Mission Viewer, Mission Library, Mission Theatre, Theatre Wall, Evidence Bus, Signals &amp; Data</td></tr><tr><td><b>World</b><br><span style='color:var(--dim);font-size:8pt'>See the company and the code in 3D</span></td><td class='n'>3</td><td style='font-size:8.2pt'>Code City 3D, Digital Twin, Knowledge Graph</td></tr><tr><td><b>Grow</b><br><span style='color:var(--dim);font-size:8pt'>Skills for people and agents</span></td><td class='n'>7</td><td style='font-size:8.2pt'>Skill Passport, Comprehension Gate, Mentor, Dev Anatomy, Campus League, Explain-This-Fix Podcast, Talent Studio</td></tr><tr><td><b>Business</b><br><span style='color:var(--dim);font-size:8pt'>Plug TaskForge into your company</span></td><td class='n'>11</td><td style='font-size:8.2pt'>Business Home, Onboard, Integrations, Workflows, ROI, API Keys, MCP Server, Audit Log, Admin, Private Vault, Feature Map</td></tr></table><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>15</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>TaskForge OS</span></div><span class="kick">13 · TaskForge OS</span><h2>A tour of the spaces</h2>
+      <div class="cols"><figure class=""><img src="img/os1.jpg"><figcaption>Home: what is happening and what needs a human.</figcaption></figure><figure class=""><img src="img/os3.jpg"><figcaption>Evaluate · Arena: solvers ranked on graded runs.</figcaption></figure></div>
+      <div class="cols"><figure class=""><img src="img/os4.jpg"><figcaption>Guard · Trust Court: should this AI pull request merge?</figcaption></figure><figure class=""><img src="img/os5.jpg"><figcaption>Operate · Command Center: the AI operator at work.</figcaption></figure></div>
+      <div class="cols"><figure class=""><img src="img/os7.jpg"><figcaption>Grow · Skill Passport: signed proof of skill.</figcaption></figure><figure class=""><img src="img/os8.jpg"><figcaption>Business · plug TaskForge into a company.</figcaption></figure></div>
+      <p><b>Every number comes from a real endpoint.</b> A coverage test fails the build if an app's live metric points at a route that doesn't exist.</p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>16</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Story Mode</span></div><span class="kick">14 · Story Mode, Vault, Business</span><h1>Click through it as a <em>story</em></h1>
+      <div class="cols"><figure class=""><img src="img/story.jpg"><figcaption>Story Mode: real backend calls, a human decision ("Block the PR") and a contribution ledger.</figcaption></figure><figure class=""><img src="img/vault.jpg"><figcaption>Private Vault sealed: outbound network refused, local models only.</figcaption></figure></div>
+      <div class="cols3"><div class="card"><h3>Story Mode</h3><p>Seven YAML stories move one piece of work from app to app with real calls, human decisions and neural narration.
+      Replays use recorded outputs and say so.</p></div>
+      <div class="card"><h3>Private Vault</h3><p>One switch seals the machine: the API and every sandbox refuse outbound network, voice falls back to the browser,
+      and exports are signed and hash-only.</p></div>
+      <div class="card"><h3>Business Space</h3><p>Onboarding, connectors (marked Live, Sandbox or Planned), workflows, ROI with every formula shown, scoped API keys, an MCP server and an audit log.</p></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>17</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Architecture</span></div><span class="kick">15 · Architecture</span><h1>How it is <em>built</em></h1>
+      <figure class=""><img src="img/arch.jpg"><figcaption>Five layers: factory, verifier, backend, front end, evidence.</figcaption></figure>
+      <table><tr><th>Layer</th><th>Technology</th><th>Role</th></tr>
+      <tr><td>Factory</td><td>Python 3.12, standard library, git, uv, ruff</td><td>blueprints, pipeline, gates, sweep, evaluate, oneshot, codeblue, radar, relay, report</td></tr>
+      <tr><td>Verifier</td><td>Harbor 0.25, Docker (Colima locally), python:3.12-slim</td><td>separate verifier, nop/oracle matrix, judge.sh container</td></tr>
+      <tr><td>Backend</td><td>FastAPI, Pydantic, scikit-learn, SQLite, edge-tts, MCP</td><td>/api, story conductor, voice, business, Vault egress guard, Evidence Bus, SSE</td></tr>
+      <tr><td>Front end</td><td>React 18, Vite, TypeScript, three.js / react-three-fiber, GSAP, Framer Motion, Zustand, React Query</td><td>61-app OS shell, 3D scenes, Story Player, narrator</td></tr>
+      <tr><td>Models</td><td>Ollama (local), OpenRouter free tier (keys from the environment)</td><td>agent evaluation, one-shot difficulty, optional proposals; never used to generate the batch</td></tr></table>
+      <p>See the separate <b>Technical Architecture</b> document for the algorithms, data flow and decisions.</p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>18</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Honesty</span></div><span class="kick">16 · Honesty</span><h1>What is <em>live</em>, and what is not</h1>
+      <table><tr><th>Part</th><th>Status</th><th>Notes</th></tr>
+      <tr><td>Track 1 factory, tasks, evidence</td><td><span class="pill" style="color:var(--ok)">LIVE</span></td><td>Generated and validated in the Linux judge container; reproducible.</td></tr>
+      <tr><td>Harbor matrix, sweep, gates, mutation</td><td><span class="pill" style="color:var(--ok)">LIVE</span></td><td>Real runs; outputs in submission/evidence.</td></tr>
+      <tr><td>One-shot and local-agent evaluation</td><td><span class="pill" style="color:var(--ok)">LIVE</span></td><td>Real models; one request per task, not an agent loop for the hosted models.</td></tr>
+      <tr><td>Code Blue drills</td><td><span class="pill" style="color:var(--stamp)">SEEDED</span></td><td>Drills are built from references plus seeded damage and labelled as drills; real incidents are labelled "real".</td></tr>
+      <tr><td>OS demo factory (14 department codebases)</td><td><span class="pill" style="color:var(--stamp)">SYNTHETIC</span></td><td>Drives the live screens; separate from Track 1.</td></tr>
+      <tr><td>Business connectors</td><td><span class="pill" style="color:var(--steel)">LIVE / SANDBOX / PLANNED</span></td><td>Each is labelled in the app with its exact payloads.</td></tr></table>
+      <h3>Limitations</h3><ul><li>Blueprints are hand-designed for click; new families need a blueprint or a model proposal that passes the gates.</li>
+      <li>The verifier runs the agent's library code inside pytest; tests, config and import hooks are excluded, but full isolation would need a separate process.</li>
+      <li>Mutants are single-token edits on added lines: they show the tests are sharp, not complete.</li>
+      <li>The hosted-model check is one shot per task (free-tier limits), so it measures writing a feature without running it.</li>
+      <li>Radar uses symbol grep as a proxy for "the feature exists upstream".</li></ul><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>19</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Reproduce</span></div><span class="kick">17 · Reproduce</span><h1>Three <em>commands</em></h1>
+      <pre><span class="c"># 1. build the judge image and regenerate everything in Linux (only Docker needed)</span>
+taskfactory/judge.sh run
+<span class="c"># 2. check one task the way Harbor graders do</span>
+harbor run -p submission/tasks/click-option-conflicts-env -a oracle   <span class="g"># 1.0</span>
+harbor run -p submission/tasks/click-option-conflicts-env -a nop      <span class="g"># 0.0</span>
+<span class="c"># 3. prove repeatability</span>
+taskfactory/judge.sh repeat                                           <span class="g"># same hash twice</span></pre>
+      <figure class=""><img src="img/judge.jpg"><figcaption>The judge container output, replayed from submission/evidence/harbor-matrix.json.</figcaption></figure>
+      <h3>Quality checks in the repository</h3><table><tr><th>Suite</th><th>What it guards</th></tr>
+      <tr><td><code>taskfactory/tests</code></td><td>pipeline units, oneshot parsing, and that every number in the docs matches the evidence</td></tr>
+      <tr><td><code>backend</code> pytest</td><td>API, story conductor, voice keys and audio, business store, Vault</td></tr>
+      <tr><td><code>frontend</code> tsc + vitest</td><td>types, app registry coverage, every live metric points at a real route</td></tr></table><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>20</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Impact</span></div><span class="kick">18 · Impact</span><h1>Tasks you can trust, <em>proof</em> you can rerun</h1>
+      <figure class=""><img src="img/finale.jpg"><figcaption>The finale of the pitch video.</figcaption></figure>
+      <div class="cols"><div class="card"><h3>Who it is for</h3><ul><li><b>AI labs</b> evaluating coding models on fresh, unleaked tasks.</li>
+      <li><b>Platform teams</b> deciding which agent to buy, at what cost.</li><li><b>Engineering leads</b> gating AI pull requests on evidence.</li>
+      <li><b>Data vendors</b> producing training and evaluation tasks at scale, with audit trails.</li></ul></div>
+      <div class="card"><h3>What comes next</h3><ul><li>Second and third repositories through the same gates (zod, jsoncpp).</li>
+      <li>Model-proposed families accepted only when the gates agree.</li><li>Multi-turn agent runs on paid tiers, compared on the same verifier.</li>
+      <li>Grading the agent's code in a separate process for full isolation.</li></ul></div></div><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>21</span></div></section><section class="page "><div class="run"><span><b>TaskForge</b> · Project report</span><span>Declarations</span></div><span class="kick">19 · Declarations</span><h1>Models, tools and <em>licences</em></h1>
+      <table><tr><th>What</th><th>Used for</th><th>Licence</th></tr>
+      <tr><td>pallets/click 8.5.1</td><td>Starter repository</td><td>BSD-3-Clause</td></tr>
+      <tr><td>Harbor 0.25</td><td>Task format, lint, run; terminus-2 agent</td><td>Apache-2.0</td></tr>
+      <tr><td>Ollama + qwen2.5-coder 1.5B / 7B</td><td>Local agent evaluation; optional proposals</td><td>MIT / Apache-2.0</td></tr>
+      <tr><td>OpenRouter free models (Nemotron 3 Ultra, Nemotron 3.5 Super)</td><td>One-shot difficulty check only; key from the environment</td><td>provider terms</td></tr>
+      <tr><td>Claude (Anthropic) via Claude Code</td><td>Coding assistant for the pipeline, apps and docs</td><td>proprietary service</td></tr>
+      <tr><td>pytest 9.0.2, ruff, uv</td><td>click's test runner; lint of every reference; virtualenvs</td><td>MIT / Apache-2.0</td></tr>
+      <tr><td>Docker CLI, Colima, python:3.12-slim</td><td>Container runtime and images</td><td>Apache-2.0 / MIT / PSF</td></tr>
+      <tr><td>FastAPI, React, Vite, three.js, GSAP, Zustand</td><td>TaskForge OS</td><td>MIT / standard GSAP licence</td></tr>
+      <tr><td>edge-tts (en-IN neural voices)</td><td>Narration in the OS and the pitch video</td><td>LGPL-3.0 / MIT tool; Microsoft voice service</td></tr></table>
+      <p><b>No model is called while the submitted tasks are generated.</b> Generation is deterministic; models are used only to evaluate finished tasks
+      and, optionally, to propose extra ones that the gates judge.</p>
+      <p style="margin-top:8mm" class="lead">Repository: <b>github.com/SDP42/taskforge-os</b> · Pitch video: <code>docs/TaskForge-Pitch.mp4</code> · Evidence: <code>submission/EVIDENCE.md</code></p><div class="foot"><span>Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span><span>22</span></div></section></body></html>

@@ -33,7 +33,9 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 [Control room](#-taskforge-os-the-control-room-beyond-track-1) ·
 [Tech](#-technical-deep-dive) ·
 [Run it](#-run-it) ·
-[Docs](#-documentation)
+[Docs](#-documentation) ·
+[▶ Video](submission/TaskForge-Pitch.mp4) ·
+[📄 Report](docs/report/TaskForge-Report.pdf)
 
 </div>
 
@@ -45,7 +47,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 |---|---|
 | **Input** | [pallets/click](https://github.com/pallets/click) at release **8.5.1**, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`. All 2,434 existing tests pass there (Linux judge container). |
 | **Output** | Harbor 0.25 **feature-development** task packages. Each holds an instruction, a hidden test suite, a reference patch and a Dockerfile pinned to the commit. |
-| **Proof** | Every shipped task scores **nop 0.0 / oracle 1.0** in Docker. **100 of 100** planted mutants are caught. **13 of 13** failure cases are handled correctly. Two clean runs give an **identical batch hash**. |
+| **Proof** | Every shipped task scores **nop 0.0 / oracle 1.0** in Docker. **109 of 109** planted mutants are caught. **13 of 13** failure cases are handled correctly. Two clean runs give an **identical batch hash**. |
 | **Rule** | Nothing is hand-fixed. A candidate passes every gate or it is rejected. That includes tasks a model proposes. |
 | **Beyond Track 1** | **TaskForge OS** is a browser operating system with **61 apps in 8 Spaces**. It runs the factory, shows every piece of evidence, and puts verified tasks to work: agents, pull requests, incidents, skills and company tools. Narrated stories walk through each part. |
 
@@ -66,6 +68,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 | **Proof they differ** | Each task changes a different part of click (types, errors, option rules, help, prompts, dispatch, colour, environment, shell completion, exit status). Each variant changes a rule, and the sweep proves the two variants behave differently. |
 | **Beyond the minimum** | [Code Blue](docs/13-technical-explanation.md#4f-code-blue-rescuing-an-agent-that-crashes-into-existing-tests) rescues agents that crash into existing tests · [Novelty Radar](docs/13-technical-explanation.md#4g-novelty-radar-are-the-shipped-tasks-still-novel) re-checks tasks against newer upstream · [Relay Tasks](docs/13-technical-explanation.md#4h-relay-tasks-unfinished-work-becomes-a-new-task) turn unfinished work into new tasks |
 | **Read next** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md) (every number) · [`docs/13`](docs/13-technical-explanation.md) (how and why) |
+| **Watch / read** | [▶ 4:43 pitch video](submission/TaskForge-Pitch.mp4) · [📄 project report](docs/report/TaskForge-Report.pdf) · [⚙ technical architecture](docs/report/TaskForge-Technical.pdf) |
 
 You need Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`).
 
@@ -95,10 +98,12 @@ taskfactory/judge.sh run
 | What the guide asks for | Where it is |
 |---|---|
 | **Runnable source code + setup** | [`taskfactory/`](taskfactory/) · [`submission/README.md`](submission/README.md) · [`taskfactory/judge.sh`](taskfactory/judge.sh) (needs only Docker) |
-| **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 11 tasks in 10 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 9 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
+| **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 11 tasks in 10 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 11 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
 | **Validation evidence** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor matrix, mutation testing, failure cases, variant sweep, repeatability, agent evaluation. Raw logs: [`submission/evidence/`](submission/evidence/) |
 | **Technical explanation** | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations |
-| **Walkthrough demo** | [`submission/TaskForge-Walkthrough.mp4`](submission/TaskForge-Walkthrough.mp4) · script [`submission/DEMO.md`](submission/DEMO.md) |
+| **Pitch and walkthrough video (4:43)** | [`submission/TaskForge-Pitch.mp4`](submission/TaskForge-Pitch.mp4): problem → approach → live product → unique features → architecture → proof. Script: [`docs/video/pitch-script.md`](docs/video/pitch-script.md) · chapters: [`docs/video/pitch/chapters.txt`](docs/video/pitch/chapters.txt) |
+| **Project report (PDF)** | [`docs/report/TaskForge-Report.pdf`](docs/report/TaskForge-Report.pdf): the whole project, from the problem to the evidence, the control room and the architecture |
+| **Technical architecture (PDF)** | [`docs/report/TaskForge-Technical.pdf`](docs/report/TaskForge-Technical.pdf): pipeline, verifier, evidence, Code Blue, Radar, Relay, backend, front end and decisions |
 
 ### The shipped tasks
 
@@ -341,6 +346,8 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 
 | If you want to… | Read |
 |---|---|
+| Read the whole project in one designed document | [Project report (PDF)](docs/report/TaskForge-Report.pdf) · [Technical architecture (PDF)](docs/report/TaskForge-Technical.pdf) |
+| Watch it | [Pitch video, 4:43](submission/TaskForge-Pitch.mp4) |
 | Understand the Track 1 design and its limits | [13 · Technical explanation](docs/13-technical-explanation.md) |
 | See how the whole system fits together | [03 · Architecture](docs/03-architecture.md) |
 | Find an app and what it does | [22 · App catalogue](docs/22-app-catalogue.md) |
@@ -359,8 +366,8 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 
 | | |
 |---|---|
-| ✅ **Done** | Track 1 factory and evidence · 11 blueprints · the proposal stage · 61 apps · Story Mode · narration · Business Space |
-| 🟡 **Next** | Re-record the walkthrough with the narrator |
+| ✅ **Done** | Track 1 factory and evidence · 11 blueprints · the proposal stage · 61 apps · Story Mode · narration · Business Space · pitch video · report and technical PDFs |
+| 🟡 **Next** | A second repository through the same gates · multi-turn agent runs on paid tiers |
 | 🧑 **Needs a person** | Trying Live connectors with real credentials · timing Judge Mode with a first-time viewer |
 
 The full list is in [docs/19](docs/19-remaining-work.md).
