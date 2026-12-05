@@ -63,6 +63,15 @@ def main() -> None:
     pr.add_argument("--ref", default="8.5.1")
     pr.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-pipeline"))
     pr.add_argument("--submission", default=str(pipeline.ROOT / "submission"))
+    cb = sub.add_parser("codeblue", help="Code Blue: rescue agent patches that crashed into existing tests (SOS → triage → salvage → handover)")
+    cb.add_argument("--repo", default="https://github.com/pallets/click.git")
+    cb.add_argument("--ref", default="8.5.1")
+    cb.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-codeblue"))
+    cb.add_argument("--only", nargs="*", help="task ids (default: every shipped task)")
+    cb.add_argument("--seed", type=int, default=42)
+    cb.add_argument("--attempts", type=int, default=8, help="damaging edits tried per drill before giving up")
+    cb.add_argument("--patch", help="a real agent.patch to rescue instead of drills (needs --task)")
+    cb.add_argument("--task", help="the task id the --patch was written for")
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
@@ -106,6 +115,15 @@ def main() -> None:
         print(json.dumps({k: s[k] for k in ("model", "proposed", "accepted", "acceptance_rate", "rejected_by_stage", "accepted_tasks")}, indent=1))
         if (Path(a.submission) / "evidence" / "manifest.json").exists():   # a scratch --submission has no batch to report on
             print(report.build(Path(a.submission)))
+        return
+    if a.cmd == "codeblue":
+        from . import codeblue
+        if a.patch and not a.task:
+            ap.error("--patch needs --task")
+        sub_dir = pipeline.ROOT / "submission"
+        codeblue.run(a.repo, a.ref, sub_dir / "tasks", sub_dir / "evidence", Path(a.work), a.only, a.seed, a.attempts,
+                     patch_file=Path(a.patch) if a.patch else None, task=a.task)
+        print(report.build(sub_dir))
         return
     if a.cmd == "gates":
         from . import gates
