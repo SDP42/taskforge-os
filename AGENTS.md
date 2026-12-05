@@ -7,7 +7,7 @@ Read this before you change anything in this repository. It is short on purpose.
 - **Track 1 entry** (Innodata AI Hackathon 2026, Coding Task Factory). `taskfactory/` turns pallets/click 8.5.1 into
   Harbor 0.25 feature tasks, and `submission/` holds its output and evidence. **This is the deliverable.**
 - **TaskForge OS** (`backend/` FastAPI on :8077, `frontend/` React + Vite on :5173) is the control room around it. It
-  has 58 apps in 8 Spaces, Story Mode, neural narration and the Business Space.
+  has 61 apps in 8 Spaces, Story Mode, neural narration and the Business Space.
 
 ## Hard rules
 1. **Never edit `submission/` by hand.** Regenerate it with `python -m taskfactory run | sweep | report`.

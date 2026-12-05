@@ -163,6 +163,17 @@ Every N-feature is built, tested and in the OS. These are the limits written dow
   - A local TTS model, so the voice also works fully offline for dynamic lines (today these fall back to the browser
     voice).
 
+## Done on 5 Dec (after-shipping features)
+
+- **Code Blue** (`python -m taskfactory codeblue`, app *Code Blue*): a crashed patch is graded (SOS); leave-one-hunk-out
+  triage finds the culprit; the rest is salvaged; a handover brief goes to a second agent. Official evidence comes from
+  the Linux judge container.
+- **Novelty Radar** (`python -m taskfactory radar`, app *Novelty Radar*): re-checks shipped tasks against every newer
+  upstream ref, with storm drills. It found that Apple git ignores `\b` in `git grep -E`; `pipeline.git_grep` uses PCRE.
+- **Relay Tasks** (`python -m taskfactory relay`, app *Relay Tasks*): stalled or salvaged work becomes a leg-2 Harbor
+  task. The baton is tagged in the image and collect diffs against it.
+- 61 apps in 8 Spaces. Grand Tour and catalogue regenerated.
+
 ## Suggested order
 0. Regenerate `submission/` (section 0). It needs Docker but matters most for judging.
 1. Light, no servers:

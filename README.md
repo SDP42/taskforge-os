@@ -21,7 +21,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 ![mutants](https://img.shields.io/badge/mutants%20caught-57%2F58-2ea043?style=flat-square)
 ![gates](https://img.shields.io/badge/failure%20cases-13%2F13-2ea043?style=flat-square)
 ![repeatable](https://img.shields.io/badge/batch%20hash-identical%20×2-8957e5?style=flat-square)
-![apps](https://img.shields.io/badge/control%20room-58%20apps%20·%208%20Spaces-c27a3a?style=flat-square)
+![apps](https://img.shields.io/badge/control%20room-61%20apps%20·%208%20Spaces-c27a3a?style=flat-square)
 ![voice](https://img.shields.io/badge/narration-neural%20en--IN-c27a3a?style=flat-square)
 
 <br/>
@@ -48,7 +48,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 | **Output** | Harbor 0.25 **feature-development** task packages. Each holds an instruction, a hidden test suite, a reference patch and a Dockerfile pinned to the commit. |
 | **Proof** | Every shipped task scores **nop 0.0 / oracle 1.0** in Docker. **57 of 58** planted mutants are caught. **13 of 13** failure cases are handled correctly. Two clean runs give an **identical batch hash**. |
 | **Rule** | Nothing is hand-fixed. A candidate passes every gate or it is rejected. That includes tasks a model proposes. |
-| **Beyond Track 1** | **TaskForge OS** is a browser operating system with **58 apps in 8 Spaces**. It runs the factory, shows every piece of evidence, and puts verified tasks to work: agents, pull requests, incidents, skills and company tools. Narrated stories walk through each part. |
+| **Beyond Track 1** | **TaskForge OS** is a browser operating system with **61 apps in 8 Spaces**. It runs the factory, shows every piece of evidence, and puts verified tasks to work: agents, pull requests, incidents, skills and company tools. Narrated stories walk through each part. |
 
 > `taskfactory/` and `submission/` are the Track 1 entry. `backend/` and `frontend/` are the control room. The tasks
 > don't need the control room, and neither do the judges.
@@ -279,7 +279,7 @@ endpoints.
 
 ## 🧭 Feature reference
 
-All 58 apps, by Space. The full catalogue, with each app's live metric and hand-offs, is in
+All 61 apps, by Space. The full catalogue, with each app's live metric and hand-offs, is in
 [docs/22](docs/22-app-catalogue.md).
 
 <details open>
@@ -299,6 +299,9 @@ All 58 apps, by Space. The full catalogue, with each app's live metric and hand-
 | App | What it does |
 |---|---|
 | **Harbor Factory** | Track 1: packages, Forge Line, validation matrix, package viewer, Judge Mode |
+| **Code Blue** | An agent's patch crashes into existing tests: SOS, triage finds the culprit hunk, the rest is salvaged and handed over |
+| **Novelty Radar** | A radar scope re-checks shipped tasks against newer upstream click; storm drills quarantine a task and fly in a stand-in |
+| **Relay Tasks** | Unfinished work becomes a new Harbor task: the baton is committed in the image and leg 2 finishes the rest |
 | **Factory** | Generate a seeded batch over the demo codebases |
 | **Task Explorer** | Every generated task with its spec, patch and tests |
 | **Task Families** | Merge conflicts, flaky tests, pipelines, legacy ports, data pipes, accessibility, Bharat, upgrades |
@@ -429,7 +432,7 @@ sequenceDiagram
 | **Agent Bake-off** | Arena → IRT ability → frontier → cost router → Agent HR → hire |
 | **Incident to Immunity** | A replayed incident → autopsy → blast radius → antibodies → a narrated podcast |
 | **Diwali Wholesale Rush** | Holiday calendar → demand shock → festive mission → risk map → pricing vaccines |
-| **The Grand Tour** | All 58 apps, each with one live number |
+| **The Grand Tour** | All 61 apps, each with one live number |
 | **Director** | The 3-minute hero tour (press **G**, or open `/os?director=hero`) |
 
 - **Voices:** Microsoft neural **en-IN Prabhat** narrates, and **Neerja** hosts the podcast. 180 fixed lines are
@@ -581,7 +584,7 @@ backend/            FastAPI (port 8077)
 frontend/           React 18 + Vite + TypeScript: landing page, /os, /twin, /kit
   src/kernel/       app registry, windows, SSE store, Story client
   src/shell/        Floor, Rail, Anvil bar, Spotlight, Story Player
-  src/os/apps/      the 58 apps
+  src/os/apps/      the 61 apps
   src/voice/        narrator, captions, live-feature lines
   public/voice/     pre-rendered narration (MP3 + word timings)
 docs/               guides, architecture, decisions, research, diagrams (docs/assets), screenshots (docs/screens)
@@ -612,7 +615,7 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 
 | | |
 |---|---|
-| ✅ **Done** | Track 1 factory and evidence · 9 blueprints · the proposal stage · 58 apps · Story Mode · narration · Business Space |
+| ✅ **Done** | Track 1 factory and evidence · 9 blueprints · the proposal stage · 61 apps · Story Mode · narration · Business Space |
 | 🟡 **Next** | Re-record the walkthrough with the narrator |
 | 🧑 **Needs a person** | Trying Live connectors with real credentials · timing Judge Mode with a first-time viewer |
 

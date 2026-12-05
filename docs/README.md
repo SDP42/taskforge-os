@@ -19,7 +19,7 @@ planning documents, and they are marked as such so you know how much to trust th
 | [17 · Business integration](17-business-integration.md) | Business Space: connectors and their honest status, workflows, keys and RBAC, MCP, ROI |
 | [18 · Story Mode](18-story-mode.md) | Playing and writing stories, live vs replay, the conductor API |
 | [21 · Narration and voice](21-narration-and-voice.md) | The neural narrator, captions, holds, live-feature lines, rebuilding audio |
-| [22 · App catalogue](22-app-catalogue.md) | All 58 apps by Space, with live metrics and hand-offs (generated) |
+| [22 · App catalogue](22-app-catalogue.md) | All 61 apps by Space, with live metrics and hand-offs (generated) |
 | [23 · API reference](23-api-reference.md) | Conventions, CLI entry points, every route (generated) |
 | [24 · Developer guide](24-developer-guide.md) | Setup, tests, recipes, generated files, troubleshooting |
 | [`frontend/README.md`](../frontend/README.md) | Frontend structure, design system, phase status |

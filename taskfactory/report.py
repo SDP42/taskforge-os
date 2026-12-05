@@ -143,6 +143,42 @@ def build(sub: Path) -> Path:
             L.append(f"| `{i['id']}` | {dr['kind']} | {edit} | {i['before']['reward']} | {i['before']['regressions']} | {cul} | "
                      f"{1 + (i.get('scans') or 0)} | **{i['after']['reward']}** | {i['after']['feature_passed']}/{i['after']['feature_total']} |")
         L += ["", "Per incident: `evidence/codeblue/<incident>/agent.patch`, `salvaged.patch` and `handover.md`."]
+    rdp = ev / "radar.json"
+    if rdp.exists():
+        R = json.loads(rdp.read_text(encoding="utf-8"))
+        up = R["upstream"]["main"]
+        L += ["", "## Novelty Radar: re-checking shipped tasks against newer upstream (`python -m taskfactory radar`)", "",
+              "A task is only novel while upstream click does not already have the feature. The radar scans every newer upstream "
+              "ref (releases, `main`, branches) for each task's symbols. *Storm*: a symbol already exists upstream. *Drift*: the "
+              "reference solution no longer applies on `main`. Storm drills commit a task's own reference upstream on a scratch ref "
+              "and check that the radar catches it, quarantines the task and finds a stand-in from another blueprint.", "",
+              f"**{R['clear']} clear, {R['drifting']} drifting, {R['storms']} storms. Upstream `main` `{up['sha'][:8]}` is "
+              f"{up['ahead']} commits ahead of the base. Drills caught: {R['drills_caught']}/{len(R['drills'])}.**", "",
+              "| Task | Status | Applies on main | Upstream commits touching its files | Drill caught | Stand-in |", "|---|---|---|---|---|---|"]
+        drills = {d["task_id"]: d for d in R["drills"]}
+        for t in R["tasks"]:
+            d = drills.get(t["task_id"], {})
+            st = (d.get("standin") or {}).get("task_id")
+            L.append(f"| `{t['task_id']}` | {t['status']} | {'yes' if t['applies_on_main'] else 'no'} | {t['upstream_touches']} | "
+                     f"{'yes' if d.get('caught') else ('—' if not d else 'no')} | {f'`{st}`' if st else '—'} |")
+    rlp = ev / "relay.json"
+    if rlp.exists():
+        RL = json.loads(rlp.read_text(encoding="utf-8"))
+        L += ["", "## Relay Tasks: unfinished work becomes a new task (`python -m taskfactory relay`)", "",
+              "A stalled attempt (part of the reference, no regressions) or a Code Blue salvage becomes the baton. The leg-2 "
+              "package commits the baton in its image and tags it `relay-baton`. The collect hook diffs against that tag, so only "
+              "leg 2's work is graded. Feature tests the baton already passes join PASS_TO_PASS; the rest are FAIL_TO_PASS. The "
+              "oracle is the reference minus the baton. Pre-flight runs agent → collect → verifier for nop and oracle.", "",
+              f"**{RL['packaged']}/{len(RL['legs'])} leg-2 packages pass pre-flight (nop 0.0, oracle 1.0).** "
+              "Packages: `submission/relay/`.", "",
+              "| Leg-2 task | Source | Baton passes | Leg-2 FAIL_TO_PASS | nop | oracle | Packaged |", "|---|---|---|---|---|---|---|"]
+        for x in RL["legs"]:
+            b, pf = x["baton"], x["preflight"]
+            L.append(f"| `{x['relay_id']}` | {x['source']} | {b['feature_passed']}/{b['feature_total']} | {x['leg2']['fail_to_pass']} | "
+                     f"{pf['nop']['reward']} | {pf['oracle']['reward']} | {'yes' if x['packaged'] else 'no'} |")
+        hm = _load(sub / "evidence" / "harbor-matrix-relay.json")
+        if hm:
+            L += ["", "Harbor 0.25 on the leg-2 packages: see `evidence/harbor-matrix-relay.json`."]
     if m["skipped"]:
         L += ["", "## Rejected candidates", ""] + [f"- `{s['blueprint']}`: {s['reason']}" for s in m["skipped"]]
     L += ["", "## Logs", "", "- `evidence/pipeline.log` — full pipeline log", "- `evidence/mutation-*.json` — every mutant and its outcome",

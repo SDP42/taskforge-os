@@ -40,7 +40,7 @@ flowchart TB
     end
 
     subgraph FE["frontend/  React 18 + Vite :5173"]
-        REG[kernel/registry.ts<br/>58 apps · 8 Spaces]
+        REG[kernel/registry.ts<br/>61 apps · 8 Spaces]
         SH[shell/<br/>Floor · Rail · Anvil · Spotlight · Story Player]
         APPS[os/apps · os/viz]
         NAR[voice/narrator.ts<br/>audio graph · captions]
@@ -96,7 +96,7 @@ The **demo factory** is separate from Track 1. Its 14 codebases are synthetic an
 |---|---|
 | `src/kernel/` | `registry.ts` (the single list of apps), the window manager, the SSE store, `usePoll`, intents, the Story client |
 | `src/shell/` | The OS shell: Floor (all apps as live tiles), Rail, Anvil bar, Spotlight (⌘K), Inspector, AppFrame, Story Player |
-| `src/os/apps/`, `src/os/viz/` | The 58 apps (Business apps in `apps/biz/`) |
+| `src/os/apps/`, `src/os/viz/` | The 61 apps (Business apps in `apps/biz/`) |
 | `src/design/` | Foundry tokens and skins, self-hosted fonts, primitives such as Plate, Metric, DataTable and StampButton |
 | `src/voice/` | Narrator, captions, voice chip, live-feature lines |
 | `src/landing/`, `src/twin/`, `src/three/` | The landing page, the full-screen campus, the 3D scenes |
