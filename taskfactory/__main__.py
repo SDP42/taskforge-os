@@ -77,6 +77,11 @@ def main() -> None:
     rd.add_argument("--ref", default="8.5.1")
     rd.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-radar"))
     rd.add_argument("--no-drill", action="store_true")
+    rl = sub.add_parser("relay", help="Relay Tasks: turn stalled or salvaged partial work into validated leg-2 task packages")
+    rl.add_argument("--repo", default="https://github.com/pallets/click.git")
+    rl.add_argument("--ref", default="8.5.1")
+    rl.add_argument("--work", default=str(pipeline.ROOT / ".work" / "taskfactory-relay"))
+    rl.add_argument("--only", nargs="*", help="task ids (default: every shipped task)")
     h = sub.add_parser("harbor", help="run harbor nop/oracle on existing task packages (needs Docker)")
     h.add_argument("tasks", nargs="?", default=str(pipeline.ROOT / "submission" / "tasks"))
     a = ap.parse_args()
@@ -121,6 +126,11 @@ def main() -> None:
         if (Path(a.submission) / "evidence" / "manifest.json").exists():   # a scratch --submission has no batch to report on
             print(report.build(Path(a.submission)))
         return
+    if a.cmd == "relay":
+        from . import relay
+        r = relay.run(a.repo, a.ref, pipeline.ROOT / "submission", Path(a.work), a.only)
+        print(report.build(pipeline.ROOT / "submission"))
+        raise SystemExit(0 if r["packaged"] == len(r["legs"]) else 1)
     if a.cmd == "radar":
         from . import radar
         r = radar.run(a.repo, a.ref, pipeline.ROOT / "submission", Path(a.work), not a.no_drill)
