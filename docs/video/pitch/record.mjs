@@ -133,7 +133,10 @@ const PREP = {
     }
     await h.wait(1200);
   },
-  async montage(h) { await h.wm("closeAll"); await h.wait(500); },
+  async montage(h) { // pre-warm: load every app's code and data once, so the 2 s montage slots show content, not spinners
+    for (const id of ["home", "harbor", "arena", "trust", "command", "twin", "passport", "bizhome"]) { await h.wm("show", id); await h.wait(id === "twin" ? 6000 : 1500); }
+    await h.wm("closeAll"); await h.wait(500);
+  },
 };
 const ACT = {
   async harbor(h, a) {
@@ -187,7 +190,7 @@ const ACT = {
     await h.at(a.cues[1] - 0.3); await h.cam(960, 200, 1.4, 1.2); await h.hoverText(".win button", "Where Harbor nop 0.0 / oracle 1.0 comes");
   },
   async montage(h, a) {
-    const tour = [["home", "Home"], ["harbor", "Forge"], ["arena", "Evaluate"], ["trust", "Guard"], ["command", "Operate"], ["city", "World"], ["passport", "Grow"], ["bizhome", "Business"]];
+    const tour = [["home", "Home"], ["harbor", "Forge"], ["arena", "Evaluate"], ["trust", "Guard"], ["command", "Operate"], ["twin", "World"], ["passport", "Grow"], ["bizhome", "Business"]];
     const step = (a.dur - 0.4) / tour.length;
     for (let i = 0; i < tour.length; i++) {
       await h.at(i * step); await h.wm("show", tour[i][0]);
