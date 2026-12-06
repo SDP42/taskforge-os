@@ -385,7 +385,7 @@ ex = [("HumanEval / MBPP", "small public puzzles; saturated and leaked into trai
       ("LiveCodeBench", "fresh contest puzzles fight leaks, but no real repository or feature work"),
       ("SWE-smith / SWE-Gym", "scale to 50k tasks, but never prove the tests catch wrong code"),
       ("Defects4J / BugsInPy", "real repositories, but bug fixes only, never new features"),
-      ("Hand-made by vendors", "$200–2,000 per task, slow, hard to rerun")]
+      ("Hand-made by vendors", "₹17,600–1,76,000 per task, slow, hard to rerun")]
 y = 1.64
 for n, d in ex:  # 7 rows, height by length (about 62 characters a line at 7.3 pt)
     lines = -(-len(n + ": " + d) // 62)
@@ -531,157 +531,191 @@ for i, (f, t, d) in enumerate(shots):
     text(s, x, y + ph + 0.04, pw, 0.36, [[(t + ": ", {"bold": True, "color": BLUE}), (d, {"color": INK})]], size=7.5, lsp=1.0)
 notes(s, "Screens captured from the running prototype. Live: " + LINKS["render"] + " (light demo) and " + LINKS["server"] + " (full OS).")
 
-# 7 ── architecture ---------------------------------------------------------------------------------------------------
+# 7 ── architecture: the team's diagram (docs/idea/architecture.png) + how to read it -----------------------------------
 s = S[6]
 h = by_name(s, "Google Shape;101;p20")
 keep_heading(h, keep=1)
 fit_box(h, 0.34, 0.68, 9.32, 0.34)
 heading_mark(s)
+picture(s, str(HERE / "architecture.png"), 0.25, 1.06, w=9.5, h=9.5 * 727 / 1920, border=None)
+read = [("FiSettings", "Factory", "Ten stages. Five gates drop any weak task before it ships."),
+        ("FiShield", "Grading", "The agent edits code in one container; the tests run in a separate verifier."),
+        ("FiFileText", "Evidence", "Every number in the OS is read from submission/evidence, nothing is typed in."),
+        ("FiLock", "Vault", "Every network call passes the egress guard. Sealed means local models only.")]
+for i, (ic, t, d) in enumerate(read):
+    x = 0.25 + i * 2.39
+    card(s, x, 4.74, 2.3, 0.64, accent=[BLUE, ORANGE, GREEN, RED][i], name="read " + t)
+    icon(s, ic, x + 0.12, 4.88, d=0.36)
+    text(s, x + 0.56, 4.76, 1.7, 0.6, [[(t + ". ", {"bold": True, "color": BLUE}), (d, {})]], size=7.2, anchor="m", lsp=1.0)
+notes(s, "Architecture: inputs → ten-stage factory with five gates → Harbor (agent and verifier containers) → evidence. The OS backend only reads evidence, "
+         "so every number in the UI can be traced to a file. Render profile: deploy/render (TF-IDF instead of the embedding model, heavy actions off).")
 
-
-def node(s, x, y, w, h, title, body, color=BLUE, fill=WHITE, size=7, tsize=7.5):
-    rect(s, x, y, w, h, fill=fill, line=color, lw=1, name="node " + title)
-    text(s, x + 0.06, y + 0.04, w - 0.12, 0.2, title, size=tsize, bold=True, color=color)
-    text(s, x + 0.06, y + 0.25, w - 0.12, h - 0.27, body, size=size, lsp=1.0)
-
-
-# inputs
-node(s, 0.34, 1.12, 1.35, 0.75, "REPOSITORY", "pallets/click 8.5.1\npinned 40-char commit", color=MUTED)
-node(s, 0.34, 1.97, 1.35, 0.62, "BLUEPRINTS", "10 families · seed 42", color=MUTED)
-node(s, 0.34, 2.69, 1.35, 0.62, "UPSTREAM MAIN", "novelty source for\ngates and Radar", color=MUTED)
-for yy in (1.5, 2.28, 3.0):
-    arrow(s, 1.69, yy, 1.86, yy, color=MUTED)
-# factory
-rect(s, 1.86, 1.08, 4.32, 2.3, fill=SOFTB, line=BLUE, lw=1.25, name="factory")
-text(s, 1.96, 1.12, 4.1, 0.2, "TASK FACTORY · Python 3.12 stdlib · git · pytest 9.0.2", size=7.5, bold=True, color=BLUE)
-r1 = ["1 prepare", "2 env", "3 baseline", "4 generate", "5 derive"]; r2 = ["10 report", "9 harbor", "8 preflight", "7 package", "6 mutate"]
-for i, t in enumerate(r1):
-    chip(s, 1.96 + i * 0.83, 1.4, 0.74, 0.34, t, fill=WHITE, color=BLUE, size=7, line=BLUE)
-    if i < 4: arrow(s, 2.7 + i * 0.83, 1.57, 2.79 + i * 0.83, 1.57, color=BLUE, w=1)  # noqa: E701
-for i, t in enumerate(r2):
-    chip(s, 1.96 + i * 0.83, 1.98, 0.74, 0.34, t, fill=WHITE, color=BLUE, size=7, line=BLUE)
-    if i < 4: arrow(s, 2.79 + i * 0.83, 2.15, 2.7 + i * 0.83, 2.15, color=BLUE, w=1)  # noqa: E701
-arrow(s, 5.65, 1.74, 5.65, 1.98, color=BLUE, w=1)
-chip(s, 1.96, 2.44, 4.12, 0.3, "Gate fails → task dropped, reason logged (F2P, P2P, novelty, mutants, nop/oracle)", fill=SOFTR, color=RED, size=6.8)
-text(s, 1.96, 2.8, 4.1, 0.5, "Same commit + seed ⇒ same bytes. Model-proposal stage is pluggable (built, not used in this batch).", size=6.8, color=MUTED, lsp=1.0)
-arrow(s, 6.18, 1.75, 6.36, 1.75, color=ORANGE, w=1.5)
-# harbor
-rect(s, 6.36, 1.08, 1.68, 1.62, fill=SOFTO, line=ORANGE, lw=1.25, name="harbor")
-text(s, 6.44, 1.12, 1.55, 0.2, "HARBOR 0.25 · DOCKER", size=7.5, bold=True, color=ORANGE)
-chip(s, 6.44, 1.38, 1.52, 0.42, "Agent container: edits\nsource in /app", fill=WHITE, color=INK, size=6.8, bold=False, line=ORANGE)
-arrow(s, 7.2, 1.8, 7.2, 1.95, color=ORANGE, w=1)
-chip(s, 6.44, 1.95, 1.52, 0.66, "Verifier container:\ntests restored,\ngrade.py → reward", fill=SOFTG, color=GREEN, size=6.8, bold=False, line=GREEN)
-node(s, 6.36, 2.78, 1.68, 0.6, "AGENTS", "Ollama (local) · OpenRouter\nfree tier · any MCP client", color=MUTED, size=6.5)
-arrow(s, 7.2, 2.78, 7.2, 2.7, color=MUTED, w=1)
-# evidence
-node(s, 8.2, 1.08, 1.42, 2.3, "EVIDENCE", "submission/evidence\n• manifest + hashes\n• Harbor matrix 22/22\n• mutation 109/109\n• gates 13/13\n• variants 22/22\n• agent runs\n• Code Blue · Radar\n  · Relay", color=GREEN, size=6.8)
-arrow(s, 8.04, 1.9, 8.2, 1.9, color=GREEN, w=1.5)
-# backend
-rect(s, 0.34, 3.55, 5.84, 1.2, fill=WHITE, line=BLUE, lw=1.25, name="backend")
-text(s, 0.44, 3.59, 5.6, 0.2, "TASKFORGE OS BACKEND · FastAPI 0.115 · Uvicorn · :8077 · reads the evidence", size=7.5, bold=True, color=BLUE)
-mods = ["Harbor + Judge API", "Code Blue", "Novelty Radar", "Relay Tasks", "Trust Court", "IRT 2PL · scikit-learn", "Retrieval · fastembed", "SSE event bus", "SQLite", "Ed25519 passports"]
-for i, m in enumerate(mods):
-    chip(s, 0.44 + (i % 5) * 1.14, 3.85 + (i // 5) * 0.43, 1.06, 0.35, m, fill=SOFTB, color=BLUE, size=6.5)
-arrow(s, 8.91, 3.38, 8.91, 3.47, color=GREEN, w=1)
-s.shapes  # path from evidence down to backend
-arrow(s, 8.91, 3.47, 6.18, 3.47, color=GREEN, w=1)
-# front end
-node(s, 6.36, 3.55, 1.68, 1.2, "FRONT END", "React 18 · TypeScript\nVite · three.js\n61 apps · 8 Spaces\nJudge + Story Mode", color=ORANGE, size=6.8)
-arrow(s, 6.18, 4.15, 6.36, 4.15, color=ORANGE, w=1.25)
-node(s, 8.2, 3.55, 1.42, 0.78, "OUTSIDE", "GitHub · CI · Slack · Jira\n(Sandbox until keys)\nMCP for agents", color=MUTED, size=6.3)
-chip(s, 8.2, 4.4, 1.42, 0.35, "Vault egress guard", fill=SOFTR, color=RED, size=7)
-card(s, 0.34, 4.86, 9.28, 0.52, accent=BLUE, fill=CARD, gradient=True, name="deploy")
-text(s, 0.44, 4.86, 9.1, 0.52, [[("Deployment: ", {"bold": True, "color": BLUE}),
-     ("judges need only Docker (./judge.sh run). The OS runs locally (backend :8077, front end :5173), on our server (full, 61 apps) and on Render "
-      "(one Docker service, 512 MB light profile, peak 245 MB measured). All network egress passes the Vault; sealed = local models only.", {})]],
-     size=7.5, anchor="m", lsp=1.05)
-notes(s, "Architecture: inputs → ten-stage factory → Harbor (agent and verifier containers) → evidence. The OS backend only reads evidence, so every "
-         "number in the UI can be traced to a file. Render profile: deploy/render (TF-IDF instead of the embedding model, heavy actions off).")
-
-# 8 ── technologies -----------------------------------------------------------------------------------------------------
+# 8 ── technologies: a layered stack, not a table ---------------------------------------------------------------------
 s = S[7]
 h = by_name(s, "Google Shape;108;p21")
 keep_heading(h, keep=1)
 fit_box(h, 0.34, 0.68, 9.32, 0.34)
 heading_mark(s)
-rows = [["Layer", "Technologies (versions)", "Why we chose them"],
-        ["Task factory", "Python 3.12 (standard library only), git worktrees, click's own pytest 9.0.2 + ruff", "Judges need only Docker; exact commits; the repo's own test runner"],
-        ["Grading", "Harbor 0.25, Docker (Colima on macOS), separate verifier container, grade.py", "The official task format; the agent can never touch the tests"],
-        ["Backend", "FastAPI 0.115, Uvicorn 0.32, Pydantic 2.10, SQLite, Server-Sent Events", "Fast typed API; live updates without polling"],
-        ["ML and scoring", "scikit-learn 1.5, NumPy 2.1, fastembed 0.4 (bge-small-en-v1.5, ONNX), VADER", "IRT difficulty, triage, retrieval; small CPU models"],
-        ["Models and agents", "Ollama (local, qwen2.5-coder 1.5B), OpenRouter free tier (Nemotron 3.5 Super, 3 Ultra), MCP 1.12", "Evaluation without paid APIs; any agent can call us"],
-        ["Security", "cryptography 44 (Ed25519 signatures), scrypt-hashed API keys, Vault egress guard", "Signed, offline-checkable passports; sealed mode"],
-        ["Front end", "React 18.3, TypeScript 5.6, Vite 5.4, Zustand, TanStack Query, three.js 0.169, GSAP 3.12", "61 apps in one shell; 3D Code City; split bundles"],
-        ["Voice and docs", "edge-tts (en-IN neural voice), ReportLab, pptxgenjs", "Narrated Story Mode; PDF reports"],
-        ["Testing", "pytest, Vitest, tsc, a coverage test: every UI number must come from an endpoint", "No mocked numbers on screen"],
-        ["Deploy", "Docker, Render (512 MB profile), Ubuntu server (Apache + Uvicorn), GitHub", "Same image locally and in the cloud"]]
-table(s, 0.34, 1.08, 9.28, [1.2, 4.68, 3.4], rows, size=7.3, row_h=0.36, colors=[BLUE, INK, MUTED])
-text(s, 0.34, 5.12, 9.3, 0.26, [[("All tools are free and open source (MIT, BSD, Apache-2.0). ", {"bold": True, "color": ORANGE}),
-     ("Every tool and model is declared in the technical document, as the guide asks. No API keys are stored in code.", {"color": MUTED})]], size=7.5)
+
+
+def mix(t):
+    return "".join(f"{round(int(BLUE[j:j + 2], 16) * (1 - t) + int(ORANGE[j:j + 2], 16) * t):02X}" for j in (0, 2, 4))
+
+
+def chips_row(s, x, y, w, items, size=6.6, fill=WHITE, color=INK, line=LINE, h=0.21, gap=0.05):
+    cx, cy = x, y
+    for t in items:
+        cw = len(t) * 0.05 + 0.16
+        if cx + cw > x + w:
+            cx, cy = x, cy + h + 0.04
+        chip(s, cx, cy, cw, h, t, fill=fill, color=color, size=size, line=line)
+        cx += cw + gap
+    return cy + h
+
+
+text(s, 0.25, 1.06, 6, 0.2, "THE STACK, FROM THE SCREEN DOWN TO THE GRADER", size=7.5, bold=True, color=ORANGE)
+layers = [("FiMonitor", "Front end", "what people see", ["React 18.3", "TypeScript 5.6", "Vite 5.4", "Zustand", "TanStack Query", "three.js", "GSAP 3.12"],
+           "61 apps in one shell, a 3D Code City, split bundles that load fast"),
+          ("FiMic", "Voice and docs", "stories and reports", ["edge-tts (en-IN neural)", "ReportLab", "pptxgenjs", "Playwright → PDF"],
+           "Narrated Story Mode; every report and deck is built from code"),
+          ("FiServer", "Backend", "API on :8077", ["FastAPI 0.115", "Uvicorn 0.32", "Pydantic 2.10", "SQLite", "Server-Sent Events"],
+           "A typed API; live updates reach the screen without polling"),
+          ("FiTrendingUp", "ML and scoring", "small CPU models", ["scikit-learn 1.5", "NumPy 2.1", "fastembed 0.4", "bge-small (ONNX)", "VADER"],
+           "IRT task difficulty, triage and retrieval, all on a laptop CPU"),
+          ("FiCpu", "Models and agents", "who solves the tasks", ["Ollama · qwen2.5-coder 1.5B", "OpenRouter free tier", "Nemotron 3.5 Super / 3 Ultra", "MCP 1.12"],
+           "Agents are evaluated with no paid API; any agent can call us over MCP"),
+          ("FiSettings", "Task factory", "the Track 1 deliverable", ["Python 3.12 stdlib", "git worktrees", "pytest 9.0.2", "ruff", "seed 42"],
+           "Judges need only Docker; exact commits; click's own test runner"),
+          ("FiPackage", "Grading", "where reward is decided", ["Harbor 0.25", "Docker", "Colima (macOS)", "verifier container", "grade.py"],
+           "The official task format; the agent can never touch the tests")]
+for i, (ic, name, role, chips_, why) in enumerate(layers):
+    y = 1.3 + i * 0.555
+    c = mix(i / (len(layers) - 1))
+    rect(s, 0.25, y, 6.85, 0.5, fill=WHITE, line=LINE, radius=0.05, name="layer " + name)
+    lb = rect(s, 0.25, y, 1.55, 0.5, fill=c, line=None, radius=0.05, name="layer label " + name)
+    s.shapes.add_picture(ICON(ic, "white"), Inches(0.32), Inches(y + 0.13), Inches(0.24), Inches(0.24))
+    text(s, 0.62, y + 0.04, 1.16, 0.44, [[(name, {"bold": True, "size": 8.3})], [(role, {"size": 6.2})]], color=WHITE, anchor="m", lsp=0.95, space=0)
+    chips_row(s, 1.88, y + 0.05, 5.16, chips_, size=6.4, fill=SOFTB if i % 2 == 0 else SOFTO, color=BLUE if i % 2 == 0 else ORANGE, line=None)
+    text(s, 1.88, y + 0.29, 5.16, 0.2, [[("Why: ", {"bold": True, "color": c}), (why, {"color": MUTED})]], size=6.6, anchor="m")
+# cross-cutting pillars
+text(s, 7.25, 1.06, 2.5, 0.2, "ACROSS EVERY LAYER", size=7.5, bold=True, color=BLUE)
+pillars = [("FiLock", "Security", RED, ["cryptography 44", "Ed25519 signatures", "scrypt API keys", "Vault egress guard"],
+            "Signed passports, checkable offline. Hashed API keys. One switch seals all egress."),
+           ("FiCheckSquare", "Testing", GREEN, ["pytest", "Vitest", "tsc", "UI coverage test"],
+            "pytest, Vitest and tsc before every commit. Every number on screen must come from an endpoint."),
+           ("FiUploadCloud", "Deploy", BLUE, ["Docker", "Render 512 MB", "Ubuntu + Apache", "GitHub"],
+            "One Docker image for laptop, server and Render. 512 MB profile, peak 245 MB.")]
+for i, (ic, name, c, chips_, why) in enumerate(pillars):
+    y = 1.3 + i * 1.3
+    card(s, 7.25, y, 2.5, 1.22, accent=c, name="pillar " + name)
+    icon(s, ic, 7.38, y + 0.08, d=0.3, ring=c)
+    text(s, 7.76, y + 0.08, 1.9, 0.3, name, size=9, bold=True, color=c, anchor="m")
+    end = chips_row(s, 7.38, y + 0.45, 2.3, chips_, size=6.3, fill=CARD, color=INK, line=LINE, h=0.19)
+    text(s, 7.38, end + 0.04, 2.3, y + 1.2 - end - 0.04, why, size=6.6, color=MUTED, lsp=1.0)
+rect(s, 0.25, 5.2, 9.5, 0.2, fill=SOFTO, line=None, radius=0.04, name="licence line")
+text(s, 0.33, 5.2, 9.4, 0.2, [[("All free and open source (MIT, BSD, Apache-2.0). ", {"bold": True, "color": ORANGE}),
+     ("Every tool and model is declared in the technical document. No API keys in code; keys are read from the environment.", {"color": INK})]], size=6.8, anchor="m")
 notes(s, "Model use: the factory itself is deterministic and does not call a model for the submitted batch. Models are used to evaluate agents "
          "(Ollama locally, OpenRouter free tier) and are listed in docs/13-technical-explanation.md.")
 
-# 9 ── cost -------------------------------------------------------------------------------------------------------------
+# 9 ── cost, in rupees: what each item costs and why it is zero ----------------------------------------------------------
 s = S[8]
 h = by_name(s, "Google Shape;115;p22")
 keep_heading(h, keep=1)
 fit_box(h, 0.34, 0.68, 9.32, 0.34)
 heading_mark(s)
-rows = [["Item", "What we use", "Cost"],
-        ["Software", "All free and open source", "$0"],
-        ["Build a batch", "11 tasks in 259 s on a laptop CPU, Docker only", "$0"],
-        ["Agent evaluation", "Ollama locally; OpenRouter free tier", "$0"],
-        ["Demo hosting", "Render free plan (512 MB); our own server", "$0"],
-        ["Storage", "Evidence and packages: about 14 MB", "$0"],
-        ["Bigger demo (optional)", "Render 1 CPU / 2 GB: full OS with embeddings", "$25/month"]]
-table(s, 0.34, 1.12, 5.3, [1.35, 3.0, 0.95], rows, size=8, row_h=0.36, colors=[BLUE, INK, GREEN])
-text(s, 0.34, 3.72, 5.3, 0.2, "COST PER VERIFIED TASK", size=8, bold=True, color=ORANGE)
-bars = [("By hand (Epoch AI)", "$200–2,000 per task", 5.3, RED), ("11 tasks by hand", "$2,200–22,000", 5.3, RED), ("TaskForge, 11 tasks", "≈ 4 minutes of laptop time, $0", 1.2, GREEN)]
+RATE = 88   # rupees per US dollar, approximate; US$ prices (Render, Epoch AI) are converted with it
+tiles = [("FiCode", "₹0", "Software", "Every tool is open source (MIT, BSD, Apache-2.0). There is no licence to buy."),
+         ("FiSettings", "₹0", "Build a batch", "Runs on a laptop CPU the team already has: 11 tasks in 259 s. No cloud GPU."),
+         ("FiCpu", "₹0", "Agent evaluation", "Ollama runs models locally; bigger models use OpenRouter's free tier. No paid API key."),
+         ("FiCloud", "₹0", "Demo hosting", "Render's free plan (512 MB) and a server the team already runs."),
+         ("FiHardDrive", "₹0", "Storage", "Evidence and packages are about 14 MB, kept free in the GitHub repository."),
+         ("FiTrendingUp", f"₹{25 * RATE:,}/mo", "Bigger demo", "Optional. Only to put the full OS with embeddings online: Render 1 CPU / 2 GB (US$25).")]
+for i, (ic, v, t, d) in enumerate(tiles):
+    x = 0.25 + i * 1.59
+    opt = i == 5
+    rect(s, x, 1.06, 1.5, 1.4, fill=SOFTO if opt else WHITE, line=ORANGE if opt else LINE, radius=0.06, name="tile " + t)
+    grad(rect(s, x, 1.06, 1.5, 0.05, line=None, shape=MSO_SHAPE.RECTANGLE, name="tile band"), 0)
+    icon(s, ic, x + 0.08, 1.17, d=0.32)
+    text(s, x + 0.46, 1.14, 1.02, 0.38, v, size=15 if not opt else 11, bold=True, color=ORANGE if opt else GREEN, anchor="m")
+    text(s, x + 0.08, 1.54, 1.38, 0.2, t, size=8, bold=True, color=BLUE)
+    text(s, x + 0.08, 1.76, 1.38, 0.68, [[("Optional: " if opt else "Why ₹0: ", {"bold": True, "color": ORANGE if opt else GREEN}),
+                                         (d.replace("Optional. ", ""), {"color": INK})]], size=6.8, lsp=1.0)
+text(s, 0.25, 2.56, 5.4, 0.2, f"COST PER VERIFIED TASK (Epoch AI prices, at about ₹{RATE} per US$1)", size=7.5, bold=True, color=ORANGE)
+bars = [("By hand, 1 task", "₹17,600 – ₹1,76,000", 5.3, RED), ("By hand, 11 tasks", "₹1,93,600 – ₹19,36,000", 5.3, RED),
+        ("TaskForge, 11 tasks", "≈ 4 minutes of laptop time, ₹0", 0.9, GREEN)]
 for i, (l, v, w_, c) in enumerate(bars):
-    y = 3.96 + i * 0.47
-    text(s, 0.34, y, 1.4, 0.38, l, size=7.5, bold=True, anchor="m")
-    rect(s, 1.75, y + 0.05, w_ * 0.62, 0.28, fill=c, line=None, radius=0.03, name="bar " + l)
-    text(s, 1.8 + (0.0 if w_ > 2 else w_ * 0.62), y + 0.05, 3.2, 0.28, v, size=7.5, bold=True, color=WHITE if w_ > 2 else GREEN, anchor="m")
-card(s, 5.86, 1.12, 3.76, 4.26, accent=BLUE, fill=SOFTB, gradient=True, name="scale")
-text(s, 5.98, 1.18, 3.5, 0.22, "HOW THE COST SCALES", size=8, bold=True, color=BLUE)
-sc = [("Compute, not people", "Cost grows with Docker minutes, not expert hours. A batch of 11 tasks is one command and about 4 minutes on a laptop CPU."),
-      ("Runs where the code is", "Laptop, CI runner or a private server behind the Vault. Source code and tasks never leave the company network."),
-      ("No paid model needed", "The factory is deterministic and calls no model. Local Ollama models are enough to evaluate agents; paid APIs are optional."),
-      ("Reuse, not rebuild", "Novelty Radar tells you which tasks went stale after upstream changes, so only those are rebuilt, not the whole batch."),
-      ("Event credits", "Organizer-provided model credits can be used for extra agent evaluation; we did not need them for the batch."),
-      ("Team effort", "Built by a team of four during the hackathon. Running it needs no extra people: one engineer per new repository to review the first batch.")]
-for i, (t, d) in enumerate(sc):
-    y = 1.46 + i * 0.65
-    icon(s, ["FiCpu", "FiServer", "FiZap", "FiRepeat", "FiAward", "FiUsers"][i], 5.98, y, d=0.3)
-    text(s, 6.36, y - 0.02, 3.18, 0.64, [[(t + ". ", {"bold": True, "color": BLUE}), (d, {})]], size=7.8, lsp=1.05)
-notes(s, "Hand-made task prices: Epoch AI, state of RL environments (2025): typical $200 to $2,000 per task, complex software tasks up to about $20,000. "
-         "Render prices are the public plan prices shown in the Render dashboard.")
+    y = 2.8 + i * 0.36
+    text(s, 0.25, y, 1.25, 0.28, l, size=7.3, bold=True, anchor="m")
+    rect(s, 1.5, y + 0.02, w_ * 0.72, 0.25, fill=c, line=None, radius=0.03, name="bar " + l)
+    text(s, 1.56 + (0.0 if w_ > 2 else w_ * 0.72), y + 0.02, 3.4, 0.25, v, size=7.5, bold=True, color=WHITE if w_ > 2 else GREEN, anchor="m")
+text(s, 0.25, 3.92, 5.4, 0.2, "HOW IT GROWS WITH YOU", size=7.5, bold=True, color=BLUE)
+path = [("FiHome", "Hackathon", "a laptop + Docker, what we used", "₹0"), ("FiUsers", "Team", "a CI runner that builds nightly batches", "₹0 extra"),
+        ("FiBriefcase", "Company", "a private server behind the Vault, or Render 2 GB", f"from ₹{25 * RATE:,}/mo")]
+for i, (ic, t, d, v) in enumerate(path):   # shapes first, then text, so no arrow covers the text before it
+    x = 0.25 + i * 1.78
+    sh = s.shapes.add_shape(MSO_SHAPE.CHEVRON if i else MSO_SHAPE.PENTAGON, Inches(x), Inches(4.14), Inches(1.9), Inches(1.24))
+    sh.line.fill.background(); sh.shadow.inherit = False; sh.name = "grow " + t
+    sh.adjustments[0] = 0.35
+    grad(sh, 0, mix(i / 2.6), mix((i + 1) / 2.6))
+for i, (ic, t, d, v) in enumerate(path):
+    x = 0.25 + i * 1.78 + (0.45 if i else 0.12)
+    s.shapes.add_picture(ICON(ic, "white"), Inches(x), Inches(4.24), Inches(0.22), Inches(0.22))
+    text(s, x + 0.28, 4.23, 0.95, 0.24, t, size=8.3, bold=True, color=WHITE, anchor="m")
+    text(s, x, 4.52, 1.12, 0.46, d, size=6.8, color=WHITE, lsp=1.0)
+    text(s, x, 5.02, 1.2, 0.26, v, size=9, bold=True, color=WHITE)
+card(s, 5.75, 2.56, 4.0, 2.82, accent=BLUE, fill=SOFTB, gradient=True, name="scale")
+text(s, 5.88, 2.6, 3.7, 0.2, "HOW THE COST SCALES, AND WHAT IS NOT COUNTED", size=7.5, bold=True, color=BLUE)
+sc = [("FiCpu", "Compute, not people", "Cost grows with Docker minutes, not expert hours. One command builds a whole batch."),
+      ("FiServer", "Runs where the code is", "Laptop, CI or a private server. Source code never leaves the company."),
+      ("FiRepeat", "Reuse, not rebuild", "Novelty Radar finds tasks that went stale after an upstream change; only those are rebuilt."),
+      ("FiAward", "Event credits", "Organizer model credits can add extra agent runs. The batch did not need them."),
+      ("FiAlertTriangle", "Not counted", "Laptops the team already owns, electricity, and the time four people gave to the hackathon.")]
+for i, (ic, t, d) in enumerate(sc):
+    y = 2.86 + i * 0.5
+    icon(s, ic, 5.9, y + 0.04, d=0.3)
+    text(s, 6.28, y, 3.4, 0.46, [[(t + ". ", {"bold": True, "color": BLUE}), (d, {})]], size=7.4, lsp=1.0, anchor="m")
+notes(s, f"All amounts in Indian rupees at about ₹{RATE} per US$1. Hand-made task prices: Epoch AI, state of RL environments (2025): typical US$200 to "
+         "US$2,000 per task, complex software tasks up to about US$20,000. Render prices are the public plan prices shown in the Render dashboard (US$25/month "
+         "for 1 CPU / 2 GB). Not counted: hardware the team already owns, electricity and team time.")
 
-# 10 ── hackathon requirements ------------------------------------------------------------------------------------------
+# 10 ── hackathon requirements: a checklist of cards + QR codes --------------------------------------------------------
 s = S[9]
 h = by_name(s, "Google Shape;122;p23")
 keep_heading(h, keep=1)
 fit_box(h, 0.34, 0.68, 9.32, 0.34)
 heading_mark(s)
 L = LINKS
-rows = [["Guide requirement", "What we deliver", "Where"],
-        ["One starter repository", "pallets/click, release 8.5.1; 40-char base_commit in every task.toml", [("github.com/pallets/click", {"link": "https://github.com/pallets/click"})]],
-        ["Feature tasks, not bug fixes", "11 new features in 10 behaviour families (guide asks for 5 distinct)", [("submission/tasks", {"link": L["github"] + "/tree/main/submission/tasks"})]],
-        ["Harbor 0.25 package", "instruction.md, solution/, tests/ (fail_to_pass + pass_to_pass .json), environment/, task.toml", [("TASKS.md", {"link": L["github"] + "/blob/main/submission/TASKS.md"})]],
-        ["Validation matrix", "nop 0.0 and oracle 1.0 on all 22 packages (tasks + variants)", [("EVIDENCE.md", {"link": L["github"] + "/blob/main/submission/EVIDENCE.md"})]],
-        ["Mutation testing", "109/109 planted bugs caught (+95/95 in variants); failure cases 13/13", [("evidence/", {"link": L["github"] + "/tree/main/submission/evidence"})]],
-        ["Runnable source + setup", "taskfactory/ pipeline; ./judge.sh run needs only Docker", [("GitHub repo", {"link": L["github"]})]],
-        ["Technical explanation", "Design, assumptions, reused parts, models and tools, variation strategy", [("Technical report", {"link": L["technical"]})]],
-        ["Walkthrough demo", "Solution video and prototype demonstration", [("Solution", {"link": L["solution"]}), (" · ", {}), ("Demo", {"link": L["demo"]})]],
-        ["Live prototype", "Light demo on Render; full OS on our server", [("Render", {"link": L["render"]}), (" · ", {}), ("Server", {"link": L["server"]})]]]
-table(s, 0.34, 1.06, 6.55, [1.55, 3.6, 1.4], rows, size=7, row_h=0.42, colors=[BLUE, INK, BLUE])
+req = [("FiGitCommit", "One starter repository", "pallets/click, release 8.5.1. The 40-char base_commit is in every task.toml.", "github.com/pallets/click", "https://github.com/pallets/click"),
+       ("FiStar", "Feature tasks, not bug fixes", "11 new features in 10 behaviour families. The guide asks for 5 distinct.", "submission/tasks", L["github"] + "/tree/main/submission/tasks"),
+       ("FiFolder", "Harbor 0.25 package", "instruction.md, solution/, tests/ with fail_to_pass + pass_to_pass, environment/, task.toml.", "TASKS.md", L["github"] + "/blob/main/submission/TASKS.md"),
+       ("FiGrid", "Validation matrix", "nop 0.0 and oracle 1.0 on all 22 packages (11 tasks + 11 variants).", "EVIDENCE.md", L["github"] + "/blob/main/submission/EVIDENCE.md"),
+       ("FiTarget", "Mutation testing", "109/109 planted bugs caught, +95/95 in variants. Failure cases 13/13.", "submission/evidence", L["github"] + "/tree/main/submission/evidence"),
+       ("FiTerminal", "Runnable source + setup", "taskfactory/ pipeline. ./judge.sh run rebuilds and grades with only Docker.", "GitHub repo", L["github"]),
+       ("FiBookOpen", "Technical explanation", "Design, assumptions, reused parts, models and tools, variation strategy.", "Technical report", L["technical"]),
+       ("FiVideo", "Walkthrough demo", "A solution video and a prototype demonstration, both on Google Drive.", "Watch the video", L["solution"]),
+       ("FiGlobe", "Live prototype", "Light demo on Render (23 apps); the full OS (61 apps) on our server.", "Open the demo", L["render"])]
+for i, (ic, t, d, lt, u) in enumerate(req):
+    x = 0.25 + (i % 3) * 2.27; y = 1.08 + (i // 3) * 1.45
+    card(s, x, y, 2.18, 1.37, accent=GREEN if i % 2 == 0 else BLUE, name="req " + t)
+    icon(s, ic, x + 0.12, y + 0.1, d=0.32)
+    rect(s, x + 1.82, y + 0.1, 0.28, 0.28, fill=SOFTG, line=None, radius=0.14, name="done")
+    s.shapes.add_picture(ICON("FiCheck", "green"), Inches(x + 1.87), Inches(y + 0.15), Inches(0.18), Inches(0.18))
+    text(s, x + 0.5, y + 0.08, 1.3, 0.36, t, size=8, bold=True, color=BLUE, anchor="m", lsp=0.95)
+    text(s, x + 0.14, y + 0.5, 1.98, 0.5, d, size=6.8, lsp=1.03)
+    rect(s, x + 0.14, y + 1.04, 1.96, 0.24, fill=SOFTB, line=None, radius=0.05, name="link chip")
+    s.shapes.add_picture(ICON("FiLink", "blue"), Inches(x + 0.19), Inches(y + 1.08), Inches(0.15), Inches(0.15))
+    text(s, x + 0.4, y + 1.04, 1.68, 0.24, lt, size=6.8, bold=True, color=BLUE, anchor="m", link=u)
+rect(s, 7.1, 1.08, 2.65, 4.3, fill=CARD, line=LINE, radius=0.06, name="qr panel")
+grad(rect(s, 7.1, 1.08, 2.65, 0.26, line=None, radius=0.06, name="qr head"), 0)
+text(s, 7.1, 1.08, 2.65, 0.26, "SCAN OR CLICK", size=8, bold=True, color=WHITE, align="c", anchor="m")
 qrs = [("prototype", "Prototype", L["render"]), ("github", "GitHub", L["github"]), ("solution", "Solution video", L["solution"]),
        ("demo", "Prototype demo", L["demo"]), ("report", "Project report", L["report"]), ("technical", "Technical report", L["technical"])]
 for i, (q, t, u) in enumerate(qrs):
-    x = 7.05 + (i % 2) * 1.3; y = 1.06 + (i // 2) * 1.44
-    picture(s, QR(q), x, y, w=1.12, h=1.12, link=u)
-    text(s, x - 0.05, y + 1.14, 1.22, 0.22, t, size=7.5, bold=True, color=BLUE, align="c", link=u)
-notes(s, "Every link in the table and every QR code is clickable. Links: " + "; ".join(f"{k}: {v}" for k, v in LINKS.items()))
+    x = 7.27 + (i % 2) * 1.2; y = 1.42 + (i // 2) * 1.32
+    picture(s, QR(q), x, y, w=1.05, h=1.05, link=u)
+    text(s, x - 0.1, y + 1.06, 1.25, 0.2, t, size=7, bold=True, color=BLUE, align="c", link=u)
+notes(s, "Every link and every QR code is clickable. Links: " + "; ".join(f"{k}: {v}" for k, v in LINKS.items()))
 
 # 11 ── thank you: the template slide is kept as it is.
 

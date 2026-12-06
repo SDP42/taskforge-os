@@ -10,7 +10,9 @@ const Fi = req("react-icons/fi");
 const NAMES = ["FiLayers", "FiShield", "FiLock", "FiShuffle", "FiPlayCircle", "FiLifeBuoy", "FiRadio", "FiFastForward", "FiActivity",
   "FiGitBranch", "FiPackage", "FiCheckCircle", "FiRepeat", "FiTarget", "FiStar", "FiCpu", "FiUsers", "FiBriefcase", "FiBarChart2",
   "FiServer", "FiMonitor", "FiDatabase", "FiBox", "FiFileText", "FiGlobe", "FiGithub", "FiDownload", "FiBookOpen", "FiX", "FiCheck",
-  "FiDollarSign", "FiClock", "FiZap", "FiCloud", "FiCheckSquare", "FiSearch", "FiAward", "FiTool"];
+  "FiDollarSign", "FiClock", "FiZap", "FiCloud", "FiCheckSquare", "FiSearch", "FiAward", "FiTool",
+  "FiCode", "FiSettings", "FiTerminal", "FiHardDrive", "FiKey", "FiMic", "FiGrid", "FiLink", "FiXCircle", "FiFolder", "FiTrendingUp",
+  "FiEye", "FiHash", "FiMessageSquare", "FiSliders", "FiHome", "FiCompass", "FiAlertTriangle", "FiList", "FiGitCommit", "FiUploadCloud", "FiVideo"];
 const COLORS = { blue: "#176EB8", orange: "#DC8335", white: "#FFFFFF", green: "#1E8E5A", red: "#C0392B" };
 (async () => {
   for (const n of NAMES) for (const [c, hex] of Object.entries(COLORS)) {
