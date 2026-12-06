@@ -10,6 +10,8 @@
  *  - storyCameo  — what it says and does when a Story (and the Grand Tour) passes through it
  *  This module must stay free of React/three imports so the tests (and the backend coverage check) can read it. */
 
+import { showApp } from "./profile";
+
 export const SPACES = [
   { id: "home", title: "Home", alloy: "gold-leaf", purpose: "What's happening, what needs me, where to go" },
   { id: "forge", title: "Forge", alloy: "copper", purpose: "Turn a repo into validated coding tasks — Track 1 lives here" },
@@ -43,7 +45,7 @@ export type AppEntry = {
   hostClass?: string;         // wrapper class some apps expect
 };
 
-export const REGISTRY: AppEntry[] = [
+const ALL_APPS: AppEntry[] = [
   { id: "home", title: "Home", space: "home", purpose: "What's happening, what needs your stamp, the Track 1 evidence and where to go", badgeGlyph: "home",
     size: [1180, 820], load: () => import("../os/apps/Home"), liveMetric: { sse: "pending", pick: (d) => `${d} need${d === 1 ? "s" : ""} you`, label: "decisions waiting" },
     produces: ["approval"], accepts: ["mission", "track1"], intents: ["approve", "judge"],
@@ -289,6 +291,9 @@ export const REGISTRY: AppEntry[] = [
     produces: [], accepts: [], intents: ["inspect"],
     storyCameo: { caption: "Every feature, where it lives and how it connects.", action: "Show the whole map" }, props: ["open"], ownHeader: true },
 ];
+
+/** Every app in the full build; only the Render list (kernel/profile.ts) when VITE_TASKFORGE_PROFILE=render. */
+export const REGISTRY: AppEntry[] = ALL_APPS.filter((a) => showApp(a.id));
 
 export const appById = (id: string) => REGISTRY.find((a) => a.id === id);
 export const spaceOf = (id: string) => SPACES.find((s) => s.id === appById(id)?.space);

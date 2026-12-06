@@ -1,0 +1,24 @@
+# Used only by deploy/render/Dockerfile (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile).
+# The root .dockerignore belongs to the Track 1 factory image and is not changed.
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+frontend/dist
+**/*.tsbuildinfo
+.git
+.work
+.env
+.env.*
+**/*.mp4
+docs/screens
+docs/video
+docs/report/*
+!docs/report/TaskForge-Report.pdf
+!docs/report/TaskForge-Technical.pdf
+docs/deck
+backend/data/runs
+backend/data/workspaces
+backend/data/voice-cache
+backend/imported

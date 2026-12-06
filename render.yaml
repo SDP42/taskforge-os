@@ -1,0 +1,24 @@
+# Render Blueprint for the light TaskForge OS demo (one web service, 512 MB).
+# Everything Render-specific lives in deploy/render/. The full project and its own server setup are not changed.
+# Guide: deploy/render/README.md
+services:
+  - type: web
+    name: taskforge-os
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Light settings. render_app.py sets these too; they are here so you can change them in the dashboard.
+      - key: TASKFORGE_NO_PRETRAINED     # 1 = TF-IDF instead of the bge-small embedding model (saves memory)
+        value: "1"
+      - key: TASKFORGE_OFFLINE           # no Ollama on Render: deterministic paths
+        value: "1"
+      - key: TASKFORGE_THREADS
+        value: "2"
+      - key: JARVIS_CYCLE_SECONDS
+        value: "60"
+      - key: SIM_TICK_SECONDS
+        value: "10"

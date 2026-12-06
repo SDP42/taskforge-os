@@ -12,6 +12,7 @@ import { usePrefs } from "../kernel/prefs";
 import { JarvisHUD, LiveTicket, PytestTerminal, CodeCard } from "./Realistic";
 import Flywheel from "./Flywheel";
 import DeptModule from "./DeptModule";
+import { PROFILE } from "../kernel/profile";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -144,7 +145,7 @@ export default function Landing() {
       <header className="nav">
         <div className="logo"><span className="hex" /> TaskForge <span className="slash">OS</span></div>
         <nav>
-          <a href="#lines">Factory</a><a href="#gate">Validation</a><a href="#depts">Departments</a><a href="#jarvis">JARVIS</a>
+          <a href="#lines">Factory</a><a href="#gate">Validation</a><a href="#depts">Departments</a><a href="#jarvis">JARVIS</a>{PROFILE === "render" && <a href="/downloads">Docs</a>}
           <button className="btn-ghost sm" onClick={toggleTheme} title={theme === "holo" ? "Switch to the light theme (Aurora)" : "Switch to the dark theme (Holo)"}
             aria-label={theme === "holo" ? "Switch to the light theme" : "Switch to the dark theme"}>{theme === "holo" ? "☀ Aurora" : "◐ Holo"}</button>
           <button className="btn-ghost sm magnetic" onClick={() => navigate("/os")}>Open the OS</button>
