@@ -275,12 +275,12 @@ def cover(kicker, title, sub, lead, items, figure, meta):
 
 
 TEAM = ["Swayam Panchal", "Jeevesh Bodhani", "Rishit Lahoti", "Shreyas Kale"]
-TEAM_LINE = "Team Outliers · " + " · ".join(TEAM)
+TEAM_LINE = "Team Outlierz · " + " · ".join(TEAM)
 
 
 def team_block():
-    cards = "".join(f'<div class="stat"><b style="font-size:11.5pt;white-space:nowrap">{n}</b><span>Team Outliers</span></div>' for n in TEAM)
-    return f'<h2>The team</h2><p>TaskForge was designed and built by <b>Team Outliers</b> for the Innodata AI Hackathon 2026, Track 1.</p><div class="stats">{cards}</div>'
+    cards = "".join(f'<div class="stat"><b style="font-size:11.5pt;white-space:nowrap">{n}</b><span>Team Outlierz</span></div>' for n in TEAM)
+    return f'<h2>The team</h2><p>TaskForge was designed and built by <b>Team Outlierz</b> for the Innodata AI Hackathon 2026, Track 1.</p><div class="stats">{cards}</div>'
 
 
 # ---------------------------------------------------------------- box-and-arrow diagrams (inline SVG, drawn in the document palette)

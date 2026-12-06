@@ -11,7 +11,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 
 *Innodata AI Hackathon 2026 · Track 1: Coding Task Factory*
 
-**Team Outliers** · Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale
+**Team Outlierz** · Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale
 
 <br/>
 
@@ -522,7 +522,7 @@ The full list is in [docs/19](docs/19-remaining-work.md).
 
 ---
 
-## 👥 Team Outliers
+## 👥 Team Outlierz
 
 | Member |
 |---|
@@ -534,7 +534,7 @@ The full list is in [docs/19](docs/19-remaining-work.md).
 ---
 
 <div align="center">
-<sub>Built for the Innodata AI Hackathon 2026 by Team Outliers.<br/>
+<sub>Built for the Innodata AI Hackathon 2026 by Team Outlierz.<br/>
 Task source: <a href="https://github.com/pallets/click">pallets/click</a> (BSD-3-Clause). Narration: Microsoft en-IN neural
 voices via <a href="https://github.com/rany2/edge-tts">edge-tts</a>. Fonts: Instrument Serif and Geist (OFL).</sub>
 </div>

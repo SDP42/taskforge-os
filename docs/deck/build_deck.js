@@ -27,8 +27,8 @@ const MONO = "Courier New";
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
 pres.title = "TaskForge: coding tasks you can trust";
-pres.author = "Team Outliers";
-pres.company = "Team Outliers";
+pres.author = "Team Outlierz";
+pres.company = "Team Outlierz";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 const S = pres.shapes;
@@ -44,7 +44,7 @@ pres.defineSlideMaster({
   objects: [
     { placeholder: { options: { name: "kicker", type: "body", x: 0.6, y: 0.28, w: 10, h: 0.3, fontSize: 11, fontFace: MONO, color: C.accent1, bold: true, charSpacing: 2, margin: 0 }, text: "" } },
     { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.58, w: 12.1, h: 0.72, fontSize: 32, bold: true, color: C.text1, valign: "middle", align: "left", margin: 0 }, text: "" } },
-    { text: { text: "TaskForge · Team Outliers · Innodata AI Hackathon 2026, Track 1", options: { x: 0.6, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.text2, margin: 0 } } },
+    { text: { text: "TaskForge · Team Outlierz · Innodata AI Hackathon 2026, Track 1", options: { x: 0.6, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.text2, margin: 0 } } },
   ],
 });
 
@@ -106,7 +106,7 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
   // ===== 1. Intro =====
   {
     const s = pres.addSlide({ masterName: "Title" });
-    txt(s, "TEAM OUTLIERS · INNODATA AI HACKATHON 2026 · TRACK 1", 0.7, 1.05, 8, 0.3, { size: 12, font: MONO, color: C.accent1, bold: true, cs: 2 });
+    txt(s, "TEAM OUTLIERZ · INNODATA AI HACKATHON 2026 · TRACK 1", 0.7, 1.05, 8, 0.3, { size: 12, font: MONO, color: C.accent1, bold: true, cs: 2 });
     s.addText([{ text: "Task", options: { color: C.accent1 } }, { text: "Forge", options: { color: C.text1 } }], { placeholder: "title" });
     txt(s, "Coding tasks you can trust. Proof you can rerun.", 0.7, 2.95, 7, 0.5, { size: 24, italic: true, color: C.accent2, font: "Cambria" });
     txt(s, "A factory that turns a real codebase (pallets/click 8.5.1) into verified Harbor 0.25 feature tasks, and an operating system around it that shows every proof live.",
@@ -119,7 +119,7 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
       txt(s, l, x + 0.12, 5.28, 1.3, 0.42, { size: 10, color: C.text2 });
     });
     txt(s, "BY", 0.7, 6.08, 0.4, 0.4, { size: 12, font: MONO, color: C.text2, bold: true, valign: "middle" });
-    txt(s, "Team Outliers", 1.1, 5.98, 4.5, 0.55, { size: 28, bold: true, color: C.accent1, font: "Cambria", valign: "middle" });
+    txt(s, "Team Outlierz", 1.1, 5.98, 4.5, 0.55, { size: 28, bold: true, color: C.accent1, font: "Cambria", valign: "middle" });
     txt(s, "Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale", 0.7, 6.55, 8, 0.35, { size: 15, color: C.text1 });
     s.addNotes("TaskForge is our Track 1 entry. One line: we make coding tasks for AI agents that are proven, not assumed. The four numbers on this slide all come from submission/evidence and can be rerun with ./judge.sh run.");
   }
@@ -385,7 +385,7 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
   {
     const s = pres.addSlide({ masterName: "Title" });
     s.addText([{ text: "Thank ", options: { color: C.text1 } }, { text: "you", options: { color: C.accent1 } }], { placeholder: "title" });
-    txt(s, "TEAM OUTLIERS · Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale", 0.7, 1.05, 9, 0.3, { size: 12, font: MONO, color: C.accent1, bold: true, cs: 1 });
+    txt(s, "TEAM OUTLIERZ · Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale", 0.7, 1.05, 9, 0.3, { size: 12, font: MONO, color: C.accent1, bold: true, cs: 1 });
     txt(s, "Tasks you can trust. Proof you can rerun.", 0.7, 2.95, 7, 0.5, { size: 22, italic: true, color: C.accent2, font: "Cambria" });
     // Every card: a clickable link (text, card and QR code all open it) and a QR code to scan from the screen.
     const DRIVE = (id) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;

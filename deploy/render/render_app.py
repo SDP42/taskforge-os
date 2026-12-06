@@ -123,7 +123,7 @@ span{{float:right;color:#8f877b;font:13px ui-monospace,Menlo,monospace}}p{{margi
 nav a{{margin-right:18px;font-weight:500}}</style></head><body><main>
 <nav><a href="/">← TaskForge</a><a href="/os">Open the OS</a><a href="https://github.com/SDP42/taskforge-os">GitHub</a></nav>
 <h1 style="margin-top:28px">Documents</h1>
-<p class="lead">Team Outliers · Innodata AI Hackathon 2026 · Track 1. Every file below is the same one that is in the
+<p class="lead">Team Outlierz · Innodata AI Hackathon 2026 · Track 1. Every file below is the same one that is in the
 GitHub repository. The pitch video is on GitHub (it is too large for this demo server).</p>{body}</main></body></html>"""
     return HTMLResponse(page)
 
