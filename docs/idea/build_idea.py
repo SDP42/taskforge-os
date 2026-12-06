@@ -296,10 +296,30 @@ set_field(by_name(s, "Google Shape;57;p14"), "Problem Statement :", "Track 1 · 
 fit_box(by_name(s, "Google Shape;56;p14"), 0.37, 3.05, 9.32, 0.42)
 fit_box(by_name(s, "Google Shape;59;p14"), 0.39, 3.47, 9.32, 0.42)
 fit_box(by_name(s, "Google Shape;57;p14"), 0.41, 3.89, 9.32, 0.42)
-text(s, 0.52, 4.42, 9.0, 0.3, [[("Members: ", {"bold": True, "color": INK}), ("Jeevesh Bodhani (leader) · Swayam Panchal · Rishit Lahoti · Shreyas Kale", {"color": MUTED})]], size=11)
-text(s, 0.52, 4.74, 9.0, 0.6, [[("TaskForge: ", {"bold": True, "color": ORANGE}),
+text(s, 0.52, 4.42, 9.0, 0.24, [[("Members: ", {"bold": True, "color": INK}), ("Jeevesh Bodhani (leader) · Swayam Panchal · Rishit Lahoti · Shreyas Kale", {"color": MUTED})]], size=11)
+text(s, 0.52, 4.68, 9.0, 0.36, [[("TaskForge: ", {"bold": True, "color": ORANGE}),
                                  ("an automated factory that turns pallets/click 8.5.1 into Harbor 0.25 feature-development tasks, each one proven by running code, "
                                   "and a control room (TaskForge OS) that uses them to evaluate AI coding agents.", {"color": INK})]], size=10.5, lsp=1.1)
+# at a glance: right of the template fields
+rect(s, 6.42, 3.04, 3.22, 1.32, fill=SOFTB, line=None, radius=0.06, name="glance")
+grad(rect(s, 6.42, 3.04, 3.22, 0.05, line=None, shape=MSO_SHAPE.RECTANGLE, name="glance band"), 0)
+text(s, 6.54, 3.12, 3, 0.18, "AT A GLANCE", size=7.5, bold=True, color=ORANGE)
+glance = [("FiGithub", "pallets/click 8.5.1", "pinned commit"), ("FiPackage", "11 verified tasks", "10 families"),
+          ("FiCheckCircle", "Harbor 22/22", "nop 0.0 · oracle 1.0"), ("FiTarget", "109/109 mutants", "all caught")]
+for i, (ic, a, b) in enumerate(glance):
+    x = 6.52 + (i % 2) * 1.56; y = 3.36 + (i // 2) * 0.48
+    icon(s, ic, x, y + 0.03, d=0.32)
+    text(s, x + 0.38, y + 0.02, 1.16, 0.2, a, size=8, bold=True, color=BLUE)
+    text(s, x + 0.38, y + 0.21, 1.16, 0.18, b, size=7, color=MUTED)
+# links row
+lk = [("FiGlobe", "Live demo", "taskforge-os.onrender.com", LINKS["render"]), ("FiGithub", "Code", "github.com/SDP42/taskforge-os", LINKS["github"]),
+      ("FiPlayCircle", "Solution video", "Google Drive", LINKS["solution"]), ("FiFileText", "All documents", "/downloads", LINKS["downloads"])]
+for i, (ic, a, b, u) in enumerate(lk):
+    x = 0.52 + i * 2.3
+    rect(s, x, 5.06, 2.18, 0.34, fill=WHITE, line=LINE, radius=0.05, name="link " + a)
+    icon(s, ic, x + 0.05, 5.09, d=0.28)
+    text(s, x + 0.39, 5.07, 1.76, 0.32, [[(a + "  ", {"bold": True, "color": BLUE, "link": u}), (b, {"color": MUTED, "size": 6.8, "link": u})]],
+         size=7.5, anchor="m")
 notes(s, "Team Outlierz (leader: Jeevesh Bodhani), Track 1 Coding Task Factory. Repository: pallets/click (one of the three compulsory starter repositories), "
          "pinned to the 8.5.1 release commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1.")
 
@@ -326,9 +346,11 @@ for i, (ic, h, d) in enumerate(steps):
     card(s, x, 1.9, 2.88, 1.55, accent=[BLUE, ORANGE, GREEN][i], name="step " + h)
     icon(s, ic, x + 0.12, 2.0)
     text(s, x + 0.54, 2.0, 2.25, 0.34, h, size=12, bold=True, color=BLUE, anchor="m")
-    text(s, x + 0.12, 2.42, 2.66, 1.0, d, size=8.5, lsp=1.05)
+    text(s, x + 0.12, 2.4, 2.66, 0.76, d, size=8.3, lsp=1.0)
     if i < 2:
         arrow(s, x + 2.9, 2.67, x + 3.04, 2.67, color=ORANGE, w=1.75)
+    chip(s, x + 0.12, 3.18, 2.66, 0.22, ["Out: requirement + patch + hidden tests", "Out: only tasks that pass G1–G5", "Out: Harbor folder + hashed evidence"][i],
+         fill=[SOFTB, SOFTO, SOFTG][i], color=[BLUE, ORANGE, GREEN][i], size=7)
 text(s, 0.46, 3.58, 6, 0.22, "PROVEN ON THE SUBMITTED BATCH", size=8, bold=True, color=ORANGE)
 stats = [("11", "tasks in 10\nbehaviour families"), ("155", "hidden feature tests,\nall fail-to-pass"), ("2,434", "existing click tests\nkept green per task"),
          ("22/22", "Harbor runs: nop 0.0,\noracle 1.0"), ("109/109", "planted bugs caught\n(+95/95 in variants)"), ("×2", "same batch hash\nb8630939 on 2 runs")]
@@ -362,12 +384,13 @@ ex = [("HumanEval / MBPP", "small public puzzles; saturated and leaked into trai
       ("SWE-bench Pro", "audits flag 27–34% of tasks as broken"),
       ("LiveCodeBench", "fresh contest puzzles fight leaks, but no real repository or feature work"),
       ("SWE-smith / SWE-Gym", "scale to 50k tasks, but never prove the tests catch wrong code"),
+      ("Defects4J / BugsInPy", "real repositories, but bug fixes only, never new features"),
       ("Hand-made by vendors", "$200–2,000 per task, slow, hard to rerun")]
 y = 1.64
 for n, d in ex:  # 7 rows, height by length (about 62 characters a line at 7.3 pt)
     lines = -(-len(n + ": " + d) // 62)
     text(s, 0.4, y, 2.95, lines * 0.13 + 0.04, [[(n + ": ", {"bold": True}), (d, {"color": MUTED})]], size=7.3, lsp=1.0)
-    y += lines * 0.13 + 0.1
+    y += lines * 0.13 + 0.07
 card(s, 0.34, 4.12, 3.04, 1.24, accent=ORANGE, fill=SOFTO, gradient=True, name="different")
 text(s, 0.44, 4.14, 2.86, 1.2, [[("What is different: ", {"bold": True, "color": ORANGE}),
      ("we do not collect tasks, we manufacture them from a pinned commit, and every task carries its own proof: mutation testing, novelty against "
@@ -391,9 +414,12 @@ usp = [("Proven, not assumed", "every hidden test is shown to fail on base, pass
        ("Real agent signal", "best free model solves 5/11; five 'perfect' answers that broke click were caught"),
        ("Free and local-first", "Docker + Ollama, no paid API; one command: ./judge.sh run")]
 for i, (h_, d) in enumerate(usp):
-    y = 1.66 + i * 0.6
+    y = 1.62 + i * 0.53
     icon(s, "FiCheck", 6.64, y + 0.02, d=0.28)
     text(s, 6.98, y, 2.68, 0.6, [[(h_ + ". ", {"bold": True, "color": BLUE}), (d[0].upper() + d[1:] + ".", {})]], size=8, lsp=1.0)
+card(s, 6.62, 4.82, 3.04, 0.54, accent=BLUE, fill=SOFTB, gradient=True, name="one line")
+text(s, 6.74, 4.82, 2.88, 0.54, [[("In one line: ", {"bold": True, "color": BLUE}),
+     ("real-repo feature tasks with built-in proof, cheaper to make and harder to game than any benchmark above.", {})]], size=7.8, anchor="m", lsp=1.0)
 notes(s, "Sources: SWE-Bench+ (arXiv 2410.06992), The SWE-Bench Illusion (arXiv 2506.12286), SWE-smith (arXiv 2504.21798), OpenAI on SWE-bench Verified (2026), "
          "Epoch AI on RL environment pricing. Proof chips are from submission/evidence.")
 
@@ -413,20 +439,23 @@ feats = [("FiLayers", "Automated task factory", "Real repo in, Harbor 0.25 featu
          ("FiRadio", "Novelty Radar", "After release, every task is re-checked against newer upstream click. If upstream ships the feature, the task is flagged stale. Storm drills test the alarm.", "11/11 still new"),
          ("FiFastForward", "Relay Tasks", "When an agent stalls or crashes, its partial work becomes the starting point of a new leg-2 task, validated by the same gates.", "10/10 valid")]
 for i, (ic, t, d, p) in enumerate(feats):
-    x = 0.34 + (i % 3) * 3.13; y = 1.15 + (i // 3) * 1.05
-    card(s, x, y, 3.0, 0.97, accent=BLUE if i % 2 == 0 else ORANGE, name="feature " + t)
+    x = 0.34 + (i % 3) * 3.13; y = 1.12 + (i // 3) * 0.97
+    card(s, x, y, 3.0, 0.9, accent=BLUE if i % 2 == 0 else ORANGE, name="feature " + t)
     icon(s, ic, x + 0.1, y + 0.1, d=0.32)
     text(s, x + 0.5, y + 0.1, 1.55, 0.32, t, size=9.5, bold=True, color=BLUE, anchor="m")
     chip(s, x + 2.0, y + 0.13, 0.92, 0.25, p, fill=SOFTO, color=ORANGE, size=6.5)
-    text(s, x + 0.14, y + 0.45, 2.8, 0.5, d, size=6.9, lsp=1.0)
-card(s, 0.34, 4.32, 9.26, 1.06, accent=BLUE, fill=SOFTB, gradient=True, name="beyond")
-text(s, 0.46, 4.36, 6, 0.22, "BEYOND TRACK 1: TASKFORGE OS (61 APPS, 8 SPACES)", size=8, bold=True, color=BLUE)
+    text(s, x + 0.14, y + 0.44, 2.8, 0.45, d, size=6.9, lsp=1.0)
+card(s, 0.34, 4.06, 9.26, 1.32, accent=BLUE, fill=SOFTB, gradient=True, name="beyond")
+text(s, 0.46, 4.1, 6, 0.22, "BEYOND TRACK 1: TASKFORGE OS (61 APPS, 8 SPACES)", size=8, bold=True, color=BLUE)
 more = [("Arena + MCP", "real agents on the tasks; any agent can call us over MCP"), ("Trust Court", "one merge verdict for an AI pull request"),
         ("Slopsquat Shield", "catches made-up and typosquatted packages"), ("Skill Passport", "signed, offline-checkable proof of skill"),
-        ("Private Vault", "one switch seals all network egress"), ("Story Mode", "narrated walk-throughs with real backend calls")]
+        ("Private Vault", "one switch seals all network egress"), ("Story Mode", "narrated walk-throughs with real backend calls"),
+        ("Code City", "the repository and its tasks as a 3D city"), ("Business Space", "ROI, workflows and integrations for a company"),
+        ("Monitor + LED wall", "live status of every run and gate")]
 for i, (t, d) in enumerate(more):
-    x = 0.46 + (i % 3) * 3.06; y = 4.62 + (i // 3) * 0.37
-    text(s, x, y, 2.98, 0.36, [[(t + ": ", {"bold": True, "color": INK}), (d, {"color": MUTED})]], size=7.5, lsp=1.0)
+    x = 0.46 + (i % 3) * 3.06; y = 4.34 + (i // 3) * 0.34
+    icon(s, ["FiActivity", "FiShield", "FiSearch", "FiAward", "FiLock", "FiBookOpen", "FiLayers", "FiBriefcase", "FiMonitor"][i], x, y + 0.02, d=0.24)
+    text(s, x + 0.3, y, 2.7, 0.33, [[(t + ": ", {"bold": True, "color": INK}), (d, {"color": MUTED})]], size=7.5, lsp=1.0)
 notes(s, "Features: the first nine are the Track 1 factory and its tools. The bottom row is TaskForge OS, which uses the verified tasks. "
          "GitHub, CI, Slack and Jira connectors run in Sandbox until a company adds its own keys.")
 
@@ -615,10 +644,10 @@ for i, (l, v, w_, c) in enumerate(bars):
     text(s, 1.8 + (0.0 if w_ > 2 else w_ * 0.62), y + 0.05, 3.2, 0.28, v, size=7.5, bold=True, color=WHITE if w_ > 2 else GREEN, anchor="m")
 card(s, 5.86, 1.12, 3.76, 4.26, accent=BLUE, fill=SOFTB, gradient=True, name="scale")
 text(s, 5.98, 1.18, 3.5, 0.22, "HOW THE COST SCALES", size=8, bold=True, color=BLUE)
-sc = [("Compute, not people", "Cost grows with Docker minutes, not with expert hours. A batch is one command."),
-      ("Runs where the code is", "Laptop, CI runner or a private server behind the Vault. No data leaves the company."),
-      ("No paid model needed", "The factory is deterministic; local models are enough to evaluate agents. Paid APIs are optional."),
-      ("Reuse, not rebuild", "Novelty Radar tells you which tasks went stale, so only those are rebuilt."),
+sc = [("Compute, not people", "Cost grows with Docker minutes, not expert hours. A batch of 11 tasks is one command and about 4 minutes on a laptop CPU."),
+      ("Runs where the code is", "Laptop, CI runner or a private server behind the Vault. Source code and tasks never leave the company network."),
+      ("No paid model needed", "The factory is deterministic and calls no model. Local Ollama models are enough to evaluate agents; paid APIs are optional."),
+      ("Reuse, not rebuild", "Novelty Radar tells you which tasks went stale after upstream changes, so only those are rebuilt, not the whole batch."),
       ("Event credits", "Organizer-provided model credits can be used for extra agent evaluation; we did not need them for the batch."),
       ("Team effort", "Built by a team of four during the hackathon. Running it needs no extra people: one engineer per new repository to review the first batch.")]
 for i, (t, d) in enumerate(sc):
