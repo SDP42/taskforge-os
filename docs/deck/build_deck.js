@@ -133,8 +133,8 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
       ["31.08%", "of \"solved\" fixes were wrong or incomplete, yet passed because the tests were weak.", C.accent2],
       ["$200–2,000", "paid per hand-made task by AI labs. Complex software tasks reach about $20,000.", C.accent2]];
     st.forEach(([n, l, col], i) => {
-      const x = 0.6 + (i % 2) * 3.05, y = 1.5 + Math.floor(i / 2) * 2.0;
-      card(s, x, y, 2.85, 1.8, { name: "stat " + n });
+      const x = 0.6 + (i % 2) * 3.05, y = 1.45 + Math.floor(i / 2) * 2.0;
+      card(s, x, y, 2.85, 1.85, { name: "stat " + n });
       txt(s, n, x + 0.18, y + 0.14, 2.6, 0.62, { size: 32, bold: true, color: col, font: "Cambria" });
       txt(s, l, x + 0.18, y + 0.8, 2.55, 0.95, { size: 12, color: C.text1, lsm: 1.0 });
     });
@@ -155,6 +155,9 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
       catAxisLabelColor: HEX.muted, catAxisLabelFontSize: 11, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
       showLegend: false, catAxisOrientation: "maxMin", barGapWidthPct: 60, dataLabelFontFace: "+mn-lt", valAxisMaxVal: 15,
     });
+    card(s, 0.6, 5.42, 5.9, 1.22, { line: C.accent5, lt: 40, name: "why it matters" });
+    txt(s, "What it costs", 0.78, 5.48, 3, 0.3, { size: 13, bold: true, color: C.accent5 });
+    txt(s, bullets(["Weak tests reward shortcuts and waste paid training compute", "Inflated scores lead labs and buyers to pick the wrong model", "Leaked tasks lose value within months and must be rebuilt by hand"], 11.5), 0.78, 5.78, 5.6, 0.82, {});
     sources(s, "Sources: The SWE-Bench Illusion (arXiv 2506.12286) · SWE-Bench+ (arXiv 2410.06992) · Epoch AI, state of RL environments (2025)");
   }
 
@@ -177,11 +180,14 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
     });
     card(s, 9.2, 1.5, 3.55, 5.1, { line: C.accent5, lt: 40, name: "missing card" });
     txt(s, "What nobody proves", 9.4, 1.65, 3.2, 0.4, { size: 16, bold: true, color: C.accent5 });
-    const gaps = ["The tests can catch a wrong answer", "The task is new, not in training data", "The agent cannot game the grader", "Same input gives the same task", "Tasks stay fresh after release"];
+    const gaps = [["The tests catch a wrong answer", "Few show tests fail on broken code"], ["The task is new", "Public issues and fixes leak into training"],
+      ["The agent cannot game the grader", "Tests sit beside the agent, which can edit them"], ["Same input, same task", "Generators and curation are not deterministic"],
+      ["Tasks stay fresh", "Once released, tasks age as upstream moves"]];
     for (let i = 0; i < gaps.length; i++) {
-      const y = 2.2 + i * 0.8;
-      await badge(s, "FiX", HEX.coral, C.accent5, 9.4, y, 0.42);
-      txt(s, gaps[i], 9.95, y - 0.02, 2.65, 0.6, { size: 13, valign: "middle" });
+      const y = 2.15 + i * 0.86;
+      await badge(s, "FiX", HEX.coral, C.accent5, 9.4, y + 0.05, 0.42);
+      txt(s, gaps[i][0], 9.95, y, 2.75, 0.32, { size: 13, bold: true });
+      txt(s, gaps[i][1], 9.95, y + 0.32, 2.75, 0.45, { size: 11, color: C.text2 });
     }
     card(s, 0.6, 6.0, 8.3, 0.62, { line: C.accent2, lt: 40, name: "audit callout" });
     txt(s, [{ text: "Even curated sets break: ", options: { bold: true, color: C.accent2 } }, { text: "OpenAI's 2026 audit of 138 hard SWE-bench Verified tasks found 35.5% demanded one exact implementation and 18.8% tested things the issue never asked for.", options: { color: C.text1 } }],
@@ -211,10 +217,11 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
       ["Leaked answers", "Novelty check against upstream main, not just the base commit", "Radar: 11/11 still novel"],
       ["Gaming the grader", "Separate verifier restores tests; editing tests, conftest or pytest plugins scores 0", "13/13 gate cases pass"],
       ["Not repeatable", "Seeded and deterministic: same commit + seed, same bytes", "Same hash twice: b8630939"],
+      ["Copy-paste tasks", "Seeded variants per blueprint; A's reference runs against B's tests", "22/22 variants distinct"],
       ["Too costly", "Runs on a laptop with Docker and local models (Ollama); no paid API needed", "11 tasks in 259 s"]];
     map.forEach(([g, f, p], i) => {
-      const y = 3.68 + i * 0.61;
-      card(s, 0.6, y, 12.15, 0.53, { t: 20, lt: 80, name: "row " + g });
+      const y = 3.66 + i * 0.53;
+      card(s, 0.6, y, 12.15, 0.47, { t: 20, lt: 80, name: "row " + g });
       txt(s, g, 0.75, y, 2.6, 0.55, { size: 14, bold: true, color: C.accent5, valign: "middle" });
       arrow(s, 3.05, y + 0.275, 3.5, y + 0.275, { color: C.accent1 });
       txt(s, f, 3.65, y, 5.85, 0.55, { size: 13, valign: "middle" });
@@ -271,24 +278,24 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
 
   // ===== 6. What the task asked =====
   {
-    const s = content("05 · WHAT TRACK 1 ASKED, WHAT WE DELIVERED", "Every judging criterion, met with rerunnable evidence",
-      "Brief: build a coding task factory that turns the starter repository (pallets/click) into Harbor-format feature tasks that are valid, varied and useful for telling agents apart. All values are from submission/SCORECARD.md, generated by python -m taskfactory report.");
+    const s = content("05 · WHAT WE BUILT AND PROVED", "Built, proven, varied and repeatable, with evidence",
+      "The Track 1 brief: turn the starter repository (pallets/click) into Harbor-format feature tasks with reference solutions and automated tests, and show they are valid, varied and reliable. All values come from submission/SCORECARD.md and submission/evidence, generated by python -m taskfactory report. The model proposal stage is built but has not been run yet; we say so in the scorecard.");
     const crit = [
-      ["FiTool", "Working implementation", "One command rebuilds every package from a fresh clone. Only Docker on the host.", "11 tasks in 259 s · ./judge.sh run", C.accent1, HEX.orange],
-      ["FiCheckCircle", "Accuracy and validation", "Harbor nop 0.0 / oracle 1.0, 155 hidden tests all fail-to-pass, 2,434 regression tests per task.", "22/22 Harbor · 109/109 mutants", C.accent3, HEX.green],
-      ["FiShuffle", "Meaningful variation", "10 families; no two tasks share an API or rule. Every variant pair behaves differently.", "22/22 variants · overlap ≤ 0.40", C.accent4, HEX.blue],
-      ["FiStar", "Originality", "Novelty proven against upstream main; hardened source-only verifier; pluggable proposal stage.", "13/13 gate cases", C.accent6, HEX.violet],
-      ["FiTarget", "Practical impact", "Tasks separate agents: solvable, not trivial. Best model 5/11; a 1.5B model 0/11.", "5 \"perfect\" answers caught", C.accent2, HEX.amber],
-      ["FiRepeat", "Repeatability", "Two runs from an empty folder give the identical batch hash.", "hash b8630939 ×2", C.accent5, HEX.coral],
+      ["FiTool", "Runs end to end", "Clone click 8.5.1, build the env, run 2,434 baseline tests, generate, derive, mutate, package and grade in Harbor. One command from a fresh clone; only Docker on the host.", "11 tasks in 259 s · ./judge.sh run", C.accent1, HEX.orange],
+      ["FiCheckCircle", "Proven by execution", "155 hidden tests, all fail-to-pass; 2,434 pass-to-pass per task. Shipped verifier pre-flighted locally, then Harbor in Docker: doing nothing scores 0.0, the reference 1.0.", "22/22 Harbor · 109/109 + 95/95 mutants", C.accent3, HEX.green],
+      ["FiShuffle", "Truly varied tasks", "10 behaviour families over 11 tasks; no two share a public API or rule. Seeded variants per blueprint; A's reference is run against B's tests to prove they differ.", "22/22 variants · 22 pairs distinct", C.accent4, HEX.blue],
+      ["FiStar", "Original engineering", "Novelty checked against upstream main, not just the base commit. Source-only patch into a separate verifier; 8 cheat attempts score 0. Pluggable model proposal stage.", "13/13 gate cases · Radar 11/11", C.accent6, HEX.violet],
+      ["FiTarget", "Useful for real agents", "Hard but solvable: the best free model solves 5/11 in one shot, a 1.5B local model 0/11. Five answers passed every hidden test but broke click, and were caught.", "5 \"perfect\" answers caught", C.accent2, HEX.amber],
+      ["FiRepeat", "Same result every run", "Same commit + seed 42 gives byte-identical packages. Two runs from an empty folder on Linux, Python 3.12, give the same batch hash.", "hash b8630939 ×2", C.accent5, HEX.coral],
     ];
     for (let i = 0; i < crit.length; i++) {
       const [ic, h, d, p, col, hx] = crit[i];
-      const x = 0.6 + (i % 3) * 4.1, y = 1.5 + Math.floor(i / 3) * 2.6;
-      card(s, x, y, 3.9, 2.4, { name: "criterion " + h });
+      const x = 0.6 + (i % 3) * 4.1, y = 1.45 + Math.floor(i / 3) * 2.62;
+      card(s, x, y, 3.9, 2.45, { name: "proof " + h });
       await badge(s, ic, hx, col, x + 0.2, y + 0.2, 0.55);
       txt(s, h, x + 0.9, y + 0.22, 2.85, 0.5, { size: 17, bold: true, color: col, valign: "middle" });
-      txt(s, d, x + 0.2, y + 0.9, 3.5, 0.9, { size: 13, lsm: 1.0 });
-      chip(s, p, x + 0.2, y + 1.85, 3.5, 0.38, col, { size: 12, bold: true });
+      txt(s, d, x + 0.2, y + 0.82, 3.55, 1.08, { size: 11.5, lsm: 0.98 });
+      chip(s, p, x + 0.2, y + 1.95, 3.5, 0.36, col, { size: 11.5, bold: true });
     }
   }
 
@@ -348,28 +355,28 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
   {
     const s = content("08 · FEASIBILITY AND VIABILITY", "It runs today on a laptop, and it scales to any repository",
       "Economics: AI labs pay about $200 to $2,000 per hand-made task (Epoch AI). TaskForge builds 11 verified tasks in 259 s on a laptop, with local models and no paid API. Viability: sell verified task packs to AI labs, private deployments to enterprises behind the Vault, and Trust Court PR verdicts to engineering teams. Connectors to GitHub, CI, Slack and Jira run in Sandbox until a company adds keys.");
-    const cols = [["FiCpu", "Technical", ["Built and working: click 8.5.1 → 11 tasks, 22 variants", "Only Docker on the host; Python stdlib factory", "Harbor-native, so labs can run it as is"], C.accent4, HEX.blue],
-      ["FiSettings", "Operational", ["One command: ./judge.sh run", "Deterministic: same hash on every rerun", "Radar flags a task the day upstream ships it"], C.accent3, HEX.green],
-      ["FiTrendingUp", "Economic", ["Hand-made task: $200–2,000 (Epoch AI)", "Ours: 11 tasks in 259 s, local models, no paid API", "Buyers: AI labs, enterprises, engineering teams"], C.accent2, HEX.amber]];
+    const cols = [["FiCpu", "Technical", ["Built and working: click 8.5.1 → 11 tasks, 22 variants", "Only Docker on the host; Python stdlib factory", "Harbor-native, so labs can run it as is", "A Docker sandbox per task; 2,434-test baseline in every package"], C.accent4, HEX.blue],
+      ["FiSettings", "Operational", ["One command: ./judge.sh run", "Deterministic: same hash on every rerun", "Radar flags a task the day upstream ships it", "Code Blue and Relay recover crashed or stalled agent runs"], C.accent3, HEX.green],
+      ["FiTrendingUp", "Economic", ["Hand-made task: $200–2,000 (Epoch AI)", "Ours: 11 tasks in 259 s, local models, no paid API", "Buyers: AI labs, enterprises, engineering teams", "Revenue: task packs, private Vault deploys, PR verdicts"], C.accent2, HEX.amber]];
     for (let i = 0; i < 3; i++) {
       const [ic, h, b, col, hx] = cols[i];
       const x = 0.6 + i * 4.1;
-      card(s, x, 1.45, 3.9, 2.65, { name: "feasibility " + h });
+      card(s, x, 1.45, 3.9, 2.85, { name: "feasibility " + h });
       await badge(s, ic, hx, col, x + 0.2, 1.62, 0.55);
       txt(s, h, x + 0.9, 1.65, 2.8, 0.5, { size: 20, bold: true, color: col, valign: "middle" });
-      txt(s, bullets(b, 14), x + 0.2, 2.3, 3.55, 1.75, { size: 14 });
+      txt(s, bullets(b, 12.5), x + 0.2, 2.25, 3.6, 2.0, { size: 12.5 });
     }
-    txt(s, "HOW WE EXECUTE", 0.6, 4.35, 5, 0.3, { size: 11, font: MONO, color: C.accent1, bold: true });
-    s.addShape(S.LINE, { x: 0.9, y: 5.0, w: 11.6, h: 0, line: { color: C.accent1, width: 1.5, transparency: 40 }, objectName: "timeline" });
+    txt(s, "HOW WE EXECUTE", 0.6, 4.48, 5, 0.3, { size: 11, font: MONO, color: C.accent1, bold: true });
+    s.addShape(S.LINE, { x: 0.9, y: 5.08, w: 11.6, h: 0, line: { color: C.accent1, width: 1.5, transparency: 40 }, objectName: "timeline" });
     const ms = [["Now · built", "Track 1 factory, 11 tasks, OS with 61 apps, 14 demo codebases"],
       ["Next 3 months", "More Python repos; live GitHub and CI connectors"],
       ["6 months", "JavaScript and Go repos; task packs for labs via API and MCP"],
       ["12 months", "Freshness service (Radar) and private Vault deploys"]];
     ms.forEach(([h, d], i) => {
       const x = 0.6 + i * 3.08;
-      s.addShape(S.OVAL, { x: x + 0.18, y: 4.86, w: 0.28, h: 0.28, fill: { color: i === 0 ? C.accent3 : C.accent1 }, line: { color: C.background1, width: 2 }, objectName: "milestone " + h });
-      txt(s, h, x, 5.25, 2.9, 0.35, { size: 15, bold: true, color: i === 0 ? C.accent3 : C.accent2 });
-      txt(s, d, x, 5.62, 2.85, 0.9, { size: 13, color: C.text1, lsm: 1.0 });
+      s.addShape(S.OVAL, { x: x + 0.18, y: 4.94, w: 0.28, h: 0.28, fill: { color: i === 0 ? C.accent3 : C.accent1 }, line: { color: C.background1, width: 2 }, objectName: "milestone " + h });
+      txt(s, h, x, 5.3, 2.9, 0.35, { size: 15, bold: true, color: i === 0 ? C.accent3 : C.accent2 });
+      txt(s, d, x, 5.65, 2.85, 0.9, { size: 12.5, color: C.text1, lsm: 1.0 });
     });
     sources(s, "Honest status: the 14 department codebases are synthetic demos; GitHub, Slack, Jira and CI connectors are Sandbox until keys are added.");
   }
