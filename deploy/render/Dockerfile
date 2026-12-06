@@ -27,7 +27,7 @@ COPY submission/ submission/
 COPY docs/models/ docs/models/
 # documents offered at /downloads
 COPY docs/report/TaskForge-Report.pdf docs/report/TaskForge-Technical.pdf docs/report/
-COPY docs/TaskForge-Deck.pdf docs/TaskForge-Deck.pptx docs/TaskForge-Scenarios.pdf docs/*.md docs/
+COPY docs/TaskForge-Deck.pdf docs/TaskForge-Deck.pptx docs/TaskForge-Idea-Submission.pdf docs/TaskForge-Scenarios.pdf docs/*.md docs/
 COPY frontend/package.json frontend/package.json
 COPY frontend/public/ frontend/public/
 COPY frontend/src/kernel/registry.ts frontend/src/kernel/registry.ts

@@ -80,6 +80,7 @@ DOCS = [
     ("Reports", "docs/report/TaskForge-Technical.pdf", "Technical document (PDF)", "System architecture, pipeline, verifier, tech stack and deployment."),
     ("Reports", "docs/TaskForge-Deck.pdf", "Slide deck (PDF)", "The 10-slide presentation."),
     ("Reports", "docs/TaskForge-Deck.pptx", "Slide deck (PowerPoint)", "The same deck, editable."),
+    ("Reports", "docs/TaskForge-Idea-Submission.pdf", "Idea submission (PDF)", "The official Innodata template, filled in."),
     ("Reports", "docs/TaskForge-Scenarios.pdf", "Scenarios (PDF)", "The business scenarios the OS runs."),
     ("Track 1 submission", "submission/README.md", "Submission README", "What was submitted and how to check it."),
     ("Track 1 submission", "submission/EVIDENCE.md", "Evidence summary", "Every check and its result: Harbor 22/22, mutants 109/109, gates 13/13."),
