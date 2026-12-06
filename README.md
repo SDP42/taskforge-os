@@ -28,6 +28,9 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 
 <br/>
 
+[**🌐 Live demo**](https://taskforge-os.onrender.com/) ·
+[**🖥 Live server**](http://139.99.135.145/) ·
+[**🔗 All links**](#-links) ·
 [**⚖ Judges: start here**](#-judges-start-here) ·
 [**🎬 Prototype tour**](#-the-prototype-in-pictures) ·
 [Results](#-results-at-a-glance) ·
@@ -44,6 +47,38 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 [📊 Deck](docs/TaskForge-Deck.pdf)
 
 </div>
+
+---
+
+## 🔗 Links
+
+Click a link, or scan its QR code with a phone camera. The Drive files open in Google Drive; the Render demo may take a minute to wake up.
+
+<table>
+<tr>
+<td width="25%" align="center" valign="top"><a href="https://taskforge-os.onrender.com/"><img src="docs/deck/img/qr-prototype.png" alt="QR code for taskforge-os.onrender.com" width="120"/></a><br/><b><a href="https://taskforge-os.onrender.com/">🌐 Prototype (Render)</a></b><br/><sub>The light demo: 23 key apps, the Track 1 evidence and every document. It may take a minute to wake up.</sub></td>
+<td width="25%" align="center" valign="top"><a href="http://139.99.135.145/"><img src="docs/deck/img/qr-server.png" alt="QR code for 139.99.135.145" width="120"/></a><br/><b><a href="http://139.99.135.145/">🖥 Prototype (live server)</a></b><br/><sub>The full TaskForge OS with all 61 apps.</sub></td>
+<td width="25%" align="center" valign="top"><a href="https://github.com/SDP42/taskforge-os"><img src="docs/deck/img/qr-github.png" alt="QR code for github.com/SDP42/taskforge-os" width="120"/></a><br/><b><a href="https://github.com/SDP42/taskforge-os">💻 GitHub</a></b><br/><sub>Source code, the Track 1 submission and the evidence.</sub></td>
+<td width="25%" align="center" valign="top"><a href="https://taskforge-os.onrender.com/downloads"><img src="docs/deck/img/qr-downloads.png" alt="QR code for taskforge-os.onrender.com/downloads" width="120"/></a><br/><b><a href="https://taskforge-os.onrender.com/downloads">📥 All documents</a></b><br/><sub>Report, technical document, deck, submission files and technical docs, to download.</sub></td>
+</tr>
+<tr>
+<td width="25%" align="center" valign="top"><a href="https://drive.google.com/file/d/1hgSFFofZQzyaBdDImQuyiOCHtefaKq3T/view?usp=sharing"><img src="docs/deck/img/qr-solution.png" alt="QR code for Watch on Google Drive" width="120"/></a><br/><b><a href="https://drive.google.com/file/d/1hgSFFofZQzyaBdDImQuyiOCHtefaKq3T/view?usp=sharing">🎬 Solution video</a></b><br/><sub>The main submission video: the problem, our solution and the results.</sub></td>
+<td width="25%" align="center" valign="top"><a href="https://drive.google.com/file/d/1DKmA8SIlwRGBUtBx2MAZ666Ar8f5FlAw/view?usp=sharing"><img src="docs/deck/img/qr-demo.png" alt="QR code for Watch on Google Drive" width="120"/></a><br/><b><a href="https://drive.google.com/file/d/1DKmA8SIlwRGBUtBx2MAZ666Ar8f5FlAw/view?usp=sharing">▶ Prototype demonstration</a></b><br/><sub>A walk through the working prototype.</sub></td>
+<td width="25%" align="center" valign="top"><a href="https://drive.google.com/file/d/1aTB-3t7uOSnWfLendC-MqcWt1k4hZQuB/view?usp=sharing"><img src="docs/deck/img/qr-report.png" alt="QR code for Open on Google Drive" width="120"/></a><br/><b><a href="https://drive.google.com/file/d/1aTB-3t7uOSnWfLendC-MqcWt1k4hZQuB/view?usp=sharing">📄 Project report</a></b><br/><sub>The full write-up, from the problem to the evidence.</sub></td>
+<td width="25%" align="center" valign="top"><a href="https://drive.google.com/file/d/1INoBRLNybAbj2gC1ZxDgVGjssCz5WMXD/view?usp=sharing"><img src="docs/deck/img/qr-technical.png" alt="QR code for Open on Google Drive" width="120"/></a><br/><b><a href="https://drive.google.com/file/d/1INoBRLNybAbj2gC1ZxDgVGjssCz5WMXD/view?usp=sharing">⚙ Technical report</a></b><br/><sub>Architecture, pipeline, verifier, tech stack and deployment.</sub></td>
+</tr>
+</table>
+
+| Link | Address |
+|---|---|
+| 🌐 Prototype (Render) | [https://taskforge-os.onrender.com/](https://taskforge-os.onrender.com/) |
+| 🖥 Prototype (live server) | [http://139.99.135.145/](http://139.99.135.145/) |
+| 💻 GitHub | [https://github.com/SDP42/taskforge-os](https://github.com/SDP42/taskforge-os) |
+| 📥 All documents | [https://taskforge-os.onrender.com/downloads](https://taskforge-os.onrender.com/downloads) |
+| 🎬 Solution video | [Watch on Google Drive](https://drive.google.com/file/d/1hgSFFofZQzyaBdDImQuyiOCHtefaKq3T/view?usp=sharing) |
+| ▶ Prototype demonstration | [Watch on Google Drive](https://drive.google.com/file/d/1DKmA8SIlwRGBUtBx2MAZ666Ar8f5FlAw/view?usp=sharing) |
+| 📄 Project report | [Open on Google Drive](https://drive.google.com/file/d/1aTB-3t7uOSnWfLendC-MqcWt1k4hZQuB/view?usp=sharing) |
+| ⚙ Technical report | [Open on Google Drive](https://drive.google.com/file/d/1INoBRLNybAbj2gC1ZxDgVGjssCz5WMXD/view?usp=sharing) |
 
 ---
 
@@ -137,6 +172,8 @@ taskfactory/judge.sh run
 
 | What the guide asks for | Where it is |
 |---|---|
+| **Live prototype** | Light demo on Render: [taskforge-os.onrender.com](https://taskforge-os.onrender.com/) · full OS on our server: [139.99.135.145](http://139.99.135.145/) · documents: [/downloads](https://taskforge-os.onrender.com/downloads) |
+| **Videos and reports (Google Drive)** | [Solution video](https://drive.google.com/file/d/1hgSFFofZQzyaBdDImQuyiOCHtefaKq3T/view?usp=sharing) · [Prototype demonstration](https://drive.google.com/file/d/1DKmA8SIlwRGBUtBx2MAZ666Ar8f5FlAw/view?usp=sharing) · [Project report](https://drive.google.com/file/d/1aTB-3t7uOSnWfLendC-MqcWt1k4hZQuB/view?usp=sharing) · [Technical report](https://drive.google.com/file/d/1INoBRLNybAbj2gC1ZxDgVGjssCz5WMXD/view?usp=sharing) |
 | **Runnable source code + setup** | [`taskfactory/`](taskfactory/) · [`submission/README.md`](submission/README.md) · [`taskfactory/judge.sh`](taskfactory/judge.sh) (needs only Docker) |
 | **Sample outputs, tagged to the starting commit** | [`submission/tasks/`](submission/tasks/): 11 tasks in 10 families, with `base_commit` in each `task.toml`. [`submission/variants/`](submission/variants/): the other variant of each of the 11 blueprints. Catalogue: [`submission/TASKS.md`](submission/TASKS.md) |
 | **Validation evidence** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md): Harbor matrix, mutation testing, failure cases, variant sweep, repeatability, agent evaluation. Raw logs: [`submission/evidence/`](submission/evidence/) |
