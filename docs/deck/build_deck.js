@@ -387,19 +387,34 @@ function sources(s, t) { txt(s, t, 0.6, 6.72, 11.6, 0.28, { size: 10, color: C.t
     s.addText([{ text: "Thank ", options: { color: C.text1 } }, { text: "you", options: { color: C.accent1 } }], { placeholder: "title" });
     txt(s, "TEAM OUTLIERS · Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale", 0.7, 1.05, 9, 0.3, { size: 12, font: MONO, color: C.accent1, bold: true, cs: 1 });
     txt(s, "Tasks you can trust. Proof you can rerun.", 0.7, 2.95, 7, 0.5, { size: 22, italic: true, color: C.accent2, font: "Cambria" });
-    const links = [["FiGlobe", "Prototype link", ""], ["FiGithub", "GitHub", "github.com/SDP42/taskforge-os"], ["FiPlayCircle", "Solution demonstration", ""],
-      ["FiMonitor", "Prototype demonstration", ""], ["FiFileText", "Project report", ""], ["FiBookOpen", "Technical document", ""]];
+    // Every card: a clickable link (text, card and QR code all open it) and a QR code to scan from the screen.
+    const DRIVE = (id) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
+    const links = [
+      ["FiGlobe", "Prototype (Render)", "Open the demo", "https://taskforge-os.onrender.com/", "qr-prototype.png"],
+      ["FiServer", "Prototype (live server)", "Open the full OS", "http://139.99.135.145/", "qr-server.png"],
+      ["FiGithub", "GitHub", "Open the repo", "https://github.com/SDP42/taskforge-os", "qr-github.png"],
+      ["FiDownload", "All documents", "Download them", "https://taskforge-os.onrender.com/downloads", "qr-downloads.png"],
+      ["FiPlayCircle", "Solution video", "Watch the video", DRIVE("1hgSFFofZQzyaBdDImQuyiOCHtefaKq3T"), "qr-solution.png"],
+      ["FiMonitor", "Prototype demonstration", "Watch the video", DRIVE("1DKmA8SIlwRGBUtBx2MAZ666Ar8f5FlAw"), "qr-demo.png"],
+      ["FiFileText", "Project report", "Open the PDF", DRIVE("1aTB-3t7uOSnWfLendC-MqcWt1k4hZQuB"), "qr-report.png"],
+      ["FiBookOpen", "Technical report", "Open the PDF", DRIVE("1INoBRLNybAbj2gC1ZxDgVGjssCz5WMXD"), "qr-technical.png"],
+    ];
+    const W = 2.86, H = 1.6, GAP = 0.16;
     for (let i = 0; i < links.length; i++) {
-      const [ic, h, v] = links[i];
-      const x = 0.7 + (i % 3) * 2.75, y = 3.75 + Math.floor(i / 3) * 1.4;
-      card(s, x, y, 2.6, 1.22, { name: "link " + h });
-      await badge(s, ic, HEX.amber, C.accent2, x + 0.14, y + 0.14, 0.42);
-      txt(s, h, x + 0.64, y + 0.14, 1.9, 0.42, { size: 13, bold: true, valign: "middle" });
-      if (v) txt(s, v, x + 0.14, y + 0.7, 2.35, 0.36, { size: 11, color: C.accent3, valign: "middle" });
-      else s.addText("Add link here", { x: x + 0.14, y: y + 0.7, w: 2.32, h: 0.36, shape: S.ROUNDED_RECTANGLE, rectRadius: 0.04, fill: { color: C.background1, transparency: 40 },
-        line: { color: C.text2, width: 0.75, dashType: "dash" }, fontSize: 11, color: C.text2, italic: true, align: "center", valign: "middle", objectName: "link slot " + h });
+      const [ic, h, label, url, qr] = links[i];
+      const x = 0.7 + (i % 4) * (W + GAP), y = 3.6 + Math.floor(i / 4) * (H + GAP);
+      card(s, x, y, W, H, { name: "link " + h });
+      const q = 1.32, qx = x + W - q - 0.14, qy = y + (H - q) / 2;
+      s.addImage({ path: IMG(qr), x: qx, y: qy, w: q, h: q,
+        hyperlink: { url, tooltip: url }, altText: `QR code: ${h}, ${url}` });
+      const tw = qx - x - 0.26;
+      await badge(s, ic, HEX.amber, C.accent2, x + 0.14, y + 0.14, 0.4);
+      txt(s, h, x + 0.14, y + 0.62, tw, 0.5, { size: 12, bold: true, valign: "top" });
+      txt(s, [{ text: label + " ↗", options: { hyperlink: { url, tooltip: url }, color: C.accent3 } }], x + 0.14, y + 1.12, tw, 0.36,
+        { size: 9.5, valign: "middle", name: "link " + h });
     }
-    s.addNotes("Fill the five dashed slots with the final links before submitting: prototype URL, solution demonstration video, prototype demonstration video, project report PDF and technical document PDF.");
+    s.addNotes("Every link is clickable in slideshow mode (text and QR code). Scan a QR code with a phone camera to open it.\n" +
+      links.map(([, h, , url]) => `${h}: ${url}`).join("\n"));
   }
 
   await pres.writeFile({ fileName: OUT });
