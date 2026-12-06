@@ -9,7 +9,9 @@
 **TaskForge turns a real repository into coding tasks that running code has proven. Those same tasks are then used to
 judge AI agents, gate AI pull requests and prove people's skills.**
 
-*Innodata AI Hackathon 2026 · Track 1: Coding Task Factory · team Outlierz*
+*Innodata AI Hackathon 2026 · Track 1: Coding Task Factory*
+
+**Team Outliers** · Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale
 
 <br/>
 
@@ -27,6 +29,8 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 <br/>
 
 [**⚖ Judges: start here**](#-judges-start-here) ·
+[**🎬 Prototype tour**](#-the-prototype-in-pictures) ·
+[Results](#-results-at-a-glance) ·
 [The problem](#-the-problem) ·
 [The factory](#-how-the-factory-works) ·
 [Architecture](#-system-architecture) ·
@@ -35,7 +39,9 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 [Run it](#-run-it) ·
 [Docs](#-documentation) ·
 [▶ Video](submission/TaskForge-Pitch.mp4) ·
-[📄 Report](docs/report/TaskForge-Report.pdf)
+[📄 Report](docs/report/TaskForge-Report.pdf) ·
+[⚙ Technical](docs/report/TaskForge-Technical.pdf) ·
+[📊 Deck](docs/TaskForge-Deck.pdf)
 
 </div>
 
@@ -53,6 +59,40 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 
 > `taskfactory/` and `submission/` are the Track 1 entry. `backend/` and `frontend/` are the control room. The tasks
 > don't need the control room, and neither do the judges.
+
+---
+
+## 📊 Results at a glance
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/readme/p-wall.jpg" alt="Result tiles: 11 tasks in 10 families, 22/22 pass in Harbor, 109/109 planted bugs caught, 22/22 variants valid, 13/13 gate cases, same hash b8630939 twice" width="100%"/></td>
+<td width="50%"><img src="docs/screens/readme/p-hard.jpg" alt="One-shot answers graded by the shipped verifier: Nemotron 3.5 Super 5/11, Nemotron 3 Ultra 4/11, qwen2.5-coder 1.5B 0/11; 5 answers passed every hidden test but broke click" width="100%"/></td>
+</tr>
+</table>
+
+| Check | Result | What it proves |
+|---|---|---|
+| Tasks shipped | **11** in **10** families | Each one changes a different part of click |
+| Harbor matrix (tasks + variants) | **22/22**: nop **0.0**, oracle **1.0** | Doing nothing fails; the reference passes, in Docker |
+| Hidden feature tests | **155**, all fail-to-pass | Every test fails before the change and passes after it |
+| Existing click tests per task | **2,434** pass-to-pass | A task can't be "solved" by breaking click |
+| Mutation testing | **109/109** caught (+ **95/95** in variants) | The hidden tests catch wrong code, not just missing code |
+| Gate self-test | **13/13** | 5 bad candidates rejected; 8 simulated agents, 3 of them cheating, get the right reward |
+| Variant sweep | **22/22** valid, **22** pairs distinct | Variants differ in behaviour, not wording |
+| Repeatability | same batch hash on **2** clean runs | Same commit + seed ⇒ byte-identical packages |
+| Full build time | **259 s** for 11 tasks | Runs on a laptop; only Docker on the host |
+
+**How hard are the tasks?** One-shot answers, graded by the shipped verifier:
+
+| Agent | Where it ran | Solved | Mean reward |
+|---|---|---:|---:|
+| Nemotron 3.5 Super | OpenRouter free tier | **5/11** | 0.527 |
+| Nemotron 3 Ultra | OpenRouter free tier | **4/11** | 0.464 |
+| qwen2.5-coder 1.5B | Ollama, local CPU (terminus-2 in Harbor) | **0/11** | 0.0 |
+
+Five answers passed every hidden feature test but broke an existing click test. They scored **0**, and the verifier
+caught all five. The tasks are solvable, but not trivial. Raw runs: [`submission/evidence/agent-eval/`](submission/evidence/agent-eval/).
 
 ---
 
@@ -103,6 +143,7 @@ taskfactory/judge.sh run
 | **Technical explanation** | [`docs/13-technical-explanation.md`](docs/13-technical-explanation.md): design, assumptions, reused components, models and tools, variation strategy, manual fixes, limitations |
 | **Pitch video (4:24)** | [`submission/TaskForge-Pitch.mp4`](submission/TaskForge-Pitch.mp4): the problem and the brief, then 2:27 of the live prototype with the results explained on screen, how a company plugs in, and scale. Script: [`docs/video/pitch-script.md`](docs/video/pitch-script.md) · chapters: [`docs/video/pitch4/chapters.txt`](docs/video/pitch4/chapters.txt) |
 | **Project report (PDF)** | [`docs/report/TaskForge-Report.pdf`](docs/report/TaskForge-Report.pdf): the whole project, from the problem to the evidence, the control room and the architecture |
+| **Slide deck** | [`docs/TaskForge-Deck.pdf`](docs/TaskForge-Deck.pdf) ([pptx](docs/TaskForge-Deck.pptx)): 10 slides covering the problem, existing solutions, our approach, architecture, a prototype walkthrough, features and feasibility |
 | **Technical architecture (PDF)** | [`docs/report/TaskForge-Technical.pdf`](docs/report/TaskForge-Technical.pdf): pipeline, verifier, evidence, Code Blue, Radar, Relay, backend, front end and decisions |
 
 ### The shipped tasks
@@ -128,9 +169,76 @@ task, **109/109** mutants caught, **22/22** variants valid in the sweep, **13/13
 
 ---
 
+## 🎬 The prototype in pictures
+
+Every screen below is the real prototype running on a laptop. The numbers come from live endpoints that read
+`submission/evidence/`. Nothing is mocked. The [4:24 pitch video](submission/TaskForge-Pitch.mp4) walks through the
+same screens with narration.
+
+### Track 1, live in the OS
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/home.jpg" alt="1 · Home: The OS opens on what needs a human: the Track 1 card, approvals waiting and a start-here strip." width="100%"/><br/><b>1 · Home</b><br/><sub>The OS opens on what needs a human: the Track 1 card, approvals waiting and a start-here strip.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/harbor.jpg" alt="2 · Harbor Factory: The Track 1 control panel: 11 tasks from click 8.5.1, the ten-stage forge line and Judge Mode." width="100%"/><br/><b>2 · Harbor Factory</b><br/><sub>The Track 1 control panel: 11 tasks from click 8.5.1, the ten-stage forge line and Judge Mode.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-gates.jpg" alt="3 · Five gates: Fail on base, pass with the reference, 2,434 old tests still pass, 109/109 planted bugs caught, same hash twice." width="100%"/><br/><b>3 · Five gates</b><br/><sub>Fail on base, pass with the reference, 2,434 old tests still pass, 109/109 planted bugs caught, same hash twice.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-matrix.jpg" alt="4 · Validation matrix: Every package graded in Harbor: nop 0.0, oracle 1.0, with tests and mutants per task." width="100%"/><br/><b>4 · Validation matrix</b><br/><sub>Every package graded in Harbor: nop 0.0, oracle 1.0, with tests and mutants per task.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-package.jpg" alt="5 · Package viewer: What the agent sees (the instruction), next to the hidden tests and the reference patch." width="100%"/><br/><b>5 · Package viewer</b><br/><sub>What the agent sees (the instruction), next to the hidden tests and the reference patch.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-hard.jpg" alt="6 · Real agents on the tasks: One-shot answers graded by the shipped verifier. Best free model 5/11; five “perfect” answers caught." width="100%"/><br/><b>6 · Real agents on the tasks</b><br/><sub>One-shot answers graded by the shipped verifier. Best free model 5/11; five “perfect” answers caught.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-judge.jpg" alt="7 · Judge Mode: ./judge.sh replays the evidence: 22/22 packages, nop 0.0, oracle 1.0, batch b8630939." width="100%"/><br/><b>7 · Judge Mode</b><br/><sub>./judge.sh replays the evidence: 22/22 packages, nop 0.0, oracle 1.0, batch b8630939.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-codeblue.jpg" alt="8 · Code Blue: An agent crashed into existing tests: SOS, hunk-by-hunk triage, salvage and a handover brief. 18/21 rescued." width="100%"/><br/><b>8 · Code Blue</b><br/><sub>An agent crashed into existing tests: SOS, hunk-by-hunk triage, salvage and a handover brief. 18/21 rescued.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-radar.jpg" alt="9 · Novelty Radar: Every shipped task re-checked against newer upstream code, with storm drills. 11/11 still new." width="100%"/><br/><b>9 · Novelty Radar</b><br/><sub>Every shipped task re-checked against newer upstream code, with storm drills. 11/11 still new.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-relay.jpg" alt="10 · Relay Tasks: A stalled run's unfinished work becomes the baton of a new leg-2 task. 10/10 valid." width="100%"/><br/><b>10 · Relay Tasks</b><br/><sub>A stalled run's unfinished work becomes the baton of a new leg-2 task. 10/10 valid.</sub></td>
+</tr>
+</table>
+
+### Beyond Track 1: putting verified tasks to work
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/trust.jpg" alt="Trust Court: Should this AI pull request be merged? Tests, behaviour diff, planted bugs and ₹ risk in one verdict." width="100%"/><br/><b>Trust Court</b><br/><sub>Should this AI pull request be merged? Tests, behaviour diff, planted bugs and ₹ risk in one verdict.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/slopsquat.jpg" alt="Slopsquat Shield: Catches made-up, typosquatted and undeclared packages in AI-written code." width="100%"/><br/><b>Slopsquat Shield</b><br/><sub>Catches made-up, typosquatted and undeclared packages in AI-written code.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/arena.jpg" alt="Arena: Benchmark solvers and AI models on the verified tasks." width="100%"/><br/><b>Arena</b><br/><sub>Benchmark solvers and AI models on the verified tasks.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/frontier.jpg" alt="Capability Frontier: Task difficulty as mountains, model ability as a rising tide." width="100%"/><br/><b>Capability Frontier</b><br/><sub>Task difficulty as mountains, model ability as a rising tide.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/passport.jpg" alt="Skill Passport: Signed, offline-checkable proof of skill: real test results, Merkle proofs, Ed25519 and a QR code." width="100%"/><br/><b>Skill Passport</b><br/><sub>Signed, offline-checkable proof of skill: real test results, Merkle proofs, Ed25519 and a QR code.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/city.jpg" alt="Code City 3D: Functions as buildings, sized and lit by complexity, test strength and ₹ risk." width="100%"/><br/><b>Code City 3D</b><br/><sub>Functions as buildings, sized and lit by complexity, test strength and ₹ risk.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/story.jpg" alt="Story Mode: One piece of work passed from app to app, with real backend calls, human decisions and narration." width="100%"/><br/><b>Story Mode</b><br/><sub>One piece of work passed from app to app, with real backend calls, human decisions and narration.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/command.jpg" alt="Command Center: The simulated company, live: network, mission control, KPIs and calendar." width="100%"/><br/><b>Command Center</b><br/><sub>The simulated company, live: network, mission control, KPIs and calendar.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/workflows.jpg" alt="Workflows: Trigger → TaskForge steps → conditions → actions, as a node graph with run history." width="100%"/><br/><b>Workflows</b><br/><sub>Trigger → TaskForge steps → conditions → actions, as a node graph with run history.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/p-vault.jpg" alt="Private Vault: Seal the machine: outbound network refused in the API and every sandbox; local models only." width="100%"/><br/><b>Private Vault</b><br/><sub>Seal the machine: outbound network refused in the API and every sandbox; local models only.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/readme/twin.jpg" alt="Knowledge graph in 3D: Kernel → departments → functions → tasks, as a 3D campus." width="100%"/><br/><b>Knowledge graph in 3D</b><br/><sub>Kernel → departments → functions → tasks, as a 3D campus.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/readme/floor.jpg" alt="The Floor: All 61 apps, grouped into 8 Spaces." width="100%"/><br/><b>The Floor</b><br/><sub>All 61 apps, grouped into 8 Spaces.</sub></td>
+</tr>
+</table>
+
+GitHub, CI, Slack and Jira connectors run in **Sandbox** until a company adds its own keys. The 14 department
+codebases are synthetic demo data, not Track 1 tasks.
+
+---
+
 ## ◉ The problem
 
 <img src="docs/assets/one-task-four-uses.svg" alt="Four problems on the left (benchmarks leak, weak tests, AI pull requests pile up, skills are claimed not shown) feed into one verified task in the centre, which is then used to evaluate agents, guard AI code, prove skill and plug into company tools" width="100%"/>
+
+<img src="docs/screens/readme/p-doubt.jpg" alt="Three reasons scores cannot be trusted: benchmarks are memorised, generated tests never fail, and two runs give different tasks" width="100%"/>
 
 AI now writes more code than people can check. Four things break:
 
@@ -158,6 +266,8 @@ puts them to work.
 ---
 
 ## ⚙ How the factory works
+
+<img src="docs/screens/readme/p-factory.jpg" alt="The pipeline: pallets/click 8.5.1 → blueprint → reference patch → hidden tests → 5 gates → Harbor task" width="100%"/>
 
 <img src="docs/assets/pipeline.svg" alt="The ten factory stages: baseline, novelty, blueprint, derive, mutants, package, pre-flight, Harbor, sweep and gates, batch hash; failures at any stage are rejected and logged" width="100%"/>
 
@@ -347,7 +457,7 @@ Start with the **[docs index](docs/README.md)**. The most useful pages:
 | If you want to… | Read |
 |---|---|
 | Read the whole project in one designed document | [Project report (PDF)](docs/report/TaskForge-Report.pdf) · [Technical architecture (PDF)](docs/report/TaskForge-Technical.pdf) |
-| Watch it | [Pitch video, 4:24](submission/TaskForge-Pitch.mp4) |
+| Watch it or present it | [Pitch video, 4:24](submission/TaskForge-Pitch.mp4) · [Slide deck (PDF)](docs/TaskForge-Deck.pdf) |
 | Understand the Track 1 design and its limits | [13 · Technical explanation](docs/13-technical-explanation.md) |
 | See how the whole system fits together | [03 · Architecture](docs/03-architecture.md) |
 | Find an app and what it does | [22 · App catalogue](docs/22-app-catalogue.md) |
@@ -374,8 +484,19 @@ The full list is in [docs/19](docs/19-remaining-work.md).
 
 ---
 
+## 👥 Team Outliers
+
+| Member |
+|---|
+| **Swayam Panchal** |
+| **Jeevesh Bodhani** |
+| **Rishit Lahoti** |
+| **Shreyas Kale** |
+
+---
+
 <div align="center">
-<sub>Built for the Innodata AI Hackathon 2026 by team Outlierz.<br/>
+<sub>Built for the Innodata AI Hackathon 2026 by Team Outliers.<br/>
 Task source: <a href="https://github.com/pallets/click">pallets/click</a> (BSD-3-Clause). Narration: Microsoft en-IN neural
 voices via <a href="https://github.com/rany2/edge-tts">edge-tts</a>. Fonts: Instrument Serif and Geist (OFL).</sub>
 </div>
