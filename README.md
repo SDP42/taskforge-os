@@ -68,7 +68,7 @@ judge AI agents, gate AI pull requests and prove people's skills.**
 | **Proof they differ** | Each task changes a different part of click (types, errors, option rules, help, prompts, dispatch, colour, environment, shell completion, exit status). Each variant changes a rule, and the sweep proves the two variants behave differently. |
 | **Beyond the minimum** | [Code Blue](docs/13-technical-explanation.md#4f-code-blue-rescuing-an-agent-that-crashes-into-existing-tests) rescues agents that crash into existing tests · [Novelty Radar](docs/13-technical-explanation.md#4g-novelty-radar-are-the-shipped-tasks-still-novel) re-checks tasks against newer upstream · [Relay Tasks](docs/13-technical-explanation.md#4h-relay-tasks-unfinished-work-becomes-a-new-task) turn unfinished work into new tasks |
 | **Read next** | [`submission/EVIDENCE.md`](submission/EVIDENCE.md) (every number) · [`docs/13`](docs/13-technical-explanation.md) (how and why) |
-| **Watch / read** | [▶ 4:24 pitch video](submission/TaskForge-Pitch.mp4) · [📄 project report](docs/report/TaskForge-Report.pdf) · [⚙ technical architecture](docs/report/TaskForge-Technical.pdf) · [📊 slide deck](docs/TaskForge-Deck.pptx) |
+| **Watch / read** | [▶ 4:24 pitch video](submission/TaskForge-Pitch.mp4) · [📄 project report](docs/report/TaskForge-Report.pdf) · [⚙ technical architecture](docs/report/TaskForge-Technical.pdf) · [📊 slide deck](docs/TaskForge-Deck.pdf) ([pptx](docs/TaskForge-Deck.pptx)) |
 
 You need Docker running and Harbor 0.25.x (`pip install "harbor==0.25.*"`).
 
