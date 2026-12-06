@@ -1,5 +1,30 @@
-# Only what the Track 1 factory image needs
+# Build context for two images:
+#  - the Track 1 factory image (taskfactory/docker/Dockerfile) copies only taskfactory/ and submission/
+#  - the Render demo (deploy/render/Dockerfile) also needs backend/, frontend/, docs/ and deploy/
+# Everything else is left out. Each Dockerfile copies only what it needs, so the factory image is unchanged.
 *
 !taskfactory
 !submission
+!backend
+!frontend
+!deploy
+!docs
 taskfactory/**/__pycache__
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+frontend/dist
+**/*.tsbuildinfo
+**/*.mp4
+docs/screens
+docs/video
+docs/report/*
+!docs/report/TaskForge-Report.pdf
+!docs/report/TaskForge-Technical.pdf
+docs/deck
+backend/data/runs
+backend/data/workspaces
+backend/data/voice-cache
+backend/imported
